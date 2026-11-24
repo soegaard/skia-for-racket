@@ -42,6 +42,7 @@ def fixture(root: Path):
     root.mkdir(parents=True, exist_ok=True)
     git(root, 'init', '-q')
     for name, content in {'.gitignore': 'output/\ncompiled/\n__pycache__/\n/chocopkg/\n',
+                          '.gitattributes': '* text=auto eol=lf\n',
                           'info.rkt': '#lang info\n(define collection "skia")\n',
                           'main.rkt': '#lang racket/base\n',
                           'tools/example.rkt': '#lang racket/base\n'}.items():
@@ -373,6 +374,36 @@ class WorkflowAndIntegration(unittest.TestCase):
     def test_lf_and_python_ignore(self):
         self.assertIn('* text=auto eol=lf', (HERE.parent / '.gitattributes').read_text())
         self.assertIn('__pycache__/', (HERE.parent / '.gitignore').read_text())
+
+    def test_installed_workspace_executes_vcs_contract_without_checkout_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'checkout'
+            root.mkdir()
+            for name in ('api', 'docs', 'plans', '.github', 'packaging'):
+                (root / name).mkdir()
+            shutil.copytree(HERE, root / 'tools', ignore=shutil.ignore_patterns('compiled', '__pycache__'))
+            for name in ('LICENSE', 'NOTICE.md', 'README.md', 'house-style.md', '.gitattributes', '.gitignore'):
+                shutil.copy2(HERE.parent / name, root / name)
+            installed = Path(temporary) / 'addon/pkgs/skia-lib'
+            installed.mkdir(parents=True)
+            workspace = ci.prepare_installed_workspace(root, installed)
+            shutil.rmtree(root)
+            command = [sys.executable, workspace / 'tools/test-ci.py',
+                       'WorkflowAndIntegration.test_lf_and_python_ignore']
+            def check():
+                return subprocess.run(command, cwd=workspace, stdout=subprocess.PIPE,
+                                      stderr=subprocess.STDOUT, text=True, timeout=60)
+            result = check()
+            self.assertEqual(result.returncode, 0, result.stdout)
+            # This remains a mandatory check: either missing policy input fails.
+            for name in ('.gitattributes', '.gitignore'):
+                path = workspace / name
+                data = path.read_bytes()
+                path.unlink()
+                result = check()
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn('FileNotFoundError', result.stdout)
+                path.write_bytes(data)
         self.assertIn('/chocopkg/', (HERE.parent / '.gitignore').read_text())
     def test_racket_package_metadata_is_canonical_and_complete(self):
         text = (source_path(HERE.parent, 'info.rkt')).read_text()

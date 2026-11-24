@@ -357,6 +357,16 @@ def copy_artifacts(installed: Path, output: Path) -> None:
                 shutil.copy2(source, dest)
 
 
+def prepare_installed_workspace(root: Path, installed: Path) -> Path:
+    """Place maintenance tools and their source-policy inputs beside installed packages."""
+    workspace = installed.parent
+    for name in ('tools', 'api', 'docs', 'plans', '.github', 'packaging'):
+        shutil.copytree(root / name, workspace / name, ignore=shutil.ignore_patterns('compiled', '__pycache__'))
+    for name in ('LICENSE', 'NOTICE.md', 'README.md', 'house-style.md', '.gitattributes', '.gitignore'):
+        shutil.copy2(root / name, workspace / name)
+    return workspace
+
+
 def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: dict, *, extra_checks=None) -> None:
     selected = os.environ.get('RACKET', 'racket')
     executable = shutil.which(selected)
@@ -388,13 +398,9 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
                     'skia'], cwd=away)
         found = runner.run([racket, '-e', '(require json) (write-json (path->string (collection-path "skia")))'], cwd=away)
         installed = Path(json.loads(found)).resolve()
-        workspace = installed.parent
         # Maintenance tools live beside, never inside, the installed packages.
         # Their Racket imports resolve to these exact installed skia-lib/doc directories.
-        for name in ('tools', 'api', 'docs', 'plans', '.github', 'packaging'):
-            shutil.copytree(root / name, workspace / name, ignore=shutil.ignore_patterns('compiled', '__pycache__'))
-        for name in ('LICENSE', 'NOTICE.md', 'README.md', 'house-style.md'):
-            shutil.copy2(root / name, workspace / name)
+        workspace = prepare_installed_workspace(root, installed)
         report['installed_collection'] = str(installed)
         try:
             verify_install(root, installed, home, archive)
