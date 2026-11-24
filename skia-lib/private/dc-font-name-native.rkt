@@ -18,6 +18,9 @@
 ;;;
 
 (require ffi/unsafe
+         ;; Pango's Windows dependencies must be loaded before its DLL, as in
+         ;; racket/draw/unsafe/pango. Loading Cairo alone does not preload GLib.
+         (only-in racket/draw/unsafe/glib)
          (only-in racket/draw/unsafe/cairo cairo-lock-name))
 (provide parse-font-description)
 

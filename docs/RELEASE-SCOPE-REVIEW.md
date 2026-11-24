@@ -1,5 +1,31 @@
 # 0.78b — Review rationale and maintenance
 
+## November 24 cold Pango and installed-workspace repair
+
+At `98ce0078`, all ten catalog lanes, Acceptance and API inventory passed.
+The remaining main-CI failures exposed two independent prerequisites. Bare
+loading of the font-description bridge on Windows did not preload GLib as
+Racket's own Pango module does. The bridge now requires that declared draw-lib
+module before loading Pango; it still performs description parsing only and
+stays behind the existing lazy font-name parser. No font map, layout, GUI,
+Skia/HarfBuzz initialization or additional native distribution is introduced.
+
+The first existing native font-parser case now also starts a fresh Racket
+process, verifies the parsed fields before racket/draw or racket/gui/base is
+declared, and checks the child version. This preserves all 22 native suite cases
+while exercising the cold-load path instead of relying on earlier draw setup.
+
+CI's maintenance workspace now includes `.gitattributes` and `.gitignore` beside
+the installed packages. A real subprocess regression executes the failing VCS
+contract from that workspace after deleting its source fixture, and proves
+either missing metadata file still fails. The common CI path uses this helper;
+no package tests or GPU gates are omitted. Deliberately review the affected
+source/test/documentation fingerprints, including both historical and concrete
+font-bridge paths. Add the installed-workspace regression in `tools/test-ci.py`
+to the frozen input set (1,656 reviewed paths). Historical API captures, all
+capability decisions, native pins/payloads, workflow sources and full release
+evidence policy remain intact.
+
 ## November 23 dependency-staging repair
 
 Review of `b11a6ef9`'s CI failure found a test selecting an arbitrary ZIP after

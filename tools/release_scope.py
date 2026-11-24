@@ -191,7 +191,7 @@ def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -
     # a new review, not just regenerating Markdown.
     hashes = dict(inventory_hashes)
     names = {'tools/api_inventory.py', 'tools/release_scope.py', 'tools/validate-release-scope.py',
-             'tools/test-release-scope.py', 'tools/ci.py', 'run-tests.rkt',
+             'tools/test-release-scope.py', 'tools/ci.py', 'tools/test-ci.py', 'run-tests.rkt',
              '.github/workflows/api-inventory.yml', POLICY,
              'docs/RELEASE-SCOPE-REVIEW.md', 'tests/release-scope-pure-test.rkt',
              'docs/SMALL-GAPS.md', 'tools/small_gap_validation.py',

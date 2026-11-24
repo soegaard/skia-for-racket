@@ -13,7 +13,8 @@
 ;;;
 ;; Actual parser, Skia text/bitmap pixels, public recordings, and PDF/SVG scopes.
 ;; This suite is CPU/headless and runs in every ordinary native CI lane.
-(require rackunit racket/class racket/list racket/port
+(require rackunit racket/class racket/list racket/port racket/runtime-path
+         (only-in racket/system system*/exit-code)
          (prefix-in rd: racket/draw) (prefix-in sk: "../main.rkt")
          "../dc.rkt" "../dc-output.rkt"
          "../private/dc-font-name.rkt" "../private/dc-text-spec.rkt")
@@ -22,6 +23,33 @@
 ;;;
 ;;; Fixtures and Assertions
 ;;;
+
+; native-font-parser : path?
+;   Locates the same parser module in a source checkout or an installed package.
+(define-runtime-path native-font-parser "../private/dc-font-name-native.rkt")
+
+; check-cold-font-parser : -> void?
+;   Parses a description in a fresh process before racket/draw can preload Pango dependencies.
+(define (check-cold-font-parser)
+  (define output (open-output-string))
+  (define errors (open-output-string))
+  (define code
+    (string-append
+     "(begin (define parse (dynamic-require "
+     "(string->path (vector-ref (current-command-line-arguments) 0)) 'parse-font-description)) "
+     "(write (list (version) (parse \"Arial, Bold Italic 72\") "
+     "(module-declared? 'racket/draw #f) (module-declared? 'racket/gui/base #f))))"))
+  (define status
+    (parameterize ([current-output-port output] [current-error-port errors])
+      (system*/exit-code (find-executable-path (find-system-path 'exec-file))
+                         "-e" code "--" native-font-parser)))
+  (check-equal? status 0 (get-output-string errors))
+  (when (zero? status)
+    (define result (call-with-input-string (get-output-string output) read))
+    (check-equal? (car result) (version))
+    (define fields (cadr result))
+    (check-equal? (take (vector->list fields) 5) '("Arial" 700 2 4 0))
+    (check-equal? (cddr result) '(#f #f))))
 
 ; family : -> string?
 ;   Queries an available native family for cross-library font-description tests.
@@ -74,6 +102,7 @@
   (test-suite
    "0.64 native font-description and DC compatibility acceptance"
    (test-case "actual Pango parser distinguishes weight style and size"
+     (check-cold-font-parser)
      (define face (dc-font-face 'test "Arial, Bold Italic 72" 'normal 'normal))
      (check-equal? face (dc-face "Arial" 700 'italic 5)))
    (test-case "actual parser handles a trailing comma without adding modifiers"

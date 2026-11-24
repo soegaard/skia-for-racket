@@ -4,6 +4,93 @@ Current Windows amendment: [the managed Windows native package](WINDOWS-NATIVE-P
 adds a sixth catalog entry after `c8cf88a0`. The five-entry results below remain
 historical; they do not qualify the new Windows managed route or its changed lock.
 
+## November 24 main-CI follow-up
+
+For `98ce0078`, [Catalog packaging run 45254062497](https://github.com/soegaard/skia-for-racket/actions/runs/45254062497)
+passed all ten supported platform/version lanes, including Windows CS 9.3 and
+actual natipkg CS 9.3. The [Acceptance run](https://github.com/soegaard/skia-for-racket/actions/runs/45254062909)
+passed all 52 jobs and [API inventory](https://github.com/soegaard/skia-for-racket/actions/runs/45254062414)
+passed both versions. The staging repairs and archive-selection test therefore
+have actual CI execution evidence for that commit.
+
+[Main CI run 45254062602](https://github.com/soegaard/skia-for-racket/actions/runs/45254062602)
+passed its source gate and the macOS/Linux CPU and raster-canvas lanes. Windows
+CPU/D3D12/DXGI failed while package test traversal loaded
+`private/dc-font-name-native.rkt`: `libpango-1.0-0.dll` could not load
+(`win_err=126`). Both Linux EGL lanes failed their copied `test-ci.py` contract
+because `.gitattributes` was missing beside the maintenance tools. These five
+failed lanes and their required aggregate remain failures.
+
+The Pango bridge now preloads `racket/draw/unsafe/glib`, matching the prerequisite
+in Racket's own Pango binding. Cairo's loader alone does not load those GLib /
+GObject dependencies. The bridge continues to parse descriptions without a font
+map, drawing context or GUI. The existing lazy caller, shared locking, original
+public API and supported draw-lib minimum remain. The first existing native
+parser case also verifies a fresh subprocess's parsed fields and interpreter
+version before racket/draw or racket/gui/base is declared.
+
+The shared installed-CI workspace copier now retains both `.gitattributes` and
+`.gitignore`. Its regression actually runs the failing VCS contract after the
+source fixture is removed, and checks that either missing file still fails.
+This repairs the execution workspace without weakening the source contract or
+skipping GPU work. No workflow, native pin or payload has changed.
+
+Local checks on macOS ARM64 passed the following with exact released Racket
+runtimes selected explicitly, rather than the shell's default interpreter:
+
+| Check | Result |
+| --- | --- |
+| CI-driver regressions | 105 tests passed, including the actual isolated VCS-contract subprocess and missing-file negatives |
+| DC compatibility/source regressions | 73 tests passed |
+| Complete Python regression set | All 63 suites passed; the three earlier targeted runs were reused |
+| Inspector self-tests and source/API/release/reference checks | Eight self-tests and nine source checks passed |
+| Released draw-lib loader audit | 8.18's draw-lib 1.22 and 9.3's 1.24 have byte-identical GLib/Pango loader modules and the same prerequisite imports |
+| Cold parser, CS 8.18 and 9.3 | Correct Arial/Bold/Italic fields in fresh processes, with racket/draw and racket/gui/base both undeclared |
+| Ordinary setup with documentation and dependency checks | Passed on CS 8.18 and 9.3 under OS network denial after staging |
+| Full package traversal | `raco test --package skia-lib skia-doc`: 12,044 tests passed on each version; 112.982 seconds on 8.18 and 100.064 seconds on 9.3 |
+| CPU rendering, PNG round trip and HarfBuzz shaping | Passed on both versions in both Skia/Draw initialization orders, with managed absolute paths and all four documentation fonts |
+| Actual frozen public API verification | Passed headless and GUI reflection on released CS 9.3, plus reflection fixtures, the aggregate pure runner and the public value example |
+
+The complete traversal deliberately uses no DrDr restriction, so direct loading
+of the private parser cannot be hidden. No omit paths or existing suite counts
+were changed. The 8.18 follow-up also completed automatic dependency removal.
+The 9.3 follow-up passed the same package/rendering checks, then its additional
+full API verifier could not see user-installed compiler tools after intentionally
+clearing `PLTADDONDIR`. A fresh owned installation-scope retry encountered disk
+exhaustion while unpacking dependencies. Both failed attempts are retained; no
+validator isolation rule was relaxed. Cleanup subsequently freed space. The
+final installation-scope retry completed ordinary documentation-enabled setup,
+both actual API reflection groups, all associated pure checks and automatic
+dependency removal with networking denied. It is recorded separately in
+`api-final-9.3/result.json` and `api-final-9.3/public-api/result.json`.
+
+Evidence and exact commands are under `output/catalog/ci-runtime-fixes/`:
+`regressions/summary.json`, `native-8.18/result.json`,
+`native-9.3/result.json`, `upstream-pango-loader-review.json`, and the per-command
+logs. The reproducible drivers are `native-validation.py`, `api-followup.py` and
+`run-regressions.py` there. Their main invocations were:
+
+```sh
+env PYTHONDONTWRITEBYTECODE=1 output/catalog/python314/bin/python \
+  output/catalog/ci-runtime-fixes/native-validation.py
+env PYTHONDONTWRITEBYTECODE=1 output/catalog/python314/bin/python \
+  output/catalog/ci-runtime-fixes/run-regressions.py
+/usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network*)' \
+  output/catalog/python314/bin/python \
+  output/catalog/ci-runtime-fixes/api-followup.py api-final-9.3 api-final-stage
+```
+
+`candidate-archive-deltas.json` records both candidate sets: only `skia-lib.zip`
+changed; all three native ZIPs, `skia-doc.zip` and the meta-package ZIP remain
+byte-identical. One complete current archive/checksum/receipt set is retained
+in `stage-9.3/artifacts/`; only owned duplicate staging inputs were removed.
+
+These labelled dirty-worktree local checks do not certify Windows or Linux EGL
+execution, all lifecycle forms/scopes, or the full release graph. The three
+Windows main-CI lanes, both EGL lanes, the complete clean-commit catalog matrix
+and the full manual release gate still require fresh CI. No push, publication
+or catalog update is authorized or performed.
+
 ## November 23 push and staging repairs
 
 At `b11a6ef9`, [Catalog packaging run 45230583487](https://github.com/soegaard/skia-for-racket/actions/runs/45230583487)
