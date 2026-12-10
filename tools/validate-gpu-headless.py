@@ -91,7 +91,7 @@ def main() -> int:
         run([racket,'-e','(require "skia-lib/main.rkt") (skia-check!) (harfbuzz-check!)'])
         run(['bash','tools/audit-symbols.sh']);run(['bash','tools/audit-harfbuzz-symbols.sh'])
         for name in ('doctor','portable-drawing-doctor','color-filter-doctor','raster-buffer-doctor'):
-            run([racket,f'tools/{name}.rkt'])
+            run([racket,source_path(ROOT, f'tools/{name}.rkt').relative_to(ROOT)])
         run([racket,source_path(ROOT, 'run-tests.rkt').relative_to(ROOT)])
         if mode=='off': skips.append('Live EGL checks not run (GPU_MODE=off)')
         else:

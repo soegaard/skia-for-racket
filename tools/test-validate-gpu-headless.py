@@ -86,7 +86,7 @@ class Checks(unittest.TestCase):
             if '--prefix' in a:
                 for flag,val in (('--egl-platform','device'),('--egl-surface','pbuffer'),('--egl-device-index','2')):self.assertEqual(a[a.index(flag)+1],val)
         self.assertEqual(r['egl_device_index'],2)
-    def test_split_package_compile_inputs_exist_and_are_unique(self):
+    def test_split_package_compiles_and_launches_existing_modules(self):
         checkout=Path(__file__).resolve().parents[1]
         for surface in ('pbuffer','surfaceless'):
             with self.subTest(surface=surface):
@@ -94,9 +94,11 @@ class Checks(unittest.TestCase):
                 self.assertEqual(rc,0)
                 command,=[a for a in calls if 'raco' in a]
                 modules=command[command.index('make')+1:]
+                launched=[a[1] for a in calls if a[0]==RACKET and a[1].endswith('.rkt')]
                 self.assertEqual(len(modules),len(set(modules)))
-                for module in modules:
+                for module in (*modules,*launched):
                     self.assertTrue((checkout/module).is_file(),module)
+                self.assertIn('skia-lib/tools/doctor.rkt',launched)
                 for module in ('main.rkt','gpu-egl.rkt','examples/gpu-scenes.rkt',
                                'tests/gpu-egl-native-test.rkt','tests/gpu-output-fixtures.rkt',
                                'private/gpu-egl-system.rkt','private/gpu-driver-egl.rkt',
