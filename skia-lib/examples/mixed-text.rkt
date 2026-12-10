@@ -40,9 +40,9 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 12)]
               [text (make-paint #:color ink)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ; run-summary : any/c -> string?
 ;   Summarizes the visual runs of a laid-out line.
@@ -90,31 +90,31 @@
       (panel c x y 290 305 title))
 
     (define l1 (layout-mixed-text sh fm "Racket שלום Skia" #:width 245))
-    (draw-mixed-text-layout c l1 50 90 blue)
+    (draw-mixed-text-layout! c l1 50 90 blue)
     (define line1 (car (mixed-text-layout-lines l1)))
-    (draw-simple-text c
+    (draw-simple-text! c
                       (format "~a visual runs" (length (mixed-text-line-runs line1)))
                       50 250 small-font small-paint)
 
     (define l2
       (layout-mixed-text sh fm "Version 12: مرحبا 123 بالعالم"
                          #:width 250 #:direction 'auto #:language "ar"))
-    (draw-mixed-text-layout c l2 375 92 orange)
-    (draw-simple-text c
+    (draw-mixed-text-layout! c l2 375 92 orange)
+    (draw-simple-text! c
                       (format "~a lines" (mixed-text-layout-line-count l2))
                       375 250 small-font small-paint)
 
     (define l3
       (layout-mixed-text sh fm "Skia 世界 Ελληνικά"
                          #:width 250 #:language "zh"))
-    (draw-mixed-text-layout c l3 700 92 teal)
+    (draw-mixed-text-layout! c l3 700 92 teal)
     (define fallback-families
       (remove-duplicates
        (filter values
                (append*
                 (for/list ([ln (in-list (mixed-text-layout-lines l3))])
                   (map mixed-text-run-family (mixed-text-line-runs ln)))))))
-    (draw-simple-text c
+    (draw-simple-text! c
                       (preview (format "fallback: ~s" fallback-families) 34)
                       700 250 small-font small-paint)
 
@@ -122,25 +122,25 @@
       (layout-mixed-text
        sh fm "English שלום world مرحبا numbers 123 and more text"
        #:width 235))
-    (draw-mixed-text-layout c l4 50 425 blue)
-    (draw-simple-text c
+    (draw-mixed-text-layout! c l4 50 425 blue)
+    (draw-simple-text! c
                       (format "~a wrapped lines" (mixed-text-layout-line-count l4))
                       50 625 small-font small-paint)
 
     (define l5
       (layout-mixed-text sh fm "ABC (שלום 123) DEF [مرحبا 45]"
                          #:width 250))
-    (draw-mixed-text-layout c l5 375 430 orange)
-    (draw-simple-text c "brackets + embedded number runs"
+    (draw-mixed-text-layout! c l5 375 430 orange)
+    (draw-simple-text! c "brackets + embedded number runs"
                       375 625 small-font small-paint)
 
     (define l6 (layout-mixed-text sh fm "abc שלום 123 مرحبا" #:width 250))
-    (draw-mixed-text-layout c l6 700 425 teal)
+    (draw-mixed-text-layout! c l6 700 425 teal)
     (define summaries
       (for/list ([ln (in-list (mixed-text-layout-lines l6))])
         (run-summary ln)))
     (for ([summary (in-list summaries)] [i (in-naturals)])
-      (draw-simple-text c (preview summary 39)
+      (draw-simple-text! c (preview summary 39)
                         700 (+ 555 (* i 18)) small-font small-paint))
 
     (save-png surface out #:exists 'replace)))

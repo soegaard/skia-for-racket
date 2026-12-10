@@ -35,7 +35,7 @@
 ; rectangle : canvas? real? real? real? real? color -> void?
 ;   Draws an unantialiased filled rectangle for exact interior-pixel checks.
 (define (rectangle c x y w h color)
-  (with-skia ([p (make-paint #:color color #:antialias? #f)]) (draw-rect c x y w h p)))
+  (with-skia ([p (make-paint #:color color #:antialias? #f)]) (draw-rect! c x y w h p)))
 
 ; draw-advanced-vector : canvas? -> void?
 ;   Draws two opaque rectangles as the vector-output baseline.

@@ -284,7 +284,7 @@
           "arity_mask": "256",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-arc",
+          "name": "draw-arc!",
           "phase": "0",
           "required_keywords": []
         },
@@ -295,7 +295,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-color",
+          "name": "draw-color!",
           "phase": "0",
           "required_keywords": []
         },
@@ -304,7 +304,7 @@
           "arity_mask": "16",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-double-rounded-rect",
+          "name": "draw-double-rounded-rect!",
           "phase": "0",
           "required_keywords": []
         },
@@ -313,7 +313,7 @@
           "arity_mask": "16",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-point",
+          "name": "draw-point!",
           "phase": "0",
           "required_keywords": []
         },
@@ -324,7 +324,7 @@
           "arity_mask": "8",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-points",
+          "name": "draw-points!",
           "phase": "0",
           "required_keywords": []
         },
@@ -333,7 +333,7 @@
           "arity_mask": "264",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-rounded-rect",
+          "name": "draw-rounded-rect!",
           "phase": "0",
           "required_keywords": []
         },
@@ -1319,7 +1319,7 @@
           "arity_mask": "64",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-dc-raster-group",
+          "name": "draw-dc-raster-group!",
           "phase": "0",
           "required_keywords": []
         },
@@ -1481,7 +1481,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-drawable",
+          "name": "draw-drawable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -1736,7 +1736,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-color4f",
+          "name": "draw-color4f!",
           "phase": "0",
           "required_keywords": []
         },
@@ -2090,7 +2090,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-atlas",
+          "name": "draw-atlas!",
           "phase": "0",
           "required_keywords": []
         },
@@ -2102,7 +2102,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-lattice",
+          "name": "draw-image-lattice!",
           "phase": "0",
           "required_keywords": []
         },
@@ -2114,7 +2114,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-nine",
+          "name": "draw-image-nine!",
           "phase": "0",
           "required_keywords": []
         },
@@ -2125,7 +2125,7 @@
           "arity_mask": "8",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-patch",
+          "name": "draw-patch!",
           "phase": "0",
           "required_keywords": []
         },
@@ -2134,7 +2134,7 @@
           "arity_mask": "8",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-region",
+          "name": "draw-region!",
           "phase": "0",
           "required_keywords": []
         },
@@ -2145,7 +2145,7 @@
           "arity_mask": "8",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-vertices",
+          "name": "draw-vertices!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6611,7 +6611,7 @@
           "arity_mask": "256",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-arc",
+          "name": "draw-arc!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6626,7 +6626,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-atlas",
+          "name": "draw-atlas!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6638,7 +6638,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-atlas/portable",
+          "name": "draw-atlas/portable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6647,7 +6647,7 @@
           "arity_mask": "32",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-circle",
+          "name": "draw-circle!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6658,7 +6658,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-color",
+          "name": "draw-color!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6669,7 +6669,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-color4f",
+          "name": "draw-color4f!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6678,7 +6678,7 @@
           "arity_mask": "16",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-double-rounded-rect",
+          "name": "draw-double-rounded-rect!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6690,7 +6690,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-drawable",
+          "name": "draw-drawable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6702,7 +6702,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image",
+          "name": "draw-image!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6714,7 +6714,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-lattice",
+          "name": "draw-image-lattice!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6726,7 +6726,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-lattice/portable",
+          "name": "draw-image-lattice/portable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6738,7 +6738,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-nine",
+          "name": "draw-image-nine!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6750,7 +6750,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-nine/portable",
+          "name": "draw-image-nine/portable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6762,7 +6762,7 @@
           "arity_mask": "64",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-rect",
+          "name": "draw-image-rect!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6774,7 +6774,7 @@
           "arity_mask": "1024",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-subrect",
+          "name": "draw-image-subrect!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6783,7 +6783,7 @@
           "arity_mask": "64",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-line",
+          "name": "draw-line!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6794,7 +6794,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-markers",
+          "name": "draw-markers!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6803,7 +6803,7 @@
           "arity_mask": "32",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-mixed-text-layout",
+          "name": "draw-mixed-text-layout!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6819,7 +6819,7 @@
           "arity_mask": "64",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-output-group",
+          "name": "draw-output-group!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6831,7 +6831,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-output-page",
+          "name": "draw-output-page!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6840,7 +6840,7 @@
           "arity_mask": "64",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-oval",
+          "name": "draw-oval!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6849,7 +6849,7 @@
           "arity_mask": "4",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-paint",
+          "name": "draw-paint!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6860,7 +6860,7 @@
           "arity_mask": "8",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-patch",
+          "name": "draw-patch!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6869,7 +6869,7 @@
           "arity_mask": "8",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-path",
+          "name": "draw-path!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6883,7 +6883,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-picture",
+          "name": "draw-picture!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6892,7 +6892,7 @@
           "arity_mask": "16",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-point",
+          "name": "draw-point!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6903,7 +6903,7 @@
           "arity_mask": "8",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-points",
+          "name": "draw-points!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6914,7 +6914,7 @@
           "arity_mask": "8",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-polygon",
+          "name": "draw-polygon!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6927,7 +6927,7 @@
           "arity_mask": "64",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-rasterized",
+          "name": "draw-rasterized!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6936,7 +6936,7 @@
           "arity_mask": "64",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-rect",
+          "name": "draw-rect!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6945,7 +6945,7 @@
           "arity_mask": "8",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-region",
+          "name": "draw-region!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6954,7 +6954,7 @@
           "arity_mask": "264",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-rounded-rect",
+          "name": "draw-rounded-rect!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6963,7 +6963,7 @@
           "arity_mask": "32",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-shaped-run",
+          "name": "draw-shaped-run!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6977,7 +6977,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-shaped-run/on-path",
+          "name": "draw-shaped-run/on-path!",
           "phase": "0",
           "required_keywords": []
         },
@@ -6991,7 +6991,7 @@
           "arity_mask": "64",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-shaped-text",
+          "name": "draw-shaped-text!",
           "phase": "0",
           "required_keywords": []
         },
@@ -7000,7 +7000,7 @@
           "arity_mask": "64",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-simple-text",
+          "name": "draw-simple-text!",
           "phase": "0",
           "required_keywords": []
         },
@@ -7009,7 +7009,7 @@
           "arity_mask": "32",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-text-blob",
+          "name": "draw-text-blob!",
           "phase": "0",
           "required_keywords": []
         },
@@ -7018,7 +7018,7 @@
           "arity_mask": "32",
           "export_kind": "value",
           "kind": "procedure",
-          "name": "draw-text-layout",
+          "name": "draw-text-layout!",
           "phase": "0",
           "required_keywords": []
         },
@@ -7029,7 +7029,7 @@
           "arity_mask": "8",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-vertices",
+          "name": "draw-vertices!",
           "phase": "0",
           "required_keywords": []
         },
@@ -16639,7 +16639,7 @@
           "arity_mask": "64",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-output-group",
+          "name": "draw-output-group!",
           "phase": "0",
           "required_keywords": []
         },
@@ -17042,7 +17042,7 @@
           "arity_mask": "4",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-output-page",
+          "name": "draw-output-page!",
           "phase": "0",
           "required_keywords": []
         },
@@ -17354,7 +17354,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-atlas/portable",
+          "name": "draw-atlas/portable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -17366,7 +17366,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-lattice/portable",
+          "name": "draw-image-lattice/portable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -17378,7 +17378,7 @@
           "arity_mask": "128",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-image-nine/portable",
+          "name": "draw-image-nine/portable!",
           "phase": "0",
           "required_keywords": []
         },
@@ -17389,7 +17389,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-markers",
+          "name": "draw-markers!",
           "phase": "0",
           "required_keywords": []
         },
@@ -19132,7 +19132,7 @@
           "arity_mask": "16",
           "export_kind": "syntax",
           "kind": "procedure",
-          "name": "draw-shaped-run/on-path",
+          "name": "draw-shaped-run/on-path!",
           "phase": "0",
           "required_keywords": []
         },

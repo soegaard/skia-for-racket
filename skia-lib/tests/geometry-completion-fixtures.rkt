@@ -102,18 +102,18 @@
       [(arc)
        (with-skia ([p (make-path)])
          (path-arc-to-oval! p 8 8 32 32 0 90 #:force-move? #t)
-         (path-line-to! p 24 24) (path-close! p) (draw-path c p blue-p))]
+         (path-line-to! p 24 24) (path-close! p) (draw-path! c p blue-p))]
       [(tangent)
        (with-skia ([p (make-path '((move 8 8)))])
          (path-tangent-arc-to! p 40 8 40 40 8) (path-line-to! p 40 40)
          (paint-set-style! red-p 'stroke) (paint-set-stroke-width! red-p 4)
-         (draw-path c p red-p))]
+         (draw-path! c p red-p))]
       [(boolean)
        (with-skia ([a (make-path)] [b (make-path)])
          (path-add-rect-start! a 8 8 40 32 2)
          (path-add-rect-start! b 20 16 12 16 1 #:direction 'ccw)
          (with-skia ([result (path-combine (list (list 'union a) (list 'difference b)))])
-           (skia-close! a) (skia-close! b) (draw-path c result blue-p)))]
+           (skia-close! a) (skia-close! b) (draw-path! c result blue-p)))]
       [(outline)
        (with-skia ([line (make-path '((move 8 24) (line 56 24)))]
                    [stroke (make-paint #:style 'stroke #:stroke-width 8)])
@@ -122,17 +122,17 @@
          (call-with-skia-resource path
            (lambda (p)
              (unless fillable? (error 'draw-geometry-scene "expected a fillable outline"))
-             (skia-close! stroke) (skia-close! line) (draw-path c p red-p))))]
+             (skia-close! stroke) (skia-close! line) (draw-path! c p red-p))))]
       [(region)
        (with-skia ([region (make-region '((8 8 24 24) (40 8 16 24)))])
          (with-skia ([cropped (region-op-rect region '(16 12 32 20) 'intersect)]
                      [path (region->path cropped)])
-           (skia-close! region) (skia-close! cropped) (draw-path c path blue-p)))]
+           (skia-close! region) (skia-close! cropped) (draw-path! c path blue-p)))]
       [(rrect)
        (define rr (rounded-rect-offset (make-nine-patch-rounded-rect 8 8 40 32 6 6 6 6) 4 0))
        (with-skia ([p (make-path)])
-         (path-add-rounded-rect! p rr #:start-index 3) (draw-path c p green-p))]
+         (path-add-rounded-rect! p rr #:start-index 3) (draw-path! c p green-p))]
       [(polygon)
        (with-skia ([p (make-path)])
-         (path-add-polygon! p '((8 8) (56 8) (32 40))) (draw-path c p red-p))]
+         (path-add-polygon! p '((8 8) (56 8) (32 40))) (draw-path! c p red-p))]
       [else (raise-argument-error 'draw-geometry-scene "known geometry scene" name)])))

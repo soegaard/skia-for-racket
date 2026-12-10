@@ -49,8 +49,8 @@
        (paint-set-path-effect! paint identity)
        (check-false (paint-path-effect paint))
        (skia-close! identity)
-       (check-equal? (capture (lambda (c) (draw-path c path paint)))
-                     (capture (lambda (c) (draw-path c path plain))))))
+       (check-equal? (capture (lambda (c) (draw-path! c path paint)))
+                     (capture (lambda (c) (draw-path! c path plain))))))
    (test-case "identity compositions retain the other native path effect"
      (for ([combine (in-list (list make-compose-path-effect make-sum-path-effect))])
        (for ([reverse? (in-list '(#f #t))])
@@ -63,8 +63,8 @@
            (skia-close! identity)
            (skia-close! dash)
            (skia-close! combined)
-           (check-equal? (capture (lambda (c) (draw-path c path actual)))
-                         (capture (lambda (c) (draw-path c path expected))))))))
+           (check-equal? (capture (lambda (c) (draw-path! c path actual)))
+                         (capture (lambda (c) (draw-path! c path expected))))))))
    (test-case "mask table representations produce the same copied coverage"
      (define (render table)
        (capture
@@ -74,7 +74,7 @@
             (when (bytes? table) (bytes-fill! table 0))
             (when (vector? table) (vector-fill! table 0))
             (skia-close! mask)
-            (draw-rect c 8 8 40 28 paint)))))
+            (draw-rect! c 8 8 40 28 paint)))))
      (define expected (render (make-list 256 64)))
      (check-equal? (render (make-vector 256 64)) expected)
      (check-equal? (render (make-bytes 256 64)) expected))
@@ -127,7 +127,7 @@
                   (with-skia ([blend (make-blend-mode-blender 'src)]
                               [f (make-blender-image-filter blend #f #f)]
                               [p (make-paint #:color 'red #:image-filter f)])
-                    (draw-rect c 8 8 40 28 p)))))
+                    (draw-rect! c 8 8 40 28 p)))))
      (near-pixel (effect-pixel b 24 20) '(255 0 0 255)))
    (test-case "picture target clips without scaling or relocation"
      (define b (capture-effect-scene 'picture-target))
@@ -144,7 +144,7 @@
                       [e (make-1d-path-effect stamp 10 #:style style)]
                       [p (make-paint #:color 'red #:path-effect e)]
                       [line (make-path '((move 12 8) (line 12 40)))])
-            (draw-path c line p)))))
+            (draw-path! c line p)))))
      (define translated (sample 'translate))
      (define rotated (sample 'rotate))
      (define morphed (sample 'morph))
@@ -155,7 +155,7 @@
        (capture (lambda (c)
                   (with-skia ([s (make-fractal-noise-shader 0.09 0.07 3 seed)]
                               [p (make-paint #:shader s)])
-                    (draw-rect c 0 0 64 48 p)))))
+                    (draw-rect! c 0 0 64 48 p)))))
      (check-not-equal? (sample 7) (sample 11)))
    (test-case "coverage remapping is not silently ignored"
      (define (sample make-mask)
@@ -164,7 +164,7 @@
           (with-skia ([m (make-mask)] [p (make-paint #:color 'red #:mask-filter m)]
                       [shape (make-path '((move 8.25 6.25) (line 56.25 8.25)
                                           (line 48.25 40.25) (close)))])
-            (draw-path c shape p)))))
+            (draw-path! c shape p)))))
      (define low (sample (lambda () (make-gamma-mask-filter 0.5))))
      (define high (sample (lambda () (make-gamma-mask-filter 2))))
      (check-not-equal? low high)

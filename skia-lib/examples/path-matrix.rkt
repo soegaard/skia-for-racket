@@ -45,13 +45,13 @@
 (define (label c text x y size [color ink])
   (with-skia ([f (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [p (make-paint #:color color)])
-    (draw-simple-text c text x y f p)))
+    (draw-simple-text! c text x y f p)))
 
 ; line : canvas? real? real? real? real? real? [any/c] -> void?
 ;   Draws the line comparison in the current canvas coordinate system.
 (define (line c x1 y1 x2 y2 width [color ink])
   (with-skia ([p (make-paint #:color color #:style 'stroke #:stroke-width width)])
-    (draw-line c x1 y1 x2 y2 p)))
+    (draw-line! c x1 y1 x2 y2 p)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
@@ -96,9 +96,9 @@
                (line c (vector-ref a 0) (vector-ref a 1)
                        (vector-ref b 0) (vector-ref b 1) 0.7 gray)))
            (for ([pt (in-vector pts)])
-             (draw-circle c (vector-ref pt 0) (vector-ref pt 1) 3 dots)))
-         (draw-path c src wide)
-         (draw-path c copy thin))
+             (draw-circle! c (vector-ref pt 0) (vector-ref pt 1) 3 dots)))
+         (draw-path! c src wide)
+         (draw-path! c copy thin))
        (label c "01  Closed contour: line / quadratic / rational conic / cubic" 0 89 11)
        (label c "02  Open contour" 395 109 11)
        (label c (format "Raw: ~a verbs    Normal: ~a verbs    Generated closing lines: ~a"
@@ -130,15 +130,15 @@
                  [curve-paint (make-paint #:color ink #:style 'stroke #:stroke-width 2)]
                  [arrow-paint (make-paint #:color teal)]
                  [dot (make-paint #:color orange)])
-       (draw-path c curve curve-paint)
+       (draw-path! c curve curve-paint)
        (define length (path-measure-length measure))
        (for ([i (in-range 9)])
          (define m (path-measure-matrix measure (* length (/ i 8))))
          (when m
            (with-canvas-state c
              (canvas-concat! c m)
-             (draw-path c arrow arrow-paint)
-             (draw-circle c 0 0 2.5 dot))))
+             (draw-path! c arrow arrow-paint)
+             (draw-circle! c 0 0 2.5 dot))))
        (label c "The orange point is the sampled curve position. The arrow's x axis is the tangent."
          0 343 11)
        (label c
@@ -171,10 +171,10 @@
        (label c "path-transform" 288 85 12)
        (with-canvas-state c
          (canvas-concat! c m)
-         (draw-path c shape fill))
+         (draw-path! c shape fill))
        (with-canvas-state c
          (canvas-translate! c 230 0)
-         (draw-path c transformed fill))
+         (draw-path! c transformed fill))
        (label c "Both use the same matrix." 442 135 11)
        (label c "The original path is unchanged." 442 158 11))
      (label c "Identity shader matrix" 14 228 11)
@@ -182,7 +182,7 @@
      (label c "Rotated shader" 424 228 11)
      ;; m119 SVG does not reliably serialize shader-local matrices. Only this
      ;; group is explicitly rasterized; the path comparison and labels stay vector.
-     (draw-rasterized
+     (draw-rasterized!
       c 14 245 610 106
       (lambda (rc)
         (with-skia ([base (make-linear-gradient-shader 0 0 180 0 (list blue teal orange))])
@@ -195,7 +195,7 @@
                         [paint (make-paint #:shader shader)])
               (with-canvas-state rc
                 (canvas-translate! rc x 0)
-                (draw-rounded-rect rc 0 0 180 100 12 12 paint))))))
+                (draw-rounded-rect! rc 0 0 180 100 12 12 paint))))))
       #:scale 2)
      (label c "All three shaded rectangles keep their geometry; only sampling coordinates change." 0
        382 11)

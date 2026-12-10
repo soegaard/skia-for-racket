@@ -70,8 +70,8 @@ fixed('''font-manager-family-name font-manager-style-set font-manager-style-set-
  font-set-embedded-bitmaps! font-set-force-auto-hinting! font-set-baseline-snap!
  font-set-typeface! font-char->glyph font-text->glyphs font-glyph-path font-glyph-paths''', 2)
 fixed('make-positioned-text-blob', 3)
-fixed('draw-text-blob draw-text-layout draw-mixed-text-layout draw-shaped-run', 5)
-fixed('draw-simple-text', 6)
+fixed('draw-text-blob! draw-text-layout! draw-mixed-text-layout! draw-shaped-run!', 5)
+fixed('draw-simple-text!', 6)
 
 STYLE = ['slant', 'weight', 'width']
 SHAPE = ['direction', 'features', 'language', 'script']
@@ -101,7 +101,7 @@ TEXT_PROCEDURES.update({
     'font-glyph-x-positions': (4, ['origin']),
     'font-break-text': (8, ['paint']),
     'shape-text': (4, SHAPE),
-    'draw-shaped-text': (64, SHAPE),
+    'draw-shaped-text!': (64, SHAPE),
     'layout-text': (4, sorted([*LAYOUT, 'script'])),
     'layout-mixed-text': (8, LAYOUT),
     'make-layout-break-opportunity': (6, []),

@@ -258,7 +258,7 @@ python3 tools/validate-dc-closure.py --racket "$RACKET" --require-renderers
 `skia/dc-output` connects the tested `dc<%>` authoring subset to the existing
 output-page, PDF/SVG, text-mode and audit facilities. Geometry and ordinary
 text remain native where supported; isolated alpha/pattern fallbacks are
-reported. `draw-dc-raster-group` is the explicit bounded boundary for pixel
+reported. `draw-dc-raster-group!` is the explicit bounded boundary for pixel
 operations such as `copy`. No automatic whole-page screenshot is taken.
 
 See [API, limitations and acceptance](docs/DC-OUTPUT.md). The document gate
@@ -620,7 +620,7 @@ are historical release notes.
 ## GPU-assisted bounded document fallbacks
 
 `skia/gpu-output` provides borrowed or lazily owned raster executors for
-`draw-output-group`. Select `#:raster-executor` explicitly; CPU execution remains
+`draw-output-group!`. Select `#:raster-executor` explicitly; CPU execution remains
 the default. The existing representation policy first chooses native replay,
 bounded rasterization or rejection. A selected raster can then render on an
 OpenGL/Metal context, read back explicitly, and embed a CPU-owned image.
@@ -801,7 +801,7 @@ The existing six-coefficient affine API is unchanged. Native packing converts
 the public row-major representation to the pinned column-major SkM44 ABI.
 
 General matrices are conservatively reported as `needs-raster` for both PDF
-and SVG. Apply the matrix **inside** `draw-rasterized`; canonical affine matrices
+and SVG. Apply the matrix **inside** `draw-rasterized!`; canonical affine matrices
 still pass vector-only export. Recorded pictures retain matrix provenance.
 There is no automatic fallback, depth buffer, or hidden-surface removal.
 
@@ -885,7 +885,7 @@ existing owned-resource lifetime rules; reflection is copied into immutable valu
               "layout(color) uniform half4 color; half4 main(float2 p) { return half4(color.rgb*color.a,color.a); }")]
             [shader (runtime-effect->shader effect #:uniforms (hash 'color '(0.2 0.4 0.8 1)))]
             [paint (make-paint #:shader shader)])
-  (draw-circle canvas 100 90 45 paint))
+  (draw-circle! canvas 100 90 45 paint))
 ```
 
 The [guide](docs/RUNTIME-EFFECTS.md) explains tight uniform packing, column-major
@@ -957,14 +957,14 @@ Crops are available on the existing filters and as explicit graph nodes.
 (with-skia ([shadow (make-drop-shadow-only-image-filter 8 6 4 4 (rgba 0 0 0 120))]
             [graph (make-merge-image-filter (list shadow #f) #:crop '(0 0 300 160))]
             [paint (make-paint #:color 'blue #:image-filter graph)])
-  (draw-rounded-rect canvas 40 35 190 85 14 14 paint))
+  (draw-rounded-rect! canvas 40 35 190 85 14 14 paint))
 ```
 
 An input `#f` denotes the dynamic source, not transparent pixels. Merge order is
 back to front. The [guide](docs/FILTER-GRAPHS.md) explains output cropping versus
 input cropping, convolution pixel units and tiling, and ownership. Native PDF
 filters can rasterize. General filter graphs on SVG need explicit bounded
-`draw-rasterized` groups; there is no blanket automatic fallback.
+`draw-rasterized!` groups; there is no blanket automatic fallback.
 
 The validation script uses the same selected Racket for compiling all test
 modules and running the complete suite. `skia-lib/examples/filter-graphs.rkt` is one
@@ -979,7 +979,7 @@ registry for the PDF, SVGs, independent references, and browser review page.
 (with-canvas-state canvas
   (canvas-concat! canvas
     (matrix-compose (matrix-translate 100 60) (matrix-rotate-degrees 30)))
-  (draw-path canvas path paint))
+  (draw-path! canvas path paint))
 ```
 
 Path inspection returns immutable segment structures, with raw/normal closure
@@ -1003,7 +1003,7 @@ including dynamically loaded suites, before running the tests and probes.
   (make-output-page 210 148.5
     (lambda (c)
       (with-skia ([p (make-paint #:color 'blue)])
-        (draw-circle c 30 30 15 p)))
+        (draw-circle! c 30 30 15 p)))
     #:unit 'mm #:margins 10 #:background 'white))
 (save-output page "drawing.pdf" 'pdf #:exists 'replace)
 (save-output page "drawing.svg" 'svg #:exists 'replace)
@@ -1029,7 +1029,7 @@ unsupported native SVG effects still need explicit rasterization.
  "example.svg" 300 180
  (lambda (canvas)
    (with-skia ([paint (make-paint #:color 'blue)])
-     (draw-circle canvas 100 90 45 paint)))
+     (draw-circle! canvas 100 90 45 paint)))
  #:title "Example SVG" #:exists 'replace)
 ```
 
@@ -1041,7 +1041,7 @@ page wrappers. Existing PDF output is unchanged.
 The pinned native SVG serializer is not equivalent to every raster/PDF
 operation. Native text relies on viewer fonts and glyph-to-Unicode conversion;
 use `simple-text-path` or `shaped-run->path` for explicit outlines. Use
-`draw-rasterized` for bounded effects/shaders that require pixels, while
+`draw-rasterized!` for bounded effects/shaders that require pixels, while
 surrounding content stays vector. There is no blanket automatic fallback.
 See the [SVG guide and coverage table](docs/SVG-OUTPUT.md).
 
@@ -1057,7 +1057,7 @@ actual SVG structure using Python's standard library; it does not render it.
  (lambda (doc)
    (with-pdf-page (canvas doc 595.28 841.89)
      (with-skia ([paint (make-paint #:color 'blue)])
-       (draw-circle canvas 100 120 40 paint))))
+       (draw-circle! canvas 100 120 40 paint))))
  #:title "Example PDF" #:exists 'replace)
 ```
 
@@ -1257,8 +1257,8 @@ After package installation, save this program in a file and run it with Racket.
                                   #:style 'stroke
                                   #:stroke-width 4)])
   (define canvas (surface-canvas surface))
-  (draw-circle canvas 320 240 100 fill)
-  (draw-circle canvas 320 240 100 outline)
+  (draw-circle! canvas 320 240 100 fill)
+  (draw-circle! canvas 320 240 100 outline)
   (save-png surface "circle.png"))
 ```
 
@@ -1276,7 +1276,7 @@ surface. The wrappers reject use after closure before invoking C.
 ## Fonts and simple text
 
 Version 0.2 adds owned typefaces and fonts without adding a shaping engine.
-The deliberately explicit `draw-simple-text` name means exactly that: Skia
+The deliberately explicit `draw-simple-text!` name means exactly that: Skia
 maps the UTF-8 run to glyphs and draws it at a baseline position, but this API
 does not perform script shaping, bidirectional layout, line breaking, or font
 fallback across a run.
@@ -1287,7 +1287,7 @@ fallback across a run.
             [font (make-font face #:size 48)]
             [paint (make-paint #:color "#18243B")])
   (define canvas (surface-canvas surface))
-  (draw-simple-text canvas "Skia from Racket" 40 100 font paint)
+  (draw-simple-text! canvas "Skia from Racket" 40 100 font paint)
   (define metrics (font-get-metrics font))
   (define advance (measure-simple-text font "Skia from Racket"))
   (printf "advance: ~a; ascent: ~a; descent: ~a\n"
@@ -1315,7 +1315,7 @@ C-array interface:
                        40 0 600 0 '("#326DE6" "#16A598" "#F38C42")
                        #:positions '(0 1/2 1))]
             [paint (make-paint #:shader gradient)])
-  (draw-rounded-rect (surface-canvas s) 40 40 560 160 24 24 paint)
+  (draw-rounded-rect! (surface-canvas s) 40 40 560 160 24 24 paint)
   (save-png s "gradient.png"))
 ```
 
@@ -1335,7 +1335,7 @@ output is copied back into ordinary Racket byte strings.
 ```racket
 (with-skia ([source (make-surface 320 200 #:background 'white)]
             [blue (make-paint #:color "#326DE6")])
-  (draw-circle (surface-canvas source) 160 100 70 blue)
+  (draw-circle! (surface-canvas source) 160 100 70 blue)
   (with-skia ([image (surface-snapshot source)])
     (define png  (image->png-bytes image))
     (define jpeg (image->jpeg-bytes image #:quality 90))
@@ -1354,7 +1354,7 @@ output is copied back into ordinary Racket byte strings.
 `image-from-file` and `encoded-image-info-from-file` provide file-backed entry
 points. The probe API reports format, dimensions, color/alpha type, encoded
 orientation, and the pinned codec shim's frame-info count without materializing
-a public image object. `draw-image-subrect` maps a source rectangle directly to
+a public image object. `draw-image-subrect!` maps a source rectangle directly to
 a destination rectangle; `image-subset` instead creates a new owned image.
 
 The implemented encoders are PNG, JPEG, and WebP. JPEG exposes quality,
@@ -1379,7 +1379,7 @@ to ordinary stroke paints:
             [curve (make-path
                     '((move 40 180)
                       (cubic 140 20 480 260 600 60)))])
-  (draw-path (surface-canvas s) curve paint)
+  (draw-path! (surface-canvas s) curve paint)
   (save-png s "dashed-curve.png"))
 ```
 
@@ -1414,7 +1414,7 @@ can also be composed into native filter graphs:
             [shadow (make-drop-shadow-image-filter
                      12 14 7 7 (rgba 20 35 60 150))]
             [paint (make-paint #:color "#F38C42" #:image-filter shadow)])
-  (draw-rounded-rect (surface-canvas s) 90 55 220 110 22 22 paint)
+  (draw-rounded-rect! (surface-canvas s) 90 55 220 110 22 22 paint)
   (save-png s "shadow.png"))
 ```
 
@@ -1444,7 +1444,7 @@ mode is rejected explicitly by this wrapper.
   (with-canvas-state c
     (canvas-translate! c 200 240)
     (canvas-scale! c 1.5)
-    (draw-path c curve p))
+    (draw-path! c curve p))
   (save-png s "curve.png"))
 ```
 
@@ -1487,7 +1487,7 @@ are not custodian-memory-accounted. Dimensions are restricted to 1 through
 (define bitmap
   (with-skia ([s (make-surface 320 240 #:background 'white)]
               [p (make-paint #:color 'blue)])
-    (draw-circle (surface-canvas s) 160 120 80 p)
+    (draw-circle! (surface-canvas s) 160 120 80 p)
     (surface->bitmap s)))
 ```
 
@@ -1559,10 +1559,10 @@ commands that can be replayed any number of times onto any canvas.
               120 120
               (lambda (c)
                 (with-skia ([p (make-paint #:color "#326DE6")])
-                  (draw-circle c 60 60 36 p))))]
+                  (draw-circle! c 60 60 36 p))))]
             [surface (make-surface 300 160 #:background "#F3F5F8")])
-  (draw-picture (surface-canvas surface) picture #:x 20 #:y 20)
-  (draw-picture (surface-canvas surface) picture #:x 160 #:y 20
+  (draw-picture! (surface-canvas surface) picture #:x 20 #:y 20)
+  (draw-picture! (surface-canvas surface) picture #:x 160 #:y 20
                 #:width 100 #:height 100)
   (save-png surface "pictures.png"))
 ```
@@ -1611,7 +1611,7 @@ use for system font discovery and fallback, together with immutable positioned
          (define glyphs (font-text->glyphs font "AB"))
          (with-skia ([blob (make-positioned-text-blob
                             font glyphs '((0 0) (38 0)))])
-           (draw-text-blob (surface-canvas surface) blob 20 58 paint)
+           (draw-text-blob! (surface-canvas surface) blob 20 58 paint)
            (save-png surface "positioned.png")))))))
 ```
 
@@ -1641,7 +1641,7 @@ library eagerly. `make-shaper` is the first operation that needs HarfBuzz.
     (shape-text shaper "office"
                 #:language "en"
                 #:features '("kern=1")))
-  (draw-shaped-run canvas run 40 90 paint))
+  (draw-shaped-run! canvas run 40 90 paint))
 ```
 
 `shape-text` returns an immutable `shaped-run?` containing glyph IDs, UTF-8
@@ -1656,7 +1656,7 @@ breaking, or paragraph layout.
 
 Version 0.11 builds a lightweight paragraph layer above shaped runs. `layout-text`
 performs explicit-newline handling, Unicode line breaking, alignment,
-and font-metric-based baseline placement. `draw-text-layout` draws the
+and font-metric-based baseline placement. `draw-text-layout!` draws the
 result using the layout's private font snapshot.
 
 ```racket
@@ -1667,7 +1667,7 @@ result using the layout's private font snapshot.
     (layout-text sh "A paragraph that wraps across several lines."
                  #:width 220
                  #:align 'center))
-  (draw-text-layout canvas layout 20 20 paint))
+  (draw-text-layout! canvas layout 20 20 paint))
 ```
 
 A layout is an owned resource containing shaped lines and private font snapshots.
@@ -1698,7 +1698,7 @@ and chooses fallback system fonts at grapheme-cluster boundaries.
     (layout-mixed-text shaper fm
                        "Racket שלום 123 مرحبا"
                        #:width 280))
-  (draw-mixed-text-layout canvas layout 20 20 paint))
+  (draw-mixed-text-layout! canvas layout 20 20 paint))
 ```
 
 `mixed-text-layout?` exposes visual lines, and each `mixed-text-run?` exposes

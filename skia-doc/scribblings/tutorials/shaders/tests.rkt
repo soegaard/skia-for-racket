@@ -28,7 +28,7 @@
   ;   Renders a small shader sample for pixel-level regression checks.
   (define (render shader #:premultiplied? [premultiplied? #f])
     (with-skia ([surface (make-surface 96 64)] [paint (make-paint #:shader shader)])
-      (draw-rect (surface-canvas surface) 0 0 96 64 paint)
+      (draw-rect! (surface-canvas surface) 0 0 96 64 paint)
       (surface->rgba-bytes surface #:premultiplied? premultiplied?)))
   (test-case "all four shader programs compile on the CPU path"
     (for ([source (list solid-source coordinate-source bands-source wave-source)])
@@ -88,7 +88,7 @@
         (define canvas (surface-canvas surface))
         (if translate?
             (draw-wave-panel canvas effect x y 96 64)
-            (draw-rounded-rect canvas x y 96 64 20 20 paint))
+            (draw-rounded-rect! canvas x y 96 64 20 20 paint))
         (define pixels (surface->rgba-bytes surface))
         (apply bytes-append
                (for/list ([row (in-range y (+ y 64))])

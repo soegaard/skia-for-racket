@@ -50,7 +50,7 @@
     (define canvas (surface-canvas surface))
     (canvas-clear! canvas (rgb 255 255 255))
     (canvas-translate! canvas 20 40)
-    (draw-path canvas p paint)
+    (draw-path! canvas p paint)
     (surface->rgba-bytes surface)))
 
 ; options : font? -> (listof boolean?)

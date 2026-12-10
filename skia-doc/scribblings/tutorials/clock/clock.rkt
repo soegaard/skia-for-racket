@@ -58,18 +58,18 @@
   (define rim (make-paint #:color ink-color
     #:style 'stroke
     #:stroke-width 5))
-  (draw-circle canvas 0 0 face-radius fill)
-  (draw-circle canvas 0 0 face-radius rim))
+  (draw-circle! canvas 0 0 face-radius fill)
+  (draw-circle! canvas 0 0 face-radius rim))
 
 ; draw-hour-tick : canvas? paint? -> void?
 ;   Draws the hour tick component in the current canvas coordinate system.
 (define (draw-hour-tick canvas paint)
-  (draw-line canvas 0 -184 0 -210 paint))
+  (draw-line! canvas 0 -184 0 -210 paint))
 
 ; draw-minute-tick : canvas? paint? -> void?
 ;   Draws the minute tick component in the current canvas coordinate system.
 (define (draw-minute-tick canvas paint)
-  (draw-line canvas 0 -198 0 -210 paint))
+  (draw-line! canvas 0 -198 0 -210 paint))
 
 ; draw-ticks : canvas? -> void?
 ;   Draws the ticks component in the current canvas coordinate system.
@@ -96,7 +96,7 @@
 ; draw-hand : canvas? real? real? paint? -> void?
 ;   Draws the hand component in the current canvas coordinate system.
 (define (draw-hand canvas length tail paint)
-  (draw-line canvas 0 tail 0 (- length) paint))
+  (draw-line! canvas 0 tail 0 (- length) paint))
 
 ; draw-hands : canvas? real? real? real? -> void?
 ;   Draws the hands component in the current canvas coordinate system.
@@ -136,8 +136,8 @@
 (define (draw-center-pin canvas)
   (define outer (make-paint #:color ink-color))
   (define inner (make-paint #:color second-color))
-  (draw-circle canvas 0 0 11 outer)
-  (draw-circle canvas 0 0 5 inner))
+  (draw-circle! canvas 0 0 11 outer)
+  (draw-circle! canvas 0 0 5 inner))
 
 ;;;
 ;;; Clock Placement

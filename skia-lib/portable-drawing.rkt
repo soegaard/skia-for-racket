@@ -16,11 +16,11 @@
          "color.rkt" "private/core.rkt" "private/check.rkt"
          "private/geometry-util.rkt" "private/portable-util.rkt"
          "geometry-primitives.rkt" "matrix.rkt" "private/path-matrix.rkt")
-(provide draw-markers
+(provide draw-markers!
          image-grid-cell? image-grid-cell-row image-grid-cell-column
          image-grid-cell-kind image-grid-cell-source image-grid-cell-destination
          image-grid-cell-color image-nine-plan image-lattice-plan image-grid-plan->jsexpr
-         draw-image-nine/portable draw-image-lattice/portable draw-atlas/portable)
+         draw-image-nine/portable! draw-image-lattice/portable! draw-atlas/portable!)
 
 ;; Explicit lowering, before recording or serialization. Existing native batch
 ;; operations are unchanged. No raw SVG injection and no backend masquerading.
@@ -29,18 +29,18 @@
 ;;; Portable Marker Drawing
 ;;;
 
-; draw-markers : canvas? (or/c list? vector?) (and/c real? (>/c 0)) paint? [#:shape (or/c 'circle
+; draw-markers! : canvas? (or/c list? vector?) (and/c real? (>/c 0)) paint? [#:shape (or/c 'circle
 ;   'square)] -> void?
 ;   Draws a circle or square centered at each two-coordinate point.
-(define (draw-markers c points size paint #:shape [shape 'circle])
-  (define who 'draw-markers)
+(define (draw-markers! c points size paint #:shape [shape 'circle])
+  (define who 'draw-markers!)
   (define boxes (portable-marker-boxes who points size shape))
   (paint-color paint) ; validate a live, creator-thread paint, even for an empty batch
   (canvas-save-count c)
   ;; Paint style remains meaningful here. Marker size is geometry, not stroke
   ;; width, and markers overlap in input order rather than being path-unioned.
   (for ([b (in-list boxes)])
-    (apply (if (eq? shape 'circle) draw-oval draw-rect)
+    (apply (if (eq? shape 'circle) draw-oval! draw-rect!)
            c (append (vector->list b) (list paint))))
   (void))
 
@@ -122,12 +122,12 @@
          (define b (image-grid-cell-destination cell))
          (cond
            [(eq? (image-grid-cell-kind cell) 'default)
-            (draw-image-rect c (hash-ref slices (image-grid-cell-source cell))
+            (draw-image-rect! c (hash-ref slices (image-grid-cell-source cell))
                              (vector-ref b 0) (vector-ref b 1) (vector-ref b 2) (vector-ref b 3)
                              #:sampling filter #:paint image-paint)]
            [else
             (paint-set-color! color-paint (color-with-alpha (image-grid-cell-color cell) alpha))
-            (apply draw-rect c (append (vector->list b) (list color-paint)))])))))
+            (apply draw-rect! c (append (vector->list b) (list color-paint)))])))))
   (void))
 
 ; filter-visible : (listof image-grid-cell?) -> (listof image-grid-cell?)
@@ -138,25 +138,25 @@
 ;;; Portable Nine-Patch and Lattice Drawing
 ;;;
 
-; draw-image-nine/portable : canvas? image? (or/c (list/c exact-integer? exact-integer?
+; draw-image-nine/portable! : canvas? image? (or/c (list/c exact-integer? exact-integer?
 ;   exact-integer? exact-integer?) (vector/c exact-integer? exact-integer? exact-integer?
 ;   exact-integer?)) real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) [#:sampling (or/c
 ;   'nearest 'linear)] [#:alpha byte?] -> void?
 ;   Draws the image-nine-plan as ordinary image rectangles.
-(define (draw-image-nine/portable c im center x y width height
+(define (draw-image-nine/portable! c im center x y width height
                                   #:sampling [filter 'linear] #:alpha [alpha 255])
-  (portable-filter 'draw-image-nine/portable filter)
-  (portable-alpha 'draw-image-nine/portable alpha)
+  (portable-filter 'draw-image-nine/portable! filter)
+  (portable-alpha 'draw-image-nine/portable! alpha)
   (define plan (image-nine-plan (image-width im) (image-height im) center x y width height))
   (draw-grid c im plan filter alpha))
 
-; draw-image-lattice/portable : canvas? image? image-lattice? real? real? (and/c real? (>=/c 0))
+; draw-image-lattice/portable! : canvas? image? image-lattice? real? real? (and/c real? (>=/c 0))
 ;   (and/c real? (>=/c 0)) [#:sampling (or/c 'nearest 'linear)] [#:alpha byte?] -> void?
 ;   Draws the image-lattice-plan as image rectangles and plain fixed-color rectangles.
-(define (draw-image-lattice/portable c im lattice x y width height
+(define (draw-image-lattice/portable! c im lattice x y width height
                                      #:sampling [filter 'linear] #:alpha [alpha 255])
-  (portable-filter 'draw-image-lattice/portable filter)
-  (portable-alpha 'draw-image-lattice/portable alpha)
+  (portable-filter 'draw-image-lattice/portable! filter)
+  (portable-alpha 'draw-image-lattice/portable! alpha)
   (define plan (image-lattice-plan (image-width im) (image-height im) lattice x y width height))
   (draw-grid c im plan filter alpha))
 
@@ -164,12 +164,12 @@
 ;;; Portable Atlas Drawing
 ;;;
 
-; draw-atlas/portable : canvas? image? (or/c list? vector?) (or/c list? vector?) [#:sampling (or/c
+; draw-atlas/portable! : canvas? image? (or/c list? vector?) (or/c list? vector?) [#:sampling (or/c
 ;   'nearest 'linear)] [#:alpha byte?] -> void?
 ;   Draws matching atlas transforms and source rectangles as separate transformed image rectangles.
-(define (draw-atlas/portable c im transforms sources
+(define (draw-atlas/portable! c im transforms sources
                              #:sampling [filter 'linear] #:alpha [alpha 255])
-  (define who 'draw-atlas/portable)
+  (define who 'draw-atlas/portable!)
   (portable-filter who filter)
   (portable-alpha who alpha)
   (define ts (geometry-list who transforms))
@@ -199,6 +199,6 @@
          (unless (and (zero? (matrix-xx m)) (zero? (matrix-yx m)))
            (with-canvas-state c
              (canvas-concat! c m)
-             (draw-image-rect c (hash-ref slices box) 0 0 (vector-ref box 2) (vector-ref box 3)
+             (draw-image-rect! c (hash-ref slices box) 0 0 (vector-ref box 2) (vector-ref box 3)
                               #:sampling filter #:paint paint)))))))
   (void))

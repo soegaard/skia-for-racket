@@ -24,7 +24,7 @@ not a runtime dependency of the library.
   (define c (gpu-frame-canvas frame))
   (sk:canvas-clear! c 'white)
   (sk:with-skia ([paint (sk:make-paint #:color "#177C9C")])
-    (sk:draw-circle c (/ (gpu-frame-width frame) 2)
+    (sk:draw-circle! c (/ (gpu-frame-width frame) 2)
                       (/ (gpu-frame-height frame) 2) 60 paint)))
 
 (queue-callback

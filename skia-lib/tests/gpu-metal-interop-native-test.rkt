@@ -44,7 +44,7 @@
 ;   Draws a half-alpha magenta rectangle with source replacement for independent readback checks.
 (define (draw-metal-overlay canvas)
   (with-skia ([p (make-paint #:color (rgba 255 0 255 128) #:blend-mode 'src #:antialias? #f)])
-    (draw-rect canvas 3 4 6 5 p)))
+    (draw-rect! canvas 3 4 6 5 p)))
 
 ; metal-handoff : gpu-context? fixture? [#:premultiplied? boolean? #:timeout-ms real?] ->
 ; gpu-external-texture?
@@ -100,10 +100,10 @@
       (using (lambda (f)
         (with-skia ([im (gpu-import-image context (metal-handoff context f))]
                      [pic (call-with-picture 37 29
-                            (lambda (canvas) (draw-image canvas im 0 0 #:sampling 'nearest)))]
+                            (lambda (canvas) (draw-image! canvas im 0 0 #:sampling 'nearest)))]
                     [surface (make-gpu-surface context 37 29)])
           (skia-close! im) (close-metal-fixture! f)
-          (draw-picture (surface-canvas surface) pic)
+          (draw-picture! (surface-canvas surface) pic)
           (check-equal? (gpu-surface->rgba-bytes surface #:premultiplied? #t) (metal-pattern))))))
     (test-case "borrow draws directly into externally allocated pixels"
       (using (lambda (f)

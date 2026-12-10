@@ -133,9 +133,9 @@ def check_source(root: Path) -> dict:
     need('advance alignment, not ink alignment' in shaping, 'missing advance/ink distinction')
     paragraph = manual_path(root, 'paragraph').read_text(encoding='utf-8')
     need('The two drawing APIs use different origins' in paragraph, 'missing origin distinction')
-    for call in ('(draw-text-layout canvas introduction 88 222 ink)',
-                 '(draw-mixed-text-layout canvas multilingual-text 88 376 ink)',
-                 '(draw-mixed-text-layout canvas right-to-left-text 108 562 ink)'):
+    for call in ('(draw-text-layout! canvas introduction 88 222 ink)',
+                 '(draw-mixed-text-layout! canvas multilingual-text 88 376 ink)',
+                 '(draw-mixed-text-layout! canvas right-to-left-text 108 562 ink)'):
         need(call in paragraph, f'missing article assembly excerpt: {call}')
     return rows
 

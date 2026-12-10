@@ -45,7 +45,7 @@
 ; draw-interop-red : canvas? -> void?
 ;   Draws the red rectangle used to verify Skia writes through an imported surface.
 (define (draw-interop-red c)
-  (with-skia ([p (make-paint #:color 'red #:antialias? #f)]) (draw-rect c 1 2 5 4 p)))
+  (with-skia ([p (make-paint #:color 'red #:antialias? #f)]) (draw-rect! c 1 2 5 4 p)))
 
 ; interop-handoff : gpu-context? cpointer? [#:incoming symbol? #:premultiplied? boolean?] ->
 ; gpu-external-texture?
@@ -95,10 +95,10 @@
       (using (lambda (f)
         (with-skia ([im (gpu-import-image c (interop-handoff c f))]
                      [pic (call-with-picture 37 29
-                            (lambda (canvas) (draw-image canvas im 0 0 #:sampling 'nearest)))]
+                            (lambda (canvas) (draw-image! canvas im 0 0 #:sampling 'nearest)))]
                     [s (make-gpu-surface c 37 29)])
           (skia-close! im) (drop-fixture-texture f)
-          (draw-picture (surface-canvas s) pic)
+          (draw-picture! (surface-canvas s) pic)
           (check-equal? (gpu-surface->rgba-bytes s) (interop-pattern 37 29))))))
     (test-case "external surface preserves pixels outside drawn geometry"
       (using (lambda (f)
@@ -114,7 +114,7 @@
           (lambda (canvas)
             (canvas-translate! canvas 4 5) (canvas-clip-rect! canvas 0 0 4 3)
             (with-skia ([p (make-paint #:color 'red #:antialias? #f)])
-              (draw-rect canvas 0 0 20 20 p))))
+              (draw-rect! canvas 0 0 20 20 p))))
         (check-equal? (fixture-readback f #x800 37 29) (interop-red 37 29 4 5 4 3)))))
     (test-case "ordinary callback exception returns state before propagating"
       (using (lambda (f)

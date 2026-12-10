@@ -40,7 +40,7 @@
     (skia-close! shader) (skia-close! effect)
     (skia-close! filter) (skia-close! filter-effect)
     (skia-close! blender) (skia-close! blend-effect)
-    (draw-paint (surface-canvas surface) paint)
+    (draw-paint! (surface-canvas surface) paint)
     ;; Invert red to cyan, then mix cyan (source) and blue (destination).
     (define pixel (surface-pixel surface 1 1))
     (unless (and (<= (rgba-red pixel) 2)

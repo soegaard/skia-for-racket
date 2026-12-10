@@ -303,7 +303,7 @@ may contain an incomplete image. It neither advances the decoder nor applies enc
 (with-skia ([source (make-surface 100 70 #:background "#F4D35E")]
             [blue (make-paint #:color "#326DE6")]
             [session (make-codec-incremental)])
-  (draw-circle (surface-canvas source) 50 35 24 blue)
+  (draw-circle! (surface-canvas source) 50 35 24 blue)
   (define encoded (surface->png-bytes source))
   (codec-incremental-feed! session (subbytes encoded 0 1))
   (codec-incremental-step! session)
@@ -315,7 +315,7 @@ may contain an incomplete image. It neither advances the decoder nor applies enc
   (with-skia ([buffer (incremental-snapshot->raster-buffer snapshot)]
               [image (raster-buffer->image buffer)]
               [target (make-surface 100 70 #:background 'white)])
-    (draw-image (surface-canvas target) image 0 0)))
+    (draw-image! (surface-canvas target) image 0 0)))
 ]
 
 @reference-figure["incremental-final.png"

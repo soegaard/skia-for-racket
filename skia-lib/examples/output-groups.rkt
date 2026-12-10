@@ -46,13 +46,13 @@
 (define (label c text x y [size 11])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
 (define (heading c title subtitle)
   (with-skia ([p (make-paint #:color teal)])
-    (draw-rect c 0 0 34 2 p))
+    (draw-rect! c 0 0 34 2 p))
   (label c title 0 32 23)
   (label c subtitle 0 56 10))
 
@@ -75,9 +75,9 @@
   (with-skia ([bg (make-paint #:color wash)]
               [inner (make-paint #:color 'white)]
               [stroke (make-paint #:color (rgb 207 216 228) #:style 'stroke #:stroke-width 1)])
-    (draw-rounded-rect c (- x 8) (- y 8) (+ w 16) (+ h 16) 13 13 bg)
-    (draw-rounded-rect c x y w h 10 10 inner)
-    (draw-rounded-rect c x y w h 10 10 stroke)))
+    (draw-rounded-rect! c (- x 8) (- y 8) (+ w 16) (+ h 16) 13 13 bg)
+    (draw-rounded-rect! c x y w h 10 10 inner)
+    (draw-rounded-rect! c x y w h 10 10 stroke)))
 
 ;;;
 ;;; Reusable Group Artwork
@@ -90,11 +90,11 @@
               [fill (make-paint #:shader gradient)]
               [accent (make-paint #:color orange)]
               [stroke (make-paint #:color 'white #:style 'stroke #:stroke-width 3)])
-    (draw-rounded-rect c 0 0 300 170 16 16 fill)
-    (draw-circle c 76 85 38 accent)
-    (draw-line c 142 56 258 56 stroke)
-    (draw-line c 142 84 234 84 stroke)
-    (draw-line c 142 112 258 112 stroke)))
+    (draw-rounded-rect! c 0 0 300 170 16 16 fill)
+    (draw-circle! c 76 85 38 accent)
+    (draw-line! c 142 56 258 56 stroke)
+    (draw-line! c 142 84 234 84 stroke)
+    (draw-line! c 142 112 258 112 stroke)))
 
 ; runtime-card : canvas? paint? #:padding [any/c] -> void?
 ;   Draws the runtime card comparison in the current canvas coordinate system.
@@ -105,12 +105,12 @@
               [accent (make-paint #:color teal)]
               [line (make-paint #:color 'white #:style 'stroke #:stroke-width 4)])
     ;; Cover the padded snapshot as well, keeping the PDF image opaque.
-    (draw-rect c (- padding) (- padding) full-w full-h bg)
-    (draw-rounded-rect c 0 0 300 170 16 16 runtime-paint)
-    (draw-circle c 77 84 34 accent)
-    (draw-line c 141 54 260 54 line)
-    (draw-line c 141 85 236 85 line)
-    (draw-line c 141 116 260 116 line)))
+    (draw-rect! c (- padding) (- padding) full-w full-h bg)
+    (draw-rounded-rect! c 0 0 300 170 16 16 runtime-paint)
+    (draw-circle! c 77 84 34 accent)
+    (draw-line! c 141 54 260 54 line)
+    (draw-line! c 141 85 236 85 line)
+    (draw-line! c 141 116 260 116 line)))
 
 ; blend-card : canvas? boolean? -> void?
 ;   Draws the blend card comparison in the current canvas coordinate system.
@@ -120,10 +120,10 @@
               [circle (make-paint #:color (rgba 239 161 37 224)
                                   #:blend-mode (if multiply? 'multiply 'src-over))]
               [stroke (make-paint #:color ink #:style 'stroke #:stroke-width 2)])
-    (draw-rounded-rect c 0 0 300 170 16 16 bg)
-    (draw-rounded-rect c 0 0 178 170 16 16 left)
-    (draw-circle c 178 85 60 circle)
-    (draw-line c 178 15 178 155 stroke)))
+    (draw-rounded-rect! c 0 0 300 170 16 16 bg)
+    (draw-rounded-rect! c 0 0 178 170 16 16 left)
+    (draw-circle! c 178 85 60 circle)
+    (draw-line! c 178 15 178 155 stroke)))
 
 ; inner-runtime-card : canvas? paint? -> void?
 ;   Draws the inner runtime card comparison in the current canvas coordinate system.
@@ -131,12 +131,12 @@
   (with-skia ([bg (make-paint #:color pale)]
               [dot (make-paint #:color teal)]
               [line (make-paint #:color 'white #:style 'stroke #:stroke-width 3)])
-    (draw-rect c 0 0 240 140 bg)
-    (draw-rounded-rect c 0 0 240 140 14 14 runtime-paint)
-    (draw-circle c 55 70 28 dot)
-    (draw-line c 104 48 205 48 line)
-    (draw-line c 104 70 188 70 line)
-    (draw-line c 104 92 205 92 line)))
+    (draw-rect! c 0 0 240 140 bg)
+    (draw-rounded-rect! c 0 0 240 140 14 14 runtime-paint)
+    (draw-circle! c 55 70 28 dot)
+    (draw-line! c 104 48 205 48 line)
+    (draw-line! c 104 70 188 70 line)
+    (draw-line! c 104 92 205 92 line)))
 
 ; outer-art : canvas? paint? #:group? [boolean?] -> void?
 ;   Draws the outer art comparison in the current canvas coordinate system.
@@ -147,13 +147,13 @@
               [stroke (make-paint #:color ink #:style 'stroke #:stroke-width 2)]
               [dot1 (make-paint #:color blue)]
               [dot2 (make-paint #:color orange)])
-    (draw-rounded-rect c 0 0 652 170 16 16 fill)
-    (draw-rounded-rect c 0 0 652 170 16 16 stroke)
+    (draw-rounded-rect! c 0 0 652 170 16 16 fill)
+    (draw-rounded-rect! c 0 0 652 170 16 16 stroke)
     (for ([i (in-range 5)])
-      (draw-circle c (+ 54 (* i 54)) 64 15 (if (even? i) dot1 dot2)))
-    (draw-line c 42 112 294 112 stroke))
+      (draw-circle! c (+ 54 (* i 54)) 64 15 (if (even? i) dot1 dot2)))
+    (draw-line! c 42 112 294 112 stroke))
   (if group?
-      (draw-output-group c 388 15 240 140
+      (draw-output-group! c 388 15 240 140
                          (lambda (g) (inner-runtime-card g runtime-paint))
                          #:scale 2 #:label "inner-runtime")
       (at c 388 15 (lambda (g) (inner-runtime-card g runtime-paint)))))
@@ -189,9 +189,9 @@
      (label c "02  Runtime shader fallback" 352 92)
      (panel-backdrop c 0 110 300 170)
      (panel-backdrop c 352 110 300 170)
-     (record! sink (draw-output-group c 0 110 300 170 vector-card
+     (record! sink (draw-output-group! c 0 110 300 170 vector-card
                                      #:label "vector-card"))
-     (record! sink (draw-output-group c 352 110 300 170
+     (record! sink (draw-output-group! c 352 110 300 170
                                      (lambda (g) (runtime-card g runtime-paint #:padding 6))
                                      #:padding 6 #:scale 2 #:label "runtime-card"))
      (label c "Both callbacks execute once. The second report selects backend-fallback." 0 320 10)
@@ -240,10 +240,10 @@
      (label c "02  Multiply: isolated raster group" 352 92)
      (panel-backdrop c 0 110 300 170)
      (panel-backdrop c 352 110 300 170)
-     (record! sink (draw-output-group c 0 110 300 170
+     (record! sink (draw-output-group! c 0 110 300 170
                                      (lambda (g) (blend-card g #f))
                                      #:label "source-over"))
-     (record! sink (draw-output-group c 352 110 300 170
+     (record! sink (draw-output-group! c 352 110 300 170
                                      (lambda (g) (blend-card g #t))
                                      #:scale 2 #:label "multiply"))
      (label c
@@ -271,7 +271,7 @@
      (panel-backdrop c 352 110 300 170)
      (at c 0 110 (lambda (g) (blend-card g #f)))
      ;; Independent reference for the documented isolation semantics.
-     (draw-rasterized c 352 110 300 170 (lambda (g) (blend-card g #t)) #:scale 2)
+     (draw-rasterized! c 352 110 300 170 (lambda (g) (blend-card g #t)) #:scale 2)
      (label c
        "The source-over panel can replay natively. Multiply is classified as isolated-compositing."
        0 320 10)
@@ -298,7 +298,7 @@
      (label c "01  Outer group: native replay; inner runtime group: raster fallback" 0 92)
      (panel-backdrop c 0 110 652 170)
      (record! sink
-              (draw-output-group c 0 110 652 170
+              (draw-output-group! c 0 110 652 170
                                  (lambda (g) (outer-art g runtime-paint))
                                  #:label "outer-group"))
      (label c

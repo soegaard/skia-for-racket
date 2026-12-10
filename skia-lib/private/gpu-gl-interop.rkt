@@ -245,7 +245,7 @@
                  ;; let shaders/pictures keep the external storage after scope.
                  (with-skia ([target (make-gpu-surface context width height #:color-space space)]
                              [paint (make-paint #:blend-mode 'src #:antialias? #f)])
-                   (draw-image (surface-canvas target) borrowed 0 0 #:sampling 'nearest #:paint paint)
+                   (draw-image! (surface-canvas target) borrowed 0 0 #:sampling 'nearest #:paint paint)
                    (set! out (gpu-surface-snapshot target))
                    (gpu-flush-and-submit! context #:wait? wait?)
                    (set! submitted? #t))

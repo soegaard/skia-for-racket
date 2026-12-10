@@ -44,23 +44,23 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 12)]
               [text (make-paint #:color ink)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ; small-label : canvas? string? real? real? -> void?
 ;   Draws a compact explanatory label at the supplied baseline.
 (define (small-label c text x y)
   (with-skia ([font (make-font #:size 12)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; guides : canvas? real? real? real? real? -> void?
 ;   Draws layout guides so the text placement can be compared visually.
 (define (guides c x y w h)
   (with-skia ([p (make-paint #:color guide-color #:style 'stroke #:stroke-width 1)])
-    (draw-line c x y x (+ y h) p)
-    (draw-line c (+ x w) y (+ x w) (+ y h) p)))
+    (draw-line! c x y x (+ y h) p)
+    (draw-line! c (+ x w) y (+ x w) (+ y h) p)))
 
 ;;;
 ;;; Explicit Bidi Control Characters
@@ -132,35 +132,35 @@
       (layout-mixed-text sh fm
                          (string-append "left " RLO "abc 123" PDF " right")
                          #:width 230))
-    (draw-mixed-text-layout c a 50 90 blue)
+    (draw-mixed-text-layout! c a 50 90 blue)
     (small-label c "Latin segment forced RTL" 50 250)
 
     (define b
       (layout-mixed-text sh fm
                          (string-append "שלום " LRO "אבג 123" PDF " סוף")
                          #:width 230 #:direction 'rtl))
-    (draw-mixed-text-layout c b 375 90 orange)
+    (draw-mixed-text-layout! c b 375 90 orange)
     (small-label c "Hebrew segment forced LTR" 375 250)
 
     (define c1
       (layout-mixed-text sh fm
                          (string-append "before " RLI "שלום 123" PDI " after")
                          #:width 230))
-    (draw-mixed-text-layout c c1 700 90 teal)
+    (draw-mixed-text-layout! c c1 700 90 teal)
     (small-label c "isolate direction does not leak" 700 250)
 
     (define d
       (layout-mixed-text sh fm
                          (string-append "שלום " LRI "abc 123" PDI " עולם")
                          #:width 230 #:direction 'rtl))
-    (draw-mixed-text-layout c d 50 425 blue)
+    (draw-mixed-text-layout! c d 50 425 blue)
     (small-label c "LTR island inside RTL paragraph" 50 585)
 
     (define e
       (layout-mixed-text sh fm
                          (string-append "A " FSI "مرحبا 123" PDI " B")
                          #:width 230))
-    (draw-mixed-text-layout c e 375 425 orange)
+    (draw-mixed-text-layout! c e 375 425 orange)
     (small-label c "FSI follows first strong character" 375 585)
 
     (define f
@@ -169,7 +169,7 @@
                                         "alpha beta gamma delta epsilon zeta"
                                         PDF)
                          #:width 225))
-    (draw-mixed-text-layout c f 700 425 teal)
+    (draw-mixed-text-layout! c f 700 425 teal)
     (small-label c "one override spans multiple visual lines" 700 585)
 
     (save-png surface out #:exists 'replace)))

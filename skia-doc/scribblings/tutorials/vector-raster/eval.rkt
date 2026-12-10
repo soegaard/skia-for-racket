@@ -72,7 +72,7 @@
   #:eval vector-eval
   (define (vector-source-tile-pict image)
     (with-skia ([surface (make-surface 128 128)])
-      (draw-image-rect (surface-canvas surface) image 0 0 128 128
+      (draw-image-rect! (surface-canvas surface) image 0 0 128 128
                        #:sampling 'nearest)
       (pict:bitmap
        (draw:read-bitmap

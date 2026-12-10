@@ -22,7 +22,7 @@ For example:
 (define image
   (image-from-file "photo.png"))
 
-(draw-image canvas image 20 20)
+(draw-image! canvas image 20 20)
 ```
 
 The program does not need to close `image` merely to make its native resource

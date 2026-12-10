@@ -11,7 +11,7 @@ Use these functions to render @tech[#:key "bounded output group"]{output groups}
 on the GPU when those groups are included as images in a PDF or SVG document.
 By default, this rendering uses the CPU.
 
-The functions provide a GPU @tech{raster executor} for @racket[draw-output-group].
+The functions provide a GPU @tech{raster executor} for @racket[draw-output-group!].
 Selecting this executor changes how a rasterized group is drawn; it does not
 change which groups are rasterized.
 
@@ -33,7 +33,7 @@ picture, and converts the result to a CPU-owned raster image before returning it
 to the output layer. A recorded picture that depends on resources from a different
 GPU context is rejected instead of being transferred implicitly.
 
-Pass the executor to @racket[draw-output-group] using its
+Pass the executor to @racket[draw-output-group!] using its
 @racket[#:raster-executor] argument. The executor is used only when the group's
 @tech{output policy} selects rasterization; a group that remains vector does not invoke
 GPU raster execution. See @secref["skia-output-groups"].

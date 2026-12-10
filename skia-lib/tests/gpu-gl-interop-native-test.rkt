@@ -128,7 +128,7 @@
                    [sh (make-image-shader im)] [p (make-paint #:shader sh #:antialias? #f)]
                    [s (make-gpu-surface gpu 8 8)])
          (skia-close! im) (delete-gl-fixture! f)
-         (draw-rect (surface-canvas s) 0 0 8 8 p)
+         (draw-rect! (surface-canvas s) 0 0 8 8 p)
          (check-equal? (gpu-surface->rgba-bytes s) (gl-pattern-bytes 8 8))))))
    (test-case "wrong declared texture extent is rejected"
      (fixture (lambda (f)

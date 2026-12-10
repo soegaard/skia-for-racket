@@ -20,7 +20,7 @@
   (test-case "asymmetric raster and lossless PNG preserve exact interior pixels"
     (with-skia ([s (make-surface 9 7 #:background (rgb 7 11 17))]
                 [paint (make-paint #:color (rgb 231 53 79))])
-      (draw-rect (surface-canvas s) 1 2 4 3 paint)
+      (draw-rect! (surface-canvas s) 1 2 4 3 paint)
       (check-equal? (surface-pixel s 2 3) (rgb 231 53 79))
       (check-equal? (surface-pixel s 8 0) (rgb 7 11 17))
       (with-skia ([im (image-from-bytes (surface->png-bytes s))])
@@ -34,7 +34,7 @@
   (test-case "path and vector document output execute on CPU"
     (with-skia ([p (make-path '((move 1 1) (line 10 1) (line 5 8) (close)))]
                 [paint (make-paint #:color 'red)])
-      (define (draw c) (draw-path c p paint))
+      (define (draw c) (draw-path! c p paint))
       (check-true (path-contains? p 5 3))
       (define svg (call-with-svg-bytes 16 12 draw))
       (check-true (regexp-match? #rx#"<svg" svg))
@@ -42,9 +42,9 @@
       (check-true (regexp-match? #rx#"^%PDF-" pdf))))
   (test-case "picture bitmap and pict bridges run without a display"
     (with-skia ([paint (make-paint #:color 'red #:antialias? #f)]
-                [picture (call-with-picture 9 7 (lambda (c) (draw-rect c 0 0 9 7 paint)))]
+                [picture (call-with-picture 9 7 (lambda (c) (draw-rect! c 0 0 9 7 paint)))]
                 [surface (make-surface 9 7)])
-      (draw-picture (surface-canvas surface) picture)
+      (draw-picture! (surface-canvas surface) picture)
       (define bitmap (surface->bitmap surface))
       (check-true (is-a? bitmap draw:bitmap%))
       (check-equal? (send bitmap get-width) 9)

@@ -107,10 +107,10 @@ observed**, not certified visual equivalence.
 
 ```racket
 (with-output-label "plot legend"
-  (draw-text-layout canvas legend 20 30 ink))
+  (draw-text-layout! canvas legend 20 30 ink))
 
 (call-with-output-label "main image"
-  (lambda () (draw-image canvas image 0 0)))
+  (lambda () (draw-image! canvas image 0 0)))
 ```
 
 Labels nest, accept strings of 1–200 characters, and are copied before the body.
@@ -137,7 +137,7 @@ and events. `output-audit-report->jsexpr` returns JSON-compatible values.
 ## Explicit rasterization resolves representation risks, not every semantic risk
 
 ```racket
-(draw-rasterized canvas 20 40 200 100
+(draw-rasterized! canvas 20 40 200 100
                  (lambda (rc) (draw-my-runtime-effect rc))
                  #:scale 2 #:padding 6)
 ```
@@ -174,7 +174,7 @@ An effect/child closed after successful attachment does not erase the warning
 from the still-live paint or shader.
 
 Picture recording gathers a finite feature summary even when no audit is active.
-A later `draw-picture` reports that summary, so moving a runtime shader into a
+A later `draw-picture!` reports that summary, so moving a runtime shader into a
 picture cannot hide it from a subsequent SVG audit. Reusing a recorder resets
 its summary; already-finished pictures keep their earlier snapshot. The summary
 is intentionally conservative: it is not a copy of the whole display list.

@@ -62,7 +62,7 @@
      (define transform (matrix-compose (matrix-translate 7 3) (matrix-scale 1.5 2)))
      (with-skia ([tile (make-surface 8 8 #:background 'red)])
        (with-skia ([blue (make-paint #:color 'blue)])
-         (draw-rect (surface-canvas tile) 0 0 4 8 blue))
+         (draw-rect! (surface-canvas tile) 0 0 4 8 blue))
        (with-skia ([image (surface-snapshot tile)])
          (define factories
            (list
@@ -88,8 +88,8 @@
              (skia-close! base)
              (skia-close! separate)
              (skia-close! direct)
-             (draw-paint (surface-canvas s1) p1)
-             (draw-paint (surface-canvas s2) p2)
+             (draw-paint! (surface-canvas s1) p1)
+             (draw-paint! (surface-canvas s2) p2)
              (check-equal? (surface->rgba-bytes s1) (surface->rgba-bytes s2)))))))
    (test-case "read independently-created native translate matrix (M44 order)"
      (with-skia ([s (make-surface 40 40)])
@@ -116,7 +116,7 @@
      (with-skia ([s (make-surface 60 50)] [p (make-paint #:color 'red #:antialias? #f)])
        (define c (surface-canvas s))
        (canvas-set-transform! c (make-matrix 2 0 0 3 10 5))
-       (draw-rect c 0 0 10 10 p)
+       (draw-rect! c 0 0 10 10 p)
        (check-equal? (surface-pixel s 15 10) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 5 5)) 0)))
    (test-case "protected state restores matrix on normal return and error"
@@ -134,7 +134,7 @@
        (define c (surface-canvas s))
        (canvas-clip-rect! c 0 0 10 10)
        (canvas-set-transform! c (matrix-translate 5 0))
-       (draw-rect c 0 0 25 25 p)
+       (draw-rect! c 0 0 25 25 p)
        (check-equal? (surface-pixel s 7 5) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 15 5)) 0)))
    (test-case "foreign-thread canvas operations are rejected"
@@ -164,7 +164,7 @@
        (with-skia ([p (make-paint #:color 'blue)])
          (with-canvas-state c
            (canvas-concat! c (matrix-compose (matrix-translate 30 20) (matrix-rotate-degrees 30)))
-           (draw-rect c 0 0 12 8 p))))
+           (draw-rect! c 0 0 12 8 p))))
      (define svg (call-with-svg-bytes 70 60 drawing))
      (check-true (regexp-match? #rx#"transform=" svg))
      (check-false (regexp-match? #rx#"data:image/" svg))
@@ -249,8 +249,8 @@
                  [s1 (make-surface 50 50)] [s2 (make-surface 50 50)]
                  [paint (make-paint #:color 'blue #:antialias? #f)])
        (canvas-concat! (surface-canvas s1) m)
-       (draw-path (surface-canvas s1) p paint)
-       (draw-path (surface-canvas s2) q paint)
+       (draw-path! (surface-canvas s1) p paint)
+       (draw-path! (surface-canvas s2) q paint)
        (check-equal? (surface->rgba-bytes s1) (surface->rgba-bytes s2))))
    (test-case "measurement matrices agree with position and tangent"
      (with-skia ([p (make-path '((move 10 20) (line 40 60)))] [m (make-path-measure p)])
@@ -280,7 +280,7 @@
      (with-skia ([local (shader-with-local-matrix base (matrix-translate 20 0))]
                  [p (make-paint #:shader local)] [s (make-surface 40 4)])
        (skia-close! base)
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (check-equal? (surface-pixel s 5 2) (rgb 255 0 0))
        (check-equal? (surface-pixel s 35 2) (rgb 0 0 255))
        (check-true (> (rgba-red (surface-pixel s 21 2)) (rgba-blue (surface-pixel s 21 2))))))

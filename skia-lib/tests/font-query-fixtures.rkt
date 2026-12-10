@@ -55,11 +55,11 @@
        ;; The drawing must use the old regular 40px face/flags after all caller
        ;; wrappers close, not reconstruct its font from the mutated SkFont.
        (skia-close! font) (skia-close! regular) (skia-close! bold)
-       (draw-text-blob canvas blob 20 60 paint)]
+       (draw-text-blob! canvas blob 20 60 paint)]
       [(mutated)
        (font-set-size! font 40)
        (skia-close! regular) (skia-close! bold)
-       (draw-simple-text canvas "AV" 20 60 font paint)]
+       (draw-simple-text! canvas "AV" 20 60 font paint)]
       [(batch)
        (font-set-typeface! font regular)
        (font-set-size! font 40) (font-set-scale-x! font 1.5) (font-set-skew-x! font 0.25)
@@ -73,7 +73,7 @@
              (unless p (error 'font-query-scene "fixture unexpectedly has no outline"))
              (with-canvas-state canvas
                (canvas-translate! canvas (+ 20 (vector-ref xy 0)) (+ 60 (vector-ref xy 1)))
-               (draw-path canvas p paint))))
+               (draw-path! canvas p paint))))
          (lambda () (for ([p (in-vector paths)] #:when p) (skia-close! p))))])))
 
 ; probes : hash?

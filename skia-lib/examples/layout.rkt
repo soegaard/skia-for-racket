@@ -40,9 +40,9 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 12)]
               [text (make-paint #:color ink)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ; draw-layout-box : canvas? shaper? string? real? real? real? paint? #:align [any/c] #:direction
 ; [any/c] #:script [any/c] #:language [string?] -> text-layout?
@@ -52,7 +52,7 @@
                          #:script [script #f] #:language [language #f])
   (define layout (layout-text sh text #:width w #:align align
                               #:direction direction #:script script #:language language))
-  (draw-text-layout c layout x y paint)
+  (draw-text-layout! c layout x y paint)
   layout)
 
 ;;;
@@ -85,7 +85,7 @@
       (define a (draw-layout-box c sh
                     "A paragraph is shaped line by line and wrapped at whitespace."
                     50 85 245 blue))
-      (draw-simple-text c (format "~a lines" (text-layout-line-count a))
+      (draw-simple-text! c (format "~a lines" (text-layout-line-count a))
                         50 305 small-font small-paint)
 
       (draw-layout-box c sh "centered text can wrap onto several lines"
@@ -96,14 +96,14 @@
 
       (define explicit (draw-layout-box c sh "first line\n\nthird line"
                                         50 425 245 blue))
-      (draw-simple-text c (format "~a lines including blank line"
+      (draw-simple-text! c (format "~a lines including blank line"
                                   (text-layout-line-count explicit))
                         50 620 small-font small-paint)
 
       (define metrics (draw-layout-box c sh
                         "Baselines are derived from font metrics. The layout reports width, height, and line spacing."
                         700 430 245 teal))
-      (draw-simple-text c
+      (draw-simple-text! c
                         (format "~ax~a  step ~a"
                                 (inexact->exact (round (text-layout-width metrics)))
                                 (inexact->exact (round (text-layout-height metrics)))

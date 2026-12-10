@@ -42,7 +42,7 @@
 ;   Records a deterministic picture for stream serialization checks.
 (define (fixture-picture)
   (call-with-picture 16 12
-    (lambda (c) (with-skia ([p (make-paint #:color 'red)]) (draw-rect c 0 0 16 12 p)))))
+    (lambda (c) (with-skia ([p (make-paint #:color 'red)]) (draw-rect! c 0 0 16 12 p)))))
 
 ;;;
 ;;; Regression Suite
@@ -275,7 +275,7 @@
       (with-skia ([pic (fixture-picture)]
                    [copy (picture-from-port/buffered (open-input-bytes (picture->bytes pic))
                            #:trusted? #t)])
-        (define page (make-output-page 16 12 (lambda (c) (draw-picture c copy))))
+        (define page (make-output-page 16 12 (lambda (c) (draw-picture! c copy))))
         (check-exn exn:fail:output-audit?
           (lambda () (output->bytes/audit page 'pdf #:policy 'error)))))))
 (module+ main

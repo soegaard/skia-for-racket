@@ -42,12 +42,12 @@
 (define (label c text x y [size 11])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
 (define (heading c title subtitle)
-  (with-skia ([paint (make-paint #:color teal)]) (draw-rect c 0 0 34 2 paint))
+  (with-skia ([paint (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 paint))
   (label c title 0 32 22) (label c subtitle 0 55 10))
 
 ; footer : canvas? exact-nonnegative-integer? -> void?
@@ -61,17 +61,17 @@
 (define (checker c x y width height)
   (with-skia ([a (make-paint #:color (rgb 242 245 248) #:antialias? #f)]
               [b (make-paint #:color (rgb 225 232 240) #:antialias? #f)])
-    (draw-rect c x y width height a)
+    (draw-rect! c x y width height a)
     (for* ([row (in-range (inexact->exact (ceiling (/ height 16))))]
            [column (in-range (inexact->exact (ceiling (/ width 16))))]
            #:when (odd? (+ row column)))
-      (draw-rect c (+ x (* column 16)) (+ y (* row 16))
+      (draw-rect! c (+ x (* column 16)) (+ y (* row 16))
                  (min 16 (- width (* column 16))) (min 16 (- height (* row 16))) b))))
 
 ; group : canvas? any/c any/c real? real? real? real? procedure? -> void?
 ;   Draws the group comparison in the current canvas coordinate system.
 (define (group c page name x y width height draw)
-  (define r (draw-output-group c x y width height draw #:label name))
+  (define r (draw-output-group! c x y width height draw #:label name))
   (when (current-decisions)
     (set-box! (current-decisions)
               (cons (cons page (output-group-report->jsexpr r)) (unbox (current-decisions)))))
@@ -96,14 +96,14 @@
   (group c "markers" "filled-markers" 0 110 300 96
     (lambda (local)
       (with-skia ([a (make-paint #:color blue)] [b (make-paint #:color teal)])
-        (draw-markers local points 18 a)
-        (draw-markers local (map (lambda (p) (list (car p) 69)) points) 18 b #:shape 'square))))
+        (draw-markers! local points 18 a)
+        (draw-markers! local (map (lambda (p) (list (car p) 69)) points) 18 b #:shape 'square))))
   (group c "markers" "outlined-markers" 352 110 300 96
     (lambda (local)
       (with-skia ([a (make-paint #:color blue #:style 'stroke #:stroke-width 3)]
                   [b (make-paint #:color orange #:style 'stroke #:stroke-width 3)])
-        (draw-markers local points 24 a)
-        (draw-markers local (map (lambda (p) (list (car p) 69)) points) 24 b #:shape 'square))))
+        (draw-markers! local points 24 a)
+        (draw-markers! local (map (lambda (p) (list (car p) 69)) points) 24 b #:shape 'square))))
   (label c "Size describes geometry, not the native point stroke width." 0 226 9)
   (label c "Stroke width is independent of marker diameter." 352 226 9)
   (label c "03  Overlap follows drawing order" 0 266)
@@ -112,12 +112,12 @@
   (group c "markers" "alpha-markers" 0 284 300 96
     (lambda (local)
       (with-skia ([p (make-paint #:color (rgba 48 103 211 120))])
-        (draw-markers local '((82 48) (124 48) (166 48) (208 48)) 76 p))))
+        (draw-markers! local '((82 48) (124 48) (166 48) (208 48)) 76 p))))
   (group c "markers" "gradient-markers" 352 284 300 96
     (lambda (local)
       (with-skia ([shader (make-linear-gradient-shader 0 0 300 0 (list blue teal orange))]
                   [p (make-paint #:shader shader)])
-        (draw-markers local (map (lambda (p) (list (car p) 48)) points) 38 p))))
+        (draw-markers! local (map (lambda (p) (list (car p) 48)) points) 38 p))))
   (label c "All four groups replay natively. This page contains no embedded images." 0 410 10)
   (footer c 1))
 
@@ -132,9 +132,9 @@
               [b (make-paint #:color teal #:antialias? #f)]
               [dot (make-paint #:color orange)])
     (define c (surface-canvas s))
-    (draw-rounded-rect c 0 0 30 24 4 4 a)
-    (draw-rect c 6 5 17 12 b)
-    (draw-circle c 3 12 1.5 dot)
+    (draw-rounded-rect! c 0 0 30 24 4 4 a)
+    (draw-rect! c 6 5 17 12 b)
+    (draw-circle! c 3 12 1.5 dot)
     (surface-snapshot s)))
 
 ; lattice : image-lattice?
@@ -154,9 +154,9 @@
     (label c "02  Lattice: color cell and transparent center" 352 92)
     (checker c 0 110 300 170) (checker c 352 110 300 170)
     (group c "grids" "nine-patch" 0 110 300 170
-      (lambda (local) (draw-image-nine/portable local source '(6 5 17 12) 0 0 300 170)))
+      (lambda (local) (draw-image-nine/portable! local source '(6 5 17 12) 0 0 300 170)))
     (group c "grids" "mixed-lattice" 352 110 300 170
-      (lambda (local) (draw-image-lattice/portable local source lattice 0 0 300 170 #:alpha 230)))
+      (lambda (local) (draw-image-lattice/portable! local source lattice 0 0 300 170 #:alpha 230)))
     (label c
       "Only the original crop-sized images are embedded; there is no 600 x 340 fallback panel." 0
       320 10)
@@ -182,9 +182,9 @@
   (with-skia ([s (make-surface 72 28)] [a (make-paint #:color blue)]
               [b (make-paint #:color teal)] [dot (make-paint #:color orange)])
     (define c (surface-canvas s))
-    (draw-rounded-rect c 0 0 24 24 4 4 a) (draw-circle c 12 12 6 dot)
-    (draw-rounded-rect c 28 0 20 28 4 4 b) (draw-rect c 33 8 10 12 dot)
-    (draw-rounded-rect c 52 0 20 20 4 4 a) (draw-circle c 62 10 5 dot)
+    (draw-rounded-rect! c 0 0 24 24 4 4 a) (draw-circle! c 12 12 6 dot)
+    (draw-rounded-rect! c 28 0 20 28 4 4 b) (draw-rect! c 33 8 10 12 dot)
+    (draw-rounded-rect! c 52 0 20 20 4 4 a) (draw-circle! c 62 10 5 dot)
     (surface-snapshot s)))
 
 ; placements : list?
@@ -210,13 +210,13 @@
     (label c "01  Five placements from three cropped source images" 0 92)
     (checker c 0 110 652 170)
     (group c "atlas" "portable-sprites" 0 110 652 170
-      (lambda (local) (draw-atlas/portable local source placements placed-boxes #:alpha 220)))
+      (lambda (local) (draw-atlas/portable! local source placements placed-boxes #:alpha 220)))
     (label c
       "A repeated crop shares its image resource; each sprite still has its own placement transform." 0 320 10)
     (label c
       "Alpha applies per sprite, not once to the completed group. No per-sprite tint is silently approximated." 0 347 10)
     (label c
-      "The native draw-atlas API remains available for tint, effects, and fractional source regions." 0 378 10)
+      "The native draw-atlas! API remains available for tint, effects, and fractional source regions." 0 378 10)
     (label c
       "Filtering and edge antialiasing remain renderer-dependent; this is not a pixel-identical batch promise." 0 409 10)
     (footer c 3)))

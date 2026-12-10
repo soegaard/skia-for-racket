@@ -20,15 +20,15 @@
          region-bounds region-rectangles in-region-rectangles
          region-contains-point? region-contains-rect? region-contains-region? region-intersects?
          region-op region-union region-intersect region-difference region-reverse-difference region-xor
-         region-translate path->region region->path draw-region canvas-clip-region!
+         region-translate path->region region->path draw-region! canvas-clip-region!
          vertices? make-vertices vertices-mode vertices-positions vertices-texture-coordinates
-         vertices-colors vertices-indices vertices-count draw-vertices
+         vertices-colors vertices-indices vertices-count draw-vertices!
          image-lattice? make-image-lattice image-lattice-x-divisions image-lattice-y-divisions
          image-lattice-bounds image-lattice-cell-types image-lattice-colors
-         draw-image-nine draw-image-lattice
-         atlas-transform? make-atlas-transform atlas-transform-coefficients draw-atlas
+         draw-image-nine! draw-image-lattice!
+         atlas-transform? make-atlas-transform atlas-transform-coefficients draw-atlas!
          cubic-patch? make-cubic-patch cubic-patch-points cubic-patch-colors
-         cubic-patch-texture-coordinates draw-patch)
+         cubic-patch-texture-coordinates draw-patch!)
 
 ;;;
 ;;; Native Geometry Buffers
@@ -281,10 +281,10 @@
 ;   Returns a sequence over a newly created region-rectangles snapshot.
 (define (in-region-rectangles r) (in-list (region-rectangles r)))
 
-; draw-region : canvas? region? paint? -> void?
+; draw-region! : canvas? region? paint? -> void?
 ;   Draws the region under the current canvas transform and clip.
-(define (draw-region c r paint)
-  (define who 'draw-region)
+(define (draw-region! c r paint)
+  (define who 'draw-region!)
   (define rh (region-h who r))
   (define ph (paint-h who paint))
   ;; SkCanvas::drawRegion decomposes the region into rectangles. That is fine
@@ -377,13 +377,13 @@
   (void/reference-sink pb tb cb ib)
   (make-vertices-record h mode ps ts cs is))
 
-; draw-vertices : canvas? vertices? paint? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over
+; draw-vertices! : canvas? vertices? paint? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over
 ;   'src-in 'dst-in 'src-out 'dst-out 'src-atop 'dst-atop 'xor 'plus 'modulate 'screen 'overlay
 ;   'darken 'lighten 'color-dodge 'color-burn 'hard-light 'soft-light 'difference 'exclusion
 ;   'multiply 'hue 'saturation 'color 'luminosity)] -> void?
 ;   Draws the live mesh with the supplied paint.
-(define (draw-vertices c v paint #:blend-mode [blend 'modulate])
-  (define who 'draw-vertices)
+(define (draw-vertices! c v paint #:blend-mode [blend 'modulate])
+  (define who 'draw-vertices!)
   (define mode (choice who blend blend-values))
   (call-on-canvas who c (list (vertices-h who v) (paint-h who paint))
     (lambda (cp vp pp) (sk_canvas_draw_vertices cp vp mode pp))))
@@ -454,13 +454,13 @@
     (unless (< (vector-ref box 1) y (+ (vector-ref box 1) (vector-ref box 3)))
       (raise-arguments-error who "y divisions must be strictly inside source bounds" "division" y))))
 
-; draw-image-nine : canvas? image? (or/c (list/c exact-integer? exact-integer? exact-integer?
+; draw-image-nine! : canvas? image? (or/c (list/c exact-integer? exact-integer? exact-integer?
 ;   exact-integer?) (vector/c exact-integer? exact-integer? exact-integer? exact-integer?)) real?
 ;   real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) [#:sampling (or/c 'nearest 'linear)]
 ;   [#:paint (or/c paint? #f)] -> void?
 ;   Draws the image as a nine-patch grid.
-(define (draw-image-nine c im center x y width height #:sampling [filter 'linear] #:paint [paint #f])
-  (define who 'draw-image-nine)
+(define (draw-image-nine! c im center x y width height #:sampling [filter 'linear] #:paint [paint #f])
+  (define who 'draw-image-nine!)
   (define ih (image-h who im))
   (define b
     (geometry-source-bounds who (geometry-irect who center) (image-width im) (image-height im)))
@@ -471,13 +471,13 @@
     (lambda (cp ip . pps)
       (sk_canvas_draw_image_nine cp ip (native-irect b) dst f (if ph (car pps) #f)))))
 
-; draw-image-lattice : canvas? image? image-lattice? real? real? (and/c real? (>=/c 0)) (and/c real?
+; draw-image-lattice! : canvas? image? image-lattice? real? real? (and/c real? (>=/c 0)) (and/c real?
 ;   (>=/c 0)) [#:sampling (or/c 'nearest 'linear)] [#:paint (or/c paint? #f)] -> void?
 ;   Draws the selected lattice inside the local destination rectangle.
-(define (draw-image-lattice c im lattice x y width height
+(define (draw-image-lattice! c im lattice x y width height
                             #:sampling [filter 'linear]
                             #:paint [paint #f])
-  (define who 'draw-image-lattice)
+  (define who 'draw-image-lattice!)
   (define ih (image-h who im))
   (unless (image-lattice? lattice) (raise-argument-error who "image-lattice?" lattice))
   (define b
@@ -540,16 +540,16 @@
   (define ty (scalar who (- fy (* ss (vector-ref a 0)) (* sc (vector-ref a 1)))))
   (make-atlas-transform-record (vector-immutable sc ss tx ty)))
 
-; draw-atlas : canvas? image? (or/c list? vector?) (or/c list? vector?) [#:colors (or/c #f list?
+; draw-atlas! : canvas? image? (or/c list? vector?) (or/c list? vector?) [#:colors (or/c #f list?
 ;   vector?)] [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in 'dst-in 'src-out
 ;   'dst-out 'src-atop 'dst-atop 'xor 'plus 'modulate 'screen 'overlay 'darken 'lighten 'color-dodge
 ;   'color-burn 'hard-light 'soft-light 'difference 'exclusion 'multiply 'hue 'saturation 'color
 ;   'luminosity)] [#:sampling (or/c 'nearest 'linear)] [#:cull (or/c #f list? vector?)] [#:paint
 ;   (or/c paint? #f)] -> void?
 ;   Draws one image batch with matching transform and source-rectangle counts.
-(define (draw-atlas c im transforms sources #:colors [colors #f] #:blend-mode [blend 'modulate]
+(define (draw-atlas! c im transforms sources #:colors [colors #f] #:blend-mode [blend 'modulate]
                    #:sampling [filter 'linear] #:cull [cull #f] #:paint [paint #f])
-  (define who 'draw-atlas)
+  (define who 'draw-atlas!)
   (define ih (image-h who im))
   (define ts (geometry-list who transforms)) (define boxes (geometry-list who sources))
   (define n (length ts))
@@ -612,13 +612,13 @@
   (geometry-budget who 12 (+ 96 (if cs 16 0) (if ts 32 0)))
   (make-cubic-patch-record ps cs ts))
 
-; draw-patch : canvas? cubic-patch? paint? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over
+; draw-patch! : canvas? cubic-patch? paint? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over
 ;   'src-in 'dst-in 'src-out 'dst-out 'src-atop 'dst-atop 'xor 'plus 'modulate 'screen 'overlay
 ;   'darken 'lighten 'color-dodge 'color-burn 'hard-light 'soft-light 'difference 'exclusion
 ;   'multiply 'hue 'saturation 'color 'luminosity)] -> void?
 ;   Tessellates and draws the patch with native Skia.
-(define (draw-patch c patch paint #:blend-mode [blend 'modulate])
-  (define who 'draw-patch)
+(define (draw-patch! c patch paint #:blend-mode [blend 'modulate])
+  (define who 'draw-patch!)
   (unless (cubic-patch? patch) (raise-argument-error who "cubic-patch?" patch))
   (define mode (choice who blend blend-values))
   (geometry-budget who 12 (+ 96 (if (cubic-patch-colors patch) 16 0)

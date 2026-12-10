@@ -54,7 +54,7 @@
               (set! escaped canvas)
               (check-eq? (canvas-execution-backend canvas) backend)
               (with-skia ([paint (make-paint #:color (rgba 17 34 51 255))])
-                (draw-rect canvas 6 5 12 10 paint)))
+                (draw-rect! canvas 6 5 12 10 paint)))
             #:background 'white)])
        (check-equal? calls 1)
        (check-true (image? image))

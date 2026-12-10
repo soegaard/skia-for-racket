@@ -15,7 +15,7 @@
                       (list (make-color4f 0.5 0.2 0.1) (make-color4f 0.501953125 0.8 0.9))
                       #:color-space 'srgb)]
             [paint (make-paint #:shader shader)])
-  (call-with-raster-buffer-canvas buffer (lambda (c) (draw-rect c 0 0 256 64 paint)))
+  (call-with-raster-buffer-canvas buffer (lambda (c) (draw-rect! c 0 0 256 64 paint)))
   (call-with-raster-buffer-pixmap buffer
     (lambda (p)
       (printf "Stored F16 samples: ~s and ~s\n" (pixmap-sample p 0 32) (pixmap-sample p 255 32))

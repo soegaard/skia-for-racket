@@ -11,7 +11,7 @@
 
 Use these operations to finish decoding an image before drawing, copy pixels
 into editable storage, or create a filtered image for reuse. For ordinary
-drawing, @racket[draw-image] and @racket[draw-image-rect] can decode pixels as
+drawing, @racket[draw-image!] and @racket[draw-image-rect!] can decode pixels as
 needed; no preparation step is required.
 
 The image operations require CPU images. They reject GPU-owned or texture-backed
@@ -157,18 +157,18 @@ color-space conversion.
               [nearest-image (raster-buffer->image nearest-buffer)]
               [linear-image (raster-buffer->image linear-buffer)])
     (define canvas (surface-canvas surface))
-    (draw-simple-text canvas "source image: 4 × 3" 20 17 font label)
-    (draw-simple-text canvas "read 2 × 2 from (1, 1)" 200 17 font label)
-    (draw-image-rect canvas source 20 30 120 90 #:sampling 'nearest)
-    (draw-image-rect canvas read-image 200 30 90 90 #:sampling 'nearest)
-    (draw-rect canvas 20 30 120 90 outline)
-    (draw-rect canvas 200 30 90 90 outline)
-    (draw-simple-text canvas "image-scale-pixmap!: nearest" 20 132 font label)
-    (draw-simple-text canvas "pixmap-scale!: linear" 220 132 font label)
-    (draw-image-rect canvas nearest-image 20 145 120 90 #:sampling 'nearest)
-    (draw-image-rect canvas linear-image 220 145 120 90 #:sampling 'nearest)
-    (draw-rect canvas 20 145 120 90 outline)
-    (draw-rect canvas 220 145 120 90 outline)
+    (draw-simple-text! canvas "source image: 4 × 3" 20 17 font label)
+    (draw-simple-text! canvas "read 2 × 2 from (1, 1)" 200 17 font label)
+    (draw-image-rect! canvas source 20 30 120 90 #:sampling 'nearest)
+    (draw-image-rect! canvas read-image 200 30 90 90 #:sampling 'nearest)
+    (draw-rect! canvas 20 30 120 90 outline)
+    (draw-rect! canvas 200 30 90 90 outline)
+    (draw-simple-text! canvas "image-scale-pixmap!: nearest" 20 132 font label)
+    (draw-simple-text! canvas "pixmap-scale!: linear" 220 132 font label)
+    (draw-image-rect! canvas nearest-image 20 145 120 90 #:sampling 'nearest)
+    (draw-image-rect! canvas linear-image 220 145 120 90 #:sampling 'nearest)
+    (draw-rect! canvas 20 145 120 90 outline)
+    (draw-rect! canvas 220 145 120 90 outline)
     surface))
 ]
 @reference-figure["image-pixmap-copy-scaling.png"
@@ -270,7 +270,7 @@ image and the offset positions those pixels relative to the input image.
     (lambda (result)
       (with-skia ([part (apply image-subset result (vector->list source))]
                   [destination (make-surface 12 10)])
-        (draw-image (surface-canvas destination) part
+        (draw-image! (surface-canvas destination) part
                     (vector-ref offset 0) (vector-ref offset 1))
         (surface-pixel destination 3 2)))))
 ]

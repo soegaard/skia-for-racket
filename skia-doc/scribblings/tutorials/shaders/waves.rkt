@@ -148,7 +148,7 @@ SKSL
               [paint (make-paint #:shader shader)])
     (with-canvas-state canvas
       (canvas-translate! canvas x y)
-      (draw-rounded-rect canvas 0 0 width height 20 20 paint))))
+      (draw-rounded-rect! canvas 0 0 width height 20 20 paint))))
 
 ; draw-wave-scene : canvas? runtime-effect? real? real? real? #:frequency [real?] #:bend [real?]
 ; #:hue [real?] -> void?

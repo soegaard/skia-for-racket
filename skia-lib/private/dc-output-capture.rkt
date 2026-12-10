@@ -172,7 +172,7 @@
     (void))
   (define (unsupported method)
     (lambda args (dc-unsupported method 'document-has-no-readable-pixel-backing
-                                 "0.63: use draw-dc-raster-group for pixel operations")))
+                                 "0.63: use draw-dc-raster-group! for pixel operations")))
   (define renderer
     (dc-renderer/styles
      create close

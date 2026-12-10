@@ -37,7 +37,7 @@
   (with-skia ([surface (make-surface 9 7 #:background (rgb 7 11 17))]
               [paint (make-paint #:color (rgb 231 53 79) #:antialias? #f)]
               [font (make-font #:size 16)])
-    (draw-rect (surface-canvas surface) 1 2 4 3 paint)
+    (draw-rect! (surface-canvas surface) 1 2 4 3 paint)
     (ensure (equal? (surface-pixel surface 2 3) (rgb 231 53 79)) "interior pixel differs")
     (ensure (equal? (surface-pixel surface 8 0) (rgb 7 11 17)) "asymmetric background differs")
     (with-skia ([decoded (image-from-bytes (surface->png-bytes surface))])

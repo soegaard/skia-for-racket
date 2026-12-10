@@ -50,13 +50,13 @@
           (with-canvas-state canvas
             (canvas-clip-rect! canvas 0 0 6 6)
             (canvas-clip-rect! canvas 2 2 2 2 #:operation operation)
-            (draw-paint canvas paint))
+            (draw-paint! canvas paint))
           (check-equal? (canvas-save-count canvas) 1)
           (for/list ([x '(3 1 7)])
             (equal? (surface-pixel surface x 3) (color->rgba 'blue)))))
       (check-equal? samples '((#t #f #f) (#f #t #f)))
       ;; Neither clipping scope survives its exit.
-      (draw-paint canvas paint)
+      (draw-paint! canvas paint)
       (check-equal? (surface-pixel surface 7 3) (color->rgba 'blue))))
   (test-case "state restoration is not pixel rollback"
     (with-skia ([surface (make-surface 8 8)]
@@ -70,7 +70,7 @@
                  (lambda ()
                    (with-canvas-state canvas
                      (canvas-translate! canvas 2 3)
-                     (draw-rect canvas 0 0 2 2 paint)
+                     (draw-rect! canvas 0 0 2 2 paint)
                      (error 'example "escape after drawing"))))
       (check-equal? (canvas-transform canvas) matrix-identity)
       (check-equal? (color->argb (surface-pixel surface 2 3)) #xffff0000)
@@ -97,7 +97,7 @@
       (skia-close! shader)
       (skia-close! paint)
       (check-false (skia-closed? retained))
-      (draw-paint (surface-canvas surface) copy)
+      (draw-paint! (surface-canvas surface) copy)
       (check-equal? (color->argb (surface-pixel surface 0 0)) #xff0000ff)
       (paint-reset! copy)
       (check-false (paint-shader copy))
@@ -234,8 +234,8 @@
                 [light (rgba-bytes->image 1 1 samples #:color-space linear)]
                 [surface (make-surface 2 1 #:color-space srgb)])
       (define canvas (surface-canvas surface))
-      (draw-image canvas encoded 0 0)
-      (draw-image canvas light 1 0)
+      (draw-image! canvas encoded 0 0)
+      (draw-image! canvas light 1 0)
       (define output (surface->rgba-bytes surface #:color-space srgb))
       (check-equal? (subbytes output 0 4) samples)
       (for ([i '(4 5 6)]) (check-= (bytes-ref output i) 188 1))

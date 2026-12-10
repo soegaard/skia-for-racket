@@ -213,7 +213,7 @@
                                       #:background (if (eq? (image-alpha-type im) 'opaque) 'black
                                         'transparent))]
                   [paint (make-paint #:blend-mode 'src #:antialias? #f)])
-        (draw-image (surface-canvas s) im 0 0 #:sampling 'nearest #:paint paint)
+        (draw-image! (surface-canvas s) im 0 0 #:sampling 'nearest #:paint paint)
         (proc s)))
     (lambda () (when space (skia-close! space)))))
 

@@ -117,9 +117,9 @@
 (define (card c color)
   (with-skia ([p (make-paint #:color color)] [q (make-paint #:color orange)]
               [lines (make-paint #:color 'white #:stroke-width 3)])
-    (draw-rounded-rect c 4 4 152 88 12 12 p)
-    (draw-circle c 40 48 23 q)
-    (for ([y '(32 48 64)]) (draw-line c 82 y 142 y lines))))
+    (draw-rounded-rect! c 4 4 152 88 12 12 p)
+    (draw-circle! c 40 48 23 q)
+    (for ([y '(32 48 64)]) (draw-line! c 82 y 142 y lines))))
 
 ; make-assets : -> (values list? hash?)
 ;   Constructs assets for the example's drawing pipeline.
@@ -188,22 +188,22 @@
 ;   Draws a text label at the supplied baseline in local canvas coordinates.
 (define (label c text x y [size 10])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
-              [p (make-paint #:color ink)]) (draw-simple-text c text x y font p)))
+              [p (make-paint #:color ink)]) (draw-simple-text! c text x y font p)))
 
 ; checker : canvas? real? real? -> void?
 ;   Draws a checkerboard that makes transparent pixels visible.
 (define (checker c x y)
   (with-skia ([a (make-paint #:color (rgb 242 245 248) #:antialias? #f)]
               [b (make-paint #:color (rgb 225 232 240) #:antialias? #f)])
-    (draw-rect c x y 300 180 a)
+    (draw-rect! c x y 300 180 a)
     (for* ([row (in-range 12)] [col (in-range 19)] #:when (odd? (+ row col)))
-      (draw-rect c (+ x (* col 16)) (+ y (* row 16))
+      (draw-rect! c (+ x (* col 16)) (+ y (* row 16))
                  (min 16 (- 300 (* col 16))) (min 16 (- 180 (* row 16))) b))))
 
 ; draw-page : canvas? exact-nonnegative-integer? list? boolean? -> void?
 ;   Draws the page component in the current canvas coordinate system.
 (define (draw-page c index images pdf-document?)
-  (with-skia ([p (make-paint #:color teal)]) (draw-rect c 0 0 34 2 p))
+  (with-skia ([p (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 p))
   (label c (list-ref titles index) 0 32 21)
   (label c (list-ref subtitles index) 0 55 9.5)
   (for ([im (in-list images)] [x '(0 352)] [j (in-naturals)]
@@ -215,9 +215,9 @@
             ("01  Original snapshot after source mutation"
               "02  Modified storage scaled into a new buffer")) index))])
     (label c caption x 105 9.5) (checker c x 126)
-    (define (content local) (draw-image-rect local im 0 0 300 180 #:sampling 'linear))
+    (define (content local) (draw-image-rect! local im 0 0 300 180 #:sampling 'linear))
     (if pdf-document?
-        (let ([decision (draw-output-group c x 126 300 180 content
+        (let ([decision (draw-output-group! c x 126 300 180 content
                             #:label (format "~a-~a" (list-ref names index) j))])
           (when (current-decisions)
             (set-box! (current-decisions) (cons (output-group-report->jsexpr decision) (unbox

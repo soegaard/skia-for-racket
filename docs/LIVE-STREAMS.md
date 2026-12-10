@@ -150,7 +150,7 @@ and a matching viewBox, like the common physical-page API.
 Application drawing callbacks execute once on the calling Racket thread into
 owned pictures. The exact retained commands are then preflighted against the
 actual PDF/SVG audit policy before any destination bytes are published. The
-preflight replays library-owned `draw-picture` callbacks, not application
+preflight replays library-owned `draw-picture!` callbacks, not application
 authoring. Native publication subsequently replays those immutable pictures on
 the OS worker. A preflight error leaves the destination untouched.
 

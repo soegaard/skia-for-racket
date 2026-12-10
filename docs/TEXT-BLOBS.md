@@ -138,7 +138,7 @@ shaped position. No additional kerning or reordering is applied.
   (with-skia ([blob (text-blob-builder-finish! builder)]
               [surface (make-surface 260 120 #:background 'white)]
               [paint (make-paint #:color 'black)])
-    (draw-text-blob (surface-canvas surface) blob 0 0 paint)
+    (draw-text-blob! (surface-canvas surface) blob 0 0 paint)
     (save-png surface "retained-text.png")))
 ```
 
@@ -201,7 +201,7 @@ only public APIs and retains its blobs after source-owner closure.
 ```
 
 The band requires finite `top < bottom`. Coordinates are local to the blob,
-without a later `draw-text-blob` translation or canvas transform. Results use
+without a later `draw-text-blob!` translation or canvas transform. Results use
 Skia's geometric outline semantics and remain in native order. They are **not**
 a sorted/merged union, alpha-coverage bounds, or a guarantee that filters and
 bitmap/color glyphs are represented. Empty results are `#()`; optional paints
@@ -238,7 +238,7 @@ reconstructed. It is not a substitute for native text rendering of those fonts.
  #:force-closed? [closed? #f])
 ; -> owned text-blob? or #f for empty shaped text
 
-(draw-shaped-run/on-path
+(draw-shaped-run/on-path!
  canvas run path paint
  #:start-offset [start 0] #:normal-offset [normal 0]
  #:contour [contour 0] #:force-closed? [closed? #f])

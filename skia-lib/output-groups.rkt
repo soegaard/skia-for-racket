@@ -22,7 +22,7 @@
          "private/output-executor.rkt"
          "canvas-matrix.rkt"
          "projective-matrix.rkt")
-(provide draw-output-group output-raster-executor?
+(provide draw-output-group! output-raster-executor?
          output-group-report? output-group-report-backend output-group-report-policy
          output-group-report-strategy output-group-report-reason
          output-group-report-bounds output-group-report-padded-bounds
@@ -110,7 +110,7 @@
 ;   Raises a policy exception carrying a group that was not replayed to its target.
 (define (reject-group! report)
   (raise (exn:fail:output-group
-          (format "draw-output-group: ~a (~a, ~a); no group was drawn to the destination"
+          (format "draw-output-group!: ~a (~a, ~a); no group was drawn to the destination"
                   (output-group-report-reason report)
                   (output-group-report-backend report) (output-group-report-policy report))
           (current-continuation-marks) report)))
@@ -119,20 +119,20 @@
 ;;; Group Capture, Policy Selection, and Replay
 ;;;
 
-; draw-output-group : canvas? real? real? (and/c real? (>/c 0)) (and/c real? (>/c 0)) (-> canvas?
+; draw-output-group! : canvas? real? real? (and/c real? (>/c 0)) (and/c real? (>/c 0)) (-> canvas?
 ;   any) [#:policy (or/c 'prefer-vector 'require-vector 'raster)] [#:padding (or/c real? list?)]
 ;   [#:scale (real-in 1/1024 1024)] [#:color-space (or/c #f color-space?)] [#:label (or/c #f
 ;   string?)] [#:raster-executor (or/c #f 'cpu output-raster-executor?)] -> output-group-report?
 ;   Captures draw with a borrowed recording canvas whose local origin is placed at x and y on the
 ;   destination.
-(define (draw-output-group c x y width height draw
+(define (draw-output-group! c x y width height draw
                            #:policy [policy 'prefer-vector]
                            #:padding [padding 0]
                            #:scale [scale (current-raster-output-scale)]
                            #:color-space [cs #f]
                            #:label [label #f]
                            #:raster-executor [requested-executor #f])
-  (define who 'draw-output-group)
+  (define who 'draw-output-group!)
   (group-policy who policy)
   (define copied-label (group-label who label))
   (output-drawing-procedure who draw)
@@ -225,7 +225,7 @@
               [(native)
                (with-canvas-state c
                  (canvas-translate! c fx fy)
-                 (draw-picture c p))]
+                 (draw-picture! c p))]
               [else
                ;; Representation and the outer strict audit have already accepted
                ;; rasterization. Only now may a lazy executor acquire a GPU.
@@ -240,7 +240,7 @@
                  [(eq? execution-backend 'raster)
                   ;; Preserve the existing CPU path, including its audit loss
                   ;; propagation and transparent-backdrop/bitmap-glyph behavior.
-                  (draw-rasterized c fx fy fw fh (lambda (rc) (draw-picture rc p))
+                  (draw-rasterized! c fx fy fw fh (lambda (rc) (draw-picture! rc p))
                                    #:padding insets #:scale scale #:color-space cs)
                   (record-execution! 'completed #f)
                   (audit-output-group-execution! receiver (output-group-report->jsexpr report))]
@@ -250,7 +250,7 @@
                   ((output-raster-plan-render plan)
                    pw ph cs
                    (lambda (rc)
-                     ;; Use ceil-derived pixel extents exactly like draw-rasterized.
+                     ;; Use ceil-derived pixel extents exactly like draw-rasterized!.
                      ;; x/y placement stays outside the isolated local picture.
                      (canvas-scale! rc (/ pw bw) (/ ph bh))
                      (canvas-translate! rc left top)
@@ -261,12 +261,12 @@
                               (output-execution-details executor 'planned execution-backend
                                                         #:plan plan))
                       (lambda ()
-                        (parameterize ([current-text-output-mode 'native]) (draw-picture rc p)))
+                        (parameterize ([current-text-output-mode 'native]) (draw-picture! rc p)))
                       #:recording-handle receiver-recording-handle))
                    (lambda (image target)
                      (record-execution! 'rasterized target)
                      (audit-output-group-execution! receiver (output-group-report->jsexpr report))
-                     (draw-image-rect c image (- fx left) (- fy top) bw bh #:sampling 'linear)
+                     (draw-image-rect! c image (- fx left) (- fy top) bw bh #:sampling 'linear)
                      (record-execution! 'completed target)))])]))
           (when parent-children
             (set-box! parent-children (cons report (unbox parent-children))))

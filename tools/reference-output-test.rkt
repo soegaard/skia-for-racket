@@ -25,7 +25,7 @@
 ;   Draws the fixed square used to check PDF and SVG output examples.
 (define (draw-square canvas)
   (with-skia ([paint (make-paint #:color 'blue #:antialias? #f)])
-    (draw-rect canvas 2 2 8 8 paint)))
+    (draw-rect! canvas 2 2 8 8 paint)))
 
 
 ; check-pdf : bytes? -> void?
@@ -51,7 +51,7 @@
   (test-case "a picture outlives the recording callback and its paint"
     (with-skia ([picture (call-with-picture 20 20 draw-square)]
                 [surface (make-surface 20 20)])
-      (draw-picture (surface-canvas surface) picture)
+      (draw-picture! (surface-canvas surface) picture)
       (check-equal? (color->argb (surface-pixel surface 5 5)) #xff0000ff)
       (check-equal? (list (picture-width picture) (picture-height picture)) '(20.0 20.0))))
 
@@ -74,10 +74,10 @@
                 [surface (make-surface 40 40)])
       (define canvas (surface-canvas surface))
       (define before (matrix->vector (canvas-transform canvas)))
-      (draw-picture canvas picture #:x 3 #:y 4 #:width 30 #:height 30)
+      (draw-picture! canvas picture #:x 3 #:y 4 #:width 30 #:height 30)
       (check-equal? (matrix->vector (canvas-transform canvas)) before)
       (check-equal? (canvas-save-count canvas) 1)
-      (check-exn exn:fail? (lambda () (draw-picture canvas picture #:width 30)))))
+      (check-exn exn:fail? (lambda () (draw-picture! canvas picture #:width 30)))))
 
   (test-case "trusted SKP copies bytes and accepts paired nominal sizes"
     (with-skia ([picture (call-with-picture 20 20 draw-square)])
@@ -97,10 +97,10 @@
                 [paint (make-paint #:shader shader)]
                 [filtered (make-paint #:image-filter filter)])
       (skia-close! picture)
-      (draw-rect (surface-canvas surface) 0 0 20 20 paint)
+      (draw-rect! (surface-canvas surface) 0 0 20 20 paint)
       (check-equal? (color->argb (surface-pixel surface 5 5)) #xff0000ff)
       (canvas-clear! (surface-canvas surface) 'transparent)
-      (draw-rect (surface-canvas surface) 0 0 20 20 filtered)
+      (draw-rect! (surface-canvas surface) 0 0 20 20 filtered)
       (check-equal? (color->argb (surface-pixel surface 5 5)) #xff0000ff)))
 
   ;;;
@@ -236,7 +236,7 @@
       (check-equal? (list (image-width image) (image-height image)) '(14 14))
       (define canvas (surface-canvas surface))
       (define before (matrix->vector (canvas-transform canvas)))
-      (draw-output-page canvas page)
+      (draw-output-page! canvas page)
       (check-equal? (matrix->vector (canvas-transform canvas)) before)
       (check-equal? (canvas-save-count canvas) 1)))
 
@@ -244,7 +244,7 @@
     (define saved #f)
     (with-skia ([surface (make-surface 30 30)])
       (parameterize ([current-text-output-mode 'outline])
-        (draw-rasterized (surface-canvas surface) 5 5 20 20
+        (draw-rasterized! (surface-canvas surface) 5 5 20 20
           (lambda (canvas)
             (set! saved canvas)
             (check-equal? (current-text-output-mode) 'native)
@@ -258,7 +258,7 @@
     (with-skia ([surface (make-surface 20 20 #:background 'white)])
       (check-exn exn:fail?
                  (lambda ()
-                   (draw-rasterized (surface-canvas surface) 0 0 20 20
+                   (draw-rasterized! (surface-canvas surface) 0 0 20 20
                      (lambda (canvas) (draw-square canvas) (error 'draw "failed")))))
       (check-equal? (color->argb (surface-pixel surface 5 5)) #xffffffff)))
 

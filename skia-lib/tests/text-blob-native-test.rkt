@@ -50,7 +50,7 @@
   (with-skia ([surface (make-surface 192 128 #:background 'white)]
               [ink (make-paint #:color 'black #:antialias? #f)])
     (parameterize ([current-text-output-mode mode])
-      (draw-text-blob (surface-canvas surface) blob 0 0 ink))
+      (draw-text-blob! (surface-canvas surface) blob 0 0 ink))
     (surface->rgba-bytes surface)))
 
 ; rectangle : path? -> list?
@@ -513,14 +513,14 @@
          (check-true (skia-resource? single)) (check-true (skia-resource? mixed))
          (define run (text-layout-line-run (car (text-layout-lines single))))
          (skia-close! manager) (skia-close! sh) (skia-close! f)
-         (draw-text-layout (surface-canvas surface) single 0 0 paint)
-         (draw-mixed-text-layout (surface-canvas surface) mixed 0 30 paint)
+         (draw-text-layout! (surface-canvas surface) single 0 0 paint)
+         (draw-mixed-text-layout! (surface-canvas surface) mixed 0 30 paint)
          (with-skia ([blob (shaped-run->text-blob run)])
            (skia-close! single) (skia-close! mixed)
            (check-true (skia-closed? single)) (check-true (skia-closed? mixed))
            (check-exn #rx"closed" (lambda () (shaped-run->path run)))
            (check-exn #rx"closed"
-                      (lambda () (draw-mixed-text-layout (surface-canvas surface) mixed 0 0 paint)))
+                      (lambda () (draw-mixed-text-layout! (surface-canvas surface) mixed 0 0 paint)))
            (check-equal? (text-layout-text single) "AV")
            (check-true (vector? (text-blob-bounds blob)))))))
 

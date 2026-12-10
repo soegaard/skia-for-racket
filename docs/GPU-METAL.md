@@ -48,7 +48,7 @@ nesting, continuation, shutdown, and child-close rules apply unchanged.
           (with-skia ([surface (make-gpu-surface context 320 180
                                                #:background 'white)]
                       [paint (make-paint #:color 'blue)])
-            (draw-circle (surface-canvas surface) 160 90 55 paint)
+            (draw-circle! (surface-canvas surface) 160 90 55 paint)
             (gpu-surface->raster-image surface)))))
     (lambda () (gpu-context-close! context))))
 

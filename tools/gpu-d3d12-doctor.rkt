@@ -89,9 +89,9 @@
                           [im (gpu-upload-image gpu cpu)]
                           [shader (make-image-shader im)]
                           [paint (make-paint #:shader shader #:blend-mode 'src #:antialias? #f)]
-                          [pic (call-with-picture 8 8 (lambda (c) (draw-paint c paint)))])
+                          [pic (call-with-picture 8 8 (lambda (c) (draw-paint! c paint)))])
                 (with-skia ([cpu-surface (make-surface 8 8)])
-                  (draw-image (surface-canvas cpu-surface) cpu 0 0 #:sampling 'nearest)
+                  (draw-image! (surface-canvas cpu-surface) cpu 0 0 #:sampling 'nearest)
                   (unless (bytes=? (surface->rgba-bytes cpu-surface) image-test-pixels)
                     (error 'd3d12-doctor "CPU reference rendering failed"))
                   (call-with-output-file (build-path directory cpu-file)
@@ -103,7 +103,7 @@
                 (skia-close! paint) (skia-close! shader) (skia-close! im)
                 (for ([frame (in-range 180)])
                   (canvas-clear! (surface-canvas s) 'transparent)
-                  (draw-picture (surface-canvas s) pic)
+                  (draw-picture! (surface-canvas s) pic)
                   (gpu-flush-and-submit! gpu) ; no explicit CPU wait on normal frames
                   (when (zero? (modulo (add1 frame) 30))
                     (with-skia ([snap (gpu-surface-snapshot s)]

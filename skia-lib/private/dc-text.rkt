@@ -147,13 +147,13 @@
            (when (not (zero? angle)) (sk:canvas-rotate-radians! c (- angle)))
            (when (and solid? (zero? angle))
              (sk:with-skia ([paint (sk:make-paint #:color (native-color background))])
-               (sk:draw-rect c 0 0 (vector-ref extent 0) (vector-ref extent 1) paint)))
+               (sk:draw-rect! c 0 0 (vector-ref extent 0) (vector-ref extent 1) paint)))
            (sk:with-skia ([paint (sk:make-paint #:color (native-color foreground))])
              (for ([unit (in-list units)])
                (define layout (text-unit-layout unit))
                (define lines (sk:mixed-text-layout-lines layout))
                (unless (null? lines)
-                 (sk:draw-mixed-text-layout
+                 (sk:draw-mixed-text-layout!
                   c layout (text-unit-x unit)
                   (- baseline (sk:mixed-text-line-baseline (car lines))) paint)))
              (when (and metrics (dc-font-spec-underlined? (dc-text-spec-font request)))
@@ -161,7 +161,7 @@
                                                (/ (dc-font-spec-size (dc-text-spec-font request))
                                                  16))))
                (define position (or (sk:font-metrics-underline-position metrics) thickness))
-               (sk:draw-rect c 0 (+ baseline position) (vector-ref extent 0) thickness paint))))))))
+               (sk:draw-rect! c 0 (+ baseline position) (vector-ref extent 0) thickness paint))))))))
   (void))
 
 ; dc-glyph-exists? : any/c dc-font-spec? char? -> boolean?

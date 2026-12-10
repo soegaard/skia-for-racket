@@ -59,7 +59,7 @@ The @racket[make-path] function turns the command list into a path:
 (define (draw-polygon-logo canvas)
   (define path (make-path polygon-commands))
   (define paint (make-paint #:color fill-color))
-  (draw-path canvas path paint))
+  (draw-path! canvas path paint))
 ]
 
 @(tutorial-figure
@@ -84,8 +84,8 @@ change.
     #:style 'stroke
     #:stroke-width 5
     #:join 'round))
-  (draw-path canvas path fill)
-  (draw-path canvas path outline))
+  (draw-path! canvas path fill)
+  (draw-path! canvas path outline))
 ]
 
 @(tutorial-figure
@@ -161,8 +161,8 @@ The next path uses four quadratic curves:
   (define outline (make-paint #:color outline-color
     #:style 'stroke
     #:stroke-width 5))
-  (draw-path canvas path fill)
-  (draw-path canvas path outline))
+  (draw-path! canvas path fill)
+  (draw-path! canvas path outline))
 ]
 
 @(tutorial-figure
@@ -207,8 +207,8 @@ The final outer contour needs only two cubic curves:
   (define outline (make-paint #:color outline-color
     #:style 'stroke
     #:stroke-width 5))
-  (draw-path canvas path fill)
-  (draw-path canvas path outline))
+  (draw-path! canvas path fill)
+  (draw-path! canvas path outline))
 ]
 
 @(tutorial-figure
@@ -280,8 +280,8 @@ depending on the direction of that contour.
     #:style 'stroke
     #:stroke-width 5
     #:join 'round))
-  (draw-path canvas path fill)
-  (draw-path canvas path outline))
+  (draw-path! canvas path fill)
+  (draw-path! canvas path outline))
 ]
 
 @(finish-figure
@@ -336,7 +336,7 @@ diagram.
 Try changing @racket[#:join] from @racket['round] to @racket['miter] or
 @racket['bevel].
 
-Try drawing only the outline by removing the filled @racket[draw-path] call.
+Try drawing only the outline by removing the filled @racket[draw-path!] call.
 
 @section[#:tag "next-steps"]{Where to Go From Here}
 

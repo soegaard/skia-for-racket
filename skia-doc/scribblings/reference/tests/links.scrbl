@@ -282,21 +282,21 @@ The following links exercise the public bindings documented by the Reference.
 
 @racket[shader-with-local-matrix]
 
-@racket[draw-rect]
+@racket[draw-rect!]
 
-@racket[draw-paint]
+@racket[draw-paint!]
 
-@racket[draw-line]
+@racket[draw-line!]
 
-@racket[draw-rounded-rect]
+@racket[draw-rounded-rect!]
 
-@racket[draw-circle]
+@racket[draw-circle!]
 
-@racket[draw-oval]
+@racket[draw-oval!]
 
-@racket[draw-path]
+@racket[draw-path!]
 
-@racket[draw-polygon]
+@racket[draw-polygon!]
 
 @racket[skia-path?]
 
@@ -492,11 +492,11 @@ The following links exercise the public bindings documented by the Reference.
 
 @racket[image-subset]
 
-@racket[draw-image]
+@racket[draw-image!]
 
-@racket[draw-image-rect]
+@racket[draw-image-rect!]
 
-@racket[draw-image-subrect]
+@racket[draw-image-subrect!]
 
 @racket[save-png]
 
@@ -846,7 +846,7 @@ The following links cover the font and text interfaces.
 
 @racket[font-metrics-spacing]
 
-@racket[draw-simple-text]
+@racket[draw-simple-text!]
 
 @racket[measure-simple-text]
 
@@ -946,9 +946,9 @@ The following links cover the font and text interfaces.
 
 @racket[shaped-run->text-blob]
 
-@racket[draw-shaped-run]
+@racket[draw-shaped-run!]
 
-@racket[draw-shaped-text]
+@racket[draw-shaped-text!]
 
 @racket[shaped-run->path]
 
@@ -960,13 +960,13 @@ The following links cover the font and text interfaces.
 
 @racket[text-blob-unique-id]
 
-@racket[draw-text-blob]
+@racket[draw-text-blob!]
 
 @racket[text-blob->path]
 
 @racket[layout-text]
 
-@racket[draw-text-layout]
+@racket[draw-text-layout!]
 
 @racket[text-layout?]
 
@@ -1010,7 +1010,7 @@ The following links cover the font and text interfaces.
 
 @racket[layout-mixed-text]
 
-@racket[draw-mixed-text-layout]
+@racket[draw-mixed-text-layout!]
 
 @racket[mixed-text-layout?]
 
@@ -1154,9 +1154,9 @@ The following links cover the font and text interfaces.
 
 @racket[text-blobs:shaped-run->text-blob/on-path]
 
-@racket[draw-shaped-run/on-path]
+@racket[draw-shaped-run/on-path!]
 
-@racket[text-blobs:draw-shaped-run/on-path]
+@racket[text-blobs:draw-shaped-run/on-path!]
 
 @racket[atlas-transform?]
 
@@ -1440,9 +1440,9 @@ The following links cover the font and text interfaces.
 
 @racket[float-colors:paint-set-color4f!]
 
-@racket[draw-color4f]
+@racket[draw-color4f!]
 
-@racket[float-colors:draw-color4f]
+@racket[float-colors:draw-color4f!]
 
 @racket[make-color4f-shader]
 
@@ -1494,7 +1494,7 @@ The following links cover the font and text interfaces.
 
 @racket[picture-height]
 
-@racket[draw-picture]
+@racket[draw-picture!]
 
 @racket[picture->image]
 
@@ -1634,9 +1634,9 @@ The following links cover the font and text interfaces.
 
 @racket[output:output-page-content-size]
 
-@racket[draw-output-page]
+@racket[draw-output-page!]
 
-@racket[output:draw-output-page]
+@racket[output:draw-output-page!]
 
 @racket[output-page->image]
 
@@ -1654,7 +1654,7 @@ The following links cover the font and text interfaces.
 
 @racket[current-raster-output-scale]
 
-@racket[draw-rasterized]
+@racket[draw-rasterized!]
 
 @racket[canvas-annotation-backend]
 
@@ -2022,27 +2022,27 @@ The following links cover the font and text interfaces.
 
 @racket[specialized-canvases:call-with-overdraw-canvas]
 
-@racket[draw-point]
+@racket[draw-point!]
 
-@racket[canvas-primitives:draw-point]
+@racket[canvas-primitives:draw-point!]
 
-@racket[draw-points]
+@racket[draw-points!]
 
-@racket[canvas-primitives:draw-points]
+@racket[canvas-primitives:draw-points!]
 
-@racket[draw-arc]
+@racket[draw-arc!]
 
-@racket[canvas-primitives:draw-arc]
+@racket[canvas-primitives:draw-arc!]
 
-@racket[canvas-primitives:draw-rounded-rect]
+@racket[canvas-primitives:draw-rounded-rect!]
 
-@racket[draw-double-rounded-rect]
+@racket[draw-double-rounded-rect!]
 
-@racket[canvas-primitives:draw-double-rounded-rect]
+@racket[canvas-primitives:draw-double-rounded-rect!]
 
-@racket[draw-color]
+@racket[draw-color!]
 
-@racket[canvas-primitives:draw-color]
+@racket[canvas-primitives:draw-color!]
 
 @racket[path-arc-to!]
 
@@ -2314,9 +2314,9 @@ The following links cover the font and text interfaces.
 
 @racket[geometry:in-region-spans]
 
-@racket[draw-region]
+@racket[draw-region!]
 
-@racket[geometry-primitives:draw-region]
+@racket[geometry-primitives:draw-region!]
 
 @racket[canvas-clip-region!]
 
@@ -2354,9 +2354,9 @@ The following links cover the font and text interfaces.
 
 @racket[geometry-primitives:vertices-count]
 
-@racket[draw-vertices]
+@racket[draw-vertices!]
 
-@racket[geometry-primitives:draw-vertices]
+@racket[geometry-primitives:draw-vertices!]
 
 @racket[cubic-patch?]
 
@@ -2378,9 +2378,9 @@ The following links cover the font and text interfaces.
 
 @racket[geometry-primitives:cubic-patch-texture-coordinates]
 
-@racket[draw-patch]
+@racket[draw-patch!]
 
-@racket[geometry-primitives:draw-patch]
+@racket[geometry-primitives:draw-patch!]
 
 @racket[image-lattice?]
 
@@ -2410,21 +2410,21 @@ The following links cover the font and text interfaces.
 
 @racket[geometry-primitives:image-lattice-colors]
 
-@racket[draw-image-nine]
+@racket[draw-image-nine!]
 
-@racket[geometry-primitives:draw-image-nine]
+@racket[geometry-primitives:draw-image-nine!]
 
-@racket[draw-image-lattice]
+@racket[draw-image-lattice!]
 
-@racket[geometry-primitives:draw-image-lattice]
+@racket[geometry-primitives:draw-image-lattice!]
 
-@racket[draw-atlas]
+@racket[draw-atlas!]
 
-@racket[geometry-primitives:draw-atlas]
+@racket[geometry-primitives:draw-atlas!]
 
-@racket[draw-markers]
+@racket[draw-markers!]
 
-@racket[portable-drawing:draw-markers]
+@racket[portable-drawing:draw-markers!]
 
 @racket[image-grid-cell?]
 
@@ -2466,17 +2466,17 @@ The following links cover the font and text interfaces.
 
 @racket[portable-drawing:image-grid-plan->jsexpr]
 
-@racket[draw-image-nine/portable]
+@racket[draw-image-nine/portable!]
 
-@racket[portable-drawing:draw-image-nine/portable]
+@racket[portable-drawing:draw-image-nine/portable!]
 
-@racket[draw-image-lattice/portable]
+@racket[draw-image-lattice/portable!]
 
-@racket[portable-drawing:draw-image-lattice/portable]
+@racket[portable-drawing:draw-image-lattice/portable!]
 
-@racket[draw-atlas/portable]
+@racket[draw-atlas/portable!]
 
-@racket[portable-drawing:draw-atlas/portable]
+@racket[portable-drawing:draw-atlas/portable!]
 
 @racket[matrix3?]
 
@@ -2678,9 +2678,9 @@ The following links cover the font and text interfaces.
 
 @racket[drawables:call-with-drawable]
 
-@racket[draw-drawable]
+@racket[draw-drawable!]
 
-@racket[drawables:draw-drawable]
+@racket[drawables:draw-drawable!]
 
 @racket[drawable->picture]
 
@@ -2998,9 +2998,9 @@ The following links cover the font and text interfaces.
 
 @racket[output-policy:exn:fail:output-audit-event]
 
-@racket[draw-output-group]
+@racket[draw-output-group!]
 
-@racket[output-groups:draw-output-group]
+@racket[output-groups:draw-output-group!]
 
 @racket[output-raster-executor?]
 
@@ -3619,7 +3619,7 @@ The following links cover the font and text interfaces.
 @racket[dc-output:dc-annotate-url!]
 @racket[dc-output:dc-define-destination!]
 @racket[dc-output:dc-link-destination!]
-@racket[dc-output:draw-dc-raster-group]
+@racket[dc-output:draw-dc-raster-group!]
 @racket[dc-output:make-dc-output-page]
 @racket[dc-output:output-dc-capabilities]
 @racket[dc-output:skia-output-dc?]

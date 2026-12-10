@@ -35,7 +35,7 @@ See [API decisions](API-DESIGN-DECISIONS.md) for the additive image-info/color/l
 | [graphics.globals](#graphics-globals) — Global font/resource caches and memory statistics | supported-with-limits | — | `graphics:skia-initialize!`; `graphics:skia-font-cache-used`; `graphics:skia-font-cache-limit`; `graphics:skia-font-cache-count-used`; `graphics:skia-font-cache-count-limit`; `graphics:skia-resource-cache-used`; `graphics:skia-resource-cache-limit`; `graphics:skia-resource-cache-single-allocation-limit`; `graphics:skia-set-font-cache-limit!`; `graphics:skia-set-font-cache-count-limit!`; `graphics:skia-set-resource-cache-limit!`; `graphics:skia-set-resource-cache-single-allocation-limit!`; `graphics:skia-purge-font-cache!`; `graphics:skia-purge-resource-cache!`; `graphics:skia-purge-all-caches!`; `graphics:skia-cache-statistics`; `graphics:skia-memory-statistics` |
 | [abi.version](#abi-version) — Native version guards | supported-with-limits | — | `native-capabilities:skia-native-capabilities` |
 | [abi.convenience](#abi-convenience) — Native version string and default packed-color query | racket-equivalent | — | `native-capabilities:skia-native-capabilities` |
-| [canvas.float-color](#canvas-float-color) — Floating-color clear and color drawing | supported-with-limits | — | `float-colors:canvas-clear-color4f!`; `float-colors:draw-color4f` |
+| [canvas.float-color](#canvas-float-color) — Floating-color clear and color drawing | supported-with-limits | — | `float-colors:canvas-clear-color4f!`; `float-colors:draw-color4f!` |
 | [canvas.layer-record](#canvas-layer-record) — Full layer record / backdrop control | supported-with-limits | — | `advanced-layers:canvas-save-layer/options!`; `advanced-layers:call-with-canvas-layer/options`; `layer-options:make-layer-options` |
 | [canvas.rounded-clip](#canvas-rounded-clip) — Rounded-rectangle clipping through checked paths | racket-equivalent | — | `canvas-primitives:canvas-clip-rounded-rect!` |
 | [canvas.discard](#canvas-discard) — Discard destination-content hint | supported-with-limits | — | `advanced-layers:canvas-discard!` |
@@ -43,8 +43,8 @@ See [API decisions](API-DESIGN-DECISIONS.md) for the additive image-info/color/l
 | [canvas.named-annotations](#canvas-named-annotations) — URL and named-destination annotations | supported-with-limits | — | `annotations:canvas-annotate-url!` |
 | [canvas.arbitrary-annotations](#canvas-arbitrary-annotations) — Arbitrary native annotation payloads | intentionally-excluded | — | — |
 | [canvas.specialized](#canvas-specialized) — No-draw, N-way and overdraw canvases | supported-with-limits | — | `specialized-canvases:call-with-nodraw-canvas`; `specialized-canvases:call-with-nway-canvas`; `specialized-canvases:call-with-overdraw-canvas` |
-| [pictures.drawables](#pictures-drawables) — Retained drawable objects and canvas placement | supported-with-limits | — | `drawables:picture->drawable`; `drawables:call-with-drawable`; `drawables:draw-drawable`; `drawables:drawable->picture`; `drawables:drawable-bounds`; `drawables:drawable-generation-id`; `drawables:drawable-approximate-bytes-used`; `drawables:drawable-notify-drawing-changed!` |
-| [canvas.drawing](#canvas-drawing) — Ordinary canvas drawing, transforms, clips and scoped layers | supported-with-limits | — | `main:draw-path`; `main:canvas-save!`; `canvas-primitives:call-with-canvas-layer` |
+| [pictures.drawables](#pictures-drawables) — Retained drawable objects and canvas placement | supported-with-limits | — | `drawables:picture->drawable`; `drawables:call-with-drawable`; `drawables:draw-drawable!`; `drawables:drawable->picture`; `drawables:drawable-bounds`; `drawables:drawable-generation-id`; `drawables:drawable-approximate-bytes-used`; `drawables:drawable-notify-drawing-changed!` |
+| [canvas.drawing](#canvas-drawing) — Ordinary canvas drawing, transforms, clips and scoped layers | supported-with-limits | — | `main:draw-path!`; `main:canvas-save!`; `canvas-primitives:call-with-canvas-layer` |
 | [paths.arc-authoring](#paths-arc-authoring) — Arc-to and add-arc variants | supported-with-limits | — | `geometry:path-arc-to!`; `geometry:path-rarc-to!`; `geometry:path-arc-to-oval!`; `geometry:path-tangent-arc-to!`; `geometry:path-add-arc!` |
 | [paths.recognition](#paths-recognition) — Line/rect/oval/rounded-rect recognition | supported-with-limits | — | `geometry:path-as-line`; `geometry:path-as-oval`; `geometry:path-as-rectangle`; `geometry:path-as-rounded-rect` |
 | [paths.operation-builder](#paths-operation-builder) — Bounded multi-operation path builder | supported-with-limits | — | `geometry:path-combine`; `geometry:current-path-operation-limit` |
@@ -91,7 +91,7 @@ See [API decisions](API-DESIGN-DECISIONS.md) for the additive image-info/color/l
 | [fonts.path-position](#fonts-path-position) — Path-positioned glyph outlines | supported-with-limits | — | `text-blobs:positioned-glyphs->path` |
 | [fonts.additional-convenience](#fonts-additional-convenience) — New/default font, scalar-array mapping and alternate measurement entry | racket-equivalent | — | `main:make-font`; `main:font-char->glyph`; `main:measure-simple-text` |
 | [fonts.mutable-typeface](#fonts-mutable-typeface) — Changing the typeface of an existing native font | supported-with-limits | — | `fonts:font-typeface`; `fonts:font-set-typeface!` |
-| [fonts.existing-metrics](#fonts-existing-metrics) — Font options, metrics, glyph mapping, paths and simple text | supported-with-limits | — | `main:font-get-metrics`; `main:font-glyph-path`; `main:draw-simple-text` |
+| [fonts.existing-metrics](#fonts-existing-metrics) — Font options, metrics, glyph mapping, paths and simple text | supported-with-limits | — | `main:font-get-metrics`; `main:font-glyph-path`; `main:draw-simple-text!` |
 | [text.blob-runs](#text-blob-runs) — Multi-run, horizontal, RSXform and text/cluster blob builders | supported-with-limits | — | `text-blobs:make-text-blob-builder`; `text-blobs:text-blob-builder-add-run!`; `text-blobs:text-blob-builder-add-horizontal-run!`; `text-blobs:text-blob-builder-add-positioned-run!`; `text-blobs:text-blob-builder-add-transformed-run!`; `text-blobs:text-blob-builder-add-shaped-run!`; `text-blobs:text-blob-builder-finish!`; `text-blobs:text-blob-runs`; `text-blobs:text-blob-run-font`; `text-blobs:shaped-run->text-blob/on-path` |
 | [text.intercepts](#text-intercepts) — Text blob glyph-intercept queries | supported-with-limits | — | `text-blobs:text-blob-intercepts` |
 | [text.positioned-blobs](#text-positioned-blobs) — Owned positioned text blobs and metadata | supported-with-limits | — | `main:make-positioned-text-blob`; `main:text-blob->path` |
@@ -128,11 +128,11 @@ See [API decisions](API-DESIGN-DECISIONS.md) for the additive image-info/color/l
 | [geometry.rrect-values](#geometry-rrect-values) — Rounded-rectangle scalar inspection and value constructors | racket-equivalent | — | `canvas-primitives:make-rounded-rect`; `canvas-primitives:rounded-rect-radii`; `canvas-primitives:rounded-rect-bounds` |
 | [geometry.rrect-extra](#geometry-rrect-extra) — Rounded-rectangle transform, inset/outset and specialized shape cases | supported-with-limits | — | `geometry:make-empty-rounded-rect`; `geometry:make-nine-patch-rounded-rect`; `geometry:rounded-rect-normalize`; `geometry:rounded-rect-type`; `geometry:rounded-rect-inset`; `geometry:rounded-rect-outset`; `geometry:rounded-rect-offset`; `geometry:rounded-rect-transform` |
 | [geometry.rrect-core](#geometry-rrect-core) — Native rounded-rectangle drawing support | supported-with-limits | — | `canvas-primitives:make-rounded-rect` |
-| [geometry.vertices](#geometry-vertices) — Vertices, meshes, atlas transforms and patches | supported-with-limits | — | `geometry-primitives:make-vertices`; `geometry-primitives:draw-vertices` |
+| [geometry.vertices](#geometry-vertices) — Vertices, meshes, atlas transforms and patches | supported-with-limits | — | `geometry-primitives:make-vertices`; `geometry-primitives:draw-vertices!` |
 | [geometry.matrix](#geometry-matrix) — Pure affine/projective/4x4 matrix values | racket-equivalent | — | `matrix:matrix-compose`; `matrix:matrix-invert` |
 | [pictures.streams](#pictures-streams) — Picture serialization through native streams | supported-with-limits | — | `stream-inputs:picture-from-stream`; `stream-inputs:picture-from-port/buffered` |
 | [pictures.memory-decode](#pictures-memory-decode) — Picture deserialization from native memory | racket-equivalent | — | `pictures:picture-from-bytes` |
-| [pictures.playback](#pictures-playback) — Picture playback and recording-canvas access | racket-equivalent | — | `main:draw-picture`; `main:picture-recorder-begin-recording!` |
+| [pictures.playback](#pictures-playback) — Picture playback and recording-canvas access | racket-equivalent | — | `main:draw-picture!`; `main:picture-recorder-begin-recording!` |
 | [pictures.core](#pictures-core) — Picture recording, SKP persistence, R-tree and picture shaders | supported-with-limits | — | `pictures:picture->bytes`; `pictures:make-picture-shader` |
 | [runtime.names](#runtime-names) — Safe lookup through detached reflected names | racket-equivalent | — | `runtime-effects:runtime-effect-uniforms`; `runtime-effects:runtime-effect-children` |
 | [runtime.effects](#runtime-effects) — SkSL effects, reflection, packing and retained child resources | supported-with-limits | — | `runtime-effects:make-runtime-effect`; `runtime-effects:runtime-effect->shader` |
@@ -323,7 +323,7 @@ Native Color4f clear/draw use the reviewed 16-byte by-value ABI and sRGB interpr
 
 **Backend declaration:** F16/F32 CPU storage and drawing; float operations can draw to existing RGBA8888 GPU targets. Generalized GPU formats and physical HDR remain separate stages. Tests here are source references, not per-backend execution receipts.
 
-**Public source anchors:** `float-colors.rkt:canvas-clear-color4f!`, `float-colors.rkt:draw-color4f`.
+**Public source anchors:** `float-colors.rkt:canvas-clear-color4f!`, `float-colors.rkt:draw-color4f!`.
 **Implementation:** [color4f.rkt](../color4f.rkt), [float-colors.rkt](../float-colors.rkt), [image-info.rkt](../image-info.rkt), [raster-buffers.rkt](../raster-buffers.rkt), [private/float-pixel-util.rkt](../private/float-pixel-util.rkt), [private/pixel-sample-util.rkt](../private/pixel-sample-util.rkt), [private/float-color-native.rkt](../private/float-color-native.rkt), [private/core.rkt](../private/core.rkt), [private/native.rkt](../private/native.rkt), [private/types.rkt](../private/types.rkt), [private/audit-trace.rkt](../private/audit-trace.rkt), [output-policy.rkt](../output-policy.rkt).
 **Test sources, not execution receipts:** [tests/float-pixel-pure-test.rkt](../tests/float-pixel-pure-test.rkt), [tests/float-pixel-native-test.rkt](../tests/float-pixel-native-test.rkt), [tests/float-pixel-gpu-test.rkt](../tests/float-pixel-gpu-test.rkt), [tools/test-float-pixels.py](../tools/test-float-pixels.py), [tools/test-float-pixel-documents.py](../tools/test-float-pixel-documents.py), [tools/float-pixel-doctor.rkt](../tools/float-pixel-doctor.rkt).
 
@@ -502,7 +502,7 @@ Real native SkRecordedDrawable creation from an immutable captured picture, reta
 
 **Backend declaration:** Ordinary raster and same-domain Ganesh OpenGL/Metal/Direct3D drawing. NWay requires same-backend owned targets; Alpha8 overdraw needs native format support. NoDraw has no output pixels. Source references are not execution receipts; selected backend acceptance is separate from physical display/HDR verification.
 
-**Public source anchors:** `drawables.rkt:picture->drawable`, `drawables.rkt:call-with-drawable`, `drawables.rkt:draw-drawable`, `drawables.rkt:drawable->picture`, `drawables.rkt:drawable-bounds`, `drawables.rkt:drawable-generation-id`, `drawables.rkt:drawable-approximate-bytes-used`, `drawables.rkt:drawable-notify-drawing-changed!`.
+**Public source anchors:** `drawables.rkt:picture->drawable`, `drawables.rkt:call-with-drawable`, `drawables.rkt:draw-drawable!`, `drawables.rkt:drawable->picture`, `drawables.rkt:drawable-bounds`, `drawables.rkt:drawable-generation-id`, `drawables.rkt:drawable-approximate-bytes-used`, `drawables.rkt:drawable-notify-drawing-changed!`.
 **Implementation:** [advanced-layers.rkt](../advanced-layers.rkt), [drawables.rkt](../drawables.rkt), [layer-options.rkt](../layer-options.rkt), [output-policy.rkt](../output-policy.rkt), [private/advanced-canvas-types.rkt](../private/advanced-canvas-types.rkt), [private/audit-trace.rkt](../private/audit-trace.rkt), [private/core.rkt](../private/core.rkt), [private/lifetime.rkt](../private/lifetime.rkt), [private/native.rkt](../private/native.rkt), [specialized-canvases.rkt](../specialized-canvases.rkt).
 **Test sources, not execution receipts:** [tests/advanced-canvas-pure-test.rkt](../tests/advanced-canvas-pure-test.rkt), [tests/advanced-canvas-native-test.rkt](../tests/advanced-canvas-native-test.rkt), [tests/advanced-canvas-gpu-test.rkt](../tests/advanced-canvas-gpu-test.rkt), [tools/test-advanced-canvases.py](../tools/test-advanced-canvases.py), [tools/test-advanced-canvas-documents.py](../tools/test-advanced-canvas-documents.py), [tools/validate-advanced-canvases.py](../tools/validate-advanced-canvases.py).
 
@@ -530,7 +530,7 @@ No general promise of byte-identical output across platforms or backends.
 
 **Backend declaration:** Values/resources are usable by existing raster, OpenGL, Metal and Direct3D drawing routes, subject to retained GPU context affinity. PDF/SVG follow the document policy below; this is not a per-backend execution receipt.
 
-**Public source anchors:** `main.rkt:draw-path`, `main.rkt:canvas-save!`, `canvas-primitives.rkt:call-with-canvas-layer`.
+**Public source anchors:** `main.rkt:draw-path!`, `main.rkt:canvas-save!`, `canvas-primitives.rkt:call-with-canvas-layer`.
 **Implementation:** [private/core.rkt](../private/core.rkt), [canvas-primitives.rkt](../canvas-primitives.rkt).
 **Test sources, not execution receipts:** [tests/native-test.rkt](../tests/native-test.rkt), [tests/canvas-native-test.rkt](../tests/canvas-native-test.rkt).
 
@@ -1772,7 +1772,7 @@ No general promise of byte-identical output across platforms or backends.
 
 **Backend declaration:** CPU/native-resource or Racket-value operation; it does not create a GPU backend. Its results can feed existing rendering routes where documented.
 
-**Public source anchors:** `main.rkt:font-get-metrics`, `main.rkt:font-glyph-path`, `main.rkt:draw-simple-text`.
+**Public source anchors:** `main.rkt:font-get-metrics`, `main.rkt:font-glyph-path`, `main.rkt:draw-simple-text!`.
 **Implementation:** [private/core.rkt](../private/core.rkt).
 **Test sources, not execution receipts:** [tests/native-test.rkt](../tests/native-test.rkt).
 
@@ -2706,7 +2706,7 @@ No general promise of byte-identical output across platforms or backends.
 
 **Backend declaration:** Values/resources are usable by existing raster, OpenGL, Metal and Direct3D drawing routes, subject to retained GPU context affinity. PDF/SVG follow the document policy below; this is not a per-backend execution receipt.
 
-**Public source anchors:** `geometry-primitives.rkt:make-vertices`, `geometry-primitives.rkt:draw-vertices`.
+**Public source anchors:** `geometry-primitives.rkt:make-vertices`, `geometry-primitives.rkt:draw-vertices!`.
 **Implementation:** [geometry-primitives.rkt](../geometry-primitives.rkt).
 **Test sources, not execution receipts:** [tests/geometry-native-test.rkt](../tests/geometry-native-test.rkt).
 
@@ -2800,7 +2800,7 @@ Use checked scoped drawing APIs, not a retained raw recording canvas.
 
 **Backend declaration:** Values/resources are usable by existing raster, OpenGL, Metal and Direct3D drawing routes, subject to retained GPU context affinity. PDF/SVG follow the document policy below; this is not a per-backend execution receipt.
 
-**Public source anchors:** `main.rkt:draw-picture`, `main.rkt:picture-recorder-begin-recording!`.
+**Public source anchors:** `main.rkt:draw-picture!`, `main.rkt:picture-recorder-begin-recording!`.
 **Implementation:** [private/core.rkt](../private/core.rkt).
 **Test sources, not execution receipts:** [tests/native-test.rkt](../tests/native-test.rkt).
 

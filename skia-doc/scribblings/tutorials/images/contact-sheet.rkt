@@ -68,7 +68,7 @@
   (define draw-height (* scale (image-height image)))
   (define draw-x (+ x (/ (- width draw-width) 2)))
   (define draw-y (+ y (/ (- height draw-height) 2)))
-  (draw-image-rect canvas
+  (draw-image-rect! canvas
                    image
                    draw-x draw-y
                    draw-width draw-height
@@ -84,13 +84,13 @@
     #:stroke-width 2))
   (define text (make-paint #:color text-color))
   (define font (make-font #:size 16))
-  (draw-rounded-rect canvas x y 260 250 14 14 card)
-  (draw-rounded-rect canvas x y 260 250 14 14 frame)
+  (draw-rounded-rect! canvas x y 260 250 14 14 card)
+  (draw-rounded-rect! canvas x y 260 250 14 14 frame)
   (draw-image-fit canvas image
                   (+ x 15) (+ y 15)
                   230 185
                   #:sampling sampling)
-  (draw-simple-text canvas label
+  (draw-simple-text! canvas label
                     (+ x 16) (+ y 229)
                     font text))
 

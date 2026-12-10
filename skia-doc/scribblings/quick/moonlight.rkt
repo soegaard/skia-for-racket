@@ -157,14 +157,14 @@
     0 0 0 lake-top
     (list sky-top sky-bottom)))
   (define paint (make-paint #:shader shader))
-  (draw-rect canvas 0 0 width height paint))
+  (draw-rect! canvas 0 0 width height paint))
 
 ; draw-stars : canvas? -> void?
 ;   Draws the stars component in the current canvas coordinate system.
 (define (draw-stars canvas)
   (define paint (make-paint #:color star-color))
   (for ([star (in-list stars)])
-    (draw-circle canvas
+    (draw-circle! canvas
                  (first star)
                  (second star)
                  (third star)
@@ -174,7 +174,7 @@
 ;   Draws the moon component in the current canvas coordinate system.
 (define (draw-moon canvas)
   (define paint (make-paint #:color moon-color))
-  (draw-circle canvas 650 90 42 paint))
+  (draw-circle! canvas 650 90 42 paint))
 
 ; draw-mountains : canvas? -> void?
 ;   Draws the mountains component in the current canvas coordinate system.
@@ -183,8 +183,8 @@
   (define back-paint (make-paint #:color back-mountain-color))
   (define front-path (make-path front-mountains))
   (define front-paint (make-paint #:color front-mountain-color))
-  (draw-path canvas back-path back-paint)
-  (draw-path canvas front-path front-paint))
+  (draw-path! canvas back-path back-paint)
+  (draw-path! canvas front-path front-paint))
 
 ; draw-lake : canvas? -> void?
 ;   Draws the lake component in the current canvas coordinate system.
@@ -193,7 +193,7 @@
     0 lake-top 0 height
     (list lake-top-color lake-bottom-color)))
   (define paint (make-paint #:shader shader))
-  (draw-rect canvas
+  (draw-rect! canvas
              0 lake-top
              width (- height lake-top)
              paint))
@@ -210,7 +210,7 @@
       (for ([streak (in-list reflection-streaks)])
         (define y (first streak))
         (define w (second streak))
-        (draw-rounded-rect canvas
+        (draw-rounded-rect! canvas
                            (- 650 (/ w 2)) y
                            w 4
                            2 2
@@ -227,23 +227,23 @@
   (define roof-paint (make-paint #:color roof-color))
   (define window-paint (make-paint #:color window-color))
   (define door-paint (make-paint #:color door-color))
-  (draw-rect canvas x y 95 60 body-paint)
-  (draw-polygon canvas
+  (draw-rect! canvas x y 95 60 body-paint)
+  (draw-polygon! canvas
                 (list (list (- x 13) (+ y 4))
                       (list (+ x 47) (- y 38))
                       (list (+ x 107) (+ y 4)))
                 roof-paint)
-  (draw-rect canvas (+ x 20) (+ y 17) 25 20 window-paint)
-  (draw-rect canvas (+ x 63) (+ y 32) 20 28 door-paint))
+  (draw-rect! canvas (+ x 20) (+ y 17) 25 20 window-paint)
+  (draw-rect! canvas (+ x 63) (+ y 32) 20 28 door-paint))
 
 ; draw-tree : canvas? -> void?
 ;   Draws the tree component in the current canvas coordinate system.
 (define (draw-tree canvas)
   (define paint (make-paint #:color tree-color))
-  (draw-rect canvas -3 -18 6 18 paint)
-  (draw-polygon canvas '((-18 -12) (0 -50) (18 -12)) paint)
-  (draw-polygon canvas '((-15 -32) (0 -65) (15 -32)) paint)
-  (draw-polygon canvas '((-12 -50) (0 -80) (12 -50)) paint))
+  (draw-rect! canvas -3 -18 6 18 paint)
+  (draw-polygon! canvas '((-18 -12) (0 -50) (18 -12)) paint)
+  (draw-polygon! canvas '((-15 -32) (0 -65) (15 -32)) paint)
+  (draw-polygon! canvas '((-12 -50) (0 -80) (12 -50)) paint))
 
 ; draw-tree-at : canvas? real? real? real? -> void?
 ;   Draws the tree at component in the current canvas coordinate system.
@@ -273,11 +273,11 @@
   (define title-font (make-font #:size 36))
   (define small-font (make-font #:size 15))
   (define paint (make-paint #:color text-color))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "MOONLIGHT"
                     45 445
                     title-font paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "A quiet night by the lake"
                     47 474
                     small-font paint))

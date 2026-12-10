@@ -1,5 +1,29 @@
 # 0.78b — Review rationale and maintenance
 
+## December 10 drawing-name revision
+
+The maintainer requested a consistent trailing `!` for procedures that mutate
+a drawing destination. Rename all 40 public drawing procedures, including
+`draw-shaped-text!` and `draw-output-group!`, with the bang after variant
+suffixes. This intentionally breaks the previous spellings; there are no
+compatibility aliases. The 61 affected export entries retain exactly the same
+arity masks, required keywords, and accepted keywords.
+
+Review the matching implementation, call sites, examples, documentation,
+capability anchors, API snapshot, Reference inventory pin, and checker fixtures
+together. Error names and output-audit operation names follow the new public
+spellings. Racket Draw methods, local non-procedure values, and image asset
+filenames keep their existing names. File I/O, parameters, and callback scopes
+also retain their conventions. Refresh the affected source fingerprints and
+capability hashes without changing capability decisions, native pins, historical
+capture metadata, or release evidence requirements. This source review is not
+publication approval or new cross-platform execution evidence.
+
+The manual rebuild also exposed one companion-manual invocation still using
+the old `skia/scribblings` collection path. Correct that invocation to
+`skia-doc/scribblings` and check the package owner in its existing regression
+test so the full documentation gate can validate the renamed bindings.
+
 ## November 24 cold Pango and installed-workspace repair
 
 At `98ce0078`, all ten catalog lanes, Acceptance and API inventory passed.

@@ -37,15 +37,15 @@
   (define canvas (surface-canvas surface))
   (define title "Skia from Racket")
 
-  ;; draw-simple-text positions text by its baseline.
-  (draw-simple-text canvas title 56 112 title-font accent)
-  (draw-line canvas 56 122 844 122 rule)
+  ;; draw-simple-text! positions text by its baseline.
+  (draw-simple-text! canvas title 56 112 title-font accent)
+  (draw-line! canvas 56 122 844 122 rule)
 
   (define metrics (font-get-metrics body-font))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     (format "Family: ~a" (typeface-family-name face))
                     56 188 body-font fill)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     (format "Ascent ~a   Descent ~a   Line spacing ~a"
                             (font-metrics-ascent metrics)
                             (font-metrics-descent metrics)
@@ -54,7 +54,7 @@
 
   ;; Text outlines are ordinary Skia paths and can be stroked like any path.
   (with-skia ([letters (simple-text-path title-font "Outlined glyph paths" 56 338)])
-    (draw-path canvas letters outline))
+    (draw-path! canvas letters outline))
 
   (save-png surface output)
   (printf "Wrote ~a\n" output))

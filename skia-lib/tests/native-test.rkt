@@ -74,28 +74,28 @@
    (test-case "rectangle fill and exact interior pixels"
      (with-skia ([s (make-surface 20 20 #:background 'white)]
                  [p (make-paint #:color 'red #:antialias? #f)])
-       (draw-rect (surface-canvas s) 3 4 6 7 p)
+       (draw-rect! (surface-canvas s) 3 4 6 7 p)
        (check-equal? (surface-pixel s 5 6) red)
        (check-equal? (surface-pixel s 1 1) white)
        (check-equal? (surface-pixel s 9 6) white)))
    (test-case "circle, oval and rounded rectangle"
      (with-skia ([s (make-surface 80 30)] [p (make-paint #:color 'blue)])
        (define c (surface-canvas s))
-       (draw-circle c 10 15 7 p)
-       (draw-oval c 25 8 20 14 p)
-       (draw-rounded-rect c 50 5 20 20 5 5 p)
+       (draw-circle! c 10 15 7 p)
+       (draw-oval! c 25 8 20 14 p)
+       (draw-rounded-rect! c 50 5 20 20 5 5 p)
        (for ([x '(10 35 60)]) (check-equal? (surface-pixel s x 15) blue))
        (check-equal? (surface-pixel s 0 0) transparent)))
    (test-case "stroke and line endpoints"
      (with-skia ([s (make-surface 20 20 #:background 'white)]
                  [p (make-paint #:color 'red #:style 'stroke #:stroke-width 4 #:antialias? #f)])
-       (draw-line (surface-canvas s) 4 10 16 10 p)
+       (draw-line! (surface-canvas s) 4 10 16 10 p)
        (check-equal? (surface-pixel s 10 10) red)
        (check-equal? (surface-pixel s 1 10) white)))
    (test-case "source-over composition"
      (with-skia ([s (make-surface 3 3 #:background 'white)]
                  [p (make-paint #:color (rgba 255 0 0 128))])
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (define c (surface-pixel s 1 1))
        (check-equal? (rgba-red c) 255)
        (check-= (rgba-green c) 127 1)
@@ -130,14 +130,14 @@
        (path-cubic-to! path 30 16 30 24 28 28)
        (path-line-to! path 4 28)
        (path-close! path)
-       (draw-path (surface-canvas s) path p)
+       (draw-path! (surface-canvas s) path p)
        (check-equal? (surface-pixel s 16 16) red)))
    (test-case "even-odd fill creates a hole"
      (with-skia ([s (make-surface 30 30)] [p (make-paint #:color 'red)]
                  [path (make-path #:fill-rule 'even-odd)])
        (path-add-rect! path 2 2 26 26)
        (path-add-rect! path 10 10 10 10)
-       (draw-path (surface-canvas s) path p)
+       (draw-path! (surface-canvas s) path p)
        (check-equal? (surface-pixel s 5 5) red)
        (check-equal? (surface-pixel s 15 15) transparent)))
    (test-case "winding fill respects opposite contour directions"
@@ -161,7 +161,7 @@
      (with-skia ([s (make-surface 30 30)] [p (make-paint #:color 'blue)] [path (make-path)])
        (path-add-oval! path 10 10 10 10)
        (check-true (path-contains? path 15 15))
-       (draw-polygon (surface-canvas s) '((2 2) (8 2) (8 8) (2 8)) p)
+       (draw-polygon! (surface-canvas s) '((2 2) (8 2) (8 8) (2 8)) p)
        (check-equal? (surface-pixel s 5 5) blue)))
 
    ;;;
@@ -173,7 +173,7 @@
        (define c (surface-canvas s))
        (canvas-translate! c 10 10)
        (canvas-scale! c 2)
-       (draw-rect c 1 1 3 3 p)
+       (draw-rect! c 1 1 3 3 p)
        (check-equal? (surface-pixel s 14 14) red)
        (check-equal? (surface-pixel s 5 5) transparent)))
    (test-case "positive rotation is clockwise in default coordinates"
@@ -181,7 +181,7 @@
        (define c (surface-canvas s))
        (canvas-translate! c 10 10)
        (canvas-rotate! c 90)
-       (draw-rect c 0 0 4 2 p)
+       (draw-rect! c 0 0 4 2 p)
        (check-equal? (surface-pixel s 9 11) red)
        (check-equal? (surface-pixel s 11 9) transparent)))
    (test-case "radians, skew and reset are callable"
@@ -190,14 +190,14 @@
        (canvas-rotate-radians! c 1/3)
        (canvas-skew! c 1/2 0)
        (canvas-reset-transform! c)
-       (draw-rect c 2 2 4 4 p)
+       (draw-rect! c 2 2 4 4 p)
        (check-equal? (surface-pixel s 3 3) red)))
    (test-case "rectangle clipping and difference"
      (with-skia ([s (make-surface 20 20)] [p (make-paint #:color 'red)])
        (define c (surface-canvas s))
        (canvas-clip-rect! c 2 2 16 16)
        (canvas-clip-rect! c 7 7 6 6 #:operation 'difference)
-       (draw-paint c p)
+       (draw-paint! c p)
        (check-equal? (surface-pixel s 3 3) red)
        (check-equal? (surface-pixel s 10 10) transparent)
        (check-equal? (surface-pixel s 0 0) transparent)))
@@ -205,7 +205,7 @@
      (with-skia ([s (make-surface 20 20)] [p (make-paint #:color 'red)] [path (make-path)])
        (path-add-circle! path 10 10 5)
        (canvas-clip-path! (surface-canvas s) path #:antialias? #t)
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (check-equal? (surface-pixel s 10 10) red)
        (check-equal? (surface-pixel s 1 1) transparent)))
    (test-case "save and restore counts"
@@ -229,7 +229,7 @@
              (canvas-save! c)
              (error 'test "deliberate"))))
        (check-equal? (canvas-save-count c) 1)
-       (draw-rect c 2 2 5 5 p)
+       (draw-rect! c 2 2 5 5 p)
        (check-equal? (surface-pixel s 3 3) red)))
    (test-case "protected state cannot be popped through another canvas alias"
      (with-skia ([s (make-surface 4 4)])
@@ -299,14 +299,14 @@
      (with-skia ([im (surface-snapshot s)] [dest (make-surface 4 4)])
        (canvas-clear! (surface-canvas s) 'blue)
        (skia-close! s)
-       (draw-image (surface-canvas dest) im 1 1)
+       (draw-image! (surface-canvas dest) im 1 1)
        (check-equal? (surface-pixel dest 1 1) red)
        (check-equal? (image->rgba-bytes im) (apply bytes (make-list-of-red-pixels 4)))))
    (test-case "RGBA input is copied, not borrowed"
      (define pixels (bytes 255 0 0 255 0 0 255 255))
      (with-skia ([im (rgba-bytes->image 2 1 pixels)] [s (make-surface 4 2)])
        (bytes-fill! pixels 0)
-       (draw-image-rect (surface-canvas s) im 0 0 4 2 #:sampling 'nearest)
+       (draw-image-rect! (surface-canvas s) im 0 0 4 2 #:sampling 'nearest)
        (check-equal? (surface-pixel s 0 0) red)
        (check-equal? (surface-pixel s 3 1) blue)
        (check-equal? (image->rgba-bytes im) (bytes 255 0 0 255 0 0 255 255))))
@@ -376,9 +376,9 @@
    (test-case "invalid coordinates and options do not reach native drawing"
      (with-skia ([s (make-surface 8 8)] [p (make-paint)])
        (define c (surface-canvas s))
-       (check-exn exn:fail:contract? (lambda () (draw-circle c 1 1 -1 p)))
-       (check-exn exn:fail:contract? (lambda () (draw-rect c +nan.0 0 1 1 p)))
-       (check-exn exn:fail:contract? (lambda () (draw-rect c 0 0 -1 1 p)))
+       (check-exn exn:fail:contract? (lambda () (draw-circle! c 1 1 -1 p)))
+       (check-exn exn:fail:contract? (lambda () (draw-rect! c +nan.0 0 1 1 p)))
+       (check-exn exn:fail:contract? (lambda () (draw-rect! c 0 0 -1 1 p)))
        (check-exn exn:fail:contract? (lambda () (canvas-clip-rect! c 0 0 1 1 #:antialias? 1)))
        (check-exn exn:fail:contract? (lambda () (surface->png-bytes s #:compression 10)))))
    (test-case "closed paints, paths, images and shaders reject use"
@@ -390,9 +390,9 @@
        (skia-close! path)
        (skia-close! im)
        (skia-close! sh)
-       (check-exn #rx"closed" (lambda () (draw-circle c 2 2 1 p)))
+       (check-exn #rx"closed" (lambda () (draw-circle! c 2 2 1 p)))
        (check-exn #rx"closed" (lambda () (path-line-to! path 1 1)))
-       (check-exn #rx"closed" (lambda () (draw-image c im 0 0)))
+       (check-exn #rx"closed" (lambda () (draw-image! c im 0 0)))
        (check-exn #rx"closed" (lambda () (make-paint #:shader sh)))))
    (test-case "cross-thread surface access is rejected before FFI"
      (with-skia ([s (make-surface 4 4)])
@@ -416,7 +416,7 @@
                  [p (make-paint #:shader sh #:antialias? #f)])
        ;; The native paint keeps its own shader reference.
        (skia-close! sh)
-       (draw-rect (surface-canvas s) 0 0 6 4 p)
+       (draw-rect! (surface-canvas s) 0 0 6 4 p)
        (check-equal? (surface-pixel s 2 2) red)
        ;; The C getter returns a distinct owned reference; closing or
        ;; detaching the paint cannot invalidate this wrapper.
@@ -425,7 +425,7 @@
          (paint-set-shader! p #f)
          (check-false (paint-shader p))
          (with-skia ([q (make-paint #:shader held #:antialias? #f)])
-           (draw-rect (surface-canvas s) 6 0 6 4 q)
+           (draw-rect! (surface-canvas s) 6 0 6 4 q)
            (check-equal? (surface-pixel s 9 2) red)))))
    (test-case "linear gradient interpolates and accepts explicit stops"
      (with-skia ([s (make-surface 101 3 #:background 'white)]
@@ -433,7 +433,7 @@
                       0 0 100 0 '(red green blue)
                       #:positions '(0 1/2 1))]
                  [p (make-paint #:shader sh)])
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (define left (surface-pixel s 5 1))
        (define middle (surface-pixel s 50 1))
        (define right (surface-pixel s 95 1))
@@ -450,12 +450,12 @@
                          20 20 '(red green blue red)
                          #:positions '(0 1/3 2/3 1))]
                  [sweep-paint (make-paint #:shader sweep)])
-       (draw-paint (surface-canvas radial-surface) radial-paint)
+       (draw-paint! (surface-canvas radial-surface) radial-paint)
        (define center (surface-pixel radial-surface 20 20))
        (define edge (surface-pixel radial-surface 39 20))
        (check-true (> (rgba-red center) (rgba-blue center)))
        (check-true (> (rgba-blue edge) (rgba-red edge)))
-       (draw-paint (surface-canvas sweep-surface) sweep-paint)
+       (draw-paint! (surface-canvas sweep-surface) sweep-paint)
        (define a (surface-pixel sweep-surface 39 20))
        (define b (surface-pixel sweep-surface 20 1))
        (define d (surface-pixel sweep-surface 1 20))
@@ -465,7 +465,7 @@
                  [sh (make-two-point-conical-gradient-shader
                       20 40 2 100 40 28 '(red blue))]
                  [p (make-paint #:shader sh)])
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (check-not-equal? (surface-pixel s 25 40)
                          (surface-pixel s 95 40))))
    (test-case "image shader tiles with nearest sampling"
@@ -475,7 +475,7 @@
                  [sh (make-image-shader im #:tile-x 'repeat #:tile-y 'clamp
                                         #:sampling 'nearest)]
                  [p (make-paint #:shader sh #:antialias? #f)])
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (for ([x (in-range 6)])
          (check-equal? (surface-pixel s x 0) (if (even? x) red blue)))))
    (test-case "blend shader composes two shaders"
@@ -484,7 +484,7 @@
                  [src (make-color-shader 'blue)]
                  [blend (make-blend-shader 'multiply dst src)]
                  [p (make-paint #:shader blend #:antialias? #f)])
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (check-equal? (surface-pixel s 1 1) (rgb 0 0 0))))
 
    ;;;
@@ -590,7 +590,7 @@
                       (bytes 255 0 0 255 255 0 0 255
                              0 0 255 255 0 0 255 255))]
                  [s (make-surface 4 1)])
-       (draw-image-subrect (surface-canvas s) im
+       (draw-image-subrect! (surface-canvas s) im
                            2 0 2 1
                            0 0 4 1
                            #:sampling 'nearest)
@@ -598,7 +598,7 @@
          (check-equal? (surface-pixel s x 0) blue))
        (check-exn exn:fail?
                   (lambda ()
-                    (draw-image-subrect (surface-canvas s) im
+                    (draw-image-subrect! (surface-canvas s) im
                                         3 0 2 1 0 0 4 1)))))
 
    ;;;
@@ -620,7 +620,7 @@
                  [q (make-paint #:color 'black #:style 'stroke #:stroke-width 2
                                 #:cap 'butt #:antialias? #f
                                 #:path-effect held)])
-       (draw-line (surface-canvas s) 0 3 31 3 q)
+       (draw-line! (surface-canvas s) 0 3 31 3 q)
        (check-equal? (surface-pixel s 2 3) (rgb 0 0 0))
        (check-equal? (surface-pixel s 7 3) white)
        (check-equal? (surface-pixel s 12 3) (rgb 0 0 0)))
@@ -638,7 +638,7 @@
      (with-skia ([s (make-surface 100 5 #:background 'white)]
                  [p (make-paint #:color 'black #:style 'stroke #:stroke-width 2
                                 #:antialias? #f #:path-effect composed)])
-       (draw-line (surface-canvas s) 0 2 99 2 p)
+       (draw-line! (surface-canvas s) 0 2 99 2 p)
        (check-not-equal? (surface-pixel s 50 2) white)
        (paint-set-path-effect! p summed)
        (with-skia ([copy (paint-path-effect p)])
@@ -652,7 +652,7 @@
                  [e (make-trim-path-effect 1/4 3/4)]
                  [p (make-paint #:color 'black #:style 'stroke #:stroke-width 2
                                 #:cap 'butt #:antialias? #f #:path-effect e)])
-       (draw-line (surface-canvas s) 0 2 100 2 p)
+       (draw-line! (surface-canvas s) 0 2 100 2 p)
        (check-equal? (surface-pixel s 10 2) white)
        (check-equal? (surface-pixel s 50 2) (rgb 0 0 0))
        (check-equal? (surface-pixel s 90 2) white)))
@@ -791,7 +791,7 @@
                         1 0 0 0 0
                         0 0 0 1 0))]
                  [p (make-paint #:color 'red #:antialias? #f #:color-filter cf)])
-       (draw-rect (surface-canvas s) 1 1 6 6 p)
+       (draw-rect! (surface-canvas s) 1 1 6 6 p)
        (check-equal? (surface-pixel s 4 4) blue)))
    (test-case "blend and composed color filters rasterize"
      (with-skia ([s (make-surface 16 8)]
@@ -812,15 +812,15 @@
                  [red-paint (make-paint #:color 'red #:antialias? #f
                                         #:color-filter twice)])
        (define c (surface-canvas s))
-       (draw-rect c 0 0 8 8 blue-paint)
-       (draw-rect c 8 0 8 8 red-paint)
+       (draw-rect! c 0 0 8 8 blue-paint)
+       (draw-rect! c 8 0 8 8 red-paint)
        (check-equal? (surface-pixel s 3 3) blue)
        (check-equal? (surface-pixel s 12 3) red)))
    (test-case "blur mask filter spreads alpha outside geometry"
      (with-skia ([s (make-surface 40 40)]
                  [mf (make-blur-mask-filter 4 #:style 'normal #:respect-ctm? #f)]
                  [p (make-paint #:color 'red #:mask-filter mf)])
-       (draw-circle (surface-canvas s) 20 20 6 p)
+       (draw-circle! (surface-canvas s) 20 20 6 p)
        (check-true (> (rgba-alpha (surface-pixel s 20 20)) 100))
        ;; x=29 lies outside the unfiltered circle but inside the blur falloff.
        (check-true (> (rgba-alpha (surface-pixel s 29 20)) 0))))
@@ -828,7 +828,7 @@
      (with-skia ([s (make-surface 48 32)]
                  [imf (make-blur-image-filter 3 3 #:tile-mode 'decal)]
                  [p (make-paint #:color 'blue #:antialias? #f #:image-filter imf)])
-       (draw-rect (surface-canvas s) 18 10 12 12 p)
+       (draw-rect! (surface-canvas s) 18 10 12 12 p)
        (check-true (> (rgba-alpha (surface-pixel s 24 16)) 100))
        ;; Outside the original x-range [18,30), but blur should reach here.
        (check-true (> (rgba-alpha (surface-pixel s 32 16)) 0))))
@@ -839,8 +839,8 @@
                  [with-source (make-paint #:color 'red #:antialias? #f #:image-filter shadow)]
                  [only (make-paint #:color 'red #:antialias? #f #:image-filter shadow-only)])
        (define c (surface-canvas s))
-       (draw-rect c 5 8 12 12 with-source)
-       (draw-rect c 45 8 12 12 only)
+       (draw-rect! c 5 8 12 12 with-source)
+       (draw-rect! c 45 8 12 12 only)
        ;; DropShadow includes the original source.
        (check-true (> (rgba-red (surface-pixel s 10 13)) 180))
        ;; Offset shadow reaches beyond the original right edge.
@@ -861,8 +861,8 @@
                  [p1 (make-paint #:color 'red #:antialias? #f #:image-filter color-if)]
                  [p2 (make-paint #:color 'red #:antialias? #f #:image-filter composed)])
        (define c (surface-canvas s))
-       (draw-rect c 2 8 12 12 p1)
-       (draw-rect c 28 8 12 12 p2)
+       (draw-rect! c 2 8 12 12 p1)
+       (draw-rect! c 28 8 12 12 p2)
        (define left (surface-pixel s 8 14))
        (check-true (> (rgba-blue left) (rgba-red left)))
        (define right (surface-pixel s 34 14))
@@ -965,7 +965,7 @@
      (with-skia ([s (make-surface 240 80 #:background 'white)]
                  [f (make-font #:size 40)]
                  [p (make-paint #:color 'black)])
-       (draw-simple-text (surface-canvas s) "Skia" 12 55 f p)
+       (draw-simple-text! (surface-canvas s) "Skia" 12 55 f p)
        (define bs (surface->rgba-bytes s))
        (check-true
         (for/or ([i (in-range 0 (bytes-length bs) 4)])
@@ -988,7 +988,7 @@
    (test-case "repeated allocation, PNG encoding and deterministic cleanup"
      (for ([i (in-range 32)])
        (with-skia ([s (make-surface 16 16)] [p (make-paint #:color 'red)])
-         (draw-circle (surface-canvas s) 8 8 5 p)
+         (draw-circle! (surface-canvas s) 8 8 5 p)
          (check-true (> (bytes-length (surface->png-bytes s)) 40)))))
 
    ;;;
@@ -1000,10 +1000,10 @@
                        40 40
                        (lambda (c)
                          (with-skia ([p (make-paint #:color 'red #:antialias? #f)])
-                           (draw-rect c 10 10 20 20 p))))]
+                           (draw-rect! c 10 10 20 20 p))))]
                  [s (make-surface 60 30)])
-       (draw-picture (surface-canvas s) pic)
-       (draw-picture (surface-canvas s) pic #:x 20)
+       (draw-picture! (surface-canvas s) pic)
+       (draw-picture! (surface-canvas s) pic #:x 20)
        (check-equal? (surface-pixel s 15 15) red)
        (check-equal? (surface-pixel s 35 15) red)))
    (test-case "picture to image scales recorded content"
@@ -1011,10 +1011,10 @@
                        20 20
                        (lambda (c)
                          (with-skia ([p (make-paint #:color 'blue #:antialias? #f)])
-                           (draw-rect c 0 0 20 20 p))))]
+                           (draw-rect! c 0 0 20 20 p))))]
                  [img (picture->image pic 40 10)]
                  [s (make-surface 40 10)])
-       (draw-image (surface-canvas s) img 0 0)
+       (draw-image! (surface-canvas s) img 0 0)
        (check-equal? (surface-pixel s 5 5) blue)
        (check-equal? (image-width img) 40)
        (check-equal? (image-height img) 10)))
@@ -1024,25 +1024,25 @@
        (define rc (picture-recorder-begin-recording! rec 0 0 30 30))
        (check-true (picture-recorder-recording? rec))
        (with-skia ([p (make-paint #:color 'red #:antialias? #f)])
-         (draw-rect rc 5 5 20 20 p))
+         (draw-rect! rc 5 5 20 20 p))
        (with-skia ([pic (picture-recorder-finish-recording! rec)]
                    [s (make-surface 30 30)])
          (check-false (picture-recorder-recording? rec))
-         (draw-picture (surface-canvas s) pic)
+         (draw-picture! (surface-canvas s) pic)
          (check-equal? (surface-pixel s 15 15) red))))
    (test-case "recorder canvas becomes invalid after finish"
      (with-skia ([rec (make-picture-recorder)])
        (define rc (picture-recorder-begin-recording! rec 0 0 20 20))
        (with-skia ([pic (picture-recorder-finish-recording! rec)])
          (check-exn exn:fail? (lambda () (canvas-save-count rc))))))
-   (test-case "draw-picture supports scaled placement"
+   (test-case "draw-picture! supports scaled placement"
      (with-skia ([pic (call-with-picture
                        10 10
                        (lambda (c)
                          (with-skia ([p (make-paint #:color 'red #:antialias? #f)])
-                           (draw-rect c 0 0 10 10 p))))]
+                           (draw-rect! c 0 0 10 10 p))))]
                  [s (make-surface 40 40)])
-       (draw-picture (surface-canvas s) pic #:x 10 #:y 5 #:width 20 #:height 30)
+       (draw-picture! (surface-canvas s) pic #:x 10 #:y 5 #:width 20 #:height 30)
        (check-equal? (surface-pixel s 20 20) red)
        (check-equal? (surface-pixel s 5 5) transparent)))
 
@@ -1132,7 +1132,7 @@
          (check-true (> w 0))
          (check-true (> h 0))
          (check-true (exact-nonnegative-integer? (text-blob-unique-id blob)))
-         (draw-text-blob (surface-canvas s) blob 12 42 p)
+         (draw-text-blob! (surface-canvas s) blob 12 42 p)
          (define bs (surface->rgba-bytes s))
          (check-true
           (for/or ([i (in-range 3 (bytes-length bs) 4)])
@@ -1153,7 +1153,7 @@
      (skia-close! tf)
      (with-skia ([s (make-surface 120 60)]
                  [p (make-paint #:color 'black)])
-       (draw-text-blob (surface-canvas s) blob 10 42 p)
+       (draw-text-blob! (surface-canvas s) blob 10 42 p)
        (define bs (surface->rgba-bytes s))
        (check-true
         (for/or ([i (in-range 3 (bytes-length bs) 4)])
@@ -1180,7 +1180,7 @@
                  [p (make-paint #:color 'black)]
                  [s (make-surface 180 70)])
        (define run (shape-text sh "Skia"))
-       (draw-shaped-run (surface-canvas s) run 12 48 p)
+       (draw-shaped-run! (surface-canvas s) run 12 48 p)
        (define pixels (surface->rgba-bytes s))
        (check-true
         (for/or ([i (in-range 3 (bytes-length pixels) 4)])
@@ -1196,7 +1196,7 @@
      (skia-close! tf)
      (with-skia ([s (make-surface 150 60)]
                  [p (make-paint #:color 'blue)])
-       (draw-text-blob (surface-canvas s) blob 8 42 p)
+       (draw-text-blob! (surface-canvas s) blob 8 42 p)
        (define-values (_x _y w h) (vector->values (text-blob-bounds blob)))
        (check-true (> w 0))
        (check-true (> h 0)))
@@ -1335,7 +1335,7 @@ third"))
        (check-true (> (length lines) 1))
        (check-= (mixed-text-line-width (first lines)) 240.0 0.01)
        (check-true (> (length (mixed-text-line-runs (first lines))) 1))
-       (draw-mixed-text-layout (surface-canvas surface) layout 20 10 p)
+       (draw-mixed-text-layout! (surface-canvas surface) layout 20 10 p)
        (define pixels (surface->rgba-bytes surface))
        (check-true
         (for/or ([i (in-range 3 (bytes-length pixels) 4)])
@@ -1367,7 +1367,7 @@ third"))
                  [p (make-paint #:color 'black)]
                  [surface (make-surface 220 140)])
        (define layout (layout-text sh "one two three four" #:width 150 #:align 'center))
-       (draw-text-layout (surface-canvas surface) layout 20 10 p)
+       (draw-text-layout! (surface-canvas surface) layout 20 10 p)
        (define pixels (surface->rgba-bytes surface))
        (check-true
         (for/or ([i (in-range 3 (bytes-length pixels) 4)])
@@ -1380,10 +1380,10 @@ third"))
        (skia-close! sh)
        (with-skia ([surface (make-surface 200 70)]
                    [p (make-paint #:color 'black)])
-         (check-not-exn (lambda () (draw-text-layout (surface-canvas surface) layout 0 0 p)))
+         (check-not-exn (lambda () (draw-text-layout! (surface-canvas surface) layout 0 0 p)))
          (skia-close! layout)
          (check-exn #rx"closed"
-                    (lambda () (draw-text-layout (surface-canvas surface) layout 0 0 p))))))
+                    (lambda () (draw-text-layout! (surface-canvas surface) layout 0 0 p))))))
 
    ;;;
    ;;; Bidirectional Layout and Font Fallback
@@ -1444,7 +1444,7 @@ third"))
           (for/and ([r (in-list (mixed-text-line-runs line))]
                     #:when (regexp-match? #rx"[A-Za-z]" (mixed-text-run-text r)))
             (eq? (mixed-text-run-direction r) 'rtl))))
-       (draw-mixed-text-layout (surface-canvas surface) layout 10 8 p)
+       (draw-mixed-text-layout! (surface-canvas surface) layout 10 8 p)
        (define pixels (surface->rgba-bytes surface))
        (check-true
         (for/or ([i (in-range 3 (bytes-length pixels) 4)])
@@ -1496,7 +1496,7 @@ third"))
        (define layout
          (layout-mixed-text sh fm "Racket שלום world مرحبا 123" #:width 190))
        (check-true (> (mixed-text-layout-line-count layout) 1))
-       (draw-mixed-text-layout (surface-canvas surface) layout 20 10 p)
+       (draw-mixed-text-layout! (surface-canvas surface) layout 20 10 p)
        (define pixels (surface->rgba-bytes surface))
        (check-true (for/or ([i (in-range 3 (bytes-length pixels) 4)])
                      (> (bytes-ref pixels i) 0)))))
@@ -1508,11 +1508,11 @@ third"))
        (skia-close! fm)
        (with-skia ([surface (make-surface 200 80)] [p (make-paint #:color 'black)])
          (skia-close! sh)
-         (check-not-exn (lambda () (draw-mixed-text-layout (surface-canvas surface) layout 0 0 p)))
+         (check-not-exn (lambda () (draw-mixed-text-layout! (surface-canvas surface) layout 0 0 p)))
          (skia-close! layout)
          (check-exn #rx"closed"
                     (lambda ()
-                      (draw-mixed-text-layout (surface-canvas surface) layout 0 0 p))))
+                      (draw-mixed-text-layout! (surface-canvas surface) layout 0 0 p))))
        (skia-close! sh)))
 
    ;;;
@@ -1605,7 +1605,7 @@ third"))
                         (first (mixed-text-layout-lines layout))))])
           (and (string=? (mixed-text-run-text run) "-")
                (eq? (mixed-text-run-direction run) 'rtl))))
-       (draw-mixed-text-layout (surface-canvas surface) layout 10 8 p)
+       (draw-mixed-text-layout! (surface-canvas surface) layout 10 8 p)
        (define pixels (surface->rgba-bytes surface))
        (check-true
         (for/or ([i (in-range 3 (bytes-length pixels) 4)])
@@ -1724,7 +1724,7 @@ third"))
        (define line (first (mixed-text-layout-lines justified)))
        (check-= (mixed-text-line-width line) target 0.01)
        (check-true (> (length (mixed-text-line-runs line)) 1))
-       (draw-mixed-text-layout (surface-canvas surface) justified 10 8 p)
+       (draw-mixed-text-layout! (surface-canvas surface) justified 10 8 p)
        (define pixels (surface->rgba-bytes surface))
        (check-true
         (for/or ([i (in-range 3 (bytes-length pixels) 4)])

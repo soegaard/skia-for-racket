@@ -113,10 +113,10 @@ each result with the family and style that the manager returned.
           [x '(18 154 290)])
       (with-skia ([font (make-font face #:size 37)]
                   [paint (make-paint #:color "#20344E")])
-        (draw-simple-text canvas "Style" x 78 font paint)
-        (draw-simple-text canvas (typeface-family-name face) x 132
+        (draw-simple-text! canvas "Style" x 78 font paint)
+        (draw-simple-text! canvas (typeface-family-name face) x 132
                           label-font label-paint)
-        (draw-simple-text canvas
+        (draw-simple-text! canvas
                           (format "weight ~a; ~a"
                                   (typeface-weight face) (typeface-slant face))
                           x 150 label-font label-paint)))))

@@ -137,7 +137,7 @@ class Sources(unittest.TestCase):
         self.assertEqual(len(tv.SPECS), 6)
         self.assertNotIn(('regular','svg','native'), tv.SPECS)
         self.assertIn('#:policy \'vector-only', self.text('tools/typeface-doctor.rkt'))
-        self.assertNotIn('draw-rasterized', self.text('tools/typeface-doctor.rkt'))
+        self.assertNotIn('draw-rasterized!', self.text('tools/typeface-doctor.rkt'))
     def test_selected_ci_executes_native_and_independent_documents(self):
         s = self.text('.github/workflows/typefaces.yml')
         for text in ('8.18','9.3','--require-renderers','validate-typefaces.py','install-native-windows.ps1'):

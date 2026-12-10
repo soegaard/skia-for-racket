@@ -19,6 +19,14 @@ it neither adds implicit adapters nor is re-exported by the root `skia` module.
 
 ## Stability
 
+The unreleased drawing-name revision intentionally renames all 40 public
+`draw-...` procedures with a trailing `!`, including `draw-shaped-text!` and
+`draw-output-group!`, which return useful values. The bang follows variant
+suffixes, as in `draw-atlas/portable!`. Update imports and calls by appending
+`!`; the old spellings are not compatibility aliases. Argument and result
+contracts are unchanged. File I/O, parameters, `call-with-...` procedures, and
+Racket Draw method names retain their established conventions.
+
 **Stable** identifies the export/call-boundary compatibility target for the
 reviewed 0.78 public surface. Existing positional calls and keyword spellings
 must not change accidentally. It does not mean every Skia backend supports an

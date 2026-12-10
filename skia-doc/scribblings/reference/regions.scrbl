@@ -25,7 +25,7 @@ Each rectangle is written as @racket[(x y width height)].
 (with-skia ([region (make-region '((15 15 55 50) (90 15 50 50)))]
             [paint (make-paint #:color "#326DE6")]
             [surface (make-surface 155 80 #:background 'white)])
-  (draw-region (surface-canvas surface) region paint)
+  (draw-region! (surface-canvas surface) region paint)
   (list (region-contains-point? region 30 30)
         (region-contains-point? region 80 30)))
 ]
@@ -195,7 +195,7 @@ Returns @racket[(region-op a b 'intersect)].
             [surface (make-surface 180 100 #:background 'white)]
             [paint (make-paint #:color "#326DE6")])
   (with-skia ([result (region-intersect a b)])
-    (draw-region (surface-canvas surface) result paint)))
+    (draw-region! (surface-canvas surface) result paint)))
 ]
 @reference-figure["region-intersection.png"
                   "The blue rectangular overlap retained by intersecting two integer regions."]
@@ -223,7 +223,7 @@ Returns @racket[(region-op a b 'xor)].
             [surface (make-surface 180 100 #:background 'white)]
             [paint (make-paint #:color "#326DE6")])
   (with-skia ([result (region-xor a b)])
-    (draw-region (surface-canvas surface) result paint)))
+    (draw-region! (surface-canvas surface) result paint)))
 ]
 @reference-figure["region-xor.png"
                   "Two blue rectangular lobes remain after integer-region exclusive-or removes their overlap."]
@@ -348,30 +348,30 @@ The snapshot contains @racket[#(0 4)] and @racket[#(6 8)].
   (define spans (region-spans region row 0 20))
   (define (image-of value)
     (with-skia ([page (make-surface 20 14)])
-      (draw-region (surface-canvas page) value fill)
+      (draw-region! (surface-canvas page) value fill)
       (surface-snapshot page)))
   (with-skia ([region-image (image-of region)]
               [difference-image (image-of difference)])
     (define canvas (surface-canvas surface))
-    (draw-simple-text canvas "path -> region: integer pixels" 18 17 font label)
-    (draw-simple-text canvas "region-difference: remove center band" 208 17 font label)
-    (draw-image-rect canvas region-image 18 30 (* 20 scale) (* 14 scale) #:sampling 'nearest)
-    (draw-image-rect canvas difference-image 208 30 (* 20 scale) (* 14 scale) #:sampling 'nearest)
+    (draw-simple-text! canvas "path -> region: integer pixels" 18 17 font label)
+    (draw-simple-text! canvas "region-difference: remove center band" 208 17 font label)
+    (draw-image-rect! canvas region-image 18 30 (* 20 scale) (* 14 scale) #:sampling 'nearest)
+    (draw-image-rect! canvas difference-image 208 30 (* 20 scale) (* 14 scale) #:sampling 'nearest)
     (for ([x (in-range 21)])
-      (draw-line canvas (+ 18 (* x scale)) 30 (+ 18 (* x scale)) (+ 30 (* 14 scale)) grid)
-      (draw-line canvas (+ 208 (* x scale)) 30 (+ 208 (* x scale)) (+ 30 (* 14 scale)) grid))
+      (draw-line! canvas (+ 18 (* x scale)) 30 (+ 18 (* x scale)) (+ 30 (* 14 scale)) grid)
+      (draw-line! canvas (+ 208 (* x scale)) 30 (+ 208 (* x scale)) (+ 30 (* 14 scale)) grid))
     (for ([y (in-range 15)])
-      (draw-line canvas 18 (+ 30 (* y scale)) (+ 18 (* 20 scale)) (+ 30 (* y scale)) grid)
-      (draw-line canvas 208 (+ 30 (* y scale)) (+ 208 (* 20 scale)) (+ 30 (* y scale)) grid))
+      (draw-line! canvas 18 (+ 30 (* y scale)) (+ 18 (* 20 scale)) (+ 30 (* y scale)) grid)
+      (draw-line! canvas 208 (+ 30 (* y scale)) (+ 208 (* 20 scale)) (+ 30 (* y scale)) grid))
     (for ([span spans])
-      (draw-rect canvas (+ 18 (* scale (vector-ref span 0))) (+ 30 (* scale row))
+      (draw-rect! canvas (+ 18 (* scale (vector-ref span 0))) (+ 30 (* scale row))
                  (* scale (- (vector-ref span 1) (vector-ref span 0))) scale scanline))
     (with-canvas-state canvas
       (canvas-translate! canvas 18 30)
       (canvas-scale! canvas scale scale)
-      (draw-path canvas boundary boundary-paint))
-    (draw-simple-text canvas "orange=boundary; red=spans y=7" 18 145 font label)
-    (draw-simple-text canvas "binary cells, not coverage" 260 145 font label)
+      (draw-path! canvas boundary boundary-paint))
+    (draw-simple-text! canvas "orange=boundary; red=spans y=7" 18 145 font label)
+    (draw-simple-text! canvas "binary cells, not coverage" 260 145 font label)
     surface))
 ]
 @reference-figure["region-quantization-and-difference.png"
@@ -393,7 +393,7 @@ with the same half-open interval and validation rules.
 
 @section{Drawing and Device Clipping}
 
-@defproc[(draw-region [canvas canvas?]
+@defproc[(draw-region! [canvas canvas?]
           [region region?]
           [paint paint?])
           void?]{
@@ -421,7 +421,7 @@ with @racket[region->path] and use @racket[canvas-clip-path!] instead.
             [paint (make-paint #:shader shader)]
             [surface (make-surface 180 90 #:background 'white)])
   (canvas-clip-region! (surface-canvas surface) region)
-  (draw-paint (surface-canvas surface) paint))
+  (draw-paint! (surface-canvas surface) paint))
 ]
 
 @reference-figure["region-clip.png"

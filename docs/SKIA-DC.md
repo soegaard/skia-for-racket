@@ -128,9 +128,9 @@ Affine coefficients use Racket's `#(xx yx xy yy x0 y0)` order. Positive rotation
 is counter-clockwise in the default downward-y coordinates. Backing scale is
 applied separately. A singular drawing transform produces no geometry.
 
-Ordinary primitives are `draw-line`, `draw-lines`, `draw-point`, `draw-polygon`,
-`draw-rectangle`, `draw-rounded-rectangle`, `draw-ellipse`, `draw-arc`,
-`draw-spline`, and `draw-path`. Paths use public `dc-path%` data and preserve
+Ordinary primitives are `draw-line!`, `draw-lines`, `draw-point!`, `draw-polygon!`,
+`draw-rectangle`, `draw-rounded-rectangle`, `draw-ellipse`, `draw-arc!`,
+`draw-spline`, and `draw-path!`. Paths use public `dc-path%` data and preserve
 winding/odd-even fill rules. Closed shapes fill before stroking; lines and
 splines do not accidentally use the brush.
 

@@ -92,7 +92,7 @@ resume drawing on an expired page.
     (call-with-pdf-page document 120 80
       (lambda (canvas)
         (with-skia ([paint (make-paint #:color 'blue)])
-          (draw-rect canvas 10 10 100 60 paint))
+          (draw-rect! canvas 10 10 100 60 paint))
         'page-complete)))
   (list result (pdf-document-state document) (pdf-document-page-count document)))
 ]
@@ -245,7 +245,7 @@ not finish or close the supplied document.
             [paint (make-paint #:color 'blue)])
   (for ([size '(20 40)])
     (with-pdf-page (canvas document 120 80)
-      (draw-rect canvas 10 10 size size paint)))
+      (draw-rect! canvas 10 10 size size paint)))
   (pdf-document-finish! document)
   (save-pdf document "two-pages.pdf" #:exists 'replace))
 ]

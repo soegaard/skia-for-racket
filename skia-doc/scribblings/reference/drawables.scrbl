@@ -9,7 +9,7 @@
 @(declare-exporting skia skia/drawables #:use-sources (skia/drawables))
 
 Use a @tech{picture} for ordinary recording and replay. A recorded drawable adds
-a choice when the destination canvas is itself recording: @racket[draw-drawable]
+a choice when the destination canvas is itself recording: @racket[draw-drawable!]
 can store a reference to the drawable or replay its commands into that recording.
 On an ordinary drawing surface, both modes draw the content immediately.
 Create a drawable with @racket[call-with-drawable] or convert an existing picture
@@ -63,11 +63,11 @@ with @racket[picture-recorder-begin-recording!] and convert it with
                (lambda (canvas)
                  (set! calls (add1 calls))
                  (with-skia ([ink (make-paint #:color 'red)])
-                   (draw-rect canvas 5 5 30 20 ink))))]
+                   (draw-rect! canvas 5 5 30 20 ink))))]
             [surface (make-surface 120 50 #:background 'white)])
-  (draw-drawable (surface-canvas surface) drawable
+  (draw-drawable! (surface-canvas surface) drawable
                  #:matrix (matrix-translate 5 10))
-  (draw-drawable (surface-canvas surface) drawable
+  (draw-drawable! (surface-canvas surface) drawable
                  #:matrix (matrix-translate 65 10)
                  #:mode 'immediate)
   calls)
@@ -81,7 +81,7 @@ The callback count is 1 despite two playbacks.
 
 @section{Playback and Inspection}
 
-@defproc[(draw-drawable [canvas canvas?]
+@defproc[(draw-drawable! [canvas canvas?]
           [drawable drawable?]
           [#:matrix matrix (or/c matrix? #f) #f]
           [#:mode mode (or/c 'retained 'immediate) 'retained])
@@ -106,18 +106,18 @@ parent recording; it does not give the fixed drawable two different appearances.
              (call-with-drawable 40 30
                (lambda (canvas)
                  (with-skia ([paint (make-paint #:color 'red)])
-                   (draw-rect canvas 5 5 30 20 paint))))]
+                   (draw-rect! canvas 5 5 30 20 paint))))]
             [parent
              (call-with-picture 120 50
                (lambda (recording)
-                 (draw-drawable recording drawable
+                 (draw-drawable! recording drawable
                                 #:matrix (matrix-translate 5 10)
                                 #:mode 'retained)
-                 (draw-drawable recording drawable
+                 (draw-drawable! recording drawable
                                 #:matrix (matrix-translate 65 10)
                                 #:mode 'immediate)))]
             [surface (make-surface 120 50 #:background 'white)])
-  (draw-picture (surface-canvas surface) parent))
+  (draw-picture! (surface-canvas surface) parent))
 ]
 
 }
@@ -138,11 +138,11 @@ Closing the drawable afterward does not invalidate it.
                  (lambda (dc)
                    (with-skia ([blue (make-paint #:color "#326DE6")]
                                [orange (make-paint #:color "#EFA02B")])
-                     (draw-rounded-rect dc 0 0 60 40 10 10 blue)
-                     (draw-circle dc 30 20 10 orange))))]
+                     (draw-rounded-rect! dc 0 0 60 40 10 10 blue)
+                     (draw-circle! dc 30 20 10 orange))))]
               [picture (drawable->picture drawable)])
-    (draw-picture canvas picture #:x 25 #:y 20)
-    (draw-picture canvas picture #:x 120 #:y 35 #:width 80 #:height 54)))
+    (draw-picture! canvas picture #:x 25 #:y 20)
+    (draw-picture! canvas picture #:x 120 #:y 35 #:width 80 #:height 54)))
 ]
 @reference-figure["drawable-to-picture-stage10.png"
                   "A drawable is converted to a picture, then replayed once at native size and once scaled."]
@@ -187,11 +187,11 @@ query can report a new identifier while the recorded drawing remains the same.
              (call-with-drawable 50 35
                (lambda (canvas)
                  (with-skia ([paint (make-paint #:color "#326DE6")])
-                   (draw-rounded-rect canvas 5 5 40 25 7 7 paint))))])
-  (draw-drawable (surface-canvas surface) drawable
+                   (draw-rounded-rect! canvas 5 5 40 25 7 7 paint))))])
+  (draw-drawable! (surface-canvas surface) drawable
                  #:matrix (matrix-compose (matrix-translate 40 45)
                                           (matrix-rotate-degrees -18)))
-  (draw-drawable (surface-canvas surface) drawable
+  (draw-drawable! (surface-canvas surface) drawable
                  #:matrix (matrix-compose (matrix-translate 120 30)
                                           (matrix-scale 1.25 1.25)
                                           (matrix-rotate-degrees 18))

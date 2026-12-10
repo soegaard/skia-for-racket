@@ -61,7 +61,7 @@
        (check-true (canvas? c))
        (check-false (skia-resource? c))
        (check-eq? (pdf-document-state d) 'page)
-       (draw-circle c 50 50 20 p)
+       (draw-circle! c 50 50 20 p)
        (pdf-document-end-page! d)
        (blank-page d 300 200)
        (check-equal? (pdf-document-page-count d) 2)
@@ -190,9 +190,9 @@
                      [im (surface-snapshot s)]
                      [font (make-font #:size 16)]
                      [ink (make-paint #:color 'black)])
-           (draw-path c path p)
-           (draw-image-rect c im 170 10 100 100)
-           (draw-simple-text c "PDF resource retention" 10 150 font ink)))
+           (draw-path! c path p)
+           (draw-image-rect! c im 170 10 100 100)
+           (draw-simple-text! c "PDF resource retention" 10 150 font ink)))
        (collect-garbage)
        (pdf-document-finish! d)
        (define bs (pdf-document->bytes d))

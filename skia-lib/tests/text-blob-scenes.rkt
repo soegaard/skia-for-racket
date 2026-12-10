@@ -66,5 +66,5 @@
 (define (draw-text-blob-scene canvas blob)
   (with-skia ([ink (make-paint #:color (rgb 24 64 192) #:antialias? #f)]
               [marker (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-    (draw-rect canvas 2 2 4 4 marker)
-    (draw-text-blob canvas blob 0 0 ink)))
+    (draw-rect! canvas 2 2 4 4 marker)
+    (draw-text-blob! canvas blob 0 0 ink)))

@@ -29,9 +29,9 @@
   (make-output-page 96 72
     (lambda (c)
       (with-skia ([p (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-        (draw-rect c 2 2 4 4 p))
+        (draw-rect! c 2 2 4 4 p))
       (set-box! reports
-        (cons (draw-output-group c 8 16 64 48
+        (cons (draw-output-group! c 8 16 64 48
                 (lambda (gc)
                   (set-box! calls (add1 (unbox calls)))
                   (draw-effect-scene name gc))

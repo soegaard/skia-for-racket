@@ -68,7 +68,7 @@
   (define dark (make-paint #:color "#E4DAC9"))
   (for* ([row (in-range (ceiling (/ height 20)))]
          [column (in-range (ceiling (/ width 20)))])
-    (draw-rect canvas (* column 20) (* row 20) 20 20
+    (draw-rect! canvas (* column 20) (* row 20) 20 20
                (if (even? (+ row column)) light dark))))
 
 ; draw-shape : canvas? path? -> void?
@@ -76,8 +76,8 @@
 (define (draw-shape canvas path)
   (define fill (make-paint #:color "#23796F"))
   (define outline (make-paint #:color "#153E3C" #:style 'stroke #:stroke-width 2))
-  (draw-path canvas path fill)
-  (draw-path canvas path outline))
+  (draw-path! canvas path fill)
+  (draw-path! canvas path outline))
 
 ; draw-badge-sheet : canvas? any/c -> void?
 ;   Draws the badge sheet component in the current canvas coordinate system.
@@ -87,22 +87,22 @@
   (define title-font (make-font #:size 28))
   (define font (make-font #:size 15))
   (canvas-clear! canvas "#F8F3E9")
-  (draw-simple-text canvas "BUILD A CUTOUT BADGE" 28 48 title-font ink)
-  (draw-simple-text canvas "Combine regions, then draw the resulting path." 30 78 font ink)
+  (draw-simple-text! canvas "BUILD A CUTOUT BADGE" 28 48 title-font ink)
+  (draw-simple-text! canvas "Combine regions, then draw the resulting path." 30 78 font ink)
   (with-canvas-state canvas
     (canvas-translate! canvas 28 98)
-    (draw-path canvas (hash-ref parts 'disk) faint)
-    (draw-path canvas (hash-ref parts 'cross) faint)
-    (draw-path canvas (hash-ref parts 'boundary) faint)
-    (draw-path canvas (hash-ref parts 'rim-inside) faint)
-    (draw-path canvas (hash-ref parts 'hole) faint))
+    (draw-path! canvas (hash-ref parts 'disk) faint)
+    (draw-path! canvas (hash-ref parts 'cross) faint)
+    (draw-path! canvas (hash-ref parts 'boundary) faint)
+    (draw-path! canvas (hash-ref parts 'rim-inside) faint)
+    (draw-path! canvas (hash-ref parts 'hole) faint))
   (with-canvas-state canvas
     (canvas-translate! canvas 372 98)
     (canvas-clip-rect! canvas 0 0 320 320)
     (draw-checker canvas 320 320)
     (draw-shape canvas (hash-ref parts 'badge)))
-  (draw-simple-text canvas "The operands" 104 442 font ink)
-  (draw-simple-text canvas "One path, with genuine holes" 404 442 font ink))
+  (draw-simple-text! canvas "The operands" 104 442 font ink)
+  (draw-simple-text! canvas "One path, with genuine holes" 404 442 font ink))
 
 ;;;
 ;;; Command-Line Entry Point

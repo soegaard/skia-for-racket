@@ -31,18 +31,18 @@
               [font (make-font #:size 18)]
               [title (make-font #:size 25)])
     (define canvas (surface-canvas out))
-    (define (label text x y) (draw-simple-text canvas text x y font ink))
+    (define (label text x y) (draw-simple-text! canvas text x y font ink))
     (define (panel im x y w h)
-      (draw-rect canvas x y w h card)
+      (draw-rect! canvas x y w h card)
       (for* ([row (in-range 0 h 12)] [col (in-range 0 w 12)]
              #:when (even? (+ (quotient row 12) (quotient col 12))))
-        (draw-rect canvas (+ x col) (+ y row) (min 12 (- w col)) (min 12 (- h row)) checker))
+        (draw-rect! canvas (+ x col) (+ y row) (min 12 (- w col)) (min 12 (- h row)) checker))
       (define scale (min (/ w (image-width im)) (/ h (image-height im))))
       (define iw (* scale (image-width im)))
       (define ih (* scale (image-height im)))
-      (draw-image-rect canvas im (+ x (/ (- w iw) 2)) (+ y (/ (- h ih) 2)) iw ih
+      (draw-image-rect! canvas im (+ x (/ (- w iw) 2)) (+ y (/ (- h ih) 2)) iw ih
                        #:sampling 'nearest))
-    (draw-simple-text canvas "Advanced codecs: animation and orientation" 25 35 title ink)
+    (draw-simple-text! canvas "Advanced codecs: animation and orientation" 25 35 title ink)
     (label "GIF: keep / restore previous / restore background / transparent blending" 25 67)
     (with-skia ([gif (codec-from-bytes animated-gif)])
       (for ([i (in-range (codec-frame-count gif))])
@@ -63,7 +63,7 @@
       (for ([color (in-list '("#FF0000" "#00FF00" "#0000FF" "#FFFF00" "#00FFFF" "#FF00FF"))] [i
         (in-naturals)])
         (with-skia ([p (make-paint #:color color)])
-          (draw-rect (surface-canvas source) (* 32 (remainder i 3)) (* 32 (quotient i 3)) 32 32 p)))
+          (draw-rect! (surface-canvas source) (* 32 (remainder i 3)) (* 32 (quotient i 3)) 32 32 p)))
       (with-skia ([snapshot (surface-snapshot source)])
         (define jpeg (image->jpeg-bytes snapshot #:quality 100 #:downsample 'yuv-444))
         (for ([origin (in-range 1 9)])

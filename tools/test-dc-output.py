@@ -365,7 +365,7 @@ class Sources(unittest.TestCase):
             self.assertIn(f"(define {name}-test-count {n})", source)
     def test_replay_reuses_native_callbacks(self):
         source = (source_path(HERE.parent, "private/dc-output-native.rkt")).read_text()
-        for term in ("draw-on-canvas!", "bitmap-on-canvas!", "dc-render-text-on-canvas!", "draw-output-group"):
+        for term in ("draw-on-canvas!", "bitmap-on-canvas!", "dc-render-text-on-canvas!", "draw-output-group!"):
             self.assertIn(term, source)
         self.assertNotIn("gpu-surface", source)
     def test_example_has_local_cli_state(self):

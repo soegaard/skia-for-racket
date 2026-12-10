@@ -239,7 +239,7 @@ def main(argv=None):
                         run(name, [*scribble, '++info-in', seed, '--html', '--dest', destination,
                                    '--dest-name', 'index', '--redirect-main',
                                    'https://docs.racket-lang.org/', '--info-out', saved, '--lib',
-                                   'skia/' + link['manual']])
+                                   'skia-doc/' + link['manual']])
                         tutorial_xrefs.append(saved)
                         report['tutorial_manuals_rendered'].append(name)
                         if name != 'skia-tutorials':

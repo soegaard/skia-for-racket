@@ -64,21 +64,21 @@
   (define source-value (bytes-ref (image->rgba-bytes encoded-gray) 0))
   (define converted-value (bytes-ref (image->rgba-bytes converted-gray) 0))
   (canvas-clear! canvas "#F8F7F3")
-  (draw-simple-text canvas "THE NUMBERS NEED A COLOR SPACE" 28 47 title ink)
-  (draw-simple-text canvas "Same input bytes. Different meanings. Both previews are sRGB."
+  (draw-simple-text! canvas "THE NUMBERS NEED A COLOR SPACE" 28 47 title ink)
+  (draw-simple-text! canvas "Same input bytes. Different meanings. Both previews are sRGB."
                     30 80 small ink)
-  (draw-image-rect canvas encoded-gray 30 114 320 115 #:sampling 'nearest)
-  (draw-image-rect canvas converted-gray 390 114 320 115 #:sampling 'nearest)
-  (draw-simple-text canvas (format "~a interpreted as sRGB" source-value) 30 258 font ink)
-  (draw-simple-text canvas (format "~a interpreted as linear sRGB" source-value)
+  (draw-image-rect! canvas encoded-gray 30 114 320 115 #:sampling 'nearest)
+  (draw-image-rect! canvas converted-gray 390 114 320 115 #:sampling 'nearest)
+  (draw-simple-text! canvas (format "~a interpreted as sRGB" source-value) 30 258 font ink)
+  (draw-simple-text! canvas (format "~a interpreted as linear sRGB" source-value)
                     390 258 font ink)
-  (draw-simple-text canvas (format "sRGB output: ~a" source-value) 30 283 small ink)
-  (draw-simple-text canvas (format "Converted sRGB output: ~a" converted-value)
+  (draw-simple-text! canvas (format "sRGB output: ~a" source-value) 30 283 small ink)
+  (draw-simple-text! canvas (format "Converted sRGB output: ~a" converted-value)
                     390 283 small ink)
-  (draw-image-rect canvas encoded-ramp 30 316 680 38 #:sampling 'nearest)
-  (draw-simple-text canvas "Equal steps in encoded sRGB" 30 377 small ink)
-  (draw-image-rect canvas converted-ramp 30 401 680 38 #:sampling 'nearest)
-  (draw-simple-text canvas "Equal steps in linear light, then converted to sRGB" 30 462 small ink))
+  (draw-image-rect! canvas encoded-ramp 30 316 680 38 #:sampling 'nearest)
+  (draw-simple-text! canvas "Equal steps in encoded sRGB" 30 377 small ink)
+  (draw-image-rect! canvas converted-ramp 30 401 680 38 #:sampling 'nearest)
+  (draw-simple-text! canvas "Equal steps in linear light, then converted to sRGB" 30 462 small ink))
 
 ; save-color-study : -> void?
 ;   Renders the color study example to the selected output destination.

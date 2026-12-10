@@ -160,7 +160,7 @@ including premultiplication; their existing allocation limits are unchanged.
 (paint-color4f paint)
 (paint-set-color4f! paint color #:color-space descriptor)
 (canvas-clear-color4f! canvas color)
-(draw-color4f canvas color #:blend-mode 'src-over)
+(draw-color4f! canvas color #:blend-mode 'src-over)
 ```
 
 Paint setters take an explicit, non-null source-space descriptor. SkPaint stores
@@ -227,7 +227,7 @@ Choose an explicit boundary:
   (void))
 ```
 
-Alternatively author a declared `draw-rasterized` group, or explicitly convert
+Alternatively author a declared `draw-rasterized!` group, or explicitly convert
 an individual color with `color4f->rgba` and the appropriate clipping choice.
 A declared raster group is an intentional representation/precision compromise;
 its existing RGBA target does not preserve F16/F32 precision. `#:policy 'report`

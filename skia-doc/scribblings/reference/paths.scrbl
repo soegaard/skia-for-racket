@@ -11,7 +11,7 @@
 Use a path for a custom outline, curved boundary, or shape with holes that the
 basic drawing primitives cannot express directly. Build it with
 @racket[make-path] and the path-mutating operations, then fill or stroke it with
-@racket[draw-path], or use it as a clip with @racket[canvas-clip-path!]. The same
+@racket[draw-path!], or use it as a clip with @racket[canvas-clip-path!]. The same
 geometry can be reused with different paints and transforms.
 
 A @deftech{path} stores @tech{contours} made from straight segments, quadratic and
@@ -93,7 +93,7 @@ leaves the even-odd result unchanged.
                                (rline 35 55)))]
             [paint (make-paint #:color "#326DE6" #:style 'stroke
                                #:stroke-width 5 #:join 'round)])
-  (draw-path (surface-canvas surface) path paint))
+  (draw-path! (surface-canvas surface) path paint))
 ]
 @reference-figure["relative-path-stage8.png"
                   "A blue zigzag built entirely from relative line commands climbs and descends across the surface."]
@@ -104,8 +104,8 @@ leaves the even-odd result unchanged.
             [cubic (make-path '((move 130 95) (cubic 145 10 210 10 225 95)))]
             [blue (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 5)]
             [orange (make-paint #:color "#EFA02B" #:style 'stroke #:stroke-width 5)])
-  (draw-path (surface-canvas surface) quad blue)
-  (draw-path (surface-canvas surface) cubic orange))
+  (draw-path! (surface-canvas surface) quad blue)
+  (draw-path! (surface-canvas surface) cubic orange))
 ]
 @reference-figure["quad-cubic-stage8.png"
                   "A blue quadratic arch and an orange cubic arch show the different curve shapes side by side."]
@@ -136,8 +136,8 @@ fill-rule symbols.
         [x (in-list '(48 142))])
     (path-add-circle! path x 45 34)
     (path-add-circle! path x 45 15))
-  (draw-path (surface-canvas surface) even-odd paint)
-  (draw-path (surface-canvas surface) winding paint))
+  (draw-path! (surface-canvas surface) even-odd paint)
+  (draw-path! (surface-canvas surface) winding paint))
 ]
 
 @reference-figure["fill-rules.png"
@@ -201,7 +201,7 @@ does not pass through it.
             [surface (make-surface 180 100 #:background 'white)])
   (path-move-to! path 15 80)
   (path-quad-to! path 90 5 165 80)
-  (draw-path (surface-canvas surface) path paint))
+  (draw-path! (surface-canvas surface) path paint))
 ]
 @reference-figure["quadratic-path.png"
                   "A thick blue quadratic Bezier arc rising from two low endpoints toward one high control point."]
@@ -229,7 +229,7 @@ or negative weights. The resulting verb therefore need not be conic.
             [surface (make-surface 180 100 #:background 'white)])
   (path-move-to! path 15 80)
   (path-conic-to! path 90 5 165 80 0.45)
-  (draw-path (surface-canvas surface) path paint))
+  (draw-path! (surface-canvas surface) path paint))
 ]
 @reference-figure["conic-path.png"
                   "A thick blue rational quadratic curve whose weight pulls it differently from an ordinary quadratic."]
@@ -274,7 +274,7 @@ on the curve.
                                #:style 'stroke
                                #:stroke-width 5)]
             [surface (make-surface 180 100 #:background 'white)])
-  (draw-path (surface-canvas surface) path paint))
+  (draw-path! (surface-canvas surface) path paint))
 ]
 
 @reference-figure["bezier-path.png"
@@ -402,7 +402,7 @@ is intended, independently of a start angle.
             [paint (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 5)]
             [surface (make-surface 180 100 #:background 'white)])
   (path-add-arc! path 25 15 130 70 200 250)
-  (draw-path (surface-canvas surface) path paint))
+  (draw-path! (surface-canvas surface) path paint))
 ]
 @reference-figure["path-arc.png"
                   "A blue elliptical arc drawn as its own path contour."]
@@ -481,7 +481,7 @@ The submitted point count and bytes are bounded by @racket[current-skia-byte-lim
   (with-skia ([path (make-path)]
               [paint (make-paint #:color "#326DE6")])
     (path-add-polygon! path '((90 12) (160 42) (136 88) (44 88) (20 42)))
-    (draw-path canvas path paint))
+    (draw-path! canvas path paint))
 )
 ]
 @reference-figure["path-polygon-stage9.png"
@@ -512,8 +512,8 @@ the appended geometry.
                                   #:cap 'round)])
     (path-add-path! append-path source-a #:mode 'append)
     (path-add-path! extend-path source-b #:mode 'extend)
-    (draw-path canvas append-path blue)
-    (draw-path canvas extend-path orange))
+    (draw-path! canvas append-path blue)
+    (draw-path! canvas extend-path orange))
 )
 ]
 @reference-figure["path-extend-stage9.png"
@@ -666,7 +666,7 @@ operation changes geometry rather than a canvas's drawing state.
   (with-skia ([moved (path-transform source
                      (matrix-compose (matrix-translate 55 5)
                                      (matrix-rotate-degrees 12)))])
-    (draw-path (surface-canvas surface) moved paint)))
+    (draw-path! (surface-canvas surface) moved paint)))
 ]
 @reference-figure["path-transform.png"
                   "A filled blue triangle after an affine translation and rotation have been applied to its path geometry."]
@@ -692,7 +692,7 @@ of the command string.
   (with-canvas-state (surface-canvas surface)
     (canvas-translate! (surface-canvas surface) 45 5)
     (canvas-scale! (surface-canvas surface) 1.25 1.15)
-    (draw-path (surface-canvas surface) path paint)))
+    (draw-path! (surface-canvas surface) path paint)))
 ]
 @reference-figure["svg-path-stage8.png"
                   "A red heart-like filled shape parsed directly from SVG path-data syntax."]
@@ -849,7 +849,7 @@ Returns @racket[(path-op first second 'union)].
   (path-add-circle! a 65 50 34)
   (path-add-circle! b 105 50 34)
   (with-skia ([result (path-union a b)])
-    (draw-path (surface-canvas surface) result paint)))
+    (draw-path! (surface-canvas surface) result paint)))
 ]
 @reference-figure["path-union.png"
                   "The union of two overlapping circles, filled as one blue shape."]
@@ -865,7 +865,7 @@ Returns @racket[(path-op first second 'intersect)].
   (path-add-circle! a 65 50 34)
   (path-add-circle! b 105 50 34)
   (with-skia ([result (path-intersect a b)])
-    (draw-path (surface-canvas surface) result paint)))
+    (draw-path! (surface-canvas surface) result paint)))
 ]
 @reference-figure["path-intersection.png"
                   "Only the lens-shaped overlap of two circles remains after path intersection."]
@@ -884,7 +884,7 @@ Returns @racket[(path-op first second 'xor)].
   (path-add-circle! a 65 50 34)
   (path-add-circle! b 105 50 34)
   (with-skia ([result (path-xor a b)])
-    (draw-path (surface-canvas surface) result paint)))
+    (draw-path! (surface-canvas surface) result paint)))
 ]
 @reference-figure["path-xor.png"
                   "Two blue crescent regions remain after exclusive-or removes the circles' overlap."]
@@ -900,7 +900,7 @@ Returns @racket[(path-op first second 'reverse-difference)].
   (path-add-circle! a 65 55 38)
   (path-add-circle! b 108 55 31)
   (with-skia ([result (path-reverse-difference a b)])
-    (draw-path (surface-canvas surface) result paint)))
+    (draw-path! (surface-canvas surface) result paint)))
 ]
 @reference-figure["reverse-difference-stage8.png"
                   "Reverse difference keeps the portion of the second circle that lies outside the first, producing a blue crescent."]
@@ -957,7 +957,7 @@ resolved by Skia. It is not a point-count minimizer or a command-preserving copy
                                (line 160 45) (close)))]
             [paint (make-paint #:color "#326DE6")])
   (with-skia ([simple (path-simplify path)])
-    (draw-path (surface-canvas surface) simple paint)))
+    (draw-path! (surface-canvas surface) simple paint)))
 ]
 @reference-figure["simplify-path-stage8.png"
                   "A self-intersecting star-like contour is resolved into its filled blue region by path simplification."]
@@ -977,7 +977,7 @@ equivalent winding-rule path, the function raises an exception.
   (path-add-circle! path 100 55 43)
   (path-add-circle! path 100 55 20)
   (with-skia ([winding (path-as-winding path)])
-    (draw-path (surface-canvas surface) winding paint)))
+    (draw-path! (surface-canvas surface) winding paint)))
 ]
 @reference-figure["as-winding-stage8.png"
                   "A winding-rule conversion preserves the white hole inside a blue even-odd ring."]
@@ -1058,12 +1058,12 @@ An unavailable position, such as on a zero-length contour, returns four
             [curve (make-paint #:color "#BBBBBB" #:style 'stroke #:stroke-width 3)]
             [mark (make-paint #:color "#326DE6")]
             [tangent (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 3)])
-  (draw-path (surface-canvas surface) path curve)
+  (draw-path! (surface-canvas surface) path curve)
   (define distance (/ (path-measure-length measure) 2))
   (define-values (x y tx ty)
     (path-measure-position+tangent measure distance))
-  (draw-circle (surface-canvas surface) x y 6 mark)
-  (draw-line (surface-canvas surface) x y
+  (draw-circle! (surface-canvas surface) x y 6 mark)
+  (draw-line! (surface-canvas surface) x y
              (+ x (* 30 tx)) (+ y (* 30 ty))
              tangent))
 ]
@@ -1092,7 +1092,7 @@ To connect it to an existing path, use @racket[path-add-path!] with
             [paint (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 6)]
             [surface (make-surface 190 80 #:background 'white)])
   (with-skia ([segment (path-measure-segment measure 35 120)])
-    (draw-path (surface-canvas surface) segment paint)))
+    (draw-path! (surface-canvas surface) segment paint)))
 ]
 @reference-figure["path-measure-segment.png"
                   "A blue middle segment extracted by measured distances from a longer horizontal path."]
@@ -1148,26 +1148,26 @@ is too large, pass @racket[(min distance (path-measure-length measure))].
   (define canvas (surface-canvas surface))
   (define-values (left top width height) (vector->values (path-bounds quadratic)))
   (define-values (tight-left tight-top tight-width tight-height) (vector->values (path-tight-bounds quadratic)))
-  (draw-simple-text canvas "quadratic: control points vs. curve" 18 17 font label)
-  (draw-path canvas control-polygon control)
-  (draw-path canvas quadratic curve)
-  (draw-rect canvas left top width height stored-bound)
-  (draw-rect canvas tight-left tight-top tight-width tight-height tight-bound)
-  (draw-simple-text canvas "red = stored-point bounds" 18 165 font label)
-  (draw-simple-text canvas "orange = tight curve bounds" 18 181 font label)
-  (draw-simple-text canvas "path-measure-matrix on two contours" 230 17 font label)
-  (draw-path canvas contours guide)
+  (draw-simple-text! canvas "quadratic: control points vs. curve" 18 17 font label)
+  (draw-path! canvas control-polygon control)
+  (draw-path! canvas quadratic curve)
+  (draw-rect! canvas left top width height stored-bound)
+  (draw-rect! canvas tight-left tight-top tight-width tight-height tight-bound)
+  (draw-simple-text! canvas "red = stored-point bounds" 18 165 font label)
+  (draw-simple-text! canvas "orange = tight curve bounds" 18 181 font label)
+  (draw-simple-text! canvas "path-measure-matrix on two contours" 230 17 font label)
+  (draw-path! canvas contours guide)
   (define first-placement (path-measure-matrix measure (* 0.55 (path-measure-length measure))))
   (with-canvas-state canvas
     (canvas-concat! canvas first-placement)
-    (draw-path canvas arrow first-arrow))
+    (draw-path! canvas arrow first-arrow))
   (path-measure-next-contour! measure)
   (define second-placement (path-measure-matrix measure (* 0.55 (path-measure-length measure))))
   (with-canvas-state canvas
     (canvas-concat! canvas second-placement)
-    (draw-path canvas arrow second-arrow))
-  (draw-simple-text canvas "blue: first contour" 235 210 font label)
-  (draw-simple-text canvas "purple: after next-contour!" 235 225 font label)
+    (draw-path! canvas arrow second-arrow))
+  (draw-simple-text! canvas "blue: first contour" 235 210 font label)
+  (draw-simple-text! canvas "purple: after next-contour!" 235 225 font label)
   surface)
 ]
 @reference-figure["path-bounds-and-measure-matrix.png"

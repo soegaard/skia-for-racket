@@ -35,11 +35,11 @@
               [black (make-paint #:color 'black #:blend-mode 'src #:antialias? #f)]
               [white (make-paint #:color 'white #:blend-mode 'src #:antialias? #f)]
               [yellow (make-paint #:color 'yellow #:blend-mode 'src #:antialias? #f)])
-    (draw-rect c 0 0 x y red)
-    (draw-rect c x 0 (- w x) y blue)
-    (draw-rect c 0 y x (- h y) black)
-    (draw-rect c x y (- w x) (- h y) white)
-    (draw-rect c 0 0 1 1 yellow)))
+    (draw-rect! c 0 0 x y red)
+    (draw-rect! c x 0 (- w x) y blue)
+    (draw-rect! c 0 y x (- h y) black)
+    (draw-rect! c x y (- w x) (- h y) white)
+    (draw-rect! c 0 0 1 1 yellow)))
 
 ; dxgi-doctor! : path? symbol? (or/c exact-nonnegative-integer? #f) -> void?
 ;   Exercises shown DXGI windows, resizing, captured targets, and repeated teardown on the selected

@@ -41,8 +41,8 @@
     (canvas-clear! c 'white)
     (with-skia ([paint (make-paint #:color "#177C9C")]
                 [accent (make-paint #:color "#DD7733")])
-      (draw-rect c (* w 0.1) (* h 0.1) (* w 0.8) (* h 0.8) paint)
-      (draw-circle c (* w 0.5) (* h 0.5) (* 0.25 (min w h)) accent)))
+      (draw-rect! c (* w 0.1) (* h 0.1) (* w 0.8) (* h 0.8) paint)
+      (draw-circle! c (* w 0.5) (* h 0.5) (* 0.25 (min w h)) accent)))
   (queue-callback
     (lambda ()
       (define w (new gpu-window% [backend 'direct3d] [adapter selection]

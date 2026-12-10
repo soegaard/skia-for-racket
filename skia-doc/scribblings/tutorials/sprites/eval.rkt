@@ -66,7 +66,7 @@
      280 170
      (lambda (canvas)
        (draw-checker canvas 280 170)
-       (draw-atlas canvas atlas
+       (draw-atlas! canvas atlas
                    (list (make-atlas-transform 140 76 #:anchor sprite-anchor #:scale 2))
                    (list (sprite-source 2)) #:sampling 'linear)
        (with-skia ([ink (make-paint #:color "#20364B")]
@@ -74,10 +74,10 @@
                                      #:stroke-width 1.7)]
                    [font (make-font #:size 14)])
          ;; The cross marks the transformed anchor, not the atlas cell origin.
-         (draw-circle canvas 140 76 6 mark)
-         (draw-line canvas 129 76 151 76 mark)
-         (draw-line canvas 140 65 140 87 mark)
-         (draw-simple-text canvas "cell 2 / anchor at (140, 76)" 42 152 font ink))))))
+         (draw-circle! canvas 140 76 6 mark)
+         (draw-line! canvas 129 76 151 76 mark)
+         (draw-line! canvas 140 65 140 87 mark)
+         (draw-simple-text! canvas "cell 2 / anchor at (140, 76)" 42 152 font ink))))))
 
 ; placements-pict : -> pict?
 ;   Renders the placements illustration from the tutorial's drawing code.
@@ -87,7 +87,7 @@
      600 174
      (lambda (canvas)
        (canvas-clear! canvas "#091426")
-       (draw-atlas canvas atlas
+       (draw-atlas! canvas atlas
                    (list (make-atlas-transform 100 76 #:anchor sprite-anchor)
                          (make-atlas-transform 300 76 #:anchor sprite-anchor
                                                #:scale 1.5 #:rotation 40)
@@ -97,7 +97,7 @@
        (with-skia ([ink (make-paint #:color "#EAF5FF")]
                    [font (make-font #:size 14)])
          (for ([x '(40 228 420)] [text '("1x / 0 degrees" "1.5x / 40 degrees" "2x / -35 degrees")])
-           (draw-simple-text canvas text x 152 font ink)))))))
+           (draw-simple-text! canvas text x 152 font ink)))))))
 
 ;;;
 ;;; Scribble Interaction Form

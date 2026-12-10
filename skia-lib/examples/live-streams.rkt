@@ -31,7 +31,7 @@
   ;   Describes the page drawing and its export dimensions.
   (define page
     (make-output-page 64 48
-      (lambda (c) (with-skia ([p (make-paint #:color 'red)]) (draw-rect c 8 8 24 16 p)))
+      (lambda (c) (with-skia ([p (make-paint #:color 'red)]) (draw-rect! c 8 8 24 16 p)))
       #:background 'white))
 
   ; pdf : output-port?

@@ -17,7 +17,7 @@ existing paints; no separate drawing language is introduced.
             [graph (make-merge-image-filter (list shadow #f)
                                            #:crop '(0 0 300 160))]
             [paint (make-paint #:color 'blue #:image-filter graph)])
-  (draw-rounded-rect (surface-canvas surface) 40 35 190 85 14 14 paint)
+  (draw-rounded-rect! (surface-canvas surface) 40 35 190 85 14 14 paint)
   (save-png surface "filter-example.png" #:exists 'replace))
 ```
 
@@ -160,18 +160,18 @@ An omitted destination preserves the source rectangle's coordinates and scale.
 An explicit destination remaps that subset. Picture and shader inputs retain
 their native resources independently. Shader sources can be unbounded without
 a crop; the destination's clip still limits evaluation. These nodes replace
-the dynamic source, so a neutral `draw-paint` can trigger their evaluation:
+the dynamic source, so a neutral `draw-paint!` can trigger their evaluation:
 
 ```racket
 (with-skia ([pic (call-with-picture 240 140
                   (lambda (c)
                     (with-skia ([p (make-paint #:color 'blue)])
-                      (draw-circle c 80 60 30 p)
-                      (draw-rect c 110 45 60 45 p))))]
+                      (draw-circle! c 80 60 30 p)
+                      (draw-rect! c 110 45 60 45 p))))]
             [source (make-picture-image-filter pic)]
             [blur (make-blur-image-filter 3 3 #:input source)]
             [paint (make-paint #:image-filter blur)])
-  (draw-paint canvas paint)) ; canvas is a caller-owned live canvas
+  (draw-paint! canvas paint)) ; canvas is a caller-owned live canvas
 ```
 
 ## Alpha-height lighting
@@ -226,7 +226,7 @@ raster groups remain subject to the existing pixel-allocation checks.
 |---|---|
 | Raster surface | Evaluated by the native CPU backend. |
 | PDF canvas | Passed to the native PDF backend. Some results are rasterized or expanded; being in a PDF does not make a filter vector. |
-| SVG canvas | General filter graphs are not faithfully supported by the pinned serializer. Use a bounded `draw-rasterized` group. |
+| SVG canvas | General filter graphs are not faithfully supported by the pinned serializer. Use a bounded `draw-rasterized!` group. |
 
 No general automatic SVG fallback or page-capability analyzer is introduced.
 For SVG, keep filter inputs and the required compositing backdrop inside the

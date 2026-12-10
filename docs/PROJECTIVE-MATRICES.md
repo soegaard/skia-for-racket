@@ -244,7 +244,7 @@ for ordinary affine vectors. The policy is operation-conservative: installing
 and then undoing a general matrix can leave the requirement in the report or
 picture summary even if no drawing occurred between those operations.
 
-Apply a projective matrix **inside** an explicit `draw-rasterized` callback:
+Apply a projective matrix **inside** an explicit `draw-rasterized!` callback:
 
 ```racket
 #lang racket/base
@@ -260,12 +260,12 @@ Apply a projective matrix **inside** an explicit `draw-rasterized` callback:
   (make-output-page
    360 260
    (lambda (canvas)
-     (draw-rasterized
+     (draw-rasterized!
       canvas 30 40 300 180
       (lambda (raster)
         (with-canvas-matrix raster tilt
           (with-skia ([paint (make-paint #:color 'blue)])
-            (draw-rect raster 30 20 240 140 paint))))
+            (draw-rect! raster 30 20 240 140 paint))))
       #:scale 2))
    #:background 'white))
 

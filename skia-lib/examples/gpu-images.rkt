@@ -56,7 +56,7 @@
 ; rectangle : canvas? real? real? real? real? any/c -> void?
 ;   Draws the rectangle comparison in the current canvas coordinate system.
 (define (rectangle c x y w h color)
-  (with-skia ([p (make-paint #:color color #:antialias? #f)]) (draw-rect c x y w h p)))
+  (with-skia ([p (make-paint #:color color #:antialias? #f)]) (draw-rect! c x y w h p)))
 
 ; draw-image-workflow-source : canvas? -> void?
 ;   Draws the image workflow source component in the current canvas coordinate system.
@@ -72,7 +72,7 @@
 (define (label c text x y size)
   (with-skia ([font (make-font #:size size #:hinting 'none #:linear-metrics? #t #:subpixel? #t)]
               [paint (make-paint #:color "#17354B")])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; make-image-workflow-picture : any/c any/c any/c -> picture?
 ;   Constructs image workflow picture for the example's drawing pipeline.
@@ -101,13 +101,13 @@
                    (rectangle c 0 252 8 8 (rgb 0 0 255))
                    (rectangle c 412 252 8 8 (rgb 255 255 0))
                    (label c (string-append "GPU image / CPU   " (symbol->string name)) 28 42 16)
-                   (draw-image-rect c source 28 64 144 144 #:sampling 'nearest)
-                   (draw-image-rect c subset 196 64 82 76 #:sampling 'nearest)
-                   (draw-rounded-rect c 298 64 90 76 10 10 copy)
-                   (draw-rect c 196 166 192 60 filtered)
+                   (draw-image-rect! c source 28 64 144 144 #:sampling 'nearest)
+                   (draw-image-rect! c subset 196 64 82 76 #:sampling 'nearest)
+                   (draw-rounded-rect! c 298 64 90 76 10 10 copy)
+                   (draw-rect! c 196 166 192 60 filtered)
                    (label c "image" 28 228 12)
                    (label c "subset" 196 154 12)
                    (label c "retained SkSL" 298 154 12)))])
     ;; A second recorder adds a picture -> picture dependency.
     (call-with-picture image-workflow-width image-workflow-height
-      (lambda (c) (draw-picture c inner)))))
+      (lambda (c) (draw-picture! c inner)))))

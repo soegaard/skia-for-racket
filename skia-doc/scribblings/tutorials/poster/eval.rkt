@@ -74,12 +74,12 @@
                 [font (make-font #:size 16)]
                 [text (make-paint #:color "#26333D")])
       (define canvas (surface-canvas surface))
-      (draw-rounded-rect canvas 40 48 680 88 12 12 paint)
+      (draw-rounded-rect! canvas 40 48 680 88 12 12 paint)
       (for ([x '(120 432 640)]
             [label '("0" "3/5" "1")])
-        (draw-line canvas x 35 x 150 guide)
-        (draw-circle canvas x 154 4 marker)
-        (draw-simple-text canvas label (- x 11) 184 font text))
+        (draw-line! canvas x 35 x 150 guide)
+        (draw-circle! canvas x 154 4 marker)
+        (draw-simple-text! canvas label (- x 11) 184 font text))
       (pict:scale
        (pict:bitmap
         (draw:read-bitmap
@@ -107,21 +107,21 @@
       (for ([x '(20 205 390 575)]
             [mode '(clamp repeat mirror decal)]
             [label '("'clamp" "'repeat" "'mirror" "'decal")])
-        (draw-rounded-rect canvas x 42 165 112 12 12 frame)
+        (draw-rounded-rect! canvas x 42 165 112 12 12 frame)
         (with-skia ([shader
                      (make-linear-gradient-shader
                       (+ x 55) 0 (+ x 105) 0
                       '("#45C2C7" "#F35B74")
                       #:tile-mode mode)]
                     [paint (make-paint #:shader shader)])
-          (draw-rounded-rect canvas
+          (draw-rounded-rect! canvas
                              (+ x 10) 58
                              145 80
                              8 8
                              paint))
-        (draw-line canvas (+ x 55) 50 (+ x 55) 146 guide)
-        (draw-line canvas (+ x 105) 50 (+ x 105) 146 guide)
-        (draw-simple-text canvas
+        (draw-line! canvas (+ x 55) 50 (+ x 55) 146 guide)
+        (draw-line! canvas (+ x 105) 50 (+ x 105) 146 guide)
+        (draw-simple-text! canvas
                           label
                           (+ x 48) 190
                           font label-paint))
@@ -139,7 +139,7 @@
   (define (poster-checker-pict image)
     (with-skia ([surface (make-surface 128 128
                                       #:background 'transparent)])
-      (draw-image-rect (surface-canvas surface)
+      (draw-image-rect! (surface-canvas surface)
                        image
                        0 0 128 128
                        #:sampling 'nearest)

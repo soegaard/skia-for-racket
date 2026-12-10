@@ -783,7 +783,7 @@ def check_targets(site: Path, evidence: dict, *, quick=None, smoke=None,
     probes = []
     if quick:
         probes.append((quick, ('make-surface', 'surface-canvas', 'make-paint',
-                               'draw-rect', 'save-png', 'with-skia')))
+                               'draw-rect!', 'save-png', 'with-skia')))
     if smoke:
         probes.append((smoke, tuple(expected)))
     counts = {}

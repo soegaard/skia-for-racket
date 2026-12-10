@@ -27,7 +27,7 @@ a compiled effect instead of compiling once per frame or once per shape.
                       #:uniforms (hash 'color '(0.2 0.4 0.8 0.75)))]
             [paint (make-paint #:shader shader)]
             [surface (make-surface 320 180 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 30 30 260 120 18 18 paint)
+  (draw-rounded-rect! (surface-canvas surface) 30 30 260 120 18 18 paint)
   (save-png surface "runtime-example.png" #:exists 'replace))
 ```
 
@@ -177,7 +177,7 @@ Children are supplied as a separate hash, keyed by reflected names:
   (skia-close! effect)
   (skia-close! gradient)
   (with-skia ([paint (make-paint #:shader shader)])
-    (draw-rect canvas 0 0 200 80 paint)))
+    (draw-rect! canvas 0 0 200 80 paint)))
 ```
 
 Every child slot is required and must match its reflected kind. This layer
@@ -212,16 +212,16 @@ GC cleanup is a fallback, not a promise of immediate native-heap reclamation.
 
 ## PDF and SVG
 
-**Use `draw-rasterized` for generic runtime effects in vector documents.** This
+**Use `draw-rasterized!` for generic runtime effects in vector documents.** This
 revision does not translate SkSL into SVG filters, shader source, or PDF objects,
 and does not promise automatic native fallback for custom paint blenders.
 Surrounding ordinary text, geometry, and annotations can remain vector.
 
 ```racket
-(draw-rasterized canvas 20 50 240 100
+(draw-rasterized! canvas 20 50 240 100
   (lambda (raster-canvas)
     (with-skia ([paint (make-paint #:shader runtime-shader)])
-      (draw-paint raster-canvas paint)))
+      (draw-paint! raster-canvas paint)))
   #:scale 2)
 ```
 

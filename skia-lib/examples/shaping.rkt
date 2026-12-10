@@ -40,9 +40,9 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 13)]
               [text (make-paint #:color ink)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ;;;
 ;;; Shaped Text Comparisons
@@ -79,53 +79,53 @@
       (match-define (list x y title) spec)
       (panel c x y 290 305 title))
 
-    (define latin-run (draw-shaped-text c latin-shaper "office" 58 175 blue
+    (define latin-run (draw-shaped-text! c latin-shaper "office" 58 175 blue
                                         #:language "en"))
-    (draw-simple-text c
+    (draw-simple-text! c
                       (format "~a glyphs, advance ~a"
                               (shaped-run-glyph-count latin-run)
                               (shaped-run-advance-x latin-run))
                       50 230 small-font text-paint)
 
-    (define arabic-run (draw-shaped-text c arabic-shaper "مرحبا" 410 180 orange
+    (define arabic-run (draw-shaped-text! c arabic-shaper "مرحبا" 410 180 orange
                                          #:direction 'rtl #:script 'arab #:language "ar"))
-    (draw-simple-text c
+    (draw-simple-text! c
                       (format "~a glyphs" (shaped-run-glyph-count arabic-run))
                       375 230 small-font text-paint)
 
-    (define hebrew-run (draw-shaped-text c hebrew-shaper "שלום" 710 180 teal
+    (define hebrew-run (draw-shaped-text! c hebrew-shaper "שלום" 710 180 teal
                                          #:direction 'rtl #:script 'hebr #:language "he"))
-    (draw-simple-text c
+    (draw-simple-text! c
                       (format "clusters ~s" (shaped-run-clusters hebrew-run))
                       700 230 small-font text-paint)
 
     (define combining-run
-      (draw-shaped-text c latin-shaper (string-append "A" (string #\u0301) "  cafe" (string #\u0301))
+      (draw-shaped-text! c latin-shaper (string-append "A" (string #\u0301) "  cafe" (string #\u0301))
                         60 520 teal #:language "en"))
-    (draw-simple-text c
+    (draw-simple-text! c
                       (format "~a glyphs from combining input" (shaped-run-glyph-count combining-run))
                       50 585 small-font text-paint)
 
     (define liga-on (shape-text latin-shaper "office" #:language "en"))
     (define liga-off (shape-text latin-shaper "office" #:language "en" #:features '("liga=0")))
-    (draw-shaped-run c liga-on 385 485 blue)
-    (draw-shaped-run c liga-off 385 555 orange)
-    (draw-simple-text c
+    (draw-shaped-run! c liga-on 385 485 blue)
+    (draw-shaped-run! c liga-off 385 555 orange)
+    (draw-simple-text! c
                       (format "default ~a glyphs; liga=0 ~a"
                               (shaped-run-glyph-count liga-on)
                               (shaped-run-glyph-count liga-off))
                       375 610 small-font text-paint)
 
     (define cluster-run (shape-text latin-shaper "Skia" #:language "en"))
-    (draw-shaped-run c cluster-run 710 500 blue)
-    (draw-simple-text c (format "clusters: ~s" (shaped-run-clusters cluster-run))
+    (draw-shaped-run! c cluster-run 710 500 blue)
+    (draw-simple-text! c (format "clusters: ~s" (shaped-run-clusters cluster-run))
                       700 555 small-font text-paint)
     (define position-text (format "positions: ~s" (shaped-run-positions cluster-run)))
     (define position-preview
       (if (> (string-length position-text) 35)
           (string-append (substring position-text 0 35) "...")
           position-text))
-    (draw-simple-text c position-preview 700 585 small-font text-paint)
+    (draw-simple-text! c position-preview 700 585 small-font text-paint)
 
     (save-png surface out #:exists 'replace)))
 

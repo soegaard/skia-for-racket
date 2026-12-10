@@ -93,8 +93,8 @@ The two spaces can be used with the image and surface constructors:
                                       #:color-space linear)]
             [surface (make-surface 2 1 #:color-space srgb)])
   (define canvas (surface-canvas surface))
-  (draw-image canvas encoded 0 0)
-  (draw-image canvas light 1 0)
+  (draw-image! canvas encoded 0 0)
+  (draw-image! canvas light 1 0)
   (bytes->list (surface->rgba-bytes surface #:color-space srgb)))
 ]
 

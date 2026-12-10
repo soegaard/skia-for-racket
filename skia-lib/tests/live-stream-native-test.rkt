@@ -38,7 +38,7 @@
 ; draw-red : canvas? -> void?
 ;   Draws the opaque red page used to compare streamed document and picture output.
 (define (draw-red c)
-  (with-skia ([p (make-paint #:color 'red #:antialias? #f)]) (draw-rect c 0 0 64 48 p)))
+  (with-skia ([p (make-paint #:color 'red #:antialias? #f)]) (draw-rect! c 0 0 64 48 p)))
 
 ; page : [procedure?] -> output-page?
 ;   Builds a 64-by-48-unit output page from the selected drawing callback.
@@ -273,7 +273,7 @@
     (with-skia ([pic (picture)] [loaded (picture-from-bytes (picture->bytes pic) #:trusted? #t)])
       (define out (open-output-bytes))
       (check-exn exn:fail:output-audit?
-        (lambda () (output->port (page (lambda (c) (draw-picture c loaded))) out 'pdf)))
+        (lambda () (output->port (page (lambda (c) (draw-picture! c loaded))) out 'pdf)))
       (check-equal? (get-output-bytes out) #"")))
   (test-case "named destinations are not silently lost" (define out (open-output-bytes))
     (check-exn exn:fail?
@@ -306,7 +306,7 @@
         ([loaded (picture-from-port (open-input-bytes (get-output-bytes bytes)) #:trusted? #t)])
         (define out (open-output-bytes))
         (check-exn exn:fail:output-audit?
-          (lambda () (output->port (page (lambda (c) (draw-picture c loaded))) out 'svg)))
+          (lambda () (output->port (page (lambda (c) (draw-picture! c loaded))) out 'svg)))
         (check-equal? (get-output-bytes out) #""))))
   (test-case "invalid SVG page count never publishes or authors"
     (define calls 0) (define out (open-output-bytes))

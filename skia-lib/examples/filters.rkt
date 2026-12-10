@@ -62,27 +62,27 @@
               [compose-paint (make-paint #:color "#E14B67" #:image-filter composed)])
     (define c (surface-canvas s))
     (for* ([x '(30 355 680)] [y '(30 365)])
-      (draw-rounded-rect c x y 290 305 18 18 card)
-      (draw-rounded-rect c x y 290 305 18 18 border))
+      (draw-rounded-rect! c x y 290 305 18 18 card)
+      (draw-rounded-rect! c x y 290 305 18 18 border))
 
-    (draw-simple-text c "color matrix" 50 68 font ink)
-    (draw-rounded-rect c 55 105 240 160 20 20 gray-paint)
+    (draw-simple-text! c "color matrix" 50 68 font ink)
+    (draw-rounded-rect! c 55 105 240 160 20 20 gray-paint)
 
-    (draw-simple-text c "blend color filter" 375 68 font ink)
-    (draw-rounded-rect c 380 105 240 160 20 20 tint-paint)
+    (draw-simple-text! c "blend color filter" 375 68 font ink)
+    (draw-rounded-rect! c 380 105 240 160 20 20 tint-paint)
 
-    (draw-simple-text c "mask blur" 700 68 font ink)
-    (draw-circle c 825 185 62 mask-paint)
-    (draw-circle c 825 185 28 hole)
+    (draw-simple-text! c "mask blur" 700 68 font ink)
+    (draw-circle! c 825 185 62 mask-paint)
+    (draw-circle! c 825 185 28 hole)
 
-    (draw-simple-text c "image blur" 50 403 font ink)
-    (draw-rounded-rect c 92 445 165 120 22 22 blur-paint)
+    (draw-simple-text! c "image blur" 50 403 font ink)
+    (draw-rounded-rect! c 92 445 165 120 22 22 blur-paint)
 
-    (draw-simple-text c "drop shadow" 375 403 font ink)
-    (draw-rounded-rect c 410 450 165 110 22 22 shadow-paint)
+    (draw-simple-text! c "drop shadow" 375 403 font ink)
+    (draw-rounded-rect! c 410 450 165 110 22 22 shadow-paint)
 
-    (draw-simple-text c "composed filter graph" 700 403 font ink)
-    (draw-circle c 825 515 72 compose-paint)
+    (draw-simple-text! c "composed filter graph" 700 403 font ink)
+    (draw-circle! c 825 515 72 compose-paint)
     (save-png s filename)))
 
 ;;;

@@ -28,20 +28,20 @@
 ; blue : canvas? -> void?
 ;   Draws a vector-safe blue rectangle as the output-group baseline.
 (define (blue c)
-  (with-skia ([p (make-paint #:color 'blue #:antialias? #f)]) (draw-rect c 0 0 24 16 p)))
+  (with-skia ([p (make-paint #:color 'blue #:antialias? #f)]) (draw-rect! c 0 0 24 16 p)))
 
 ; effect : canvas? -> void?
 ;   Draws a runtime-shader rectangle that requires a representation-policy decision.
 (define (effect c)
   (with-skia ([e (make-runtime-effect "half4 main(float2 p) { return half4(1,0,0,1); }")]
               [s (runtime-effect->shader e)] [p (make-paint #:shader s)])
-    (draw-rect c 0 0 24 16 p)))
+    (draw-rect! c 0 0 24 16 p)))
 
 ; text : canvas? -> void?
 ;   Draws a short label to test text handling inside bounded output groups.
 (define (text c)
   (with-skia ([f (make-font #:size 10)] [p (make-paint #:color 'black)])
-    (draw-simple-text c "TEXT" 0 12 f p)))
+    (draw-simple-text! c "TEXT" 0 12 f p)))
 
 ; export : procedure? output-raster-executor? ... -> any
 ;   Exports one bounded group and returns emitted bytes together with strategy/call evidence.
@@ -53,7 +53,7 @@
     (output->bytes/audit
      (make-output-page 80 60
        (lambda (c)
-         (set! result (draw-output-group c 8 10 w h
+         (set! result (draw-output-group! c 8 10 w h
                         (lambda (g) (set! calls (add1 calls)) (draw g))
                         #:policy policy #:scale scale #:padding padding #:raster-executor executor))))
      format #:policy audit #:text-mode mode))
@@ -63,7 +63,7 @@
 ;   Renders a bounded raster group over a green CPU preview background.
 (define (preview draw executor)
   (with-skia ([s (make-surface 48 36 #:background 'green)])
-    (draw-output-group (surface-canvas s) 8 10 24 16 draw #:policy 'raster
+    (draw-output-group! (surface-canvas s) 8 10 24 16 draw #:policy 'raster
                        #:scale 1 #:raster-executor executor)
     (surface->rgba-bytes s)))
 
@@ -157,11 +157,11 @@
                  [opaque (picture-from-bytes (picture->bytes p) #:trusted? #t)])
        (define r
          (group-error (lambda ()
-                        (export (lambda (c) (draw-picture c opaque)) executor #:policy 'raster))))
+                        (export (lambda (c) (draw-picture! c opaque)) executor #:policy 'raster))))
        (check-eq? (output-group-report-reason r) 'unknown-provenance)))
    (test-case "lost links inside an explicit CPU raster remain rejected"
      (define r (group-error (lambda () (export
-       (lambda (c) (draw-rasterized c 0 0 24 16
+       (lambda (c) (draw-rasterized! c 0 0 24 16
                      (lambda (r) (canvas-annotate-url! r 0 0 24 16 "https://example.org/"))))
                                          executor))))
      (check-eq? (output-group-report-reason r) 'discarded-semantics))
@@ -174,7 +174,7 @@
    (test-case "raster DPI still determines the default group scale"
      (define r #f)
      (define b (output->bytes (make-output-page 80 60
-       (lambda (c) (set! r (draw-output-group c 0 0 24 16 effect #:raster-executor executor))))
+       (lambda (c) (set! r (draw-output-group! c 0 0 24 16 effect #:raster-executor executor))))
                               'svg #:raster-dpi 216))
      (check-equal? (output-group-report-scale r) 3)
      (check-equal? (output-group-report-pixel-size r) '#(72 48)))
@@ -187,7 +187,7 @@
    (test-case "source compositing remains isolated on transparency"
      (define (draw c)
        (with-skia ([p (make-paint #:color (rgba 255 0 0 128) #:blend-mode 'src #:antialias? #f)])
-         (draw-rect c 0 0 24 16 p)))
+         (draw-rect! c 0 0 24 16 p)))
      (check-equal? (preview draw executor) (preview draw 'cpu)))
    (test-case "simple opaque pixels match the CPU fallback exactly"
      (check-equal? (preview blue executor) (preview blue 'cpu)))
@@ -203,21 +203,21 @@
        (define before (surface->rgba-bytes s))
        (define limit (hash-ref (gpu-context-info context) 'max_render_target_size))
        (check-exn exn:fail?
-         (lambda () (draw-output-group (surface-canvas s) 0 0 (add1 limit) 1 blue
+         (lambda () (draw-output-group! (surface-canvas s) 0 0 (add1 limit) 1 blue
                        #:policy 'raster #:scale 1 #:raster-executor executor)))
        (check-equal? (surface->rgba-bytes s) before)))
    (test-case "byte allocation limit is checked before GPU raster preparation"
      (with-skia ([s (make-surface 48 36)])
        (define before (surface->rgba-bytes s))
        (parameterize ([current-skia-byte-limit 64])
-         (check-exn exn:fail? (lambda () (draw-output-group (surface-canvas s) 0 0 24 16 blue
+         (check-exn exn:fail? (lambda () (draw-output-group! (surface-canvas s) 0 0 24 16 blue
                                           #:policy 'raster #:raster-executor executor))))
        (check-equal? (surface->rgba-bytes s) before)))
    (test-case "nested raster child inherits its exact enclosing executor"
      (define events (run-with-ledger
        (lambda ()
          (define-values (b r n a) (export
-           (lambda (c) (draw-output-group c 0 0 24 16 effect)) executor))
+           (lambda (c) (draw-output-group! c 0 0 24 16 effect)) executor))
          (check-eq? (output-group-report-strategy r) 'native)
          (define child (car (output-group-report-children r)))
          (check-equal? (hash-ref (output-group-report-execution child) 'context_generation)
@@ -229,7 +229,7 @@
       (lambda () (set! creates (add1 creates)) (gpu-unavailable 'test "no device"))
       (lambda (e)
         (define-values (b r n a) (export
-          (lambda (c) (draw-output-group c 0 0 24 16 effect #:raster-executor 'cpu)) e))
+          (lambda (c) (draw-output-group! c 0 0 24 16 effect #:raster-executor 'cpu)) e))
         (check-eq? (output-group-report-strategy r) 'native)))
      (check-equal? creates 0))
    (test-case "unrelated recorder cannot inherit a target or executor"
@@ -237,13 +237,13 @@
        (lambda () (export (lambda (c)
          (with-skia ([recorder (make-picture-recorder)])
            (define rc (picture-recorder-begin-recording! recorder 0 0 24 16))
-           (draw-output-group rc 0 0 24 16 effect))) executor))))
+           (draw-output-group! rc 0 0 24 16 effect))) executor))))
    (test-case "unrelated CPU canvas does not inherit the enclosing executor"
      (define events (run-with-ledger
        (lambda () (define-values (b r n a) (export
          (lambda (c)
            (with-skia ([s (make-surface 24 16)])
-             (define inner (draw-output-group (surface-canvas s) 0 0 24 16 effect #:policy 'raster))
+             (define inner (draw-output-group! (surface-canvas s) 0 0 24 16 effect #:policy 'raster))
              (check-equal? (hash-ref (output-group-report-execution inner) 'backend) "raster"))
            (blue c)) executor))
          (check-equal? (output-group-report-children r) '()))))
@@ -260,7 +260,7 @@
        (lambda ()
          (with-skia ([cpu (rgba-bytes->image 1 1 #"\377\0\0\377")]
                      [image (gpu-upload-image context cpu)])
-           (define-values (b r n a) (export (lambda (c) (draw-image-rect c image 0 0 24 16))
+           (define-values (b r n a) (export (lambda (c) (draw-image-rect! c image 0 0 24 16))
                                             executor #:policy 'raster))
            (check-equal? (hash-ref (output-group-report-execution r) 'transfer) "gpu-to-cpu")))))
    (test-case "foreign captured GPU graph is rejected before executor activation"
@@ -269,7 +269,7 @@
          (with-skia ([cpu (rgba-bytes->image 1 1 #"\377\0\0\377")]
                      [image (gpu-upload-image other cpu)])
            (check-exn #rx"another GPU context"
-             (lambda () (export (lambda (c) (draw-image-rect c image 0 0 24 16))
+             (lambda () (export (lambda (c) (draw-image-rect! c image 0 0 24 16))
                                  executor #:policy 'raster)))))))
    (test-case "borrowed executor does not close its context"
      (export effect executor)
@@ -311,8 +311,8 @@
      (with-skia ([linear (make-linear-srgb-color-space)] [srgb (make-srgb-color-space)]
                  [source (rgba-bytes->image 1 1 (bytes 128 128 128 255) #:color-space linear)]
                  [destination (make-surface 32 24 #:color-space srgb)])
-       (draw-output-group (surface-canvas destination) 0 0 16 16
-         (lambda (c) (draw-image-rect c source 0 0 16 16 #:sampling 'nearest))
+       (draw-output-group! (surface-canvas destination) 0 0 16 16
+         (lambda (c) (draw-image-rect! c source 0 0 16 16 #:sampling 'nearest))
          #:policy 'raster #:scale 1 #:color-space srgb #:raster-executor executor)
        (define b (surface->rgba-bytes destination))
        (for ([i '(0 1 2)]) (check-true (<= 186 (bytes-ref b i) 190)))))
@@ -320,7 +320,7 @@
      (with-skia ([s (make-surface 80 60)])
        (define c (surface-canvas s)) (canvas-translate! c 3 4)
        (define before (canvas-matrix4 c)) (define count (canvas-save-count c))
-       (define r (draw-output-group c 8 10 24 16 effect #:policy 'raster #:raster-executor executor))
+       (define r (draw-output-group! c 8 10 24 16 effect #:policy 'raster #:raster-executor executor))
        (check-equal? (hash-ref (output-group-report-execution r) 'transfer) "gpu-to-cpu")
        (check-equal? (canvas-matrix4 c) before) (check-equal? (canvas-save-count c) count)))
    (test-case "nested raster child and forced raster parent each execute once"
@@ -329,7 +329,7 @@
        (lambda ()
          (define-values (b r n a)
            (export (lambda (c)
-                     (draw-output-group c 0 0 24 16
+                     (draw-output-group! c 0 0 24 16
                        (lambda (g) (set! child-calls (add1 child-calls)) (effect g))))
                    executor #:policy 'raster))
          (check-equal? n 1) (check-equal? (length (output-group-report-children r)) 1))))
@@ -346,7 +346,7 @@
        (lambda ()
          (define report (analyze-output-page
            (make-output-page 80 60
-             (lambda (c) (draw-output-group c 0 0 24 16
+             (lambda (c) (draw-output-group! c 0 0 24 16
                            (lambda (g) (set! calls (add1 calls)) (effect g))
                            #:raster-executor executor))) 'svg))
          (check-false (output-audit-report-blocking? report)))))
@@ -355,7 +355,7 @@
      (define cs (make-srgb-color-space)) (skia-close! cs)
      (define calls 0)
      (with-skia ([s (make-surface 32 24)])
-       (check-exn exn:fail? (lambda () (draw-output-group (surface-canvas s) 0 0 24 16
+       (check-exn exn:fail? (lambda () (draw-output-group! (surface-canvas s) 0 0 24 16
                                         (lambda (c) (set! calls (add1 calls)))
                                         #:color-space cs #:raster-executor executor))))
      (check-equal? calls 0))
@@ -365,5 +365,5 @@
      (call-with-gpu-context context
        (lambda ()
          (with-skia ([s (make-gpu-surface context 32 32)])
-           (check-exn exn:fail? (lambda () (draw-output-group (surface-canvas s) 0 0 24 16 blue
+           (check-exn exn:fail? (lambda () (draw-output-group! (surface-canvas s) 0 0 24 16 blue
                                             #:raster-executor executor)))))))))

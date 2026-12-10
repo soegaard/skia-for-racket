@@ -49,9 +49,9 @@ A paint can supply one solid color:
     (make-paint #:color background-top))
   (define accent
     (make-paint #:color warm-color))
-  (draw-rect canvas 0 0 width height background)
-  (draw-circle canvas 520 190 145 accent)
-  (draw-rounded-rect canvas 68 260 190 110 28 28 accent))
+  (draw-rect! canvas 0 0 width height background)
+  (draw-circle! canvas 520 190 145 accent)
+  (draw-rounded-rect! canvas 68 260 190 110 28 28 accent))
 ]
 
 @(tutorial-figure
@@ -64,8 +64,8 @@ The circle and rounded rectangle use different geometry but the same accent
 paint. The paint can be reused because the geometry and its appearance are
 separate.
 
-Here @racket[draw-rounded-rect] uses the same horizontal and vertical radii at
-every corner. It also accepts @racket[(draw-rounded-rect canvas shape accent)],
+Here @racket[draw-rounded-rect!] uses the same horizontal and vertical radii at
+every corner. It also accepts @racket[(draw-rounded-rect! canvas shape accent)],
 where @racket[shape] is a value created with @racket[make-rounded-rect]. Use
 that form when corners need different radii or when you want to reuse the
 shape for drawing and clipping.
@@ -87,7 +87,7 @@ The background uses a vertical linear gradient:
            background-bottom)
      #:positions '(0 3/5 1)))
   (define paint (make-paint #:shader shader))
-  (draw-rect canvas 0 0 width height paint))
+  (draw-rect! canvas 0 0 width height paint))
 ]
 
 The points @tt{(0, 0)} and @tt{(0, 900)} define the gradient line. The colors
@@ -124,7 +124,7 @@ distributes the stops evenly.
    (define accent
      (make-paint #:color warm-color))
    (draw-background canvas)
-   (draw-circle canvas 520 190 145 accent)))
+   (draw-circle! canvas 520 190 145 accent)))
 ))
 
 The circle geometry has not changed. Only the paint used for the background has
@@ -145,7 +145,7 @@ for a glowing orb:
            (rgba 243 91 116 0))
      #:positions '(0 3/5 1)))
   (define paint (make-paint #:shader shader))
-  (draw-circle canvas 520 190 165 paint))
+  (draw-circle! canvas 520 190 165 paint))
 ]
 
 The first two numbers give the center. The third gives the radius. The final
@@ -175,9 +175,9 @@ through 255:
     (make-paint #:color (rgba 69 194 199 62)))
   (define hot-paint
     (make-paint #:color (rgba 243 91 116 52)))
-  (draw-circle canvas 120 255 92 cool-paint)
-  (draw-circle canvas 195 330 72 hot-paint)
-  (draw-rounded-rect canvas 68 220 220 180 32 32 cool-paint))
+  (draw-circle! canvas 120 255 92 cool-paint)
+  (draw-circle! canvas 195 330 72 hot-paint)
+  (draw-rounded-rect! canvas 68 220 220 180 32 32 cool-paint))
 ]
 
 @(tutorial-figure
@@ -228,7 +228,7 @@ The poster uses a short repeated gradient to create a band:
      #:positions '(0 7/20 13/20 1)
      #:tile-mode 'repeat))
   (define paint (make-paint #:shader shader))
-  (draw-rounded-rect canvas 60 418 600 96 20 20 paint))
+  (draw-rounded-rect! canvas 60 418 600 96 20 20 paint))
 ]
 
 @(tutorial-figure
@@ -263,10 +263,10 @@ of that surface and returns them as an image value:
     (make-paint #:color (rgba 248 241 229 55)))
   (define cool
     (make-paint #:color (rgba 69 194 199 26)))
-  (draw-rect canvas 0 0 16 16 light)
-  (draw-rect canvas 16 16 16 16 light)
-  (draw-rect canvas 16 0 16 16 cool)
-  (draw-rect canvas 0 16 16 16 cool)
+  (draw-rect! canvas 0 0 16 16 light)
+  (draw-rect! canvas 16 16 16 16 light)
+  (draw-rect! canvas 16 0 16 16 cool)
+  (draw-rect! canvas 0 16 16 16 cool)
   (surface-snapshot surface))
 ]
 
@@ -297,7 +297,7 @@ An image shader can repeat that image independently in the x and y directions:
                        #:tile-y 'repeat
                        #:sampling 'nearest))
   (define paint (make-paint #:shader shader))
-  (draw-rounded-rect canvas 82 696 556 56 12 12 paint))
+  (draw-rounded-rect! canvas 82 696 556 56 12 12 paint))
 ]
 
 The @racket[#:sampling 'nearest] setting preserves the hard boundaries in the
@@ -340,8 +340,8 @@ linear gradient with a radial glow:
     (make-paint #:color (rgba 248 241 229 50)
                 #:style 'stroke
                 #:stroke-width 2))
-  (draw-rounded-rect canvas 60 548 600 238 30 30 paint)
-  (draw-rounded-rect canvas 60 548 600 238 30 30 border))
+  (draw-rounded-rect! canvas 60 548 600 238 30 30 paint)
+  (draw-rounded-rect! canvas 60 548 600 238 30 30 border))
 ]
 
 The @racket[make-blend-shader] function combines two shader results with a
@@ -376,15 +376,15 @@ The poster uses the simple text API introduced in @tutorial-link["quick"]:
     (make-paint #:color light-color))
   (define quiet-paint
     (make-paint #:color (rgba 248 241 229 185)))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "SKIA / STUDY 05"
                     58 76
                     kicker-font quiet-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "NIGHT / SIGNAL"
                     58 842
                     title-font title-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "PAINTS  /  GRADIENTS  /  SHADERS"
                     62 876
                     subtitle-font quiet-paint))

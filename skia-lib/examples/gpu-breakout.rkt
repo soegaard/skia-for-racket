@@ -319,7 +319,7 @@ SKSL
 
      (define (center-text c font text y color)
        (paint-set-color! fill color)
-       (draw-simple-text c text (/ (- W (measure-simple-text font text)) 2) y font fill))
+       (draw-simple-text! c text (/ (- W (measure-simple-text font text)) 2) y font fill))
 
      (define (draw-scene c time)
        (with-canvas-state c
@@ -329,41 +329,41 @@ SKSL
                          bg-fx #:uniforms (hash 'resolution (list W H) 'time time
                                                 'impact impact 'age impact-age))]
                      [p (make-paint #:shader s)])
-           (draw-rect c -20 -20 (+ W 40) (+ H 40) p))
+           (draw-rect! c -20 -20 (+ W 40) (+ H 40) p))
          ;; bricks with a highlight strip
          (for ([b (in-list bricks)] #:when (brick-alive? b))
            (define col (vector-ref row-colors (brick-row b)))
            (paint-set-color! glow (fade col 0.35))
-           (draw-rounded-rect c (brick-x b) (brick-y b) BW BH 6 6 glow)
+           (draw-rounded-rect! c (brick-x b) (brick-y b) BW BH 6 6 glow)
            (paint-set-color! fill col)
-           (draw-rounded-rect c (brick-x b) (brick-y b) BW BH 6 6 fill)
+           (draw-rounded-rect! c (brick-x b) (brick-y b) BW BH 6 6 fill)
            (paint-set-color! fill (rgba 255 255 255 70))
-           (draw-rounded-rect c (+ (brick-x b) 4) (+ (brick-y b) 3) (- BW 8) 5 2 2 fill))
+           (draw-rounded-rect! c (+ (brick-x b) 4) (+ (brick-y b) 3) (- BW 8) 5 2 2 fill))
          ;; particles
          (for ([p (in-list particles)])
            (paint-set-color! fill (fade (particle-color p) (particle-life p)))
-           (draw-circle c (particle-x p) (particle-y p) (+ 1.5 (* 2.5 (particle-life p))) fill))
+           (draw-circle! c (particle-x p) (particle-y p) (+ 1.5 (* 2.5 (particle-life p))) fill))
          ;; paddle with squash
          (define pw (* PW (+ 1 (* 0.25 squash)))) (define ph (* PH (- 1 (* 0.4 squash))))
          (define px (- paddle-x (/ pw 2))) (define py (+ PY (- PH ph)))
          (paint-set-color! glow (rgba 120 200 255 140))
-         (draw-rounded-rect c px py pw ph 8 8 glow)
+         (draw-rounded-rect! c px py pw ph 8 8 glow)
          (paint-set-color! fill (rgba 230 245 255 255))
-         (draw-rounded-rect c px py pw ph 8 8 fill)
+         (draw-rounded-rect! c px py pw ph 8 8 fill)
          ;; ball trail, glow, ball
          (for ([pt (in-list (reverse trail))] [i (in-naturals)])
            (define k (/ (add1 i) (add1 (length trail))))
            (paint-set-color! fill (rgba 120 220 255 (exact-round (* 120 k))))
-           (draw-circle c (car pt) (cadr pt) (* BR k) fill))
+           (draw-circle! c (car pt) (cadr pt) (* BR k) fill))
          (paint-set-color! glow (rgba 120 220 255 200))
-         (draw-circle c bx by (* BR 1.8) glow)
+         (draw-circle! c bx by (* BR 1.8) glow)
          (paint-set-color! fill 'white)
-         (draw-circle c bx by BR fill))
+         (draw-circle! c bx by BR fill))
        ;; HUD (not shaken)
        (paint-set-color! fill (rgba 255 255 255 220))
-       (draw-simple-text c (format "SCORE ~a" score) 24 40 small-font fill)
-       (draw-simple-text c (format "LEVEL ~a" level) (- (/ W 2) 40) 40 small-font fill)
-       (draw-simple-text c (format "BALLS ~a" lives) (- W 130) 40 small-font fill)
+       (draw-simple-text! c (format "SCORE ~a" score) 24 40 small-font fill)
+       (draw-simple-text! c (format "LEVEL ~a" level) (- (/ W 2) 40) 40 small-font fill)
+       (draw-simple-text! c (format "BALLS ~a" lives) (- W 130) 40 small-font fill)
        (case state
          [(serve) (center-text c small-font "Click or press SPACE to launch" (+ (/ H 2) 60)
                                (rgba 255 255 255 200))]
@@ -399,14 +399,14 @@ SKSL
                       [p (make-paint #:shader post)])
             (with-canvas-state c
               (canvas-scale! c sx sy)
-              (draw-rect c 0 0 W H p)))]
+              (draw-rect! c 0 0 W H p)))]
          [else
           (with-canvas-state c
             (canvas-scale! c sx sy)
             (draw-scene c time)
             ;; Without the post-pass, approximate the flash directly.
             (paint-set-color! fill (rgba 255 255 255 (exact-round (* 90 flash))))
-            (draw-rect c 0 0 W H fill))]))
+            (draw-rect! c 0 0 W H fill))]))
 
      ;;;
      ;;; Input, Window Lifetime, and Scheduling

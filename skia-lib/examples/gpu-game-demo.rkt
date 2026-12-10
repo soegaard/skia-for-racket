@@ -11,7 +11,7 @@
 ;;   1. Shader effects  - an animated SkSL plasma background (time uniform).
 ;;   2. Static layers   - a picture recorded once, replayed every frame.
 ;;   3. GPU textures    - a sprite sheet uploaded once to the window's context.
-;;   4. Sprite batching - every sprite drawn by one draw-atlas call per frame.
+;;   4. Sprite batching - every sprite drawn by one draw-atlas! call per frame.
 ;;
 ;; Run:  racket examples/gpu-game-demo.rkt [--sprites N] [--backend auto|opengl|metal|direct3d]
 
@@ -84,11 +84,11 @@ SKSL
                  [border (make-paint #:color (rgba 255 255 255 160) #:style 'stroke #:stroke-width 4)]
                  [panel (make-paint #:color (rgba 0 0 0 120))]
                  [ink (make-paint #:color 'white)])
-       (for ([x (in-range 0 W 40)]) (draw-line c x 0 x H grid))
-       (for ([y (in-range 0 H 40)]) (draw-line c 0 y W y grid))
-       (draw-rounded-rect c 8 8 (- W 16) (- H 16) 18 18 border)
-       (draw-rounded-rect c 24 24 360 44 10 10 panel)
-       (draw-simple-text c "skia-for-racket · sprite demo" 40 54 font ink)))))
+       (for ([x (in-range 0 W 40)]) (draw-line! c x 0 x H grid))
+       (for ([y (in-range 0 H 40)]) (draw-line! c 0 y W y grid))
+       (draw-rounded-rect! c 8 8 (- W 16) (- H 16) 18 18 border)
+       (draw-rounded-rect! c 24 24 360 44 10 10 panel)
+       (draw-simple-text! c "skia-for-racket · sprite demo" 40 54 font ink)))))
 
 ;;;
 ;;; Sprite Atlas
@@ -111,9 +111,9 @@ SKSL
                                                   #:positions '(0 0.75 1))]
                   [orb (make-paint #:shader g)]
                   [spark (make-paint #:color (rgba 255 255 255 200))])
-        (draw-circle c cx cy (- (/ CELL 2) 1) orb)
+        (draw-circle! c cx cy (- (/ CELL 2) 1) orb)
         ;; An off-center highlight makes rotation visible.
-        (draw-circle c (- cx 6) (- cy 6) 3 spark)))
+        (draw-circle! c (- cx 6) (- cy 6) 3 spark)))
     (surface-snapshot s)))
 
 ; sprite-sources : list?
@@ -225,13 +225,13 @@ SKSL
                               #:uniforms (hash 'resolution (list W H)
                                                'time (/ (- now t0) 1000.0)))]
                      [bg (make-paint #:shader shader)])
-           (draw-rect c 0 0 W H bg))
+           (draw-rect! c 0 0 W H bg))
 
          ;; 2. Static layer: replay, no re-recording.
-         (draw-picture c static-layer)
+         (draw-picture! c static-layer)
 
          ;; 4. One batched call for all sprites.
-         (draw-atlas c sheet-gpu
+         (draw-atlas! c sheet-gpu
                      (for/list ([i (in-range (sprites-n world))])
                        (make-atlas-transform (flvector-ref (sprites-x world) i)
                                              (flvector-ref (sprites-y world) i)
@@ -240,7 +240,7 @@ SKSL
                      sources
                      #:sampling 'linear)
 
-         (draw-simple-text c (format "~a sprites · ~a fps" (sprites-n world) (exact-round fps))
+         (draw-simple-text! c (format "~a sprites · ~a fps" (sprites-n world) (exact-round fps))
                            (- W 260) 54 font hud-paint)))
 
      ;;;

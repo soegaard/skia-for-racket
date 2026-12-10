@@ -53,7 +53,7 @@
      (with-skia
        ([p (make-paint/color4f (make-color4f 0.501953125 -0.125 1.25 1.0) #:color-space 'srgb
              #:antialias? #f)])
-       (draw-rect c 4 0 4 6 p))]
+       (draw-rect! c 4 0 4 6 p))]
     [else
      (define a (cond [(eq? color 'alpha-8) (rgba 0 0 0 64)]
                      [(memq color '(rgba-8888 bgra-8888)) (rgb 32 96 192)] [else 'black]))
@@ -61,7 +61,7 @@
                      [(memq color '(rgba-8888 bgra-8888)) (rgb 192 96 32)] [else 'white]))
      (canvas-clear! c a)
      (with-skia ([p (make-paint #:color b #:blend-mode 'src #:antialias? #f)])
-       (draw-rect c 4 0 4 6 p))]))
+       (draw-rect! c 4 0 4 6 p))]))
 
 ; make-context : symbol? symbol? -> gpu-context?
 ;   Creates the requested EGL, Metal, or Direct3D context for a format probe.
@@ -80,8 +80,8 @@
   (for/list ([kind '(pdf svg)])
     (define page (make-output-page 40 28
       (lambda (c)
-        (draw-image c im 16 12 #:sampling 'nearest)
-        (with-skia ([p (make-paint #:color (rgb 0 255 0) #:antialias? #f)]) (draw-rect c 2 2 4 4 p))
+        (draw-image! c im 16 12 #:sampling 'nearest)
+        (with-skia ([p (make-paint #:color (rgb 0 255 0) #:antialias? #f)]) (draw-rect! c 2 2 4 4 p))
         (canvas-annotate-url! c 2 2 4 4 "https://example.invalid/gpu-formats")) #:background 'white))
     (define name (format "~a.~a" color kind))
     (define-values (encoded audit) (output->bytes/audit page kind #:policy 'error))
@@ -266,7 +266,7 @@
                        (when (eq? color 'rgba-f16)
                          (set! survivor (gpu-surface->raster-image s))
                          (define page (make-output-page 40 28
-                                        (lambda (c) (draw-image c survivor 16 12))))
+                                        (lambda (c) (draw-image! c survivor 16 12))))
                          (check-exn exn:fail:output-audit?
                            (lambda () (output->bytes/audit page 'pdf #:policy 'error))))
                        (when (memq color '(rgba-8888 rgba-f16))
@@ -352,7 +352,7 @@
               (with-skia ([target (make-gpu-surface context 8 6)])
                 (check-exn #rx"resources belong to different GPU contexts"
                   (lambda ()
-                    (draw-image (surface-canvas target) foreign-image 0 0))))))
+                    (draw-image! (surface-canvas target) foreign-image 0 0))))))
           (test! "real GPU staging retires on same-size format and property changes"
             (lambda ()
               (define cache (make-frame-target-cache))

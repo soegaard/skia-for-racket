@@ -39,7 +39,7 @@ through that manager. Existing `typeface-from-file` is unchanged.
 (with-skia ([face (typeface-from-bytes font-data #:index 0)]
             [font (make-font face #:size 24)])
   (displayln (typeface-postscript-name face))
-  (draw-simple-text canvas "AV" 20 50 font paint))
+  (draw-simple-text! canvas "AV" 20 50 font paint))
 ```
 
 Loading untrusted font bytes still invokes a native parser; these wrappers are

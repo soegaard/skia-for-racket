@@ -56,14 +56,14 @@
     (canvas-translate! canvas (view-state-pan-x view) (view-state-pan-y view))
     (canvas-scale! canvas zoom zoom)
     (for ([x (in-range (* 50 (floor (/ left 50))) (+ right 50) 50)])
-      (draw-line canvas x top x bottom grid))
+      (draw-line! canvas x top x bottom grid))
     (for ([y (in-range (* 50 (floor (/ top 50))) (+ bottom 50) 50)])
-      (draw-line canvas left y right y grid))
+      (draw-line! canvas left y right y grid))
     (for ([a (in-list (take points 3))] [b (in-list (rest points))])
-      (draw-line canvas (control-point-x a) (control-point-y a)
+      (draw-line! canvas (control-point-x a) (control-point-y a)
                  (control-point-x b) (control-point-y b) guide))
     (with-skia ([path (curve-path points)])
-      (draw-path canvas path curve))))
+      (draw-path! canvas path curve))))
 
 ;;;
 ;;; Screen-Space Controls and Overlay
@@ -83,9 +83,9 @@
       (model->screen view (control-point-x point) (control-point-y point)))
     (define label-x (if (= index 2) (- x 37) (+ x 16)))
     (define label-y (if (member index '(1 2)) (+ y 30) (- y 16)))
-    (when (equal? index selected) (draw-circle canvas x y 16 ring))
-    (draw-circle canvas x y 10 (if (member index '(0 3)) amber cyan))
-    (draw-simple-text canvas (format "P~a" index) label-x label-y font ink)))
+    (when (equal? index selected) (draw-circle! canvas x y 16 ring))
+    (draw-circle! canvas x y 10 (if (member index '(0 3)) amber cyan))
+    (draw-simple-text! canvas (format "P~a" index) label-x label-y font ink)))
 
 ; draw-editor : canvas? list? view-state? real? real? [(or/c exact-nonnegative-integer? #f)] ->
 ; void?
@@ -103,10 +103,10 @@
       (draw-model canvas points view width height)
       (draw-handles canvas points view selected)))
   ;; The header/footer are outside the model transform and content clip.
-  (draw-simple-text canvas "NAVIGATE THE CURVE" 28 43 title-font text)
-  (draw-simple-text canvas "Drag a point. Shift-drag to pan. Scroll to zoom." 29 75
+  (draw-simple-text! canvas "NAVIGATE THE CURVE" 28 43 title-font text)
+  (draw-simple-text! canvas "Drag a point. Shift-drag to pan. Scroll to zoom." 29 75
                     caption-font muted)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     (format "ZOOM ~a%   /   MODEL POINTS ARE UNCHANGED BY THE VIEW"
                             (exact-round (* 100 (view-state-zoom view))))
                     28 (- height 15) caption-font muted))

@@ -46,12 +46,12 @@
 (define (label c text x y [size 11])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
 (define (heading c title subtitle)
-  (with-skia ([p (make-paint #:color teal)]) (draw-rect c 0 0 34 2 p))
+  (with-skia ([p (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 p))
   (label c title 0 32 23) (label c subtitle 0 56 10))
 
 ; footer : canvas? exact-nonnegative-integer? -> void?
@@ -69,9 +69,9 @@
 (define (checker c x y)
   (with-skia ([a (make-paint #:color (rgb 240 243 247))]
               [b (make-paint #:color (rgb 224 230 238))])
-    (draw-rect c x y 300 180 a)
+    (draw-rect! c x y 300 180 a)
     (for* ([row (in-range 12)] [col (in-range 19)] #:when (odd? (+ row col)))
-      (draw-rect c (+ x (* col 16)) (+ y (* row 16))
+      (draw-rect! c (+ x (* col 16)) (+ y (* row 16))
                  (min 16 (- 300 (* col 16))) (min 16 (- 180 (* row 16))) b))))
 
 ; panel : canvas? real? procedure? #:general? [boolean?] -> any/c
@@ -82,7 +82,7 @@
     ;; The independent reference draws directly on the raster page. Exporters
     ;; put the perspective INSIDE a destination-space bounded group instead.
     (if (and general? (memq (target) '(pdf svg)))
-        (draw-rasterized c x 110 300 180 f #:scale 2)
+        (draw-rasterized! c x 110 300 180 f #:scale 2)
         (at c x 110 f))))
 
 ; remember : canvas? any/c any/c any/c -> void?
@@ -114,10 +114,10 @@
               [p (make-paint #:shader sh)]
               [lines (make-paint #:color (rgba 255 255 255 180) #:style 'stroke #:stroke-width 1)]
               [dot (make-paint #:color orange)])
-    (draw-rect c 30 20 240 140 p)
-    (for ([x (in-range 30 271 40)]) (draw-line c x 20 x 160 lines))
-    (for ([y (in-range 20 161 35)]) (draw-line c 30 y 270 y lines))
-    (draw-circle c 150 90 17 dot)))
+    (draw-rect! c 30 20 240 140 p)
+    (for ([x (in-range 30 271 40)]) (draw-line! c x 20 x 160 lines))
+    (for ([y (in-range 20 161 35)]) (draw-line! c 30 y 270 y lines))
+    (draw-circle! c 150 90 17 dot)))
 
 ; affine : matrix4?
 ;   Combines centered rotation and scale as the affine comparison transform.
@@ -168,9 +168,9 @@
   (with-skia ([s (make-surface 120 70)] [p (make-paint #:color blue)] [q (make-paint #:color orange)]
               [r (make-paint #:color teal)])
     (define sc (surface-canvas s))
-    (draw-rect sc 0 0 120 70 p) (draw-rect sc 0 0 60 70 r)
-    (draw-circle sc 60 35 21 q)
-    (with-skia ([im (surface-snapshot s)]) (draw-image-rect c im 30 20 240 140 #:sampling 'linear))))
+    (draw-rect! sc 0 0 120 70 p) (draw-rect! sc 0 0 60 70 r)
+    (draw-circle! sc 60 35 21 q)
+    (with-skia ([im (surface-snapshot s)]) (draw-image-rect! c im 30 20 240 140 #:sampling 'linear))))
 
 ; depth-page : canvas? -> void?
 ;   Draws the depth page comparison in the current canvas coordinate system.
@@ -217,7 +217,7 @@
     (canvas-clip-rect! c 65 35 170 110)
     (under c (tilt 40) "clipped" grid))
   (with-skia ([p (make-paint #:color orange #:style 'stroke #:stroke-width 1)])
-    (draw-rect c 65 35 170 110 p)))
+    (draw-rect! c 65 35 170 110 p)))
 
 ; scope-page : canvas? -> void?
 ;   Draws the scope page comparison in the current canvas coordinate system.
@@ -303,7 +303,7 @@
   ;   Describes the unsafe drawing and its export dimensions.
   (define unsafe
     (make-output-page 30 30 (lambda (c) (canvas-concat-matrix3! c (matrix3-perspective 1/32 0))
-                              (with-skia ([p (make-paint)]) (draw-rect c 0 0 20 20 p)))))
+                              (with-skia ([p (make-paint)]) (draw-rect! c 0 0 20 20 p)))))
   (write-json-file (file ".unsafe.audit.json")
                    (for/list ([backend '(pdf svg)]) (output-audit-report->jsexpr
                      (analyze-output-page unsafe backend))))

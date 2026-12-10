@@ -93,7 +93,7 @@ context must remain open.
     (lambda ()
       (with-skia ([surface (make-gpu-surface context 4 3 #:background 'white)]
                   [paint (make-paint #:color 'red #:antialias? #f)])
-        (draw-rect (surface-canvas surface) 0 0 4 3 paint)
+        (draw-rect! (surface-canvas surface) 0 0 4 3 paint)
         (gpu-surface-snapshot surface)))))
 ]
 }

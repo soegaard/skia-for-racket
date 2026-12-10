@@ -154,7 +154,7 @@ source space. It does not store a reference to the caller's ICC byte string.
             [surface (make-surface 1 1 #:color-space srgb)]
             [paint (make-paint/color4f (make-color4f 0.5 0.5 0.5)
                                       #:color-space 'linear-srgb)])
-  (draw-paint (surface-canvas surface) paint)
+  (draw-paint! (surface-canvas surface) paint)
   (surface-pixel surface 0 0))
 ]
 
@@ -169,8 +169,8 @@ source-space interpretation described in @secref["skia-color-management"].
                                                #:color-space 'srgb)]
               [linear-paint (make-paint/color4f (make-color4f 0.5 0.5 0.5)
                                                  #:color-space 'linear-srgb)])
-    (draw-rect canvas 15 15 80 50 srgb-paint)
-    (draw-rect canvas 115 15 80 50 linear-paint)))
+    (draw-rect! canvas 15 15 80 50 srgb-paint)
+    (draw-rect! canvas 115 15 80 50 linear-paint)))
 ]
 @reference-figure["float-source-space-stage10.png"
                   "Two mid-gray rectangles compare the same numeric components interpreted as sRGB and linear sRGB."]
@@ -200,7 +200,7 @@ the fill, but the existing clip restricts it. Paint settings are not consulted.
 The operation changes pixels, not the canvas state or the surface's color-space tag.
 }
 
-@defproc[(draw-color4f [canvas canvas?] [color color4f?]
+@defproc[(draw-color4f! [canvas canvas?] [color color4f?]
                       [#:blend-mode mode
                        (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in 'dst-in
                              'src-out 'dst-out 'src-atop 'dst-atop 'xor 'plus 'modulate
@@ -263,7 +263,7 @@ The color, stop, tile, and local-matrix rules are specified in
               #:color-space 'srgb #:positions '(0 1))]
             [paint (make-paint #:shader shader)]
             [surface (make-surface 64 16)])
-  (draw-paint (surface-canvas surface) paint))
+  (draw-paint! (surface-canvas surface) paint))
 ]
 
 @reference-figure["float-gradient.png"
@@ -292,7 +292,7 @@ The radius must be positive. The shared gradient rules are specified in
                 (list (make-color4f 1 1 1) (make-color4f 0.2 0.43 0.9))
                 #:color-space 'srgb)]
               [paint (make-paint #:shader shader)])
-    (draw-rect canvas 0 0 180 100 paint)))
+    (draw-rect! canvas 0 0 180 100 paint)))
 ]
 @reference-figure["float-radial-stage10.png"
                   "A floating-point radial gradient changes from white at the center to blue at the edge."]
@@ -324,7 +324,7 @@ matrix follow @secref["skia-float-shaders"].
                       (make-color4f 1 0 0))
                 #:color-space 'srgb)]
               [paint (make-paint #:shader shader)])
-    (draw-rect canvas 0 0 180 100 paint)))
+    (draw-rect! canvas 0 0 180 100 paint)))
 ]
 @reference-figure["float-sweep-stage10.png"
                   "A floating-point sweep gradient rotates through red, green, blue, and back to red."]
@@ -353,7 +353,7 @@ represent. The remaining rules follow @secref["skia-float-shaders"].
                 (list (make-color4f 1 0.63 0.17) (make-color4f 0.2 0.43 0.9))
                 #:color-space 'srgb)]
               [paint (make-paint #:shader shader)])
-    (draw-rect canvas 0 0 190 105 paint)))
+    (draw-rect! canvas 0 0 190 105 paint)))
 ]
 @reference-figure["float-conical-stage10.png"
                   "A floating-point conical gradient grows from a small orange circle toward a larger blue circle."]

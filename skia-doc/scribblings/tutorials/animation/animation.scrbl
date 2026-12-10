@@ -83,9 +83,9 @@ A still image needs only an ordinary CPU surface:
  (animation-frame-pict 0.0 #:scale 0.68))
 
 The background is cleared with @racket[canvas-clear!]. The grid uses
-@racket[draw-line]; the paths use @racket[draw-oval]; and the lights use
-@racket[draw-circle] with translucent Skia paints. The final labels use
-@racket[draw-simple-text]. The paints and fonts are defined once in
+@racket[draw-line!]; the paths use @racket[draw-oval!]; and the lights use
+@racket[draw-circle!] with translucent Skia paints. The final labels use
+@racket[draw-simple-text!]. The paints and fonts are defined once in
 @filepath{scene.rkt} and reused by every frame.
 
 This is the same style of drawing introduced in @tutorial-link["quick"].

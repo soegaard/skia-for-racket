@@ -146,9 +146,9 @@
                      (check-eq? (skia-resource-gpu-context retained) ctx)
                      (check-eq? (skia-resource-gpu-context p2) ctx)
                      (skia-close! retained)
-                     (draw-rect (surface-canvas s) 0 0 16 16 p2)
+                     (draw-rect! (surface-canvas s) 0 0 16 16 p2)
                      (check-exn exn:fail?
-                       (lambda () (draw-rect (surface-canvas cpu) 0 0 16 16 p2)))))))))))
+                       (lambda () (draw-rect! (surface-canvas cpu) 0 0 16 16 p2)))))))))))
       ;; Build the GPU-dependent paint under ctx, leave that scope, then enter
       ;; `other`. Context scopes are deliberately sequential, never nested.
       (set! failures
@@ -177,9 +177,9 @@
                      (lambda ()
                        (with-skia ([s (make-gpu-surface other 8 8)]
                                    [plain (make-paint #:color 'blue)])
-                         (draw-rect (surface-canvas s) 0 0 8 8 plain)
+                         (draw-rect! (surface-canvas s) 0 0 8 8 plain)
                          (check-exn exn:fail?
-                                    (lambda () (draw-rect (surface-canvas s) 0 0 8 8 p)))))))
+                                    (lambda () (draw-rect! (surface-canvas s) 0 0 8 8 p)))))))
                  (lambda () (when p (skia-close! p))))))))))
     (lambda ()
       (gpu-context-close! other)

@@ -15,7 +15,7 @@ PDF output and its page lifecycle are unchanged.
 
 (define (draw c)
   (with-skia ([p (make-paint #:color 'blue)])
-    (draw-circle c 100 90 45 p)))
+    (draw-circle! c 100 90 45 p)))
 
 (call-with-svg-file "example.svg" 300 180 draw
                     #:title "A blue circle"
@@ -110,7 +110,7 @@ than selection/search or editing as text:
 (with-skia ([f (make-font #:size 28)]
             [p (make-paint #:color 'black)]
             [outline (simple-text-path f "A simple label" 30 50)])
-  (draw-path canvas outline p))
+  (draw-path! canvas outline p))
 ```
 
 For shaped text, the new `shaped-run->path` uses the same shaper's snapshotted
@@ -124,7 +124,7 @@ font and the run's explicit glyph positions, including its shaping offsets:
   (with-skia ([outline (shaped-run->path run)])
     (with-canvas-state canvas
       (canvas-translate! canvas 30 90)
-      (draw-path canvas outline p))))
+      (draw-path! canvas outline p))))
 ```
 
 Keep the run's originating shaper open during conversion. The returned path is independent of the
@@ -145,19 +145,19 @@ Skia's SVG backend is narrower than its PDF backend. **Do not assume that an
 unsupported operation is automatically rasterized.** Some native operations
 can be omitted or serialized with different semantics.
 
-`draw-rasterized` provides an explicit alternative. It draws a bounded group on
+`draw-rasterized!` provides an explicit alternative. It draws a bounded group on
 a transparent raster surface, then draws a snapshot into the destination. SVG
 serializes that snapshot as an embedded image while surrounding content stays
 vector:
 
 ```racket
-(draw-rasterized
+(draw-rasterized!
  canvas 40 100 240 160
  (lambda (local-canvas)
    (with-skia ([shadow (make-drop-shadow-image-filter 6 6 4 4
                                                      (rgba 0 0 0 100))]
                [p (make-paint #:color 'blue #:image-filter shadow)])
-     (draw-rounded-rect local-canvas 25 25 150 80 12 12 p)))
+     (draw-rounded-rect! local-canvas 25 25 150 80 12 12 p)))
  #:scale 2)
 ```
 

@@ -38,7 +38,7 @@
   (check-context! context)
   (define affinity (skia-resource-gpu-context picture))
   (when (and affinity (not (eq? affinity context)))
-    (error 'draw-output-group "captured picture belongs to another GPU context; detach explicitly"))
+    (error 'draw-output-group! "captured picture belongs to another GPU context; detach explicitly"))
   (output-raster-plan
    (gpu-context-backend context) (gpu-context-generation context) #f
    (lambda (width height colorspace replay consume)
@@ -50,7 +50,7 @@
            (define target (gpu-surface-info surface))
            ;; Only this exact target's operations receive raster-representation
            ;; audit semantics. Lifetime checks still see the actual GPU backend.
-           (call-with-audit-gpu-raster (surface-h 'draw-output-group surface)
+           (call-with-audit-gpu-raster (surface-h 'draw-output-group! surface)
              (lambda () (replay (surface-canvas surface))))
            ;; The document must retain a CPU-owned image, never the GPU snapshot.
            ;; Readback is explicit, synchronous, and preserves the target space.

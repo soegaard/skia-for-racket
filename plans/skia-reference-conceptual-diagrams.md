@@ -20,7 +20,7 @@ Putting all three into one typography chart would obscure the distinctions the r
 
 ### D01 Baseline and font metrics
 
-Place a new conceptual figure after the introduction to [Font Metrics](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/fonts.scrbl:157), before the metric accessors. Cross-reference it from `draw-simple-text` and Text Layout. Suggested asset: `concept-font-metrics.png`, approximately 460 by 230 logical units.
+Place a new conceptual figure after the introduction to [Font Metrics](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/fonts.scrbl:157), before the metric accessors. Cross-reference it from `draw-simple-text!` and Text Layout. Suggested asset: `concept-font-metrics.png`, approximately 460 by 230 logical units.
 
 Draw a short specimen such as “Hgx” with a marked baseline origin, a downward-positive y arrow, the baseline, and the ascent and descent guides. Label the returned coordinates `ascent = a < 0` and `descent = d > 0` for the chosen ordinary font. Label the distances above and below the baseline as `-a` and `d`. With a drawing baseline at `b`, the guides are at `b+a`, `b`, and `b+d`.
 
@@ -44,7 +44,7 @@ Acceptance: the endpoint is computed with `measure-simple-text`; the rectangle u
 
 ### D03 Layout origin, line spacing, and wrapping width
 
-Place after the metric paragraph in [Wrapping and Alignment](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/text-layout.scrbl:22), with a cross-reference from `draw-text-layout`. Suggested asset: `concept-layout-box.png`, about 480 by 300, using two panels.
+Place after the metric paragraph in [Wrapping and Alignment](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/text-layout.scrbl:22), with a cross-reference from `draw-text-layout!`. Suggested asset: `concept-layout-box.png`, about 480 by 300, using two panels.
 
 The main panel shows a three-line layout, its upper-left origin, the first baseline, the baseline-to-baseline step, and the reported height. Label `first baseline = max(0,-ascent)` and `height = max(0,-ascent) + (n-1)*line-height + max(0,descent)`. Use line records for the actual baseline locations. Distinguish the baseline step from the blank gap between ink on neighboring lines. Native recommended spacing is not universally the font size; an explicit small line height can overlap ink.
 
@@ -88,7 +88,7 @@ Acceptance: the two routes share geometry, background, and group color; labels i
 
 ### D07 Source rectangles and filtered-result placement
 
-Place the main explanation at [Filtering and Result Placement](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/image-operations.scrbl:141). Cross-reference the rectangle convention from [draw-image-subrect](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/images.scrbl:178). Suggested asset: `concept-image-placement.png`, about 480 by 230.
+Place the main explanation at [Filtering and Result Placement](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/image-operations.scrbl:141). Cross-reference the rectangle convention from [draw-image-subrect!](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/images.scrbl:178). Suggested asset: `concept-image-placement.png`, about 480 by 230.
 
 Show three labeled spaces: the original filtering coordinates; the returned image with its returned `source=(sx,sy,sw,sh)` highlighted; and that source rectangle placed at the returned `offset=(ox,oy)`. Connect corresponding corners. A small ordinary subrectangle panel may show source pixels mapping to a differently sized destination rectangle; make clear that this optional scaling is not what the filter offset itself means.
 
@@ -124,13 +124,13 @@ Acceptance: byte counts match the existing evaluated example; padding is visibly
 
 Place beside [make-output-page](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/output-pages.scrbl:43). Suggested asset: `concept-page-margins.png`.
 
-Draw the full page and inset content area using deliberately unequal margins. Label left, top, right, bottom in that order; mark the page origin and callback origin separately. Dimension the full page and content sizes in page units. A mark crossing the content boundary can compare `#:clip? #t` and `#f` without changing the origins. Explain that `draw-output-page` treats target units as points and establishes page units for the callback. Do not imply CSS margin order or a hardware-dependent meaning of `'px`.
+Draw the full page and inset content area using deliberately unequal margins. Label left, top, right, bottom in that order; mark the page origin and callback origin separately. Dimension the full page and content sizes in page units. A mark crossing the content boundary can compare `#:clip? #t` and `#f` without changing the origins. Explain that `draw-output-page!` treats target units as points and establishes page units for the callback. Do not imply CSS margin order or a hardware-dependent meaning of `'px`.
 
 Acceptance: content width/height equal page extents minus paired margins. Fold this into the output-page corrections and examples already planned, not another unrelated page screenshot.
 
 ### D11 Raster fallback padding and placement
 
-Place beside [draw-rasterized](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/output-pages.scrbl:262). Suggested asset: `concept-raster-padding.png`.
+Place beside [draw-rasterized!](/Users/soegaard/Dropbox/GitHub/skia-for-racket/scribblings/reference/output-pages.scrbl:262). Suggested asset: `concept-raster-padding.png`.
 
 Show the original logical content rectangle inside a larger transparent raster region, with four unequal padding values. Mark callback `(0,0)`, target `(x,y)`, and the snapshot placement `(x-left,y-top)`. Add a scale inset: allocated pixel width is `ceiling((width+left+right)*scale)`, with the analogous height formula. Show blur extending into padding, not content shrinking to make room.
 

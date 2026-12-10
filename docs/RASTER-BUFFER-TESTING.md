@@ -39,7 +39,7 @@ on success.
 | `snapshots` | Unchanged old snapshot versus modified pixels scaled into a distinct larger buffer. | One 160 x 96 and one 320 x 192 image. |
 
 All six output groups should choose native replay. There should be **zero
-`draw-rasterized` events**, no new 600 x 360 panel fallback, and no whole-page
+`draw-rasterized!` events**, no new 600 x 360 panel fallback, and no whole-page
 raster image. Source images themselves remain raster content. Labels and
 checkerboards stay outside the images as ordinary document drawing.
 

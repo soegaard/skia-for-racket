@@ -285,7 +285,7 @@
       (for ([page (in-list pages)] [size (in-list sizes)])
         (with-skia ([rec (make-picture-recorder)])
           (define c (picture-recorder-begin-recording! rec 0 0 (car size) (cadr size)))
-          (draw-output-page c page #:text-mode effective #:raster-dpi dpi)
+          (draw-output-page! c page #:text-mode effective #:raster-dpi dpi)
           (define picture #f)
           (parameterize-break #f
             (set! picture (picture-recorder-finish-recording! rec))
@@ -296,9 +296,9 @@
       (define pictures (reverse captured))
       (define snapshots
         (for/list ([picture (in-list pictures)] [size (in-list sizes)])
-          (make-output-page (car size) (cadr size) (lambda (c) (draw-picture c picture)) #:clip? #f)))
+          (make-output-page (car size) (cadr size) (lambda (c) (draw-picture! c picture)) #:clip? #f)))
       ;; Preflight exact retained commands against the actual PDF/SVG backend.
-      ;; Only our draw-picture wrapper is replayed: application authoring runs once.
+      ;; Only our draw-picture! wrapper is replayed: application authoring runs once.
       (call-with-values
        (lambda () (call-with-audit-collector format policy #t (length pages)
                     (lambda () (preflight snapshots effective))))

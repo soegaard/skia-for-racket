@@ -184,7 +184,7 @@
    (test-case "canvas sees preexisting pixel contents"
      (with-skia ([b (make-raster-buffer 8 8)] [p (make-paint #:color 'blue)])
        (fill! b 'red)
-       (call-with-raster-buffer-canvas b (lambda (c) (draw-rect c 0 0 4 8 p)))
+       (call-with-raster-buffer-canvas b (lambda (c) (draw-rect! c 0 0 4 8 p)))
        (check-equal? (pixel b 1 1) (rgb 0 0 255)) (check-equal? (pixel b 6 1) (rgb 255 0 0))))
    (test-case "escaped canvas is expired"
      (with-skia ([b (make-raster-buffer 2 2)])
@@ -267,8 +267,8 @@
        (with-skia ([im (raster-buffer->image b)])
          (define report #f)
          (define page (make-output-page 30 20
-                        (lambda (c) (set! report (draw-output-group c 0 0 30 20
-                          (lambda (local) (draw-image-rect local im 0 0 30 20))))) #:background
+                        (lambda (c) (set! report (draw-output-group! c 0 0 30 20
+                          (lambda (local) (draw-image-rect! local im 0 0 30 20))))) #:background
                         'white))
          (define-values (svg audit) (output->bytes/audit page 'svg #:policy 'error))
          (check-eq? (output-group-report-strategy report) 'native)
@@ -277,8 +277,8 @@
    (test-case "snapshot retained through picture replay"
      (define b (make-raster-buffer 2 2)) (fill! b 'red)
      (define im (raster-buffer->image b))
-     (with-skia ([pic (call-with-picture 2 2 (lambda (c) (draw-image c im 0 0)))])
+     (with-skia ([pic (call-with-picture 2 2 (lambda (c) (draw-image! c im 0 0)))])
        (skia-close! im) (skia-close! b)
        (with-skia ([s (make-surface 2 2)])
-         (draw-picture (surface-canvas s) pic)
+         (draw-picture! (surface-canvas s) pic)
          (check-equal? (surface-pixel s 1 1) (rgb 255 0 0)))))))

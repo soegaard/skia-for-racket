@@ -143,14 +143,14 @@
     (make-paint #:color guide-color
                 #:style 'stroke
                 #:stroke-width 1))
-  (draw-line canvas 54 y (- width 54) y paint))
+  (draw-line! canvas 54 y (- width 54) y paint))
 
 ; draw-label : canvas? string? real? real? -> void?
 ;   Draws the label component in the current canvas coordinate system.
 (define (draw-label canvas text x y)
   (define font (make-font latin-face #:size 14))
   (define paint (make-paint #:color ink-color))
-  (draw-simple-text canvas text x y font paint))
+  (draw-simple-text! canvas text x y font paint))
 
 ; draw-header : canvas? -> void?
 ;   Draws the header component in the current canvas coordinate system.
@@ -159,11 +159,11 @@
   (define title-font (make-font latin-face #:size 52))
   (define ink (make-paint #:color ink-color))
   (define blue (make-paint #:color blue-color))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "SKIA / SHAPING STUDY"
                     56 62
                     kicker-font blue)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "Language sampler"
                     54 126
                     title-font ink)
@@ -182,7 +182,7 @@
                 "office affinity"
                 #:language "en"))
   (draw-label canvas "LATIN / DEFAULT FEATURES" 58 190)
-  (draw-shaped-run canvas run
+  (draw-shaped-run! canvas run
                    58 250 paint)
   (draw-label canvas
               (format "~a glyphs"
@@ -202,7 +202,7 @@
   (define x
     (right-aligned-run-x run 842))
   (draw-label canvas "ARABIC / RTL" 58 330)
-  (draw-shaped-run canvas run
+  (draw-shaped-run! canvas run
                    x 390 paint)
   (draw-label canvas
               (format "~a glyphs"
@@ -222,7 +222,7 @@
   (define x
     (right-aligned-run-x run 842))
   (draw-label canvas "HEBREW / RTL" 58 470)
-  (draw-shaped-run canvas run
+  (draw-shaped-run! canvas run
                    x 530 paint)
   (draw-label canvas
               (format "~a glyphs"
@@ -247,9 +247,9 @@
                 #:features '("liga=0")))
   (draw-rule canvas 590)
   (draw-label canvas "OPENTYPE FEATURE" 58 630)
-  (draw-shaped-run canvas default-run
+  (draw-shaped-run! canvas default-run
                    250 680 default-paint)
-  (draw-shaped-run canvas no-liga-run
+  (draw-shaped-run! canvas no-liga-run
                    570 680 alternate-paint)
   (draw-label canvas "default" 250 714)
   (draw-label canvas "liga=0" 570 714))

@@ -114,15 +114,15 @@
                 #:stroke-width 0.9))
   (define point
     (make-paint #:color ink-color))
-  (draw-circle canvas point-a-x point-y side-length first-circle)
-  (draw-circle canvas point-b-x point-y side-length second-circle)
-  (draw-line canvas point-a-x point-y point-b-x point-y edge)
-  (draw-line canvas point-a-x point-y point-c-x point-c-y edge)
-  (draw-line canvas point-b-x point-y point-c-x point-c-y edge)
+  (draw-circle! canvas point-a-x point-y side-length first-circle)
+  (draw-circle! canvas point-b-x point-y side-length second-circle)
+  (draw-line! canvas point-a-x point-y point-b-x point-y edge)
+  (draw-line! canvas point-a-x point-y point-c-x point-c-y edge)
+  (draw-line! canvas point-b-x point-y point-c-x point-c-y edge)
   (for ([position (list (list point-a-x point-y)
                         (list point-b-x point-y)
                         (list point-c-x point-c-y))])
-    (draw-circle canvas (first position) (second position) 1.35 point)))
+    (draw-circle! canvas (first position) (second position) 1.35 point)))
 
 ;;;
 ;;; Labels and Printable Page
@@ -140,20 +140,20 @@
   (define rule (make-paint #:color rule-color
                            #:style 'stroke
                            #:stroke-width 0.45))
-  (draw-simple-text canvas "SKIA / GEOMETRY STUDY" 0 9 small-font accent)
-  (draw-simple-text canvas "An equilateral triangle" 0 27 title-font ink)
-  (draw-simple-text canvas "A straightedge-and-compass construction" 0 37
+  (draw-simple-text! canvas "SKIA / GEOMETRY STUDY" 0 9 small-font accent)
+  (draw-simple-text! canvas "An equilateral triangle" 0 27 title-font ink)
+  (draw-simple-text! canvas "A straightedge-and-compass construction" 0 37
                     subtitle-font muted)
-  (draw-line canvas 0 45 content-width 45 rule))
+  (draw-line! canvas 0 45 content-width 45 rule))
 
 ; draw-point-labels : canvas? -> void?
 ;   Draws the point labels component in the current canvas coordinate system.
 (define (draw-point-labels canvas)
   (define font (make-print-font 5.2))
   (define ink (make-paint #:color ink-color))
-  (draw-simple-text canvas "A" 52 134 font ink)
-  (draw-simple-text canvas "B" 122 134 font ink)
-  (draw-simple-text canvas "C" 94 (- point-c-y 5) font ink))
+  (draw-simple-text! canvas "A" 52 134 font ink)
+  (draw-simple-text! canvas "B" 122 134 font ink)
+  (draw-simple-text! canvas "C" 94 (- point-c-y 5) font ink))
 
 ; draw-caption : canvas? -> void?
 ;   Draws the caption component in the current canvas coordinate system.
@@ -174,11 +174,11 @@
       "Both circles have radius AB. Their upper intersection is C. "
       "Since C lies on both circles, AB, AC, and BC have the same length.")
      #:width content-width))
-  (draw-line canvas 0 209 content-width 209 rule)
-  (draw-simple-text canvas "WHY IT WORKS" 0 221 tag-font accent)
-  (draw-text-layout canvas explanation 0 227 ink)
-  (draw-simple-text canvas "COMPASS / STRAIGHTEDGE" 0 257 tag-font muted)
-  (draw-simple-text canvas "SKIA / 09" 155 257 tag-font muted))
+  (draw-line! canvas 0 209 content-width 209 rule)
+  (draw-simple-text! canvas "WHY IT WORKS" 0 221 tag-font accent)
+  (draw-text-layout! canvas explanation 0 227 ink)
+  (draw-simple-text! canvas "COMPASS / STRAIGHTEDGE" 0 257 tag-font muted)
+  (draw-simple-text! canvas "SKIA / 09" 155 257 tag-font muted))
 
 ; draw-diagram : canvas? -> void?
 ;   Draws the diagram component in the current canvas coordinate system.

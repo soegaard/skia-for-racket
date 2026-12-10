@@ -111,7 +111,7 @@ empty. For example:
   (path-add-circle! hole 50 30 15)
   (with-skia ([result (path-combine
                        (list (list 'union outer) (list 'difference hole)))])
-    (draw-path canvas result paint)))
+    (draw-path! canvas result paint)))
 ```
 
 Inputs remain locked for the synchronous native builder operation and are not

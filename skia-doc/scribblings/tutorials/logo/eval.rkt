@@ -78,8 +78,8 @@
                                        #:join 'round)])
           (with-canvas-state canvas
             (canvas-translate! canvas x 130)
-            (draw-path canvas path paint)))
-        (draw-simple-text canvas label (- x 55) 215 font label-paint))
+            (draw-path! canvas path paint)))
+        (draw-simple-text! canvas label (- x 55) 215 font label-paint))
       (pict:scale
        (pict:bitmap
         (draw:read-bitmap
@@ -113,8 +113,8 @@
                                        #:cap 'butt)])
           (with-canvas-state canvas
             (canvas-translate! canvas x 125)
-            (draw-path canvas path paint)))
-        (draw-simple-text canvas label (- x 34) 225 font label-paint))
+            (draw-path! canvas path paint)))
+        (draw-simple-text! canvas label (- x 34) 225 font label-paint))
       (pict:scale
        (pict:bitmap
         (draw:read-bitmap
@@ -163,10 +163,10 @@
         (with-skia ([path (make-path commands #:fill-rule rule)])
           (with-canvas-state canvas
             (canvas-translate! canvas x 15)
-            (draw-path canvas path fill)
-            (draw-path canvas path outline)))
-        (draw-simple-text canvas line1 (+ x 25) 225 font label-paint)
-        (draw-simple-text canvas line2 (+ x 25) 247 font label-paint))
+            (draw-path! canvas path fill)
+            (draw-path! canvas path outline)))
+        (draw-simple-text! canvas line1 (+ x 25) 225 font label-paint)
+        (draw-simple-text! canvas line2 (+ x 25) 247 font label-paint))
       (panel 20 same-direction 'winding "'winding" "same direction")
       (panel 290 reversed-inner 'winding "'winding" "inner reversed")
       (panel 560 same-direction 'even-odd "'even-odd" "same direction")
@@ -202,14 +202,14 @@
                   '((move 250 50)
                     (quad 415 100 390 250)))])
       (define canvas (surface-canvas surface))
-      (draw-line canvas 250 50 415 100 guide)
-      (draw-line canvas 415 100 390 250 guide)
-      (draw-path canvas curve curve-paint)
+      (draw-line! canvas 250 50 415 100 guide)
+      (draw-line! canvas 415 100 390 250 guide)
+      (draw-path! canvas curve curve-paint)
       (for ([point '((250 50) (415 100) (390 250))])
-        (draw-circle canvas (first point) (second point) 7 point-paint))
-      (draw-simple-text canvas "start" 188 43 font label-paint)
-      (draw-simple-text canvas "control" 376 88 font label-paint)
-      (draw-simple-text canvas "end" 405 266 font label-paint)
+        (draw-circle! canvas (first point) (second point) 7 point-paint))
+      (draw-simple-text! canvas "start" 188 43 font label-paint)
+      (draw-simple-text! canvas "control" 376 88 font label-paint)
+      (draw-simple-text! canvas "end" 405 266 font label-paint)
       (pict:scale
        (pict:bitmap
         (draw:read-bitmap
@@ -242,16 +242,16 @@
                   '((move 250 50)
                     (cubic 405 85 440 280 250 440)))])
       (define canvas (surface-canvas surface))
-      (draw-line canvas 250 50 405 85 guide)
-      (draw-line canvas 405 85 440 280 guide)
-      (draw-line canvas 440 280 250 440 guide)
-      (draw-path canvas curve curve-paint)
+      (draw-line! canvas 250 50 405 85 guide)
+      (draw-line! canvas 405 85 440 280 guide)
+      (draw-line! canvas 440 280 250 440 guide)
+      (draw-path! canvas curve curve-paint)
       (for ([point '((250 50) (405 85) (440 280) (250 440))])
-        (draw-circle canvas (first point) (second point) 7 point-paint))
-      (draw-simple-text canvas "start" 188 43 font label-paint)
-      (draw-simple-text canvas "control 1" 362 72 font label-paint)
-      (draw-simple-text canvas "control 2" 385 305 font label-paint)
-      (draw-simple-text canvas "end" 268 449 font label-paint)
+        (draw-circle! canvas (first point) (second point) 7 point-paint))
+      (draw-simple-text! canvas "start" 188 43 font label-paint)
+      (draw-simple-text! canvas "control 1" 362 72 font label-paint)
+      (draw-simple-text! canvas "control 2" 385 305 font label-paint)
+      (draw-simple-text! canvas "end" 268 449 font label-paint)
       (pict:scale
        (pict:bitmap
         (draw:read-bitmap

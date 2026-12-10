@@ -33,7 +33,7 @@
 ;   Renders a shader and samples a requested fixture pixel.
 (define (shader-pixel sh [x 0] [y 0])
   (with-skia ([s (make-surface 24 24)] [p (make-paint #:shader sh)])
-    (draw-paint (surface-canvas s) p)
+    (draw-paint! (surface-canvas s) p)
     (surface-pixel s x y)))
 
 ; filter-pixel : color-filter? -> any/c
@@ -41,7 +41,7 @@
 (define (filter-pixel cf)
   (with-skia ([s (make-surface 2 2)]
               [p (make-paint #:color 'red #:color-filter cf)])
-    (draw-paint (surface-canvas s) p)
+    (draw-paint! (surface-canvas s) p)
     (surface-pixel s 0 0)))
 
 ; blend-pixel : blender? -> any/c
@@ -50,7 +50,7 @@
   (with-skia ([s (make-surface 2 2 #:background 'blue)]
               [p (make-paint #:color 'red)])
     (paint-set-blender! p b)
-    (draw-paint (surface-canvas s) p)
+    (draw-paint! (surface-canvas s) p)
     (surface-pixel s 0 0)))
 
 ; in-other-thread : procedure? -> any/c
@@ -152,7 +152,7 @@
                  [linear (make-linear-srgb-color-space)]
                  [s (make-surface 2 2 #:color-space linear)]
                  [p (make-paint #:shader sh)])
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        ;; sRGB 0.5 becomes roughly 0.214 in a linear working surface.
        (check-rgba-near (surface-pixel s 0 0) '(55 55 55 255) 3)))
    (test-case "new instances snapshot mutable caller uniform vectors"
@@ -305,7 +305,7 @@
                  [s (make-surface 2 2 #:background 'blue)])
        (paint-set-blender! p b)
        (paint-set-blend-mode! p 'src)
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (check-rgba-near (surface-pixel s 0 0) '(255 0 0 255))))
    (test-case "false blender resets paint to source-over"
      (with-skia ([b (make-blend-mode-blender 'dst)]
@@ -313,7 +313,7 @@
                  [s (make-surface 2 2 #:background 'blue)])
        (paint-set-blender! p b)
        (paint-set-blender! p #f)
-       (draw-paint (surface-canvas s) p)
+       (draw-paint! (surface-canvas s) p)
        (check-rgba-near (surface-pixel s 0 0) '(255 0 0 255))))
    (test-case "paint copy retains the runtime shader after all inputs close"
      (with-skia ([e (make-runtime-effect solid-sksl)]
@@ -321,7 +321,7 @@
                  [p (make-paint #:shader sh)] [copy (paint-copy p)]
                  [s (make-surface 2 2)])
        (skia-close! p) (skia-close! sh) (skia-close! e)
-       (draw-paint (surface-canvas s) copy)
+       (draw-paint! (surface-canvas s) copy)
        (check-rgba-near (surface-pixel s 0 0) '(0 255 255 255))))
 
    ;;;
@@ -345,18 +345,18 @@
      (with-skia ([e (make-runtime-effect solid-sksl)]
                  [sh (runtime-effect->shader e #:uniforms (hash 'color '(0 1 0 1)))]
                  [pic (call-with-picture 8 8
-                        (lambda (c) (with-skia ([p (make-paint #:shader sh)]) (draw-paint c p))))]
+                        (lambda (c) (with-skia ([p (make-paint #:shader sh)]) (draw-paint! c p))))]
                  [s (make-surface 8 8)])
        (skia-close! sh) (skia-close! e)
-       (draw-picture (surface-canvas s) pic)
+       (draw-picture! (surface-canvas s) pic)
        (check-rgba-near (surface-pixel s 4 4) '(0 255 0 255))))
    (test-case "explicit raster fallback produces an SVG image"
      (with-skia ([e (make-runtime-effect coordinate-sksl)] [sh (runtime-effect->shader e)])
        (define bs
          (call-with-svg-bytes 30 30
            (lambda (c)
-             (draw-rasterized c 0 0 20 20
-               (lambda (rc) (with-skia ([p (make-paint #:shader sh)]) (draw-paint rc p)))))))
+             (draw-rasterized! c 0 0 20 20
+               (lambda (rc) (with-skia ([p (make-paint #:shader sh)]) (draw-paint! rc p)))))))
        (check-true (regexp-match? #rx#"data:image/png;base64," bs))
        (check-true (regexp-match? #rx#"<image" bs))))
    (test-case "explicit raster fallback produces PDF without shader serialization"
@@ -365,8 +365,8 @@
          (call-with-pdf-bytes
           (lambda (d)
             (with-pdf-page (c d 30 30)
-              (draw-rasterized c 0 0 20 20
-                (lambda (rc) (with-skia ([p (make-paint #:shader sh)]) (draw-paint rc p))))))))
+              (draw-rasterized! c 0 0 20 20
+                (lambda (rc) (with-skia ([p (make-paint #:shader sh)]) (draw-paint! rc p))))))))
        (check-true (regexp-match? #rx#"^%PDF-" bs))
        (check-true (regexp-match? #rx#"/Subtype /Image" bs))))))
 (module+ test (run-tests runtime-native-tests))

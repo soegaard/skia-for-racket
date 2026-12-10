@@ -2,7 +2,7 @@
 
 ## Rounded-rectangle calling forms
 
-`draw-rounded-rect` is documented once, in Rounded Rectangles, with both its
+`draw-rounded-rect!` is documented once, in Rounded Rectangles, with both its
 three-argument value form and eight-argument coordinate form. Drawing Primitives
 introduces the coordinate form and links to the full entry. Both public modules,
 `skia` and `skia/canvas-primitives`, export the same procedure.
@@ -153,7 +153,7 @@ The implementation baseline remains `efa1ae5e5b7f479ee2cd674fc7f620dfdb0af1fc`
 (`Clarify Reference GPU handoffs`). This revision changes no API coverage. The
 unified render-canvas signatures now use the concrete GUI color contract and the
 selection policy's signed-32-bit adapter-index range. GPU raster executors now
-link directly to `draw-output-group`'s `#:raster-executor` argument, and the
+link directly to `draw-output-group!`'s `#:raster-executor` argument, and the
 scoped executor callback states its one-positional-argument/no-required-keyword
 rule. The raw GPU-widget and unified-renderer chapters cross-reference their
 deliberately different Windows `auto` backend selections.

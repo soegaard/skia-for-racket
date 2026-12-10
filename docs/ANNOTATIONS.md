@@ -18,13 +18,13 @@ canvas API, then associate a rectangle with a link.
      (canvas-define-destination! canvas "top" 0 0)
      (with-skia ([paint (make-paint #:color 'blue)]
                  [font (make-font #:size 18)])
-       (draw-simple-text canvas "Racket documentation" 10 35 font paint)
+       (draw-simple-text! canvas "Racket documentation" 10 35 font paint)
        (canvas-annotate-url! canvas 10 15 220 28
                              "https://docs.racket-lang.org/")
-       (draw-simple-text canvas "Jump to the note" 10 85 font paint)
+       (draw-simple-text! canvas "Jump to the note" 10 85 font paint)
        (canvas-link-destination! canvas 10 65 220 28 "note")
        (canvas-define-destination! canvas "note" 10 140)
-       (draw-simple-text canvas "This is the destination." 10 160 font paint)))
+       (draw-simple-text! canvas "This is the destination." 10 160 font paint)))
    #:margins 12 #:background 'white))
 
 (save-output page "links.pdf" 'pdf #:exists 'replace)
@@ -155,9 +155,9 @@ against visible-object occlusion; avoid ambiguous overlapping hot regions.
 Recorded URLs retain their own native data reference. Replaying the picture onto
 PDF or SVG applies the replay's transform. This does not mean that interaction
 survives rasterization: a picture rendered into an image, an image-filter source,
-or a `draw-rasterized` group has pixels, not document links.
+or a `draw-rasterized!` group has pixels, not document links.
 
-Add named annotations after `draw-picture`, on the receiving document canvas.
+Add named annotations after `draw-picture!`, on the receiving document canvas.
 This avoids ambiguous destination names when the same picture is replayed twice,
 and avoids claiming that the pinned SVG backend records named definitions.
 Likewise, place a link for a rasterized panel on the **outer** canvas after drawing

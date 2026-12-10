@@ -45,8 +45,8 @@ The clock face is centered around the point @tt{(0, 0)}:
   (define rim (make-paint #:color ink-color
     #:style 'stroke
     #:stroke-width 5))
-  (draw-circle canvas 0 0 face-radius fill)
-  (draw-circle canvas 0 0 face-radius rim))
+  (draw-circle! canvas 0 0 face-radius fill)
+  (draw-circle! canvas 0 0 face-radius rim))
 ]
 
 Drawing the face on an unchanged canvas puts its center at the upper-left
@@ -118,7 +118,7 @@ The twelve o'clock mark can now be described relative to the local origin:
 
 @clock-racketblock+eval[
 (define (draw-hour-tick canvas paint)
-  (draw-line canvas 0 -184 0 -210 paint))
+  (draw-line! canvas 0 -184 0 -210 paint))
 ]
 
 Both endpoints have x coordinate zero. Their negative y coordinates put the
@@ -269,7 +269,7 @@ six degrees apart:
 
 @clock-racketblock+eval[
 (define (draw-minute-tick canvas paint)
-  (draw-line canvas 0 -198 0 -210 paint))
+  (draw-line! canvas 0 -198 0 -210 paint))
 
 (define (draw-ticks canvas)
   (define hour-paint (make-paint #:color ink-color
@@ -310,7 +310,7 @@ points toward twelve o'clock before any rotation is applied:
 
 @clock-racketblock+eval[
 (define (draw-hand canvas length tail paint)
-  (draw-line canvas 0 tail 0 (- length) paint))
+  (draw-line! canvas 0 tail 0 (- length) paint))
 ]
 
 The hour, minute, and second values determine three rotation angles:
@@ -359,8 +359,8 @@ A small center pin finishes the mechanism:
 (define (draw-center-pin canvas)
   (define outer (make-paint #:color ink-color))
   (define inner (make-paint #:color second-color))
-  (draw-circle canvas 0 0 11 outer)
-  (draw-circle canvas 0 0 5 inner))
+  (draw-circle! canvas 0 0 11 outer)
+  (draw-circle! canvas 0 0 5 inner))
 
 (define (draw-clock-at-origin canvas hour minute second)
   (draw-clock-face canvas)
@@ -423,11 +423,11 @@ the surface.
      #:style 'stroke
      #:stroke-width 6
      #:cap 'round))
-   (draw-circle canvas center center 7 guide)
+   (draw-circle! canvas center center 7 guide)
    (with-canvas-state canvas
      (canvas-translate! canvas center center)
      (canvas-rotate! canvas 45)
-     (draw-circle canvas 0 0 7 hand)
+     (draw-circle! canvas 0 0 7 hand)
      (draw-hand canvas 150 0 hand))))
 ))
 
@@ -447,11 +447,11 @@ the surface.
      #:style 'stroke
      #:stroke-width 6
      #:cap 'round))
-   (draw-circle canvas center center 7 guide)
+   (draw-circle! canvas center center 7 guide)
    (with-canvas-state canvas
      (canvas-rotate! canvas 45)
      (canvas-translate! canvas center center)
-     (draw-circle canvas 0 0 7 hand)
+     (draw-circle! canvas 0 0 7 hand)
      (draw-hand canvas 150 0 hand))))
 ))
 

@@ -19,11 +19,11 @@ therefore a separate validation question from successful file generation.
    (with-pdf-page (canvas doc 595.28 841.89)
      (with-skia ([paint (make-paint #:color 'blue)]
                  [font (make-font #:size 24)])
-       (draw-circle canvas 100 120 40 paint)
-       (draw-simple-text canvas "Hello from Skia" 60 220 font paint)))
+       (draw-circle! canvas 100 120 40 paint)
+       (draw-simple-text! canvas "Hello from Skia" 60 220 font paint)))
    (with-pdf-page (canvas doc 841.89 595.28)
      (with-skia ([paint (make-paint #:color 'red #:style 'stroke #:stroke-width 3)])
-       (draw-rect canvas 50 50 300 200 paint))))
+       (draw-rect! canvas 50 50 300 200 paint))))
  #:title "Example document"
  #:author "Example author"
  #:exists 'replace)

@@ -35,7 +35,7 @@ transfer operations below are unchanged.
    (lambda ()
      (with-skia ([surface (make-gpu-surface gpu 640 360 #:background 'white)]
                  [paint (make-paint #:color 'blue)])
-       (draw-circle (surface-canvas surface) 320 180 100 paint)
+       (draw-circle! (surface-canvas surface) 320 180 100 paint)
        ;; Explicit completion and transfer. Returns an independent CPU image.
        (gpu-surface->raster-image surface)))))
 
@@ -214,7 +214,7 @@ explicit transfer boundaries; use a detached raster image for those operations.
 External texture handles and shared-context access remain outside this API.
 
 Ordinary CPU images and CPU-recorded pictures can be drawn on a GPU target.
-`draw-output-group` and `draw-rasterized` reject GPU destinations instead of
+`draw-output-group!` and `draw-rasterized!` reject GPU destinations instead of
 silently producing CPU intermediates. Their existing raster/PDF/SVG policies are
 unchanged. GPU-assisted document fallbacks are a separate opt-in future feature.
 Native Skia may internally implement some operations differently by backend;

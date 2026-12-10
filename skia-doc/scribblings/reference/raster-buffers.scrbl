@@ -255,12 +255,12 @@ not a copy or a new borrow. Zero-sized or out-of-bounds subsets raise an excepti
       #:writable? #t))
   (with-skia ([image (raster-buffer->image buffer)])
     (define canvas (surface-canvas surface))
-    (draw-simple-text canvas "actual 3 x 2 buffer after borrow" 20 20 font label)
+    (draw-simple-text! canvas "actual 3 x 2 buffer after borrow" 20 20 font label)
     (for* ([row (in-range 4)] [column (in-range 6)])
-      (draw-rect canvas (+ 20 (* column 25)) (+ 35 (* row 25)) 25 25
+      (draw-rect! canvas (+ 20 (* column 25)) (+ 35 (* row 25)) 25 25
                  (if (even? (+ row column)) light dark)))
-    (draw-image-rect canvas image 20 35 150 100 #:sampling 'nearest)
-    (draw-rect canvas 20 35 150 100 outline))
+    (draw-image-rect! canvas image 20 35 150 100 #:sampling 'nearest)
+    (draw-rect! canvas 20 35 150 100 outline))
   (list (pixmap? expired)
         (with-handlers ([exn:fail? (lambda (_) 'expired)])
           (pixmap-width expired))))
@@ -512,12 +512,12 @@ copied. The source must be idle.
               [source-image (raster-buffer->image source)]
               [alpha-image (raster-buffer->image alpha-buffer)])
     (define canvas (surface-canvas surface))
-    (draw-simple-text canvas "source blue with alpha 0, 85, 170, 255" 20 18 font label)
-    (draw-image-rect canvas source-image 20 30 240 35 #:sampling 'nearest)
-    (draw-simple-text canvas "extracted Alpha8 shown as black over white" 20 87 font label)
-    (draw-image-rect canvas alpha-image 20 99 240 35 #:sampling 'nearest)
-    (draw-rect canvas 20 30 240 35 outline)
-    (draw-rect canvas 20 99 240 35 outline)
+    (draw-simple-text! canvas "source blue with alpha 0, 85, 170, 255" 20 18 font label)
+    (draw-image-rect! canvas source-image 20 30 240 35 #:sampling 'nearest)
+    (draw-simple-text! canvas "extracted Alpha8 shown as black over white" 20 87 font label)
+    (draw-image-rect! canvas alpha-image 20 99 240 35 #:sampling 'nearest)
+    (draw-rect! canvas 20 30 240 35 outline)
+    (draw-rect! canvas 20 99 240 35 outline)
     surface))
 ]
 @reference-figure["raster-buffer-extracted-alpha.png"
@@ -565,11 +565,11 @@ Do not close the buffer during the callback or use the canvas after the callback
      (with-skia ([blue (make-paint #:color "#326DE6")]
                  [orange (make-paint #:color "#EFA02B")])
        (canvas-clear! canvas 'white)
-       (draw-rounded-rect canvas 15 15 80 50 10 10 blue)
-       (draw-circle canvas 120 40 22 orange))))
+       (draw-rounded-rect! canvas 15 15 80 50 10 10 blue)
+       (draw-circle! canvas 120 40 22 orange))))
   (with-skia ([image (raster-buffer->image buffer)]
               [surface (make-surface 180 100 #:background 'white)])
-    (draw-image (surface-canvas surface) image 10 10)))
+    (draw-image! (surface-canvas surface) image 10 10)))
 ]
 
 @reference-figure["raster-buffer-canvas.png"

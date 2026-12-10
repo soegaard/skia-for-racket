@@ -79,7 +79,7 @@ wrapper checks pass, for example when precision makes geometry degenerate.
 (with-skia ([surface (make-surface 120 40)]
             [shader (make-linear-gradient-shader 0 0 120 0 '(red blue))]
             [paint (make-paint #:shader shader)])
-  (draw-rect (surface-canvas surface) 0 0 120 40 paint))
+  (draw-rect! (surface-canvas surface) 0 0 120 40 paint))
 ]
 
 @reference-figure["gradient.png"
@@ -104,7 +104,7 @@ must be positive. Colors, positions, and tiling follow
 (with-skia ([surface (make-surface 120 80)]
             [shader (make-radial-gradient-shader 60 40 50 '(white "#326DE6"))]
             [paint (make-paint #:shader shader)])
-  (draw-rect (surface-canvas surface) 0 0 120 80 paint))
+  (draw-rect! (surface-canvas surface) 0 0 120 80 paint))
 ]
 
 @reference-figure["radial-gradient.png"
@@ -130,7 +130,7 @@ the start must be less than the end. Color stops and tiling follow
              (make-sweep-gradient-shader
               60 40 '(red yellow green cyan blue magenta red))]
             [paint (make-paint #:shader shader)])
-  (draw-rect (surface-canvas surface) 0 0 120 80 paint))
+  (draw-rect! (surface-canvas surface) 0 0 120 80 paint))
 ]
 
 @reference-figure["sweep-gradient.png"
@@ -157,7 +157,7 @@ A circle pair rejected by native Skia raises an exception rather than returning
              (make-two-point-conical-gradient-shader
               45 45 6 115 45 52 '(white "#326DE6"))]
             [paint (make-paint #:shader shader)])
-  (draw-rect (surface-canvas surface) 0 0 160 90 paint))
+  (draw-rect! (surface-canvas surface) 0 0 160 90 paint))
 ]
 
 @reference-figure["conical-gradient.png"
@@ -170,7 +170,7 @@ A circle pair rejected by native Skia raises an exception rather than returning
                      35 50 5 145 50 55
                      '("#F4D35E" "#326DE6"))]
             [paint (make-paint #:shader shader)])
-  (draw-paint (surface-canvas surface) paint))
+  (draw-paint! (surface-canvas surface) paint))
 ]
 @reference-figure["two-point-conical-offset.png"
                   "An asymmetric two-point conical gradient growing from a small yellow circle on the left toward a larger blue circle on the right."]
@@ -192,13 +192,13 @@ Use @racket[#:matrix] to change the image's local placement or scale, or
 @racketblock[
 (with-skia ([source (make-surface 20 20 #:background 'red)]
             [blue (make-paint #:color "#326DE6")])
-  (draw-rect (surface-canvas source) 10 0 10 10 blue)
-  (draw-rect (surface-canvas source) 0 10 10 10 blue)
+  (draw-rect! (surface-canvas source) 10 0 10 10 blue)
+  (draw-rect! (surface-canvas source) 0 10 10 10 blue)
   (with-skia ([image (surface-snapshot source)]
               [shader (make-image-shader image #:tile-x 'repeat #:tile-y 'repeat)]
               [paint (make-paint #:shader shader)]
               [target (make-surface 160 90 #:background 'white)])
-    (draw-rect (surface-canvas target) 0 0 160 90 paint)))
+    (draw-rect! (surface-canvas target) 0 0 160 90 paint)))
 ]
 
 @reference-figure["image-shader-tiles.png"
@@ -210,13 +210,13 @@ Use @racket[#:matrix] to change the image's local placement or scale, or
   (define canvas (surface-canvas surface))
   (with-skia ([source (make-surface 12 12 #:background 'red)]
               [blue (make-paint #:color "#326DE6")])
-    (draw-rect (surface-canvas source) 6 0 6 12 blue)
+    (draw-rect! (surface-canvas source) 6 0 6 12 blue)
     (with-skia ([image (surface-snapshot source)]
                 [base (make-image-shader image #:tile-x 'decal #:tile-y 'decal
                                          #:sampling 'nearest)]
                 [shader (shader-with-local-matrix base (matrix-scale 8 8))]
                 [paint (make-paint #:shader shader)])
-      (draw-paint canvas paint)))
+      (draw-paint! canvas paint)))
 )
 ]
 @reference-figure["image-shader-decal-stage9.png"
@@ -244,7 +244,7 @@ result with the drawing target.
             [shader (make-blend-shader 'multiply destination source)]
             [paint (make-paint #:shader shader)]
             [surface (make-surface 180 90)])
-  (draw-rect (surface-canvas surface) 0 0 180 90 paint))
+  (draw-rect! (surface-canvas surface) 0 0 180 90 paint))
 ]
 
 @reference-figure["blend-shader.png"
@@ -313,9 +313,9 @@ Returns an owned shader that draws nothing. It is a shader resource, not
               [blue (make-paint #:shader blue-shader)]
               [empty (make-paint #:shader empty-shader)]
               [border (make-paint #:color "#607080" #:style 'stroke #:stroke-width 2)])
-    (draw-rect canvas 15 18 65 64 blue)
-    (draw-rect canvas 100 18 65 64 empty)
-    (draw-rect canvas 100 18 65 64 border))
+    (draw-rect! canvas 15 18 65 64 blue)
+    (draw-rect! canvas 100 18 65 64 empty)
+    (draw-rect! canvas 100 18 65 64 border))
 )
 ]
 @reference-figure["empty-shader-stage9.png"
@@ -365,8 +365,8 @@ These examples show shader coordinate transforms, procedural noise, filtering, a
             [scaled (shader-with-local-matrix base (matrix-scale 2 1))]
             [top (make-paint #:shader base)]
             [bottom (make-paint #:shader scaled)])
-  (draw-rect (surface-canvas surface) 0 0 180 45 top)
-  (draw-rect (surface-canvas surface) 0 55 180 45 bottom))
+  (draw-rect! (surface-canvas surface) 0 0 180 45 top)
+  (draw-rect! (surface-canvas surface) 0 55 180 45 bottom))
 ]
 @reference-figure["shader-local-matrix.png"
                   "Two repeated red-to-blue gradients; the lower pattern is enlarged by a shader-local scale matrix."]
@@ -375,7 +375,7 @@ These examples show shader coordinate transforms, procedural noise, filtering, a
 (with-skia ([surface (make-surface 180 100)]
             [shader (make-fractal-noise-shader 0.035 0.05 4 7)]
             [paint (make-paint #:shader shader)])
-  (draw-paint (surface-canvas surface) paint))
+  (draw-paint! (surface-canvas surface) paint))
 ]
 @reference-figure["fractal-noise.png"
                   "A procedural fractal-noise field with several smooth scales of variation."]
@@ -384,7 +384,7 @@ These examples show shader coordinate transforms, procedural noise, filtering, a
 (with-skia ([surface (make-surface 180 100)]
             [shader (make-turbulence-shader 0.035 0.05 4 7)]
             [paint (make-paint #:shader shader)])
-  (draw-paint (surface-canvas surface) paint))
+  (draw-paint! (surface-canvas surface) paint))
 ]
 @reference-figure["turbulence.png"
                   "A procedural turbulence field using the magnitudes of successive noise octaves."]
@@ -395,7 +395,7 @@ These examples show shader coordinate transforms, procedural noise, filtering, a
             [filter (make-luma-color-filter)]
             [filtered (shader-with-color-filter base filter)]
             [paint (make-paint #:shader filtered)])
-  (draw-rect (surface-canvas surface) 0 0 180 90 paint))
+  (draw-rect! (surface-canvas surface) 0 0 180 90 paint))
 ]
 @reference-figure["shader-color-filter.png"
                   "A multicolor gradient converted to luminance-derived coverage by a color filter attached to the shader."]
@@ -409,7 +409,7 @@ These examples show shader coordinate transforms, procedural noise, filtering, a
                                            #:matrix (matrix-scale 12 12))]
             [paint (make-paint #:shader shader)]
             [surface (make-surface 180 100)])
-  (draw-paint (surface-canvas surface) paint))
+  (draw-paint! (surface-canvas surface) paint))
 ]
 @reference-figure["raw-image-shader.png"
                   "A repeated block pattern produced by sampling a small image as raw numeric channel data."]
@@ -420,7 +420,7 @@ These examples show shader coordinate transforms, procedural noise, filtering, a
     (with-skia ([shader (make-linear-gradient-shader 30 0 70 0 '(red blue)
                                                     #:tile-mode mode)]
                 [paint (make-paint #:shader shader)])
-      (draw-rect (surface-canvas surface) 0 y 200 30 paint))))
+      (draw-rect! (surface-canvas surface) 0 y 200 30 paint))))
 ]
 @reference-figure["gradient-tile-modes.png"
                   "Four horizontal gradient bands showing clamp, repeat, mirror, and decal tiling outside the gradient interval."]

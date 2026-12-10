@@ -39,10 +39,10 @@
     (with-skia ([atlas (make-ball-atlas)] [first (make-surface 64 64)]
                 [second (make-surface 64 64)])
       (match-define (list x y w h) (sprite-source 1))
-      (draw-atlas (surface-canvas first) atlas
+      (draw-atlas! (surface-canvas first) atlas
                   (list (make-atlas-transform 32 32 #:anchor sprite-anchor))
                   (list (sprite-source 1)) #:sampling 'nearest)
-      (draw-image-subrect (surface-canvas second) atlas x y w h 8 8 48 48 #:sampling 'nearest)
+      (draw-image-subrect! (surface-canvas second) atlas x y w h 8 8 48 48 #:sampling 'nearest)
       (check-equal? (surface->rgba-bytes first) (surface->rgba-bytes second))))
   (test-case "one simulated second changes the rendered scene"
     (with-skia ([atlas (make-ball-atlas)] [surface (make-surface scene-width scene-height)])

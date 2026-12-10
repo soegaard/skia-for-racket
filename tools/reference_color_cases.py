@@ -14,7 +14,7 @@ color4f? make-color4f color4f-red color4f-green color4f-blue color4f-alpha
 color4f->vector color->color4f color4f->rgba
 '''.split()
 FLOAT_COLOR_EXPORTS = '''
-make-paint/color4f paint-color4f paint-set-color4f! canvas-clear-color4f! draw-color4f
+make-paint/color4f paint-color4f paint-set-color4f! canvas-clear-color4f! draw-color4f!
 make-color4f-shader make-linear-gradient-color4f-shader make-radial-gradient-color4f-shader
 make-sweep-gradient-color4f-shader make-two-point-conical-gradient-color4f-shader
 '''.split()
@@ -36,7 +36,7 @@ COLOR_PROCEDURES.update({
     'image-convert-color-space': (4, ['source-color-space']),
     'make-paint/color4f': (2, ['antialias?', 'color-space', 'stroke-width', 'style']),
     'paint-set-color4f!': (4, ['color-space']),
-    'draw-color4f': (4, ['blend-mode']),
+    'draw-color4f!': (4, ['blend-mode']),
     'make-color4f-shader': (2, ['color-space']),
     'make-linear-gradient-color4f-shader': (32, ['color-space', 'matrix', 'positions', 'tile-mode']),
     'make-radial-gradient-color4f-shader': (16, ['color-space', 'matrix', 'positions', 'tile-mode']),

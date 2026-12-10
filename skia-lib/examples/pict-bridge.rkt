@@ -29,8 +29,8 @@
               [blue (make-paint #:color 'blue #:antialias? #t)]
               [orange (make-paint #:color 'orange #:antialias? #t)])
     (define canvas (surface-canvas surface))
-    (draw-circle canvas 70 70 45 blue)
-    (draw-rounded-rect canvas 115 35 90 70 12 12 orange)
+    (draw-circle! canvas 70 70 45 blue)
+    (draw-rounded-rect! canvas 115 35 90 70 12 12 orange)
     ;; The pict owns a copied bitmap after this scope closes the surface.
     (surface->pict surface #:backing-scale 2)))
 

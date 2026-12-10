@@ -51,7 +51,7 @@
   (define height (* factor (image-height image)))
   (render-pict width height
                (lambda (canvas)
-                 (draw-image-rect canvas image 0 0 width height #:sampling sampling))
+                 (draw-image-rect! canvas image 0 0 width height #:sampling sampling))
                #:color-space color-space))
 
 ; captioned-pict : string? pict? -> pict?

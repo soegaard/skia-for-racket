@@ -110,11 +110,11 @@ lowercase Racket identifier or a parenthesized expression.
 
 For example, prefer:
 
-> The `draw-circle` function draws a circle using the current canvas state.
+> The `draw-circle!` function draws a circle using the current canvas state.
 
 over:
 
-> `draw-circle` draws a circle using the current canvas state.
+> `draw-circle!` draws a circle using the current canvas state.
 
 Likewise, prefer:
 
@@ -158,7 +158,7 @@ directly:
 (define (draw-sky canvas)
   (define paint
     (make-paint #:color "#28476A"))
-  (draw-rect canvas 0 0 width height paint))
+  (draw-rect! canvas 0 0 width height paint))
 ```
 
 Do not add a redundant `let`:
@@ -168,7 +168,7 @@ Do not add a redundant `let`:
   (let ()
     (define paint
       (make-paint #:color "#28476A"))
-    (draw-rect canvas 0 0 width height paint)))
+    (draw-rect! canvas 0 0 width height paint)))
 ```
 
 The same rule applies to module bodies, `module+` bodies, and lambda bodies
@@ -183,7 +183,7 @@ internal-definition context after an expression. For example:
   (let ()
     (define paint
       (make-paint #:color 'blue))
-    (draw-circle canvas 100 50 30 paint)))
+    (draw-circle! canvas 100 50 30 paint)))
 ```
 
 Do not introduce `let` merely as a replacement for `with-skia`.

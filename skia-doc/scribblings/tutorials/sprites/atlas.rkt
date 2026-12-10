@@ -33,8 +33,8 @@
         (with-canvas-state canvas
           (canvas-translate! canvas x y)
           (canvas-clip-rect! canvas 0 0 width height)
-          (draw-circle canvas 24 24 23 halo)
-          (draw-circle canvas 24 24 20 paint)
+          (draw-circle! canvas 24 24 23 halo)
+          (draw-circle! canvas 24 24 20 paint)
           ;; The off-center highlight makes rotations visible.
-          (draw-oval canvas 12 10 8 5 shine))))
+          (draw-oval! canvas 12 10 8 5 shine))))
     (surface-snapshot surface)))

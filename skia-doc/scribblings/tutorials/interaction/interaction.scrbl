@@ -56,7 +56,7 @@ points followed by the end point. Start with one fixed curve:
 (define curve-paint
   (make-paint #:color "#F1F7FD"
               #:style 'stroke #:stroke-width 5 #:cap 'round))
-(draw-path (surface-canvas surface) path curve-paint)
+(draw-path! (surface-canvas surface) path curve-paint)
 (save-png surface "bezier-curve.png" #:exists 'replace)
 ]
 
@@ -112,7 +112,7 @@ changes only the second point:
 The editor also draws a thin control polygon connecting P0 to P1 to P2 to P3.
 It helps us see which points influence the curve. The geometry and colored
 point markers come from the @racket[draw-guides], @racket[draw-curve], and
-@racket[draw-points] helpers in @filepath{scene.rkt}:
+@racket[draw-points!] helpers in @filepath{scene.rkt}:
 
 @(tutorial-figure
  "Straight guides connect P0 to P1 to P2 to P3 while the cubic bends between the endpoints."

@@ -52,7 +52,7 @@
        (for ([v (in-list (dc-hatch-lines (vector-ref data 0)))])
          (sk:path-move-to! path (vector-ref v 0) (vector-ref v 1))
          (sk:path-line-to! path (vector-ref v 2) (vector-ref v 3)))
-       (sk:draw-path (sk:surface-canvas surface) path paint)
+       (sk:draw-path! (sk:surface-canvas surface) path paint)
        (sk:with-skia ([image (sk:surface-snapshot surface)]
                      [shader (sk:make-image-shader image #:tile-x 'repeat #:tile-y 'repeat
                                                    #:sampling (if antialias? 'linear 'nearest))])

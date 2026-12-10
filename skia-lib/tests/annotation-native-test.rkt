@@ -104,7 +104,7 @@
                   (lambda (c)
                     (with-canvas-state c
                       (canvas-clip-rect! c 1 1 4 4)
-                      (with-skia ([p (make-paint #:color 'blue)]) (draw-rect c 0 0 20 20 p)))
+                      (with-skia ([p (make-paint #:color 'blue)]) (draw-rect! c 0 0 20 20 p)))
                     (canvas-annotate-url! c 60 70 20 30 uri))))
      (check-rect (rect-of (car (svg-anchors bs))) '(60 70 20 30))
      (check-true (has? #px#"</g>(?s:.*?)<a " bs)))
@@ -194,11 +194,11 @@
                          (check-equal? (canvas-annotation-backend c) 'recording)
                          (canvas-annotate-url! c 1 2 10 8 uri)))])
        (define bs (call-with-svg-bytes 200 160
-                    (lambda (c) (draw-picture c pic #:x 20 #:y 30 #:width 80 #:height 60))))
+                    (lambda (c) (draw-picture! c pic #:x 20 #:y 30 #:width 80 #:height 60))))
        (check-rect (rect-of (car (svg-anchors bs))) '(22 34 20 16))))
    (test-case "recorded URLs replay into PDF"
      (with-skia ([pic (call-with-picture 40 30 (lambda (c) (canvas-annotate-url! c 1 2 10 8 uri)))])
-       (check-true (has? #rx#"/URI" (pdf-bytes (lambda (c) (draw-picture c pic)))))))
+       (check-true (has? #rx#"/URI" (pdf-bytes (lambda (c) (draw-picture! c pic)))))))
    (test-case "named picture annotations reject instead of silently disappearing"
      (check-exn #rx"live PDF/SVG"
        (lambda () (call-with-picture 40 30 (lambda (c) (canvas-define-destination! c "n" 0 0)))))

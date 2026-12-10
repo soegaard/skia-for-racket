@@ -61,7 +61,7 @@
   (define (retain! report)
     (set! reports (cons (output-group-report->jsexpr report) reports)))
   (define (group destination label thunk [choice policy])
-    (retain! (draw-output-group destination 0 0 width height thunk
+    (retain! (draw-output-group! destination 0 0 width height thunk
                 #:policy choice #:scale scale #:label label)))
   (define (replay destination ops)
     (for ([op (in-list ops)])
@@ -81,7 +81,7 @@
          ;; premultiplied RGBA, label. User authoring already ran once in an
          ;; isolated CPU DC; it is never retried during output inspection.
          (when (eq? policy 'require-vector)
-           (dc-unsupported 'draw-dc-raster-group 'explicit-raster-under-require-vector "0.63"))
+           (dc-unsupported 'draw-dc-raster-group! 'explicit-raster-under-require-vector "0.63"))
          (relative-state destination (cadr args) (caddr args)
            (lambda ()
              (define x (list-ref payload 0)) (define y (list-ref payload 1))
@@ -91,8 +91,8 @@
                #t)]
                            [paint (sk:make-paint #:color (native-color (vector 255 255 255 (cadddr
                              args))))])
-               (retain! (draw-output-group destination x y w h
-                          (lambda (rc) (sk:draw-image-rect rc image 0 0 w h #:paint paint))
+               (retain! (draw-output-group! destination x y w h
+                          (lambda (rc) (sk:draw-image-rect! rc image 0 0 w h #:paint paint))
                           #:policy 'raster #:scale (list-ref payload 8) #:label (list-ref payload
                             7))))))]
         [(alpha)
@@ -117,7 +117,7 @@
                   #f)])
                   ;; A finite DC clear is geometry, not a recorded unbounded
                   ;; color fill that would force SVG rasterization.
-                  (sk:draw-rect rc 0 0 width height paint))]
+                  (sk:draw-rect! rc 0 0 width height paint))]
                [(bitmap) (apply bitmap-on-canvas! rc args)]
                [(text) (apply dc-render-text-on-canvas! rc args)]
                [else (error 'replay-output-dc "unknown private command")])))])))

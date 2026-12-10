@@ -19,7 +19,7 @@
          (struct-out control-point)
          initial-control-points hit-radius marker-radius
          hit-control-point move-control-point
-         draw-curve draw-guides draw-points draw-editor)
+         draw-curve draw-guides draw-points! draw-editor)
 
 ;;;
 ;;; Control-Point Model and Hit Testing
@@ -148,16 +148,16 @@
 (define (draw-background canvas width height)
   (canvas-clear! canvas editor-background)
   (for ([x (in-range 24 width 40)])
-    (draw-line canvas x 0 x height grid-paint))
+    (draw-line! canvas x 0 x height grid-paint))
   (for ([y (in-range 24 height 40)])
-    (draw-line canvas 0 y width y grid-paint)))
+    (draw-line! canvas 0 y width y grid-paint)))
 
 ; draw-guides : canvas? list? -> void?
 ;   Draws the guides component in the current canvas coordinate system.
 (define (draw-guides canvas points)
   (for ([start (in-list (take points 3))]
         [end (in-list (rest points))])
-    (draw-line canvas
+    (draw-line! canvas
                (control-point-x start) (control-point-y start)
                (control-point-x end) (control-point-y end)
                guide-paint)))
@@ -176,7 +176,7 @@
            (cubic ,(control-point-x handle-one) ,(control-point-y handle-one)
                   ,(control-point-x handle-two) ,(control-point-y handle-two)
                   ,(control-point-x end) ,(control-point-y end))))])
-    (draw-path canvas path curve-paint)))
+    (draw-path! canvas path curve-paint)))
 
 ;;;
 ;;; Bounded Handle Labels
@@ -213,9 +213,9 @@
      (values (min (- right bx bw) (max (- left bx) x))
              (min (- bottom by bh) (max (- top by) y)))]))
 
-; draw-points : canvas? list? (or/c exact-nonnegative-integer? #f) [real?] [real?] -> void?
+; draw-points! : canvas? list? (or/c exact-nonnegative-integer? #f) [real?] [real?] -> void?
 ;   Draws the points component in the current canvas coordinate system.
-(define (draw-points canvas points selected
+(define (draw-points! canvas points selected
                      [width editor-width] [height editor-height])
   (for ([point (in-list points)] [index (in-naturals)])
     (define x (control-point-x point))
@@ -228,10 +228,10 @@
     (define-values (label-x label-y)
       (fit-label-origin preferred-x preferred-y bx by bw bh width height))
     (when (equal? selected index)
-      (draw-circle canvas x y 15 selected-paint))
-    (draw-circle canvas x y marker-radius (if endpoint? endpoint-paint handle-paint))
+      (draw-circle! canvas x y 15 selected-paint))
+    (draw-circle! canvas x y marker-radius (if endpoint? endpoint-paint handle-paint))
     (when label-x
-      (draw-simple-text canvas label label-x label-y label-font title-paint))))
+      (draw-simple-text! canvas label label-x label-y label-font title-paint))))
 
 ;;;
 ;;; Editor Scene Assembly
@@ -243,11 +243,11 @@
   (draw-background canvas width height)
   (draw-guides canvas points)
   (draw-curve canvas points)
-  (draw-points canvas points selected width height)
-  (draw-simple-text canvas "BEZIER WORKSHOP" 28 42 title-font title-paint)
-  (draw-simple-text canvas "Amber: endpoints   /   Cyan: control handles"
+  (draw-points! canvas points selected width height)
+  (draw-simple-text! canvas "BEZIER WORKSHOP" 28 42 title-font title-paint)
+  (draw-simple-text! canvas "Amber: endpoints   /   Cyan: control handles"
                     29 74 label-font muted-paint)
-  (draw-simple-text canvas "DRAG A POINT TO CHANGE THE CURVE"
+  (draw-simple-text! canvas "DRAG A POINT TO CHANGE THE CURVE"
                     28 (- height 20) caption-font muted-paint))
 
 ;;;

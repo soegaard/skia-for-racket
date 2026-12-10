@@ -21,8 +21,8 @@ available and keep their earlier behavior.
                                    #:linear-metrics? #t
                                    #:subpixel? #t
                                    #:hinting 'none)])
-       (draw-circle canvas 30 30 15 paint)
-       (draw-simple-text canvas "The same drawing" 5 65 font paint)))
+       (draw-circle! canvas 30 30 15 paint)
+       (draw-simple-text! canvas "The same drawing" 5 65 font paint)))
    #:unit 'mm
    #:margins 10
    #:background 'white))
@@ -77,7 +77,7 @@ apply. `#:background #f` means not to paint a background; a color paints a
 full-page rectangle before the content clip, using ordinary source-over drawing.
 A PDF viewer's white page is not itself an explicitly painted white background.
 
-`draw-output-page` can draw a page onto an existing raster, PDF, SVG, or recording
+`draw-output-page!` can draw a page onto an existing raster, PDF, SVG, or recording
 canvas. It interprets one current destination unit as one point before applying
 the page's unit conversion. It restores canvas state and dynamic output settings
 on normal return, exceptions, and continuation escapes. It does not reset a
@@ -116,9 +116,9 @@ Auto chooses native text for PDF and outlines for SVG. Explicit choices override
 that default. This affects drawing representation, not text shaping or layout.
 
 The scoped `current-text-output-mode` parameter accepts `'native` or `'outline`
-and initially holds `'native`. `draw-simple-text`, `draw-shaped-run`,
-`draw-shaped-text`, `draw-text-layout`, `draw-mixed-text-layout`, and
-`draw-text-blob` honor it. Low-level exporters do not select an automatic mode;
+and initially holds `'native`. `draw-simple-text!`, `draw-shaped-run!`,
+`draw-shaped-text!`, `draw-text-layout!`, `draw-mixed-text-layout!`, and
+`draw-text-blob!` honor it. Low-level exporters do not select an automatic mode;
 under default parameters their output stays unchanged.
 
 Outlines retain available glyph geometry and positions without requiring the
@@ -163,7 +163,7 @@ authoring, so each backend gets the intended policy.
 ## Raster fallback: density, padding, and color tags
 
 ```racket
-(draw-rasterized canvas x y width height draw
+(draw-rasterized! canvas x y width height draw
                  #:scale scale
                  #:padding '(left top right bottom)
                  #:color-space color-space)

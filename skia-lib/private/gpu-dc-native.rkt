@@ -90,7 +90,7 @@
               (sk:call-with-canvas-state canvas
                 (lambda ()
                   (set-matrix! canvas '#(1.0 0.0 0.0 1.0 0.0 0.0))
-                  (sk:draw-image canvas image 0 0 #:paint paint)))))
+                  (sk:draw-image! canvas image 0 0 #:paint paint)))))
           #:background background #:smoothing smoothing #:clear? #t))
        #:configuration key))
     (lambda () (when space (sk:skia-close! space)))))

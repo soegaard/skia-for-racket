@@ -24,7 +24,7 @@
          (only-in "private/check.rkt" check-dimensions)
          (only-in "private/output-util.rkt" raster-output-scale))
 (provide make-dc-output-page call-with-output-dc skia-output-dc? output-dc-capabilities
-         current-output-dc-command-limit draw-dc-raster-group
+         current-output-dc-command-limit draw-dc-raster-group!
          dc-annotate-url! dc-define-destination! dc-link-destination!)
 
 ;;;
@@ -180,14 +180,14 @@
 ;;; Explicit Raster Groups
 ;;;
 
-; draw-dc-raster-group : (is-a?/c draw:dc<%>) real? real? (and/c real? (>/c 0)) (and/c real? (>/c
+; draw-dc-raster-group! : (is-a?/c draw:dc<%>) real? real? (and/c real? (>/c 0)) (and/c real? (>/c
 ;   0)) (-> (is-a?/c draw:dc<%>) any) [#:scale (real-in 1/1024 1024)] [#:label string?] -> void?
 ;   Runs draw once on an isolated transparent CPU DC of the requested logical size, then inserts
 ;   the resulting pixels at x and y.
-(define (draw-dc-raster-group dc x y width height draw
+(define (draw-dc-raster-group! dc x y width height draw
                               #:scale [scale (sk:current-raster-output-scale)]
                               #:label [label "dc-explicit-raster"])
-  (define who 'draw-dc-raster-group)
+  (define who 'draw-dc-raster-group!)
   (live-dc! who dc)
   (define fx (dc-real who x)) (define fy (dc-real who y))
   (define-values (w h) (output-dc-size who width height))

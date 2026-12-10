@@ -194,10 +194,10 @@ def audit_info(report, name):
     events = report.get("events", [])
     require(events and all(e.get("status") in ("vector", "embedded-raster") for e in events),
             "unhandled feature or unintended rasterization")
-    decisions = [e for e in events if e.get("operation") == "draw-output-group"]
+    decisions = [e for e in events if e.get("operation") == "draw-output-group!"]
     require(len(decisions) == (6 if pdf else 2), "wrong group count")
     require(all(e.get("details", {}).get("strategy") == "native" for e in decisions), "group was flattened")
-    require(not any(e.get("operation") == "draw-rasterized" for e in events), "unexpected raster boundary")
+    require(not any(e.get("operation") == "draw-rasterized!" for e in events), "unexpected raster boundary")
     images = [e for e in events if e.get("feature") == "image" and e.get("status") == "embedded-raster"]
     require(len(images) >= (6 if pdf else 2), "missing image provenance")
     require(any(e.get("feature") == "geometry" and e.get("status") == "vector" for e in events), "missing page vectors")
@@ -318,7 +318,7 @@ def fixture_report(name):
     return {"backend": "pdf" if pdf else "svg", "mode": "export", "pages": 3 if pdf else 1,
             "blocking": False, "vector_only": False,
             "events": [{"feature": "geometry", "status": "vector"}] +
-                      [{"operation": "draw-output-group", "status": "vector", "details": {"strategy": "native"}} for _ in range(count)] +
+                      [{"operation": "draw-output-group!", "status": "vector", "details": {"strategy": "native"}} for _ in range(count)] +
                       [{"feature": "image", "status": "embedded-raster"} for _ in range(count)]}
 
 
@@ -372,7 +372,7 @@ class Checks(unittest.TestCase):
     def test_audits(self):
         for name in (*NAMES, "pdf"): audit_info(fixture_report(name), name)
     def test_audit_rejects_raster_group(self):
-        data = fixture_report("stride"); data["events"].append({"operation": "draw-rasterized", "status": "rasterized"})
+        data = fixture_report("stride"); data["events"].append({"operation": "draw-rasterized!", "status": "rasterized"})
         with self.assertRaises(ValueError): audit_info(data, "stride")
     def test_audit_does_not_certify_images_as_vector(self):
         data = fixture_report("stride"); data["vector_only"] = True

@@ -26,7 +26,7 @@
    216 144
    (lambda (c)
      (with-skia ([font (make-font #:size 18)] [paint (make-paint #:color 'black)])
-       (draw-simple-text c "Vector output" 10 35 font paint)))))
+       (draw-simple-text! c "Vector output" 10 35 font paint)))))
 
 ; has-text? : bytes? -> boolean?
 ;   Recognizes a text element in generated SVG.
@@ -85,7 +85,7 @@
        (call-with-svg-bytes 100 70
          (lambda (c)
            (with-skia ([f (make-font #:size 16)] [p (make-paint)])
-             (draw-simple-text c "ABC" 10 30 f p)))))
+             (draw-simple-text! c "ABC" 10 30 f p)))))
      (check-true (has-text? svg))
      (check-eq? (current-text-output-mode) 'native))
    (test-case "multi-page PDF invokes each callback exactly once"
@@ -106,7 +106,7 @@
          (lambda (c)
            (with-skia ([sh (make-linear-gradient-shader 0 0 90 0 '(red blue))]
                        [p (make-paint #:shader sh)])
-             (draw-rect c 0 0 90 60 p)))))
+             (draw-rect! c 0 0 90 60 p)))))
      (define bs (output->bytes page 'svg #:title "A & B" #:description "<detail>" #:id-prefix "unit"))
      (check-true (regexp-match? #rx#"<title>A &amp; B</title>" bs))
      (check-true (regexp-match? #rx#"<desc>&lt;detail&gt;</desc>" bs))
@@ -120,19 +120,19 @@
      (define page
        (make-output-page 40 30
          (lambda (c)
-           (with-skia ([p (make-paint #:color 'red)]) (draw-rect c -5 -5 100 100 p)))
+           (with-skia ([p (make-paint #:color 'red)]) (draw-rect! c -5 -5 100 100 p)))
          #:margins '(5 7 6 8) #:background 'white))
      (with-skia ([s (make-surface 50 40)])
-       (draw-output-page (surface-canvas s) page)
+       (draw-output-page! (surface-canvas s) page)
        (check-equal? (surface-pixel s 4 10) (rgb 255 255 255))
        (check-equal? (surface-pixel s 6 8) (rgb 255 0 0))
        (check-equal? (surface-pixel s 34 10) (rgb 255 255 255))
        (check-equal? (surface-pixel s 10 22) (rgb 255 255 255))))
    (test-case "unclipped content can deliberately draw into the margins"
      (with-skia ([s (make-surface 40 30)])
-       (draw-output-page (surface-canvas s)
+       (draw-output-page! (surface-canvas s)
          (make-output-page 40 30
-           (lambda (c) (with-skia ([p (make-paint #:color 'blue)]) (draw-rect c -5 -5 10 10 p)))
+           (lambda (c) (with-skia ([p (make-paint #:color 'blue)]) (draw-rect! c -5 -5 10 10 p)))
            #:margins 5 #:clip? #f))
        (check-equal? (surface-pixel s 2 2) (rgb 0 0 255))))
    (test-case "drawing a page restores canvas state and policy parameters"
@@ -141,7 +141,7 @@
        (define before (canvas-save-count c))
        (check-exn #rx"stop"
                   (lambda ()
-                    (draw-output-page c
+                    (draw-output-page! c
                       (make-output-page 30 30 (lambda (_) (error 'page "stop")) #:margins 2)
                       #:text-mode 'outline #:raster-dpi 288)))
        (check-equal? (canvas-save-count c) before)
@@ -159,8 +159,8 @@
         (make-output-page 300 150
           (lambda (c)
             (with-skia ([f (make-font #:size 18)] [sh (make-shaper f)] [p (make-paint)])
-              (draw-shaped-text c sh "office affinity AV" 10 30 p)
-              (draw-text-layout c (layout-text sh "Paragraph output wraps here." #:width 140) 10 60
+              (draw-shaped-text! c sh "office affinity AV" 10 30 p)
+              (draw-text-layout! c (layout-text sh "Paragraph output wraps here." #:width 140) 10 60
                 p))))
         'svg))
      (check-false (has-text? bs))
@@ -172,7 +172,7 @@
           (lambda (c)
             (with-skia ([f (make-font #:size 16)] [sh (make-shaper f)]
                         [fm (default-font-manager)] [p (make-paint)])
-              (draw-mixed-text-layout c (layout-mixed-text sh fm "Racket 123 text" #:width 220) 8 8
+              (draw-mixed-text-layout! c (layout-mixed-text sh fm "Racket 123 text" #:width 220) 8 8
                 p))))
         'svg))
      (check-false (has-text? bs))
@@ -205,7 +205,7 @@
      (with-skia ([f (make-font #:size 18)]
                  [blob (make-positioned-text-blob f (list (font-char->glyph f #\A)) '((0 0)))]
                  [p (make-paint)])
-       (define page (make-output-page 80 60 (lambda (c) (draw-text-blob c blob 10 30 p))))
+       (define page (make-output-page 80 60 (lambda (c) (draw-text-blob! c blob 10 30 p))))
        (check-false (has-text? (output->bytes page 'svg)))
        (check-true (has-path? (output->bytes page 'svg)))
        (check-true (has-text? (output->bytes page 'svg #:text-mode 'native)))))
@@ -222,14 +222,14 @@
                   (call-with-picture 100 60
                     (lambda (c)
                       (with-skia ([f (make-font #:size 16)] [p (make-paint)])
-                        (draw-simple-text c "ABC" 10 30 f p))))])
+                        (draw-simple-text! c "ABC" 10 30 f p))))])
        (check-true
         (has-text?
-          (output->bytes (make-output-page 100 60 (lambda (c) (draw-picture c pic))) 'svg)))))
+          (output->bytes (make-output-page 100 60 (lambda (c) (draw-picture! c pic))) 'svg)))))
    (test-case "raster padding preserves outside effects without moving the content origin"
      (with-skia ([s (make-surface 50 40)] [p (make-paint #:color 'red)])
-       (draw-rasterized (surface-canvas s) 10 10 20 10
-         (lambda (c) (draw-rect c -4 -3 28 16 p)) #:padding 5)
+       (draw-rasterized! (surface-canvas s) 10 10 20 10
+         (lambda (c) (draw-rect! c -4 -3 28 16 p)) #:padding 5)
        (check-equal? (surface-pixel s 7 8) (rgb 255 0 0))
        (check-equal? (surface-pixel s 15 15) (rgb 255 0 0))
        (check-equal? (surface-pixel s 4 8) (rgba 0 0 0 0))))
@@ -245,19 +245,19 @@
      (define in-mode #f)
      (with-skia ([s (make-surface 30 30)])
        (parameterize ([current-text-output-mode 'outline])
-         (draw-rasterized (surface-canvas s) 0 0 20 20
+         (draw-rasterized! (surface-canvas s) 0 0 20 20
            (lambda (_) (set! in-mode (current-text-output-mode))))
          (check-eq? (current-text-output-mode) 'outline)))
      (check-eq? in-mode 'native))
    (test-case "tagged fallback surfaces use owned color spaces safely"
      (with-skia ([s (make-surface 30 30)] [cs (make-srgb-color-space)]
                  [p (make-paint #:color 'red)])
-       (draw-rasterized (surface-canvas s) 0 0 20 20
-         (lambda (c) (draw-rect c 0 0 20 20 p)) #:color-space cs)
+       (draw-rasterized! (surface-canvas s) 0 0 20 20
+         (lambda (c) (draw-rect! c 0 0 20 20 p)) #:color-space cs)
        (check-equal? (surface-pixel s 10 10) (rgb 255 0 0))
        (skia-close! cs)
        (check-exn #rx"closed"
-                  (lambda () (draw-rasterized (surface-canvas s) 0 0 20 20 void #:color-space cs)))))
+                  (lambda () (draw-rasterized! (surface-canvas s) 0 0 20 20 void #:color-space cs)))))
    (test-case "snapshot images outlive their temporary page surface"
      (with-skia ([cs (make-srgb-color-space)]
                  [im (output-page->image (make-output-page 24 12 void #:background 'blue)
@@ -323,7 +323,7 @@
        (with-skia ([f (make-font #:size 12)]
                    [blob (make-positioned-text-blob f (list (font-char->glyph f #\A)) '((0 0)))]
                    [p (make-paint)])
-         (define page (make-output-page 40 30 (lambda (c) (draw-text-blob c blob 5 20 p))))
+         (define page (make-output-page 40 30 (lambda (c) (draw-text-blob! c blob 5 20 p))))
          (check-false (has-text? (output->bytes page 'svg)))
          (check-true (has-text? (output->bytes page 'svg #:text-mode 'native))))))))
 

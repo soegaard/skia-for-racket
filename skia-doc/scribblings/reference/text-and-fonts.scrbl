@@ -7,12 +7,12 @@
 Choose a text interface according to how much preparation the text needs:
 
 @itemlist[
- @item{Use @racket[draw-simple-text] when direct character-to-glyph mapping is
+ @item{Use @racket[draw-simple-text!] when direct character-to-glyph mapping is
        sufficient. It does not apply contextual letter forms, ligatures, kerning,
        or font fallback.}
- @item{Use @racket[draw-shaped-text] for text that needs @tech{shaping} with one
+ @item{Use @racket[draw-shaped-text!] for text that needs @tech{shaping} with one
        font. To inspect or reuse the positioned glyphs, call @racket[shape-text]
-       and @racket[draw-shaped-run] separately.}
+       and @racket[draw-shaped-run!] separately.}
  @item{Use @racket[layout-text] for wrapping and alignment with one font, or
        @racket[layout-mixed-text] for paragraphs that also need mixed-direction
        ordering and @tech{font fallback}.}

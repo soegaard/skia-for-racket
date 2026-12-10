@@ -156,7 +156,7 @@ before the rename does not replace an existing file with partial XML.
 @racketblock[
 (with-skia ([document (make-svg-document 120 80 #:title "A blue circle")]
             [paint (make-paint #:color 'blue)])
-  (draw-circle (svg-document-canvas document) 60 40 24 paint)
+  (draw-circle! (svg-document-canvas document) 60 40 24 paint)
   (svg-document-finish! document)
   (save-svg document "circle.svg" #:exists 'replace))
 ]

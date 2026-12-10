@@ -83,8 +83,8 @@ contract. Use `#:clip` or the existing explicit clip operations to bound drawing
 (with-skia ([opacity (make-paint #:color (rgba 0 0 0 128))])
   (call-with-canvas-layer/options canvas
     (lambda ()
-      (draw-rect canvas 8 8 24 24 red-paint)
-      (draw-circle canvas 28 20 10 blue-paint))
+      (draw-rect! canvas 8 8 24 24 red-paint)
+      (draw-circle! canvas 28 20 10 blue-paint))
     #:paint opacity
     #:options (make-layer-options #:bounds '(0 0 48 40))
     #:clip '(0 0 48 40)))
@@ -126,7 +126,7 @@ export, even if the native PDF/SVG device might ignore the hint.
 (call-with-drawable width height draw-callback)
 (drawable? value)
 
-(draw-drawable canvas drawable #:matrix #f #:mode 'retained)
+(draw-drawable! canvas drawable #:matrix #f #:mode 'retained)
 (drawable->picture drawable)
 (drawable-bounds drawable)
 (drawable-generation-id drawable)
@@ -174,10 +174,10 @@ resource.
              (call-with-drawable 64 48
                (lambda (c)
                  (with-skia ([ink (make-paint #:color 'blue)])
-                   (draw-rect c 8 8 24 24 ink))))])
-  (draw-drawable canvas drawable)
+                   (draw-rect! c 8 8 24 24 ink))))])
+  (draw-drawable! canvas drawable)
   (with-skia ([snapshot (drawable->picture drawable)])
-    (draw-picture canvas snapshot #:x 80 #:y 0)))
+    (draw-picture! canvas snapshot #:x 80 #:y 0)))
 ```
 
 ## Callback-scoped specialized canvases

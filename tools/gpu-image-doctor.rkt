@@ -105,7 +105,7 @@
                                 [picture (make-image-workflow-picture name source subset)]
                                 [surface (make-surface image-workflow-width image-workflow-height)])
                       (skia-close! source) (skia-close! subset)
-                      (draw-picture (surface-canvas surface) picture)
+                      (draw-picture! (surface-canvas surface) picture)
                       (save-png surface cpu-file #:exists 'replace))
                     (define reuse-io (box '())) (define download-io (box '()))
                     (define image-info #f) (define target-info #f) (define retained? #f)
@@ -130,7 +130,7 @@
                               (set! target-info (gpu-surface-info surface))
                               (for ([iteration (in-range 2)])
                                 (canvas-clear! (surface-canvas surface) 'transparent)
-                                (draw-picture (surface-canvas surface) picture))
+                                (draw-picture! (surface-canvas surface) picture))
                               (gpu-flush-and-submit! context)
                               (when (for/or ([e (in-list (unbox reuse-io))])
                                       (or (equal? (hash-ref e 'kind) "readback")

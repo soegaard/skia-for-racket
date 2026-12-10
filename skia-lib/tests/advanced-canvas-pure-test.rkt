@@ -79,8 +79,8 @@
    (test-case "picture conversion rejects wrong input"
      (check-exn exn:fail? (lambda () (picture->drawable #f))))
    (test-case "drawable mode and transform are explicit"
-     (check-exn exn:fail? (lambda () (draw-drawable #f #f #:mode 'guess)))
-     (check-exn exn:fail? (lambda () (draw-drawable #f #f #:matrix 12))))
+     (check-exn exn:fail? (lambda () (draw-drawable! #f #f #:mode 'guess)))
+     (check-exn exn:fail? (lambda () (draw-drawable! #f #f #:matrix 12))))
    (test-case "NoDraw rejects nonpositive dimensions before loading Skia"
      (check-exn exn:fail? (lambda () (call-with-nodraw-canvas 0 8 void)))
      (check-exn exn:fail? (lambda () (call-with-nodraw-canvas 8 -1 void))))

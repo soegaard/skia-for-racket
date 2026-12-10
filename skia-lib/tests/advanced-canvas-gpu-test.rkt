@@ -147,7 +147,7 @@
           (with-skia
             ([s (make-gpu-surface other 8 8 #:background 'red)] [im (gpu-surface-snapshot s)])
             (set! foreign-filter (make-image-source-filter im))
-            ;; Exercise new SaveLayerRec affinity, not only ordinary draw-image
+            ;; Exercise new SaveLayerRec affinity, not only ordinary draw-image!
             ;; affinity: the recorded backdrop must follow its GPU input.
             (set! foreign
               (call-with-drawable 8 8
@@ -165,7 +165,7 @@
               (define called 0)
               (with-skia ([d (call-with-drawable advanced-width advanced-height
                               (lambda (c) (set! called (add1 called)) (draw-advanced-vector c)))])
-                (capture! "drawable" (lambda (c) (draw-drawable c d)))
+                (capture! "drawable" (lambda (c) (draw-drawable! c d)))
                 (check-equal? called 1))))
           (test! "NWay uses two real same-context targets and calls authoring once"
             (lambda ()
@@ -209,7 +209,7 @@
             (lambda ()
               (with-skia ([s (make-gpu-surface context 8 8)])
                 (check-exn #rx"different GPU contexts"
-                  (lambda () (draw-drawable (surface-canvas s) foreign))))
+                  (lambda () (draw-drawable! (surface-canvas s) foreign))))
               (hash-set! checks 'foreign_drawable_rejected #t)))
           (test! "foreign backdrop is rejected before changing canvas state"
             (lambda ()
@@ -248,7 +248,7 @@
                    (call-with-overdraw-canvas s
                      (lambda (c)
                        (with-skia ([p (make-paint #:color 'red #:antialias? #f)])
-                         (draw-rect c 2 2 6 6 p) (draw-rect c 4 2 6 6 p))))
+                         (draw-rect! c 2 2 6 6 p) (draw-rect! c 4 2 6 6 p))))
                    (with-skia ([b (gpu-surface->raster-buffer s)])
                      (save! "overdraw.alpha" (raster-buffer->storage-bytes b))))
                  (hash-set! checks 'overdraw_supported #t)]

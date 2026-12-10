@@ -70,7 +70,7 @@ contain six explosion frames. The final two cells provide a shield ring and
 a decorative star for experiments.
 
 The artwork is made with familiar Skia paths, polygons, circles, and paints.
-For a straight-sided shape, @racket[draw-polygon] accepts a list or vector of
+For a straight-sided shape, @racket[draw-polygon!] accepts a list or vector of
 point pairs; each pair can also be a list or vector. The atlas artwork uses
 lists, while the attack-path diagram uses a vector of sampled points.
 An empty point collection draws nothing.
@@ -287,7 +287,7 @@ angle, and scale. This list does not own native resources:
 @codeblock[(source-definition drawing-source 'game-sprites)]
 
 The draw function converts those entries into transforms and source rectangles,
-then submits them in one @racket[draw-atlas] call. Enemy sprites, the player,
+then submits them in one @racket[draw-atlas!] call. Enemy sprites, the player,
 projectiles, and explosions all select from the same image. Their list order
 controls which sprites appear on top.
 

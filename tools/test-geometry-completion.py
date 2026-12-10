@@ -162,7 +162,7 @@ class Sources(unittest.TestCase):
         s=self.text('tools/geometry-completion-doctor.rkt')
         self.assertIn("#:policy 'vector-only",s);self.assertIn("#:policy 'require-vector",s)
         self.assertIn("(eq? (output-group-report-strategy group) 'native)",s)
-        self.assertNotIn('draw-rasterized',s)
+        self.assertNotIn('draw-rasterized!',s)
     def test_workflow_requires_selected_gpu_and_viewers(self):
         s=self.text('.github/workflows/geometry-completion.yml')
         for term in ('--require-gpu','--require-renderers','--backend egl','--backend direct3d','--adapter warp'):

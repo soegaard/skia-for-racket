@@ -24,7 +24,7 @@
   ;; Large, unequal corner markers make vertical inversion and clipping easy
   ;; to inspect on a physical screen, including after moving between displays.
   (with-skia ([paint (make-paint #:color 'red)])
-    (draw-rect c 0 0 18 18 paint)
-    (paint-set-color! paint 'green) (draw-rect c (- w 26) 0 26 18 paint)
-    (paint-set-color! paint 'blue) (draw-rect c 0 (- h 26) 18 26 paint)
-    (paint-set-color! paint 'yellow) (draw-rect c (- w 26) (- h 26) 26 26 paint)))
+    (draw-rect! c 0 0 18 18 paint)
+    (paint-set-color! paint 'green) (draw-rect! c (- w 26) 0 26 18 paint)
+    (paint-set-color! paint 'blue) (draw-rect! c 0 (- h 26) 18 26 paint)
+    (paint-set-color! paint 'yellow) (draw-rect! c (- w 26) (- h 26) 26 26 paint)))

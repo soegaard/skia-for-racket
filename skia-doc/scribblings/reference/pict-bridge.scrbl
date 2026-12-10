@@ -141,14 +141,14 @@ The previews are enlarged twofold to show the different sampling densities.
              (call-with-picture
               160 110
               (lambda (canvas)
-                (draw-rect canvas 0 0 160 110 background)
+                (draw-rect! canvas 0 0 160 110 background)
                 (for ([x '(20 40 60 80 100 120 140)])
-                  (draw-line canvas x 0 x 110 grid))
+                  (draw-line! canvas x 0 x 110 grid))
                 (for ([y '(20 40 60 80 100)])
-                  (draw-line canvas 0 y 160 y grid))
-                (draw-circle canvas 42 29 18 orange)
-                (draw-line canvas 36 92 130 30 ink)
-                (draw-simple-text canvas "viewport" 62 88 font ink)))])
+                  (draw-line! canvas 0 y 160 y grid))
+                (draw-circle! canvas 42 29 18 orange)
+                (draw-line! canvas 36 92 130 30 ink)
+                (draw-simple-text! canvas "viewport" 62 88 font ink)))])
   (define one (picture->pict picture #:bounds bounds #:raster-scale 1))
   (define three (picture->pict picture #:bounds bounds #:raster-scale 3))
   (define one-preview (pict:pict->bitmap (pict:scale one 2)))
@@ -177,7 +177,7 @@ the pict's logical height and descent is zero.
 (define icon
   (with-skia ([surface (make-surface 240 140 #:background 'white)]
               [paint (make-paint #:color 'blue)])
-    (draw-circle (surface-canvas surface) 70 70 45 paint)
+    (draw-circle! (surface-canvas surface) 70 70 45 paint)
     (surface->pict surface #:backing-scale 2)))
 
 (list (pict:pict-width icon)

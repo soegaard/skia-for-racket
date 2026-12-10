@@ -62,9 +62,9 @@ For example:
 ;;; Imports and Exports
 ;;;
 
-(require (only-in skia draw-circle))
+(require (only-in skia draw-circle!))
 
-(provide draw-marker)
+(provide draw-marker!)
 
 
 ;;;
@@ -75,10 +75,10 @@ For example:
 ;   Gives the marker radius in local drawing units.
 (define marker-radius 4)
 
-; draw-marker : canvas? real? real? paint? -> void?
+; draw-marker! : canvas? real? real? paint? -> void?
 ;   Draws a marker centered at the given local coordinates.
-(define (draw-marker canvas x y paint)
-  (draw-circle canvas x y marker-radius paint))
+(define (draw-marker! canvas x y paint)
+  (draw-circle! canvas x y marker-radius paint))
 ```
 
 Contract comments describe intended interfaces; they do not install runtime
@@ -94,8 +94,11 @@ supply information that would otherwise appear in source comments.
 - Keep Racket source lines at or below 102 characters.
 - Use meaningful kebab-case names.
 - Use `?` for predicates and `->` for conversions.
-- Follow the established API family when naming mutating operations. Do not
-  rename existing drawing functions merely because they lack `!`.
+- Use a trailing `!` for procedures that mutate an existing Skia object,
+  including drawing procedures that return a useful value. Put it after any
+  variant suffix: `draw-atlas/portable!`, `draw-shaped-run/on-path!`.
+- Keep conventional file-I/O, parameter, and `call-with-...` names. Preserve
+  Racket Draw method names required by `dc<%>`, such as `(send dc draw-line ...)`.
 - Prefer small functions and local helpers to deeply nested expressions.
 - Use ordinary internal definitions when the surrounding form already permits
   them. Do not introduce redundant `(let () ...)` wrappers.

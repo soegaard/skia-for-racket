@@ -63,18 +63,18 @@
               [blend-paint (make-paint #:shader blended)])
     (define c (surface-canvas s))
     (for* ([x '(30 355 680)] [y '(30 365)])
-      (draw-rounded-rect c x y 290 305 18 18 card)
-      (draw-rounded-rect c x y 290 305 18 18 border))
+      (draw-rounded-rect! c x y 290 305 18 18 card)
+      (draw-rounded-rect! c x y 290 305 18 18 border))
 
-    (draw-rounded-rect c 50 50 250 265 14 14 linear-paint)
-    (draw-circle c 500 175 125 radial-paint)
-    (draw-circle c 825 175 125 sweep-paint)
-    (draw-rounded-rect c 50 390 250 255 14 14 conical-paint)
+    (draw-rounded-rect! c 50 50 250 265 14 14 linear-paint)
+    (draw-circle! c 500 175 125 radial-paint)
+    (draw-circle! c 825 175 125 sweep-paint)
+    (draw-rounded-rect! c 50 390 250 255 14 14 conical-paint)
     ;; The 2x2 checker is intentionally magnified by the repeated image shader.
     (with-canvas-state c
       (canvas-scale! c 20)
-      (draw-rect c (/ 375 20) (/ 390 20) (/ 250 20) (/ 255 20) tile-paint))
-    (draw-rounded-rect c 700 390 250 255 14 14 blend-paint)
+      (draw-rect! c (/ 375 20) (/ 390 20) (/ 250 20) (/ 255 20) tile-paint))
+    (draw-rounded-rect! c 700 390 250 255 14 14 blend-paint)
     (save-png s filename)))
 
 ;;;

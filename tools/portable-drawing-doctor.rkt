@@ -27,7 +27,7 @@
     (error 'portable-drawing-doctor "fixed/stretch plan mismatch"))
   (with-skia ([s (make-surface 24 24)] [p (make-paint #:color 'blue)]
               [im (rgba-bytes->image 9 9 (make-bytes (* 9 9 4) 255))])
-    (draw-markers (surface-canvas s) '((10 10)) 8 p)
+    (draw-markers! (surface-canvas s) '((10 10)) 8 p)
     (unless (equal? (surface-pixel s 10 10) (rgba 0 0 255 255))
       (error 'portable-drawing-doctor "marker pixel mismatch"))
     (define decision #f)
@@ -36,8 +36,8 @@
        (make-output-page 40 32
          (lambda (c)
            (set! decision
-             (draw-output-group c 0 0 40 32
-               (lambda (local) (draw-image-nine/portable local im '(3 3 3 3) 0 0 30 24))))))
+             (draw-output-group! c 0 0 40 32
+               (lambda (local) (draw-image-nine/portable! local im '(3 3 3 3) 0 0 30 24))))))
        'svg #:policy 'error))
     (unless (and (eq? (output-group-report-strategy decision) 'native)
                  (regexp-match? #rx#"<image" svg)

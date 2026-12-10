@@ -129,7 +129,7 @@ The checkerboard is only a presentation background for the copied alpha.
 (with-skia ([masked (bitmap->image source)]
             [unmasked (bitmap->image source #:mask #f)]
             [surface (make-surface 3 2)])
-  (draw-image (surface-canvas surface) unmasked 0 0)
+  (draw-image! (surface-canvas surface) unmasked 0 0)
   (define returned-bitmap (image->bitmap unmasked))
   (define surface-bitmap (surface->bitmap surface))
   (with-skia ([returned (bitmap->image returned-bitmap #:mask #f)]
@@ -262,9 +262,9 @@ path.
               [font (make-font #:size 13)]
               [label (make-paint #:color "#20344E")]
               [outline (make-paint #:color "#20344E" #:style 'stroke #:stroke-width 1)])
-    (draw-simple-text (surface-canvas surface) "Draw -> Skia -> Draw (winding)" 20 20 font label)
-    (draw-image-rect (surface-canvas surface) image 20 30 160 120 #:sampling 'nearest)
-    (draw-rect (surface-canvas surface) 20 30 160 120 outline))
+    (draw-simple-text! (surface-canvas surface) "Draw -> Skia -> Draw (winding)" 20 20 font label)
+    (draw-image-rect! (surface-canvas surface) image 20 30 160 120 #:sampling 'nearest)
+    (draw-rect! (surface-canvas surface) 20 30 160 120 outline))
   (list (is-a? copy draw:dc-path%) fill-style))
 ]
 
@@ -286,7 +286,7 @@ approximation policy:
             [native-paint (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 1.5)])
   (define-values (copy fill-style)
     (skia-path->dc-path path #:conic-subdivisions 4))
-  (draw-path (surface-canvas native-surface) path native-paint)
+  (draw-path! (surface-canvas native-surface) path native-paint)
   (define bitmap (draw:make-bitmap 24 24 #t))
   (define bitmap-dc (new draw:bitmap-dc% [bitmap bitmap]))
   (send bitmap-dc set-pen "blue" 2 'solid)
@@ -299,12 +299,12 @@ approximation policy:
               [font (make-font #:size 12)]
               [label (make-paint #:color "#20344E")]
               [outline (make-paint #:color "#20344E" #:style 'stroke #:stroke-width 1)])
-    (draw-simple-text (surface-canvas surface) "native Skia conic" 20 20 font label)
-    (draw-simple-text (surface-canvas surface) "Draw approx., power 4" 150 20 font label)
-    (draw-image-rect (surface-canvas surface) native-image 20 32 110 110 #:sampling 'nearest)
-    (draw-image-rect (surface-canvas surface) draw-image 150 32 110 110 #:sampling 'nearest)
-    (draw-rect (surface-canvas surface) 20 32 110 110 outline)
-    (draw-rect (surface-canvas surface) 150 32 110 110 outline))
+    (draw-simple-text! (surface-canvas surface) "native Skia conic" 20 20 font label)
+    (draw-simple-text! (surface-canvas surface) "Draw approx., power 4" 150 20 font label)
+    (draw-image-rect! (surface-canvas surface) native-image 20 32 110 110 #:sampling 'nearest)
+    (draw-image-rect! (surface-canvas surface) draw-image 150 32 110 110 #:sampling 'nearest)
+    (draw-rect! (surface-canvas surface) 20 32 110 110 outline)
+    (draw-rect! (surface-canvas surface) 150 32 110 110 outline))
   (list (is-a? copy draw:dc-path%) fill-style))
 ]
 

@@ -46,7 +46,7 @@
      #:positions '(0 3/5 1)))
   (define paint
     (make-paint #:shader shader))
-  (draw-rect canvas
+  (draw-rect! canvas
              0 0
              scene-width scene-height
              paint))
@@ -59,9 +59,9 @@
                 #:style 'stroke
                 #:stroke-width 1))
   (for ([x (in-range 40 scene-width 40)])
-    (draw-line canvas x 28 x (- scene-height 28) grid))
+    (draw-line! canvas x 28 x (- scene-height 28) grid))
   (for ([y (in-range 40 scene-height 40)])
-    (draw-line canvas 28 y (- scene-width 28) y grid)))
+    (draw-line! canvas 28 y (- scene-width 28) y grid)))
 
 ;;;
 ;;; Orbit and Node Artwork
@@ -83,9 +83,9 @@
     (make-paint #:color (rgba 237 245 250 90)
                 #:style 'stroke
                 #:stroke-width 2))
-  (draw-path canvas orbit orbit-paint)
-  (draw-oval canvas 242 100 278 205 ring)
-  (draw-circle canvas 381 202 65 ring))
+  (draw-path! canvas orbit orbit-paint)
+  (draw-oval! canvas 242 100 278 205 ring)
+  (draw-circle! canvas 381 202 65 ring))
 
 ; draw-node : canvas? real? real? real? any/c -> void?
 ;   Draws the node component in the current canvas coordinate system.
@@ -97,7 +97,7 @@
      #:positions '(0 7/10 1)))
   (define paint
     (make-paint #:shader shader))
-  (draw-circle canvas x y radius paint))
+  (draw-circle! canvas x y radius paint))
 
 ; draw-nodes : canvas? -> void?
 ;   Draws the nodes component in the current canvas coordinate system.
@@ -125,8 +125,8 @@
     (make-paint #:color "#F4F7F8"))
   (define inner
     (make-paint #:color "#203A59"))
-  (draw-circle canvas 381 202 28 fill)
-  (draw-circle canvas 381 202 12 inner))
+  (draw-circle! canvas 381 202 28 fill)
+  (draw-circle! canvas 381 202 12 inner))
 
 ; draw-scene : canvas? -> void?
 ;   Draws the scene component in the current canvas coordinate system.

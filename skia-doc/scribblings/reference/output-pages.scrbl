@@ -93,10 +93,10 @@ that content boundary without changing either origin.
     (make-output-page 220 120
       (lambda (pc)
         (with-skia ([blue (make-paint #:color "#326DE6")])
-          (draw-circle pc 0 0 45 blue)))
+          (draw-circle! pc 0 0 45 blue)))
       #:margins 25 #:clip? #f #:background "#EEF1F4"))
   (with-skia ([image (output-page->image page #:dpi 72)])
-    (draw-image canvas image 0 0)))
+    (draw-image! canvas image 0 0)))
 ]
 @reference-figure["output-page-no-clip-stage10.png"
                   "With content clipping disabled, a blue circle centered at the content origin spills into the page margins."]
@@ -108,10 +108,10 @@ that content boundary without changing either origin.
     (make-output-page 220 120
       (lambda (pc)
         (with-skia ([orange (make-paint #:color "#EFA02B")])
-          (draw-circle pc 90 45 32 orange)))
+          (draw-circle! pc 90 45 32 orange)))
       #:margins 20 #:background "#326DE6"))
   (with-skia ([image (output-page->image page #:dpi 72)])
-    (draw-image canvas image 0 0)))
+    (draw-image! canvas image 0 0)))
 ]
 @reference-figure["output-page-background-stage10.png"
                   "An orange content circle sits on a blue output-page background inside equal margins."]
@@ -140,7 +140,7 @@ Returns width and height after subtracting margins, in the page's own units, not
 
 @section{Drawing and Exporting Pages}
 
-@defproc[(draw-output-page [canvas canvas?] [page output-page?]
+@defproc[(draw-output-page! [canvas canvas?] [page output-page?]
                            [#:text-mode text-mode (or/c 'native 'outline) 'native]
                            [#:raster-dpi raster-dpi (real-in 1 9600) 144]) void?]{
 Draws the page on a canvas whose current coordinate unit is treated as a point.
@@ -164,12 +164,12 @@ not rolled back on escape. The effective fallback scale is
     (make-output-page 100 60
       (lambda (pc)
         (with-skia ([blue (make-paint #:color "#326DE6")])
-          (draw-rounded-rect pc 0 0 100 60 10 10 blue)))
+          (draw-rounded-rect! pc 0 0 100 60 10 10 blue)))
       #:background "#EEF1F4"))
   (with-canvas-state canvas
     (canvas-translate! canvas 70 35)
     (canvas-rotate! canvas 12)
-    (draw-output-page canvas page)))
+    (draw-output-page! canvas page)))
 ]
 @reference-figure["draw-output-page-rotated-stage10.png"
                   "A complete output page is drawn onto another canvas under a translated and rotated current transform."]
@@ -228,7 +228,7 @@ behavior can still differ. Completion must succeed before any bytes are returned
   (make-output-page 60 40
     (lambda (canvas)
       (with-skia ([paint (make-paint #:color 'blue)])
-        (draw-circle canvas 10 10 8 paint)))
+        (draw-circle! canvas 10 10 8 paint)))
     #:unit 'mm #:margins 5 #:background 'white))
 (save-output page "page.pdf" 'pdf #:exists 'replace)
 (save-output page "page.svg" 'svg #:exists 'replace)
@@ -276,8 +276,8 @@ The image preserves the rendered appearance at the chosen resolution, but may
 become pixelated when enlarged. Text within that image is no longer searchable
 or selectable.
 
-Use @racket[draw-rasterized] to request this explicitly, or
-@racket[draw-output-group] to select it for a @tech{bounded output group}
+Use @racket[draw-rasterized!] to request this explicitly, or
+@racket[draw-output-group!] to select it for a @tech{bounded output group}
 according to an @tech{output policy}.
 
 @defparam[current-text-output-mode mode (or/c 'native 'outline)]{
@@ -290,13 +290,13 @@ documented by the relevant text-to-path operation.
 }
 
 @defparam[current-raster-output-scale scale (real-in 1/1024 1024)]{
-Provides the default pixels-per-logical-unit scale for @racket[draw-rasterized].
+Provides the default pixels-per-logical-unit scale for @racket[draw-rasterized!].
 Its initial value is 1. Export helpers parameterize it for their page units and
 DPI. Changing the parameter neither resamples an existing image nor forces all
 drawing to use raster output.
 }
 
-@defproc[(draw-rasterized [canvas canvas?] [x real?] [y real?]
+@defproc[(draw-rasterized! [canvas canvas?] [x real?] [y real?]
                          [width (and/c real? (>/c 0))] [height (and/c real? (>/c 0))]
                          [proc (-> canvas? any)]
                          [#:scale scale (real-in 1/1024 1024) (current-raster-output-scale)]
@@ -341,8 +341,8 @@ region is no longer vector geometry or searchable text.
 (with-skia ([document (make-svg-document 120 80)]
             [blur (make-blur-image-filter 3 3)]
             [paint (make-paint #:color 'blue #:image-filter blur)])
-  (draw-rasterized (svg-document-canvas document) 20 20 60 40
-    (lambda (canvas) (draw-rect canvas 0 0 60 40 paint))
+  (draw-rasterized! (svg-document-canvas document) 20 20 60 40
+    (lambda (canvas) (draw-rect! canvas 0 0 60 40 paint))
     #:scale 2 #:padding 12)
   (svg-document-finish! document)
   (save-svg document "raster-region.svg" #:exists 'replace))
@@ -350,11 +350,11 @@ region is no longer vector geometry or searchable text.
 
 @racketblock[
 (with-skia ([surface (make-surface 190 105 #:background 'white)])
-  (draw-rasterized (surface-canvas surface) 30 22 120 55
+  (draw-rasterized! (surface-canvas surface) 30 22 120 55
     (lambda (canvas)
       (with-skia ([filter (make-blur-image-filter 5 5)]
                   [paint (make-paint #:color "#326DE6" #:image-filter filter)])
-        (draw-rounded-rect canvas 10 8 100 38 10 10 paint)))
+        (draw-rounded-rect! canvas 10 8 100 38 10 10 paint)))
     #:scale 2
     #:padding 10))
 ]
@@ -371,7 +371,7 @@ region is no longer vector geometry or searchable text.
    180 100
    (lambda (canvas)
      (with-skia ([paint (make-paint #:color "#326DE6")])
-       (draw-rect canvas 0 0 130 70 paint)))
+       (draw-rect! canvas 0 0 130 70 paint)))
    #:margins '(20 15 30 15)
    #:background "#EEF1F4"))
 (with-skia ([image (output-page->image page #:dpi 72)])

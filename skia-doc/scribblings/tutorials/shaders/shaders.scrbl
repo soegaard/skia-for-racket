@@ -57,7 +57,7 @@ a raster surface:
 @shaders-racketblock+eval[
 (define solid-surface (make-surface 320 180))
 (define solid-paint (make-paint #:shader solid-shader))
-(draw-rect (surface-canvas solid-surface) 0 0 320 180 solid-paint)
+(draw-rect! (surface-canvas solid-surface) 0 0 320 180 solid-paint)
 ]
 
 The rectangle supplies the geometry; the shader supplies the color at each

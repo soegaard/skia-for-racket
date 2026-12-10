@@ -94,8 +94,8 @@
       (define moon-y (+ y0 90))
       (for ([x (in-range 0 (add1 width) 100)])
         (define screen-x (+ x0 x))
-        (draw-line canvas screen-x y0 screen-x y1 grid-paint)
-        (draw-simple-text canvas
+        (draw-line! canvas screen-x y0 screen-x y1 grid-paint)
+        (draw-simple-text! canvas
                           (number->string x)
                           (- screen-x 10)
                           (- y0 12)
@@ -103,18 +103,18 @@
                           label-paint))
       (for ([y (in-range 0 (add1 height) 100)])
         (define screen-y (+ y0 y))
-        (draw-line canvas x0 screen-y x1 screen-y grid-paint)
-        (draw-simple-text canvas
+        (draw-line! canvas x0 screen-y x1 screen-y grid-paint)
+        (draw-simple-text! canvas
                           (number->string y)
                           (- x0 42)
                           (+ screen-y 5)
                           small-font
                           label-paint))
-      (draw-rect canvas x0 y0 width height border-paint)
-      (draw-simple-text canvas "x" (+ x1 20) (+ y0 5) font label-paint)
-      (draw-simple-text canvas "y" (- x0 5) (+ y1 35) font label-paint)
-      (draw-circle canvas moon-x moon-y 6 point-paint)
-      (draw-simple-text canvas
+      (draw-rect! canvas x0 y0 width height border-paint)
+      (draw-simple-text! canvas "x" (+ x1 20) (+ y0 5) font label-paint)
+      (draw-simple-text! canvas "y" (- x0 5) (+ y1 35) font label-paint)
+      (draw-circle! canvas moon-x moon-y 6 point-paint)
+      (draw-simple-text! canvas
                         "(650, 90)"
                         (+ moon-x 12)
                         (- moon-y 8)

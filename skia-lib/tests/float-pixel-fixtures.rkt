@@ -61,7 +61,7 @@
      (call-with-skia-resource shader
        (lambda (s)
          (with-skia ([p (make-paint #:shader s #:antialias? #f)])
-           (draw-rect canvas 0 0 64 32 p))))]))
+           (draw-rect! canvas 0 0 64 32 p))))]))
 
 ; make-float-fixture-buffer : symbol? symbol? -> raster-buffer?
 ;   Creates an owned float buffer containing the requested sample or drawing scene.

@@ -35,6 +35,6 @@
     (with-canvas-state canvas
       (canvas-translate! canvas 10 20)
       (with-skia ([paint (make-paint #:color (rgb 30 100 180))])
-        (draw-rect canvas 0 0 80 40 paint)))
+        (draw-rect! canvas 0 0 80 40 paint)))
     (printf "Diagnostic backend: ~a; an image surface? ~a\n"
             (canvas-execution-backend canvas) (surface? canvas))))

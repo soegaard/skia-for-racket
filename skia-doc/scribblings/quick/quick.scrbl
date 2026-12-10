@@ -61,13 +61,13 @@ First, fill the picture with a dark blue rectangle:
 
 (define (draw-flat-sky canvas)
   (define paint (make-paint #:color flat-sky-color))
-  (draw-rect canvas 0 0 width height paint))
+  (draw-rect! canvas 0 0 width height paint))
 ]
 
 The @racket[make-paint] function creates a paint. A paint describes how Skia
 fills or strokes geometry.
 
-The @racket[draw-rect] function draws a rectangle. The first two numbers give
+The @racket[draw-rect!] function draws a rectangle. The first two numbers give
 the position of its upper-left corner. The next two numbers give its width and
 height.
 
@@ -122,7 +122,7 @@ The moon is a filled circle:
 
 (define (draw-moon canvas)
   (define paint (make-paint #:color moon-color))
-  (draw-circle canvas 650 90 42 paint))
+  (draw-circle! canvas 650 90 42 paint))
 ]
 
 The numbers @racket[650] and @racket[90] give the center of the circle. The
@@ -148,7 +148,7 @@ Small circles can also serve as stars:
 (define (draw-stars canvas)
   (define paint (make-paint #:color star-color))
   (for ([star (in-list stars)])
-    (draw-circle canvas
+    (draw-circle! canvas
                  (first star)
                  (second star)
                  (third star)
@@ -222,8 +222,8 @@ A second, darker range sits in front of the first one:
   (define back-paint (make-paint #:color back-mountain-color))
   (define front-path (make-path front-mountains))
   (define front-paint (make-paint #:color front-mountain-color))
-  (draw-path canvas back-path back-paint)
-  (draw-path canvas front-path front-paint))
+  (draw-path! canvas back-path back-paint)
+  (draw-path! canvas front-path front-paint))
 ]
 
 Later drawing normally appears on top of earlier drawing. The darker range is
@@ -256,7 +256,7 @@ and another color near the horizon.
     0 0 0 lake-top
     (list sky-top sky-bottom)))
   (define paint (make-paint #:shader shader))
-  (draw-rect canvas 0 0 width height paint))
+  (draw-rect! canvas 0 0 width height paint))
 ]
 
 The rectangle has not changed. The paint now uses a shader instead of one
@@ -273,7 +273,7 @@ The lake is another rectangle with another gradient:
     0 lake-top 0 height
     (list lake-top-color lake-bottom-color)))
   (define paint (make-paint #:shader shader))
-  (draw-rect canvas
+  (draw-rect! canvas
              0 lake-top
              width (- height lake-top)
              paint))
@@ -311,17 +311,17 @@ drawing operations, so it is useful to put them in one function.
   (define roof-paint (make-paint #:color roof-color))
   (define window-paint (make-paint #:color window-color))
   (define door-paint (make-paint #:color door-color))
-  (draw-rect canvas x y 95 60 body-paint)
-  (draw-polygon canvas
+  (draw-rect! canvas x y 95 60 body-paint)
+  (draw-polygon! canvas
                 (list (list (- x 13) (+ y 4))
                       (list (+ x 47) (- y 38))
                       (list (+ x 107) (+ y 4)))
                 roof-paint)
-  (draw-rect canvas (+ x 20) (+ y 17) 25 20 window-paint)
-  (draw-rect canvas (+ x 63) (+ y 32) 20 28 door-paint))
+  (draw-rect! canvas (+ x 20) (+ y 17) 25 20 window-paint)
+  (draw-rect! canvas (+ x 63) (+ y 32) 20 28 door-paint))
 ]
 
-The @racket[draw-polygon] function joins the given points and closes the shape.
+The @racket[draw-polygon!] function joins the given points and closes the shape.
 The @racket[x] and @racket[y] arguments choose the cabin position.
 
 @(tutorial-figure
@@ -347,10 +347,10 @@ The tree is easier to define around its own origin:
 
 (define (draw-tree canvas)
   (define paint (make-paint #:color tree-color))
-  (draw-rect canvas -3 -18 6 18 paint)
-  (draw-polygon canvas '((-18 -12) (0 -50) (18 -12)) paint)
-  (draw-polygon canvas '((-15 -32) (0 -65) (15 -32)) paint)
-  (draw-polygon canvas '((-12 -50) (0 -80) (12 -50)) paint))
+  (draw-rect! canvas -3 -18 6 18 paint)
+  (draw-polygon! canvas '((-18 -12) (0 -50) (18 -12)) paint)
+  (draw-polygon! canvas '((-15 -32) (0 -65) (15 -32)) paint)
+  (draw-polygon! canvas '((-12 -50) (0 -80) (12 -50)) paint))
 ]
 
 The @racket[canvas-translate!] function changes the current coordinate system.
@@ -419,7 +419,7 @@ drawing can affect the canvas.
       (for ([streak (in-list reflection-streaks)])
         (define y (first streak))
         (define w (second streak))
-        (draw-rounded-rect canvas
+        (draw-rounded-rect! canvas
                            (- 650 (/ w 2)) y
                            w 4
                            2 2
@@ -457,17 +457,17 @@ The simplest text API needs a font, a paint, and a baseline position.
   (define title-font (make-font #:size 36))
   (define small-font (make-font #:size 15))
   (define paint (make-paint #:color text-color))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "MOONLIGHT"
                     45 445
                     title-font paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "A quiet night by the lake"
                     47 474
                     small-font paint))
 ]
 
-The y coordinate in @racket[draw-simple-text] gives the text baseline.
+The y coordinate in @racket[draw-simple-text!] gives the text baseline.
 Continue with @tutorial-link["text"]
 for text placement and measurements, or @tutorial-link["shaping"] for shaped runs.
 

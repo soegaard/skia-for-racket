@@ -75,7 +75,7 @@
          (check-true (canvas? (gpu-frame-canvas f)))
          (check-eq? (canvas-execution-backend (gpu-frame-canvas f)) backend)
          (with-skia ([paint (make-paint #:color 'red)])
-           (draw-circle (gpu-frame-canvas f) 40 40 20 paint)))))
+           (draw-circle! (gpu-frame-canvas f) 40 40 20 paint)))))
    (test-case "frame geometry agrees with target dimensions and context"
      (fixture (lambda (w p context) (draw p))
        (lambda (f)
@@ -385,7 +385,7 @@
              (lambda () (with-skia ([s (make-gpu-surface context 4 4)]) (gpu-surface-snapshot s)))))
            (fixture (lambda (w2 p2 context2) (draw p2) (clean p2))
              (lambda (f) (check-exn exn:fail?
-               (lambda () (draw-image (gpu-frame-canvas f) image 0 0))))))
+               (lambda () (draw-image! (gpu-frame-canvas f) image 0 0))))))
          (lambda () (when image (skia-close! image)))))))
    (test-case "closing another window inside drawing defers native teardown"
      (fixture (lambda (w p context)

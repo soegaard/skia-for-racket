@@ -64,7 +64,7 @@ reuse the same design at several sizes.
 
 @section{The Text Origin Is on the Baseline}
 
-The @racket[draw-simple-text] function takes an x coordinate and a y
+The @racket[draw-simple-text!] function takes an x coordinate and a y
 coordinate. Together they form the text origin. The y coordinate is the
 baseline, not the top or bottom of the letters.
 
@@ -85,15 +85,15 @@ The following drawing makes both the baseline and the origin visible:
   (define x 70)
   (define baseline 150)
 
-  (draw-line canvas
+  (draw-line! canvas
              45 baseline
              675 baseline
              baseline-paint)
-  (draw-circle canvas
+  (draw-circle! canvas
                x baseline
                5
                origin-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "Baseline"
                     x baseline
                     font text-paint))
@@ -132,11 +132,11 @@ The same typeface can be used at different sizes:
         [baseline '(58 130 230)])
     (define font
       (make-font face #:size size))
-    (draw-simple-text canvas
+    (draw-simple-text! canvas
                       (number->string size)
                       35 baseline
                       label-font label-paint)
-    (draw-simple-text canvas
+    (draw-simple-text! canvas
                       "Skia"
                       85 baseline
                       font paint)))
@@ -186,20 +186,20 @@ span below the text:
   (define baseline 115)
   (define measure-y 150)
 
-  (draw-line canvas
+  (draw-line! canvas
              360 32
              360 170
              center-guide)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     text
                     x baseline
                     font paint)
-  (draw-line canvas
+  (draw-line! canvas
              x measure-y
              (+ x advance) measure-y
              measure-paint)
-  (draw-circle canvas x measure-y 4 marker)
-  (draw-circle canvas
+  (draw-circle! canvas x measure-y 4 marker)
+  (draw-circle! canvas
                (+ x advance) measure-y
                4 marker))
 ]
@@ -255,21 +255,21 @@ The next example shows the origin, baseline, advance, and bounds together:
   (define-values (bx by bw bh)
     (vector->values (simple-text-bounds font text)))
 
-  (draw-line canvas
+  (draw-line! canvas
              45 baseline
              675 baseline
              baseline-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     text x baseline
                     font ink)
-  (draw-line canvas
+  (draw-line! canvas
              x baseline
              (+ x advance) baseline
              advance-paint)
-  (draw-circle canvas
+  (draw-circle! canvas
                x baseline
                5 origin-paint)
-  (draw-rect canvas
+  (draw-rect! canvas
              (+ x bx) (+ baseline by)
              bw bh
              bounds-paint))
@@ -338,18 +338,18 @@ guide positions:
     (+ baseline
        (font-metrics-descent metrics)))
 
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "Ag"
                     x baseline
                     font accent)
-  (draw-circle canvas
+  (draw-circle! canvas
                x baseline
                4 origin-paint)
 
   (for ([y (list ascent-y baseline descent-y)]
         [label '("ascent" "baseline" "descent")])
-    (draw-line canvas 55 y 665 y guide)
-    (draw-simple-text canvas
+    (draw-line! canvas 55 y 665 y guide)
+    (draw-simple-text! canvas
                       label
                       550 (- y 6)
                       label-font ink)))
@@ -417,7 +417,7 @@ The finished drawing is divided into a few small functions:
     (make-paint #:color guide-color
                 #:style 'stroke
                 #:stroke-width 1))
-  (draw-line canvas 56 y (- width 56) y paint))
+  (draw-line! canvas 56 y (- width 56) y paint))
 
 (define (draw-header canvas)
   (define kicker-font
@@ -430,15 +430,15 @@ The finished drawing is divided into a few small functions:
     (make-paint #:color ink-color))
   (define accent
     (make-paint #:color accent-color))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "SKIA / TYPE SPECIMEN"
                     58 64
                     kicker-font accent)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "Simple text"
                     56 132
                     title-font ink)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     (format "Platform default: ~a"
                             family-name)
                     58 170
@@ -458,11 +458,11 @@ The finished drawing is divided into a few small functions:
         [baseline '(250 304 376 470)])
     (define font
       (make-font face #:size size))
-    (draw-simple-text canvas
+    (draw-simple-text! canvas
                       (number->string size)
                       58 baseline
                       label-font label-paint)
-    (draw-simple-text canvas
+    (draw-simple-text! canvas
                       "Skia"
                       110 baseline
                       font paint)))
@@ -473,15 +473,15 @@ The finished drawing is divided into a few small functions:
   (define paint
     (make-paint #:color ink-color))
   (draw-rule canvas 510)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                     58 558
                     font paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "abcdefghijklmnopqrstuvwxyz"
                     58 598
                     font paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "0123456789  .,:;!?  ()[]{}"
                     58 638
                     font paint))
@@ -519,21 +519,21 @@ previous section:
     (+ baseline
        (font-metrics-descent metrics)))
 
-  (draw-rounded-rect canvas
+  (draw-rounded-rect! canvas
                      52 682 696 164
                      18 18 panel)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "Ag"
                     x baseline
                     font accent)
-  (draw-circle canvas
+  (draw-circle! canvas
                x baseline
                4 origin-paint)
 
   (for ([y (list ascent-y baseline descent-y)]
         [label '("ascent" "baseline" "descent")])
-    (draw-line canvas 76 y 720 y guide)
-    (draw-simple-text canvas
+    (draw-line! canvas 76 y 720 y guide)
+    (draw-simple-text! canvas
                       label
                       610 (- y 7)
                       label-font text-paint)))
@@ -552,7 +552,7 @@ The last line uses its advance to center itself:
     (measure-simple-text font text))
   (define x
     (/ (- width advance) 2))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     text x 910
                     font paint))
 
@@ -561,7 +561,7 @@ The last line uses its advance to center itself:
     (make-font face #:size 14))
   (define paint
     (make-paint #:color ink-color))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "Origin / baseline / advance / bounds / metrics"
                     58 952
                     font paint))

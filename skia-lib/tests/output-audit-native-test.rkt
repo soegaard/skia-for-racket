@@ -25,14 +25,14 @@
 ; plain : canvas? -> void?
 ;   Draws a vector-safe blue rectangle as the audit baseline.
 (define (plain c)
-  (with-skia ([p (make-paint #:color 'blue)]) (draw-rect c 5 5 40 25 p)))
+  (with-skia ([p (make-paint #:color 'blue)]) (draw-rect! c 5 5 40 25 p)))
 
 ; runtime : canvas? -> void?
 ;   Draws the same geometry using a runtime shader that requires backend-specific audit treatment.
 (define (runtime c)
   (with-skia ([e (make-runtime-effect solid)] [s (runtime-effect->shader e)]
               [p (make-paint #:shader s)])
-    (draw-rect c 5 5 40 25 p)))
+    (draw-rect! c 5 5 40 25 p)))
 
 ; page : procedure? -> output-page?
 ;   Wraps an audit drawing in a fixed-size output page.
@@ -69,7 +69,7 @@
      (define r (analyze-output-page
                 (page (lambda (c)
                         (with-skia ([s (make-linear-gradient-shader 0 0 50 0 '(blue red))]
-                                    [p (make-paint #:shader s)]) (draw-rect c 0 0 50 20 p)))) 'svg))
+                                    [p (make-paint #:shader s)]) (draw-rect! c 0 0 50 20 p)))) 'svg))
      (check-true (contains? r 'linear-gradient 'vector)))
    (test-case "SVG preflight executes callback once with real backend"
      (define count 0) (define backend #f)
@@ -83,7 +83,7 @@
    (test-case "explicit group resolves runtime shader and records pixels"
      (define-values (_bs r)
        (output->bytes/audit
-        (page (lambda (c) (draw-rasterized c 3 4 50 30 runtime #:scale 2 #:padding 2)))
+        (page (lambda (c) (draw-rasterized! c 3 4 50 30 runtime #:scale 2 #:padding 2)))
         'svg #:policy 'error))
      (define group (findf (lambda (e) (eq? 'raster-group (output-audit-event-feature e)))
                          (output-audit-report-events r)))
@@ -125,70 +125,70 @@
      (define e (make-runtime-effect solid)) (define s (runtime-effect->shader e))
      (with-skia ([p (make-paint #:shader s)])
        (skia-close! s) (skia-close! e)
-       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-rect c 0 0 10 10 p))) 'svg)
+       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-rect! c 0 0 10 10 p))) 'svg)
                               'runtime-shader))))
    (test-case "paint copy retains a detached signature"
      (with-skia ([e (make-runtime-effect solid)] [s (runtime-effect->shader e)]
                  [p (make-paint #:shader s)] [q (paint-copy p)])
        (paint-set-shader! p #f)
-       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-rect c 0 0 10 10 q))) 'svg)
+       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-rect! c 0 0 10 10 q))) 'svg)
                               'runtime-shader))))
    (test-case "shader getter preserves its source signature"
      (with-skia ([e (make-runtime-effect solid)] [s (runtime-effect->shader e)]
                  [p (make-paint #:shader s)] [again (paint-shader p)] [q (make-paint #:shader again)])
-       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-rect c 0 0 10 10 q))) 'svg)
+       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-rect! c 0 0 10 10 q))) 'svg)
                               'runtime-shader))))
    (test-case "clearing shader clears warning"
      (with-skia
        ([e (make-runtime-effect solid)] [s (runtime-effect->shader e)] [p (make-paint #:shader s)])
        (paint-set-shader! p #f)
        (check-false (output-audit-report-blocking?
-                     (analyze-output-page (page (lambda (c) (draw-rect c 0 0 10 10 p))) 'svg)))))
+                     (analyze-output-page (page (lambda (c) (draw-rect! c 0 0 10 10 p))) 'svg)))))
    (test-case "blend reset removes custom blender risk"
      (with-skia
        ([e (make-runtime-effect "half4 main(half4 s,half4 d){return (s+d)*0.5;}" #:kind 'blender)]
                  [b (runtime-effect->blender e)] [p (make-paint)])
        (paint-set-blender! p b) (paint-set-blend-mode! p 'src-over)
        (check-false
-         (contains? (analyze-output-page (page (lambda (c) (draw-rect c 0 0 10 10 p))) 'svg)
+         (contains? (analyze-output-page (page (lambda (c) (draw-rect! c 0 0 10 10 p))) 'svg)
                                'runtime-blender))))
    (test-case "PDF image filters are classified as backend expansion"
      (with-skia ([f (make-blur-image-filter 2 2)] [p (make-paint #:image-filter f)])
        (check-true
-         (contains? (analyze-output-page (page (lambda (c) (draw-circle c 20 20 10 p))) 'pdf)
+         (contains? (analyze-output-page (page (lambda (c) (draw-circle! c 20 20 10 p))) 'pdf)
                               'image-filter 'native-expansion))))
    (test-case "SVG image filters require a group"
      (with-skia ([f (make-blur-image-filter 2 2)] [p (make-paint #:image-filter f)])
        (check-true
-         (contains? (analyze-output-page (page (lambda (c) (draw-circle c 20 20 10 p))) 'svg)
+         (contains? (analyze-output-page (page (lambda (c) (draw-circle! c 20 20 10 p))) 'svg)
                               'image-filter 'needs-raster))))
    (test-case "native text versus automatic outlines"
      (define p (page (lambda (c)
                       (with-skia ([f (make-font #:size 12)] [ink (make-paint)])
-                        (draw-simple-text c "abc" 2 20 f ink)))))
+                        (draw-simple-text! c "abc" 2 20 f ink)))))
      (check-true
        (contains? (analyze-output-page p 'svg #:text-mode 'native) 'native-text 'viewer-dependent))
      (check-false (contains? (analyze-output-page p 'svg) 'native-text)))
    (test-case "existing image is allowed but not a vector-only result"
      (with-skia ([im (rgba-bytes->image 1 1 (bytes 255 0 0 255))])
-       (define p (page (lambda (c) (draw-image c im 0 0))))
+       (define p (page (lambda (c) (draw-image! c im 0 0))))
        (define-values (_bs r) (output->bytes/audit p 'svg #:policy 'error))
        (check-true (contains? r 'image 'embedded-raster))
        (check-exn exn:fail:output-audit?
          (lambda () (output->bytes/audit p 'svg #:policy 'vector-only)))))
    (test-case "picture created before audit keeps runtime facts"
      (with-skia ([pic (call-with-picture 100 80 runtime)])
-       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-picture c pic))) 'svg)
+       (check-true (contains? (analyze-output-page (page (lambda (c) (draw-picture! c pic))) 'svg)
                               'runtime-shader))))
    (test-case "explicitly rasterized picture is resolved"
      (with-skia ([pic (call-with-picture 100 80 runtime)])
        (define-values (_bs r)
          (output->bytes/audit
-          (page (lambda (c) (draw-rasterized c 0 0 100 80 (lambda (rc) (draw-picture rc pic)))))
+          (page (lambda (c) (draw-rasterized! c 0 0 100 80 (lambda (rc) (draw-picture! rc pic)))))
           'svg #:policy 'error))
        (check-true (contains? r 'runtime-shader 'rasterized))))
    (test-case "raster group annotations report loss"
-     (define p (page (lambda (c) (draw-rasterized c 0 0 50 30
+     (define p (page (lambda (c) (draw-rasterized! c 0 0 50 30
                                   (lambda (rc) (plain rc)
                                     (canvas-annotate-url! rc 0 0 10 10 "https://example.org/"))))))
      (check-true (contains? (analyze-output-page p 'svg) 'annotation 'discarded))
@@ -217,14 +217,14 @@
          (plain second)
          (with-skia ([pic2 (picture-recorder-finish-recording! rec)])
            (check-false
-             (contains? (analyze-output-page (page (lambda (c) (draw-picture c pic2))) 'svg)
+             (contains? (analyze-output-page (page (lambda (c) (draw-picture! c pic2))) 'svg)
                                    'runtime-shader))))))
    (test-case "source is unchanged by preflight"
      (with-skia ([s (make-surface 2 2 #:background 'red)])
        (define before (surface->rgba-bytes s))
        (define im (surface-snapshot s))
        (dynamic-wind void
-         (lambda () (analyze-output-page (page (lambda (c) (draw-image c im 0 0))) 'svg))
+         (lambda () (analyze-output-page (page (lambda (c) (draw-image! c im 0 0))) 'svg))
          (lambda () (skia-close! im)))
        (check-equal? before (surface->rgba-bytes s))))
    (test-case "difference clip is not certified by a later plain draw"

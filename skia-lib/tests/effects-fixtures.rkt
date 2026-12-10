@@ -60,7 +60,7 @@
 ; fill : canvas? paint? -> void?
 ;   Paints the complete fixture extent with the supplied effect-bearing paint.
 (define (fill c paint)
-  (draw-rect c 0 0 effect-width effect-height paint))
+  (draw-rect! c 0 0 effect-width effect-height paint))
 
 ; masked-shape : canvas? mask-filter? -> void?
 ;   Draws an angled path after closing the original mask wrapper to verify paint retention.
@@ -70,7 +70,7 @@
                                   (line 48.25 40.25) (line 8.25 36.25) (close)))])
     ;; Paint retains its mask. The wrapper is deliberately closed before use.
     (skia-close! mask)
-    (draw-path c shape p)))
+    (draw-path! c shape p)))
 
 ; draw-effect-scene : symbol? canvas? -> any
 ;   Draws the requested effect fixture with scoped native children and a shared geometry.
@@ -82,18 +82,18 @@
                  [p (make-paint #:color 'red #:path-effect effect)]
                  [line (make-path '((move 8 24) (line 56 24)))])
        (path-reset! stamp) (skia-close! stamp) (skia-close! effect)
-       (draw-path c line p))]
+       (draw-path! c line p))]
     [(stamp-2d)
      (with-skia ([stamp (make-path '((move -2 -2) (line 2 -2) (line 2 2) (line -2 2) (close)))]
                  [effect (make-2d-path-effect (matrix-scale 12 12) stamp)]
                  [p (make-paint #:color 'red #:path-effect effect)]
                  [shape (make-path '((move 4 4) (line 60 4) (line 60 44) (line 4 44) (close)))])
-       (skia-close! stamp) (skia-close! effect) (draw-path c shape p))]
+       (skia-close! stamp) (skia-close! effect) (draw-path! c shape p))]
     [(line-2d)
      (with-skia ([effect (make-2d-line-path-effect 2 (matrix-scale 12 12))]
                  [p (make-paint #:color 'red #:path-effect effect)]
                  [shape (make-path '((move 4 4) (line 60 4) (line 60 44) (line 4 44) (close)))])
-       (skia-close! effect) (draw-path c shape p))]
+       (skia-close! effect) (draw-path! c shape p))]
     [(table-mask)
      (define table (make-bytes 256 64))
      (with-skia ([mask (make-table-mask-filter table)])
@@ -151,7 +151,7 @@
                        (lambda (pc)
                          (with-skia ([red (make-paint #:color 'red)]
                                       [blue (make-paint #:color 'blue)])
-                           (draw-rect pc 8 8 16 12 red) (draw-rect pc 32 8 16 12 blue))))]
+                           (draw-rect! pc 8 8 16 12 red) (draw-rect! pc 32 8 16 12 blue))))]
                  [f (make-picture-image-filter pic #:target '(6 6 20 18))]
                  [p (make-paint #:image-filter f)])
        (skia-close! pic) (skia-close! f) (fill c p))]

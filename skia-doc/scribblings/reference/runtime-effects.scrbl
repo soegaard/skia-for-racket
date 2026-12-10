@@ -66,7 +66,7 @@ space; ordinary numeric uniforms are not implicitly color converted.
             [shader (runtime-effect->shader effect #:uniforms (hash 'gain 0.5))]
             [paint (make-paint #:shader shader)]
             [surface (make-surface 4 4)])
-  (draw-paint (surface-canvas surface) paint)
+  (draw-paint! (surface-canvas surface) paint)
   (surface-pixel surface 1 1))
 ]
 
@@ -193,7 +193,7 @@ replacement for the @tech{canvas transform}. Binding and resource rules follow
             [shader (runtime-effect->shader effect)]
             [paint (make-paint #:shader shader)]
             [surface (make-surface 180 60 #:background 'white)])
-  (draw-paint (surface-canvas surface) paint))
+  (draw-paint! (surface-canvas surface) paint))
 ]
 
 @reference-figure["runtime-effect-bands.png"
@@ -273,27 +273,27 @@ ensure that every RGB component is no greater than alpha.
   (define canvas (surface-canvas surface))
   (paint-set-blender! source-with-blender paint-blender)
   (paint-set-blender! arithmetic-source arithmetic)
-  (draw-simple-text canvas "color filter: source" 18 17 font label)
-  (draw-simple-text canvas "bound child shader" 220 17 font label)
-  (draw-rounded-rect canvas 18 28 82 45 7 7 orange)
-  (draw-rounded-rect canvas 112 28 82 45 7 7 filtered-orange)
-  (draw-rect canvas 220 28 180 45 child-paint)
-  (draw-simple-text canvas "source" 34 84 font label)
-  (draw-simple-text canvas "filtered" 126 84 font label)
-  (draw-simple-text canvas "child = red-to-blue gradient" 220 84 font label)
-  (draw-simple-text canvas "paint: D then S" 18 118 font label)
-  (draw-simple-text canvas "shader: D, S" 155 118 font label)
-  (draw-simple-text canvas "filter: bg=D, fg=S" 290 118 font label)
-  (draw-rounded-rect canvas 18 130 110 55 8 8 destination)
-  (draw-circle canvas 78 158 24 source-with-blender)
-  (draw-rect canvas 155 130 110 55 shader-paint)
-  (draw-rect canvas 290 130 110 55 filter-paint)
-  (for ([x '(18 155 290)]) (draw-rect canvas x 130 110 55 outline))
-  (draw-simple-text canvas "D = azure, S = orange" 18 206 font label)
-  (draw-simple-text canvas "same runtime blender" 155 206 font label)
-  (draw-simple-text canvas "arithmetic: .25 S + .75 D" 18 238 font label)
-  (draw-rounded-rect canvas 225 220 110 28 6 6 destination)
-  (draw-rounded-rect canvas 250 220 60 28 6 6 arithmetic-source))
+  (draw-simple-text! canvas "color filter: source" 18 17 font label)
+  (draw-simple-text! canvas "bound child shader" 220 17 font label)
+  (draw-rounded-rect! canvas 18 28 82 45 7 7 orange)
+  (draw-rounded-rect! canvas 112 28 82 45 7 7 filtered-orange)
+  (draw-rect! canvas 220 28 180 45 child-paint)
+  (draw-simple-text! canvas "source" 34 84 font label)
+  (draw-simple-text! canvas "filtered" 126 84 font label)
+  (draw-simple-text! canvas "child = red-to-blue gradient" 220 84 font label)
+  (draw-simple-text! canvas "paint: D then S" 18 118 font label)
+  (draw-simple-text! canvas "shader: D, S" 155 118 font label)
+  (draw-simple-text! canvas "filter: bg=D, fg=S" 290 118 font label)
+  (draw-rounded-rect! canvas 18 130 110 55 8 8 destination)
+  (draw-circle! canvas 78 158 24 source-with-blender)
+  (draw-rect! canvas 155 130 110 55 shader-paint)
+  (draw-rect! canvas 290 130 110 55 filter-paint)
+  (for ([x '(18 155 290)]) (draw-rect! canvas x 130 110 55 outline))
+  (draw-simple-text! canvas "D = azure, S = orange" 18 206 font label)
+  (draw-simple-text! canvas "same runtime blender" 155 206 font label)
+  (draw-simple-text! canvas "arithmetic: .25 S + .75 D" 18 238 font label)
+  (draw-rounded-rect! canvas 225 220 110 28 6 6 destination)
+  (draw-rounded-rect! canvas 250 220 60 28 6 6 arithmetic-source))
 surface
 ]
 @reference-figure["runtime-blender-consumers.png"

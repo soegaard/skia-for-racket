@@ -56,11 +56,11 @@
   (render-pict width height
                (lambda (canvas)
                  (draw-checker canvas 0 0 width height)
-                 (draw-image-rect canvas image 0 0 width height #:sampling 'nearest)
+                 (draw-image-rect! canvas image 0 0 width height #:sampling 'nearest)
                  (when region?
                    (define guide
                      (make-paint #:color "#C34B3B" #:style 'stroke #:stroke-width 1.5))
-                   (draw-rect canvas (* 2 145) (* 2 100) (* 2 32) (* 2 20) guide)))))
+                   (draw-rect! canvas (* 2 145) (* 2 100) (* 2 32) (* 2 20) guide)))))
 
 ; source-pict : -> pict?
 ;   Renders the source illustration from the tutorial's drawing code.
@@ -95,23 +95,23 @@
                      (make-paint #:color "#8C9CAD" #:style 'stroke #:stroke-width 1))
                    (define font (make-font #:size 12))
                    (define title (make-font #:size 16))
-                   (draw-simple-text canvas (format "Storage: ~a bytes per row" stride)
+                   (draw-simple-text! canvas (format "Storage: ~a bytes per row" stride)
                                      14 25 title ink)
                    (for ([label '("Pixel 0: RGBA" "Pixel 1: RGBA" "Pixel 2: RGBA" "Padding")]
                          [group (in-naturals)])
-                     (draw-simple-text canvas label (+ 68 (* group 136)) 53 font ink))
+                     (draw-simple-text! canvas label (+ 68 (* group 136)) 53 font ink))
                    (for ([row (in-range 2)])
                      (define y (+ 68 (* row 78)))
-                     (draw-simple-text canvas (format "Row ~a" row) 14 (+ y 21) font ink)
+                     (draw-simple-text! canvas (format "Row ~a" row) 14 (+ y 21) font ink)
                      (for ([column (in-range stride)])
                        (define x (+ 66 (* column 34)))
                        (define value (bytes-ref storage (+ (* row stride) column)))
-                       (draw-rect canvas x y 34 32 (if (< column 12) active padding))
-                       (draw-rect canvas x y 34 32 border)
-                       (draw-simple-text canvas (number->string value) (+ x 5) (+ y 21) font ink))
-                     (draw-simple-text canvas (format "Row starts at byte ~a" (* row stride))
+                       (draw-rect! canvas x y 34 32 (if (< column 12) active padding))
+                       (draw-rect! canvas x y 34 32 border)
+                       (draw-simple-text! canvas (number->string value) (+ x 5) (+ y 21) font ink))
+                     (draw-simple-text! canvas (format "Row starts at byte ~a" (* row stride))
                                        66 (+ y 52) font ink))
-                   (draw-simple-text canvas "Padding is stored, but it is not a fourth pixel."
+                   (draw-simple-text! canvas "Padding is stored, but it is not a fourth pixel."
                                      14 228 font ink)))))
 
 ;;;

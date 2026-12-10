@@ -56,7 +56,7 @@
                 [wrong (rgba-bytes->image 1 1 (image->rgba-bytes source) #:color-space srgb)])
       (define (display-sample image)
         (with-skia ([surface (make-surface 2 2 #:color-space srgb)])
-          (draw-image-rect (surface-canvas surface) image 0 0 2 2 #:sampling 'nearest)
+          (draw-image-rect! (surface-canvas surface) image 0 0 2 2 #:sampling 'nearest)
           (bytes-ref (surface->rgba-bytes surface) 0)))
       (check-= (display-sample source) (display-sample converted) 2)
       (check-true (> (- (display-sample converted) (display-sample wrong)) 50))))

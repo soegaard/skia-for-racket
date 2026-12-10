@@ -32,7 +32,7 @@
     (unless (equal? (canvas-transform c) (matrix-translate 17 23))
       (error 'doctor "native M44 translate/readback has wrong order"))
     (canvas-set-transform! c (make-matrix 2 0 0 3 10 5))
-    (draw-rect c 0 0 10 10 paint)
+    (draw-rect! c 0 0 10 10 paint)
     (unless (equal? (surface-pixel s 15 10) (rgb 255 0 0))
       (error 'doctor "matrix setter raster placement failed")))
   (define p (make-path '((move 0 0) (line 10 0) (line 10 10) (close))))

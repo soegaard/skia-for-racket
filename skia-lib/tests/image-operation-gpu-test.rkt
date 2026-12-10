@@ -135,7 +135,7 @@
                       (parameterize ([current-gpu-io-ledger ledger])
                         (canvas-clear! c 'white)
                         (with-skia ([marker (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-                          (draw-rect c 2 2 5 5 marker))
+                          (draw-rect! c 2 2 5 5 marker))
                         (cond
                           [(memq scene '(offset clip blur shadow))
                             (with-skia ([cpu (make-operation-source)]
@@ -154,7 +154,7 @@
                                (skia-close! cpu) (skia-close! source) (skia-close! filter)
                                (set! retained-tested? #t)
                                (set! placement (vector->list offset))
-                                (draw-image c visible (+ 24 (vector-ref offset 0))
+                                (draw-image! c visible (+ 24 (vector-ref offset 0))
                                   (+ 20 (vector-ref offset 1)) #:sampling 'nearest))) ]
                           [(eq? scene 'raw)
                             (with-skia ([cpu (make-operation-source)]
@@ -165,13 +165,13 @@
                              (skia-close! source) (skia-close! shader)
                              (with-canvas-state c
                                (canvas-translate! c 24 20)
-                               (draw-rect c 0 0 16 12 paint)))
+                               (draw-rect! c 0 0 16 12 paint)))
                            (set! placement '(0 0))]
                           [else
                             (define-values (image offset metadata raw)
                               (make-operation-scene-image scene))
                            (with-skia ([cpu image] [source (gpu-upload-image ctx cpu)])
-                             (draw-image c source 24 20 #:sampling 'nearest))
+                             (draw-image! c source 24 20 #:sampling 'nearest))
                            (set! placement '(0 0))]))
                       (define drawing-reads (reads ledger)) (check-equal? drawing-reads 0)
                       (set! captured (parameterize ([current-gpu-io-ledger ledger])

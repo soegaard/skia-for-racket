@@ -33,12 +33,12 @@
 (define (label c text x y [size 11] [color ink])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [paint (make-paint #:color color)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
 (define (heading c title subtitle)
-  (with-skia ([paint (make-paint #:color teal)]) (draw-rect c 0 0 34 2 paint))
+  (with-skia ([paint (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 paint))
   (label c title 0 32 23)
   (label c subtitle 0 53 10))
 
@@ -101,7 +101,7 @@
              [text '("01  Stored values displayed as sRGB" "02  Linear values converted to sRGB"
                "03  Converted, encoded as PNG, decoded")])
          (label c text 0 (- y 13) 12)
-         (draw-image-rect c im 0 y 660 46 #:sampling 'nearest))
+         (draw-image-rect! c im 0 y 660 46 #:sampling 'nearest))
        (label c
          "Raw midpoint: 128. Converted midpoint: about 188. Conversion leaves alpha unchanged." 0
          385 10)
@@ -127,7 +127,7 @@
                      [im (rgba-bytes->image 100 20 (palette-bytes 100 20) #:color-space source)]
                      [converted (image-convert-color-space im target)])
            (label c title 0 (+ y 27) 11)
-           (draw-image-rect c converted 140 y 510 44 #:sampling 'nearest))))
+           (draw-image-rect! c converted 140 y 510 44 #:sampling 'nearest))))
      (label c
        "Wide-gamut values outside sRGB are clipped by this 8-bit conversion; this is not gamut mapping." 0 397 10)
      (label c
@@ -150,7 +150,7 @@
          (label c (car record) x (- y 16) 11)
          (with-skia ([decoded (image-from-bytes (cdr record))]
                      [converted (image-convert-color-space decoded srgb)])
-           (draw-image-rect c converted x y 204 60 #:sampling 'nearest))))
+           (draw-image-rect! c converted x y 204 60 #:sampling 'nearest))))
      (label c
        "PDF/A mode adds XMP, a UUID, and an sRGB output intent. It is not a PDF/A conformance validator." 0 362 10)
      (label c

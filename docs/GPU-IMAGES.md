@@ -156,7 +156,7 @@ The returned value is a CPU image, which can be encoded outside the GPU scope.
                   [surface (make-gpu-surface context 320 180)])
         (skia-close! texture)
         (skia-close! shader)
-        (draw-rect (surface-canvas surface) 20 20 280 140 paint)
+        (draw-rect! (surface-canvas surface) 20 20 280 140 paint)
         (gpu-surface->raster-image surface)))))
 
 (with-skia ([image result])

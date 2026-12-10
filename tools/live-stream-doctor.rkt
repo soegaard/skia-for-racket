@@ -53,7 +53,7 @@
   (define (draw c)
     (with-skia ([red (make-paint #:color 'red #:antialias? #f)]
                 [blue (make-paint #:color 'blue #:antialias? #f)])
-      (draw-rect c 8 8 20 16 red) (draw-rect c 0 36 64 12 blue)
+      (draw-rect! c 8 8 20 16 red) (draw-rect! c 0 36 64 12 blue)
       (canvas-annotate-url! c 8 8 20 16 "https://example.test/live")))
   (define authors 0)
   (define page (make-output-page 64 48 (lambda (c) (set! authors (add1 authors)) (draw c))

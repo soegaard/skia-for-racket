@@ -332,7 +332,7 @@
       (define/override (on-char event) (handle-key! event))))
 
   (define (draw-centered-text canvas font text baseline paint width)
-    (draw-simple-text canvas text (/ (- width (measure-simple-text font text)) 2) baseline font paint))
+    (draw-simple-text! canvas text (/ (- width (measure-simple-text font text)) 2) baseline font paint))
 
   (define (ensure-splash-surface! physical-width physical-height)
     (when (or (not splash-surface) (not (= physical-width splash-width))
@@ -374,15 +374,15 @@
                                       #:linear-metrics? #t #:subpixel? #t)]
                 [detail-font (make-font body-face #:size detail-size #:hinting 'none
                                         #:linear-metrics? #t #:subpixel? #t)])
-      (draw-rect canvas 0 0 width height background)
+      (draw-rect! canvas 0 0 width height background)
       ;; Soft color fields keep the monochrome content from making the opening screen feel flat.
-      (draw-circle canvas (* width 0.14) (* height 0.19) (* width 0.19) shadow-one)
-      (draw-circle canvas (* width 0.87) (* height 0.77) (* width 0.22) shadow-two)
+      (draw-circle! canvas (* width 0.14) (* height 0.19) (* width 0.19) shadow-one)
+      (draw-circle! canvas (* width 0.87) (* height 0.77) (* width 0.22) shadow-two)
       (draw-centered-text canvas title-font "Bad Apple" (* height 0.31) title-paint width)
       (draw-centered-text canvas body-font "A monochrome animated music video, reimagined as Skia paths."
                           (* height 0.39) body-paint width)
-      (draw-rounded-rect canvas card-left card-top card-width card-height 20 20 card-paint)
-      (draw-rounded-rect canvas card-left card-top card-width card-height 20 20 card-outline)
+      (draw-rounded-rect! canvas card-left card-top card-width card-height 20 20 card-paint)
+      (draw-rounded-rect! canvas card-left card-top card-width card-height 20 20 card-outline)
       (draw-centered-text canvas body-font "Famous for its high-contrast silhouette visuals and technical recreations."
                           (+ card-top (* card-height 0.28)) body-paint width)
       (draw-centered-text canvas detail-font "Bad Apple!! and its music are third-party works; this is a technical demo."
