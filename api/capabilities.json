@@ -367,7 +367,7 @@
         },
         {
           "module": "float-colors.rkt",
-          "name": "draw-color4f"
+          "name": "draw-color4f!"
         }
       ],
       "status": "supported-with-limits",
@@ -753,7 +753,7 @@
         },
         {
           "module": "drawables.rkt",
-          "name": "draw-drawable"
+          "name": "draw-drawable!"
         },
         {
           "module": "drawables.rkt",
@@ -906,7 +906,7 @@
       "public_equivalents": [
         {
           "module": "main.rkt",
-          "name": "draw-path"
+          "name": "draw-path!"
         },
         {
           "module": "main.rkt",
@@ -3550,7 +3550,7 @@
         },
         {
           "module": "main.rkt",
-          "name": "draw-simple-text"
+          "name": "draw-simple-text!"
         }
       ],
       "status": "supported-with-limits",
@@ -5733,7 +5733,7 @@
         },
         {
           "module": "geometry-primitives.rkt",
-          "name": "draw-vertices"
+          "name": "draw-vertices!"
         }
       ],
       "status": "supported-with-limits",
@@ -5908,7 +5908,7 @@
       "public_equivalents": [
         {
           "module": "main.rkt",
-          "name": "draw-picture"
+          "name": "draw-picture!"
         },
         {
           "module": "main.rkt",

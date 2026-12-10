@@ -101,7 +101,7 @@ New resources contribute to the existing detached provenance summaries. Perlin,
 empty shaders, and arithmetic blenders have explicit conservative PDF/SVG policies.
 Other factories preserve the existing mask/path/filter/composition classifications.
 
-Use `draw-output-group` for bounded fallback. `#:policy 'require-vector` rejects
+Use `draw-output-group!` for bounded fallback. `#:policy 'require-vector` rejects
 incompatible effects. Needed blending backdrops belong inside the isolated group.
 Annotations and semantic text must not silently disappear into fallback images.
 The fixtures keep a vector marker and URL annotation outside each effect group.

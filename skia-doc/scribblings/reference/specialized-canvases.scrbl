@@ -59,7 +59,7 @@ If drawing raises an exception, earlier drawing may remain in some or all target
             [ink (make-paint #:color 'blue #:antialias? #f)])
   (call-with-nway-canvas
    (list a b)
-   (lambda (canvas) (draw-rect canvas 2 2 8 8 ink)))
+   (lambda (canvas) (draw-rect! canvas 2 2 8 8 ink)))
   (list (equal? (surface-pixel a 4 4) (color->rgba 'blue))
         (equal? (surface-pixel b 4 4) (color->rgba 'blue))))
 ]
@@ -103,8 +103,8 @@ new alpha-only surface starts with every alpha value set to zero.
   (call-with-overdraw-canvas
    surface
    (lambda (canvas)
-     (draw-rect canvas 2 2 6 6 ink)
-     (draw-rect canvas 4 2 6 6 ink)))
+     (draw-rect! canvas 2 2 6 6 ink)
+     (draw-rect! canvas 4 2 6 6 ink)))
   (for/list ([x '(0 3 5)])
     (rgba-alpha (surface-pixel surface x 3))))
 ]

@@ -78,7 +78,7 @@
     (define cpu-times
       (for/list ([i (in-range n)])
         (define-values (_ row)
-          (measure-one (lambda () (draw-picture (surface-canvas cpu) picture)))) row))
+          (measure-one (lambda () (draw-picture! (surface-canvas cpu) picture)))) row))
     (save-png cpu cpu-file #:exists 'replace)
     (call-with-gpu-context context
       (lambda ()
@@ -87,7 +87,7 @@
           ([surface (make-gpu-surface context width height #:sample-count
                       (hash-ref config 'sample_count))])
           (define target (gpu-surface-info surface))
-          (define (replay) (draw-picture (surface-canvas surface) picture))
+          (define (replay) (draw-picture! (surface-canvas surface) picture))
           (define first (completed context replay))
           (define warmups
             (for/list ([i (in-range (hash-ref config 'warmup))]) (completed context replay)))
@@ -189,10 +189,10 @@
                             [shader (make-image-shader image)]
                             [paint (make-paint #:shader shader)]
                              [picture (call-with-picture 128 128
-                                        (lambda (c) (draw-rect c 0 0 128 128 paint)))])
+                                        (lambda (c) (draw-rect! c 0 0 128 128 paint)))])
                   ;; Retained replay must survive closing its original wrappers.
                   (skia-close! paint) (skia-close! shader) (skia-close! image)
-                  (draw-picture (surface-canvas target) picture))
+                  (draw-picture! (surface-canvas target) picture))
                 (when (zero? (modulo i 10))
                   (define abandoned-wrapper (gpu-surface-snapshot target))
                   (set! weak (cons (make-weak-box abandoned-wrapper) weak))

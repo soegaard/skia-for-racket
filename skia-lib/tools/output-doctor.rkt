@@ -30,7 +30,7 @@
        (with-skia
          ([f (make-font #:size 1/4 #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
            [paint (make-paint #:color 'black)])
-         (draw-simple-text c "PDF and SVG" 1/8 1/2 f paint)))
+         (draw-simple-text! c "PDF and SVG" 1/8 1/2 f paint)))
      #:unit 'in #:margins 1/8))
   (define svg (output->bytes page 'svg))
   (define pdf (output->bytes (list page page) 'pdf))

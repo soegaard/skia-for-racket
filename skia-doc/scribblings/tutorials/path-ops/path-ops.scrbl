@@ -193,7 +193,7 @@ Return to the badge and join its rim to the cutout body:
    (shape-pict 'badge))
 
 The final union connects the rim to the tabs. It still leaves the central hole
-and the four gaps between the disk and rim. A single @racket[draw-path] call can
+and the four gaps between the disk and rim. A single @racket[draw-path!] call can
 fill the complete badge.
 
 @section{Resolve Overlapping Contours}

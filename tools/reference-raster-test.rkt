@@ -246,7 +246,7 @@
           (check-true (immutable? offset))
           (with-skia ([part (apply image-subset result (vector->list subset))]
                       [target (make-surface 12 10)])
-            (draw-image (surface-canvas target) part
+            (draw-image! (surface-canvas target) part
                         (vector-ref offset 0) (vector-ref offset 1))
             (check-equal? (color->argb (surface-pixel target 3 2)) #xffff0000))))))
 
@@ -276,7 +276,7 @@
         (lambda (canvas)
           (set! count (add1 count))
           (with-skia ([paint (make-paint #:color 'red)])
-            (draw-rect canvas 1 1 8 8 paint)))))
+            (draw-rect! canvas 1 1 8 8 paint)))))
     (define preflight (analyze-output-page page 'svg))
     (check-equal? count 1)
     (check-equal? (output-audit-report-mode preflight) 'preflight)
@@ -294,7 +294,7 @@
         (call-with-output-file destination (lambda (out) (write-bytes #"before" out)))
         (with-skia ([surface (make-surface 1 1 #:background 'red)]
                     [image (surface-snapshot surface)])
-          (define page (make-output-page 5 5 (lambda (canvas) (draw-image canvas image 0 0))))
+          (define page (make-output-page 5 5 (lambda (canvas) (draw-image! canvas image 0 0))))
           (check-exn exn:fail:output-audit?
             (lambda ()
               (save-output/audit page destination 'svg #:policy 'vector-only #:exists 'replace)))
@@ -305,8 +305,8 @@
     (define calls 0)
     (with-skia ([surface (make-surface 20 20)] [paint (make-paint #:color 'red)])
       (define report
-        (draw-output-group (surface-canvas surface) 4 5 8 6
-          (lambda (canvas) (set! calls (add1 calls)) (draw-rect canvas 0 0 8 6 paint))
+        (draw-output-group! (surface-canvas surface) 4 5 8 6
+          (lambda (canvas) (set! calls (add1 calls)) (draw-rect! canvas 0 0 8 6 paint))
           #:policy 'raster #:scale 2 #:padding 1))
       (check-equal? calls 1)
       (check-equal? (output-group-report-strategy report) 'raster)
@@ -321,8 +321,8 @@
                 [image (surface-snapshot surface)] [document (make-svg-document 10 10)])
       (define rejected
         (with-handlers ([exn:fail:output-group? exn:fail:output-group-report])
-          (draw-output-group (svg-document-canvas document) 0 0 5 5
-            (lambda (canvas) (set! calls (add1 calls)) (draw-image canvas image 0 0))
+          (draw-output-group! (svg-document-canvas document) 0 0 5 5
+            (lambda (canvas) (set! calls (add1 calls)) (draw-image! canvas image 0 0))
             #:policy 'require-vector)))
       (check-equal? calls 1)
       (check-true (output-group-report? rejected))

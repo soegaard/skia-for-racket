@@ -56,13 +56,13 @@ The @racket[shape-text] function returns a shaped run. The
 A shaped run is not another string. It contains selected glyph IDs, cluster
 information, glyph positions, and final advances.
 
-The run can be drawn with @racket[draw-shaped-run]:
+The run can be drawn with @racket[draw-shaped-run!]:
 
 @shaping-racketblock+eval[
 (define (draw-office canvas)
   (define paint
     (make-paint #:color "#326DE6"))
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    office-run
                    60 110
                    paint))
@@ -120,7 +120,7 @@ final advance as a blue line:
   (define x 70)
   (define baseline 125)
 
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    skia-run
                    x baseline
                    paint)
@@ -128,13 +128,13 @@ final advance as a blue line:
   (for ([position
          (in-vector
           (shaped-run-positions skia-run))])
-    (draw-circle canvas
+    (draw-circle! canvas
                  (+ x (vector-ref position 0))
                  (+ baseline (vector-ref position 1))
                  4
                  marker))
 
-  (draw-line canvas
+  (draw-line! canvas
              x 155
              (+ x
                 (shaped-run-advance-x skia-run))
@@ -189,20 +189,20 @@ The @racket["liga=0"] feature disables standard ligatures.
   (define label-paint
     (make-paint #:color "#20304C"))
 
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    liga-on
                    70 95
                    default-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "default"
                     70 130
                     label-font label-paint)
 
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    liga-off
                    340 95
                    off-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "liga=0"
                     340 130
                     label-font label-paint))
@@ -329,14 +329,14 @@ the sign of the advance:
      arabic-run right-edge))
   (define baseline 120)
 
-  (draw-line canvas
+  (draw-line! canvas
              45 baseline
              right-edge baseline
              guide)
-  (draw-circle canvas
+  (draw-circle! canvas
                x baseline
                5 origin)
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    arabic-run
                    x baseline
                    paint))
@@ -387,7 +387,7 @@ First select a suitable face and create a shaper:
   (define x
     (right-aligned-run-x
      hebrew-run 570))
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    hebrew-run
                    x 110
                    paint))
@@ -439,7 +439,7 @@ The shared helpers draw labels, rules, and the page header:
     (make-paint #:color guide-color
                 #:style 'stroke
                 #:stroke-width 1))
-  (draw-line canvas
+  (draw-line! canvas
              54 y
              (- width 54) y
              paint))
@@ -449,7 +449,7 @@ The shared helpers draw labels, rules, and the page header:
     (make-font latin-face #:size 14))
   (define paint
     (make-paint #:color ink-color))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     text x y
                     font paint))
 
@@ -462,11 +462,11 @@ The shared helpers draw labels, rules, and the page header:
     (make-paint #:color ink-color))
   (define blue
     (make-paint #:color blue-color))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "SKIA / SHAPING STUDY"
                     56 62
                     kicker-font blue)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "Language sampler"
                     54 126
                     title-font ink)
@@ -497,7 +497,7 @@ Each language row shapes its own run:
   (draw-label canvas
               "LATIN / DEFAULT FEATURES"
               58 190)
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    run
                    58 250 paint)
   (draw-label canvas
@@ -517,7 +517,7 @@ Each language row shapes its own run:
   (define x
     (right-aligned-run-x run 842))
   (draw-label canvas "ARABIC / RTL" 58 330)
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    run
                    x 390 paint)
   (draw-label canvas
@@ -539,7 +539,7 @@ Each language row shapes its own run:
   (define x
     (right-aligned-run-x run 842))
   (draw-label canvas "HEBREW / RTL" 58 470)
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    run
                    x 530 paint)
   (draw-label canvas
@@ -569,10 +569,10 @@ The final row compares an OpenType feature:
   (draw-label canvas
               "OPENTYPE FEATURE"
               58 630)
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    default-run
                    250 680 default-paint)
-  (draw-shaped-run canvas
+  (draw-shaped-run! canvas
                    no-liga-run
                    570 680 alternate-paint)
   (draw-label canvas "default" 250 714)

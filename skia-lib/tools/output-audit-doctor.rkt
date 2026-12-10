@@ -29,7 +29,7 @@
     ;; Keep facts after the caller closes its shader/effect aliases.
     (skia-close! shader)
     (skia-close! effect)
-    (define (draw c) (draw-rect c 0 0 32 20 paint))
+    (define (draw c) (draw-rect! c 0 0 32 20 paint))
     (define unsafe (make-output-page 80 60 draw))
     (define preflight (analyze-output-page unsafe 'svg))
     (unless (and (output-audit-report-blocking? preflight)
@@ -40,7 +40,7 @@
       (make-output-page 80 60
         (lambda (c)
           (with-output-label "bounded-runtime"
-            (draw-rasterized c 4 4 32 20 draw #:scale 2)))))
+            (draw-rasterized! c 4 4 32 20 draw #:scale 2)))))
     (define-values (xml report) (output->bytes/audit safe 'svg #:policy 'error))
     (unless (and (regexp-match? #rx#"<image" xml)
                  (not (output-audit-report-blocking? report))

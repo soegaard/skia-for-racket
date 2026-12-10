@@ -49,7 +49,7 @@
       (call-with-path (dc-draw-commands command) (dc-draw-rule command)
         (lambda (p)
           (call-with-dc-paint ink (dc-draw-antialias? command)
-            (lambda (paint) (sk:draw-path c p paint))))))))
+            (lambda (paint) (sk:draw-path! c p paint))))))))
 
 ; clear! : surface? (or/c #f dc-clip?) vector? boolean? -> void?
 ;   Fills the device-coordinate clip with a DC color, or clears it transparently when erasing.
@@ -61,7 +61,7 @@
       (sk:with-skia ([paint (sk:make-paint #:color (native-color rgba)
                                          #:blend-mode (if erase? 'clear 'src-over)
                                          #:antialias? #f)])
-        (sk:draw-paint c paint)))))
+        (sk:draw-paint! c paint)))))
 
 ; bitmap! : surface? dc-bitmap-data? vector? vector? (or/c #f dc-clip?) real? symbol? -> void?
 ;   Draws a detached bitmap subrectangle through the surface's native canvas.
@@ -81,7 +81,7 @@
       (lambda ()
         (install-clip! c clip)
         (set-matrix! c matrix)
-        (sk:draw-image-subrect c image
+        (sk:draw-image-subrect! c image
           (vector-ref rect 0) (vector-ref rect 1) (vector-ref rect 2) (vector-ref rect 3)
           (vector-ref rect 4) (vector-ref rect 5) (vector-ref rect 6) (vector-ref rect 7)
           #:sampling sampling #:paint paint))))
@@ -109,7 +109,7 @@
         (install-clip! c clip)
         (call-with-path dest 'winding (lambda (p) (sk:canvas-clip-path! c p #:antialias? #f)))
         (sk:canvas-translate! c dx dy)
-        (sk:draw-paint c paint))))
+        (sk:draw-paint! c paint))))
   (void))
 
 ; composite! : procedure? surface? surface? (or/c #f dc-clip?) real? -> void?
@@ -125,7 +125,7 @@
     (sk:call-with-canvas-state c
       (lambda ()
         (install-clip! c clip)
-        (sk:draw-image c image 0 0 #:paint paint))))
+        (sk:draw-image! c image 0 0 #:paint paint))))
   (void))
 
 ;;;

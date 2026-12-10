@@ -25,7 +25,7 @@
 ;   Draws the rectangle used by SVG finishing and metadata tests.
 (define (rect-svg c)
   (with-skia ([p (make-paint #:color 'blue)])
-    (draw-rect c 5 5 30 20 p)))
+    (draw-rect! c 5 5 30 20 p)))
 
 
 ; has? : regexp? bytes? -> boolean?
@@ -87,8 +87,8 @@
            (check-false (skia-resource? c))
            (with-skia ([p (make-paint #:color 'red)]
                        [curve (make-path '((move 10 10) (cubic 25 70 80 10 110 70)))])
-             (draw-circle c 30 30 10 p)
-             (draw-path c curve p)))))
+             (draw-circle! c 30 30 10 p)
+             (draw-path! c curve p)))))
      (check-true (has? #rx#"<path" bs))
      (check-false (has? #rx#"data:image/" bs)))
    (test-case "data cannot be read before explicit finalization"
@@ -232,7 +232,7 @@
          (lambda (c)
            (with-skia ([sh (make-linear-gradient-shader 0 0 120 0 '(blue red))]
                        [p (make-paint #:shader sh)])
-             (draw-rect c 0 0 120 40 p)))))
+             (draw-rect! c 0 0 120 40 p)))))
      (check-true (has? #rx#"<linearGradient" bs))
      (check-true (has? #rx#"<stop" bs))
      (check-false (has? #rx#"data:image/" bs)))
@@ -255,7 +255,7 @@
          (lambda (c)
            (with-skia ([s (make-surface 2 2 #:background 'red)]
                        [im (surface-snapshot s)])
-             (draw-image-rect c im 10 10 40 40)))))
+             (draw-image-rect! c im 10 10 40 40)))))
      (check-true (has? #rx#"<image" bs))
      (check-true (has? #rx#"data:image/png;base64," bs))
      (check-true (has? #rx#"<use" bs)))
@@ -264,8 +264,8 @@
        (call-with-svg-bytes 100 80
          (lambda (c)
            (with-skia ([pic (call-with-picture 40 30 rect-svg)])
-             (draw-picture c pic #:x 10 #:y 10)
-             (draw-picture c pic #:x 50 #:y 40 #:width 20 #:height 15)))))
+             (draw-picture! c pic #:x 10 #:y 10)
+             (draw-picture! c pic #:x 50 #:y 40 #:width 20 #:height 15)))))
      (check-true (has? #rx#"<rect" bs))
      (check-false (has? #rx#"data:image/" bs)))
    (test-case "native text output remains text and does not embed font binaries"
@@ -273,7 +273,7 @@
        (call-with-svg-bytes 200 60
          (lambda (c)
            (with-skia ([f (make-font #:size 20)] [p (make-paint #:color 'blue)])
-             (draw-simple-text c "SVG text" 10 35 f p)))))
+             (draw-simple-text! c "SVG text" 10 35 f p)))))
      (check-true (has? #rx#"<text" bs))
      (check-true (has? #rx#"font-family=" bs))
      (check-false (has? #rx#"data:font/|@font-face" bs)))
@@ -283,7 +283,7 @@
          (lambda (c)
            (with-skia ([f (make-font #:size 20)] [p (make-paint #:color 'blue)]
                        [path (simple-text-path f "SVG" 10 35)])
-             (draw-path c path p)))))
+             (draw-path! c path p)))))
      (check-true (has? #rx#"<path" bs))
      (check-false (has? #rx#"<text" bs)))
    (test-case "shaped glyph outlines survive shaper closure and preserve positions"
@@ -307,7 +307,7 @@
              (with-skia ([ink (make-paint #:color 'blue)])
                (with-canvas-state c
                  (canvas-translate! c 10 40)
-                 (draw-path c p ink))))))
+                 (draw-path! c p ink))))))
        (check-true (has? #rx#"<path" bs))
        (check-false (has? #rx#"<text" bs))))
    (test-case "explicit rasterized group embeds exactly one image"
@@ -317,14 +317,14 @@
        (call-with-svg-bytes 120 90
          (lambda (c)
            (rect-svg c)
-           (draw-rasterized
+           (draw-rasterized!
             c 50 10 50 50
             (lambda (rc)
               (set! calls (add1 calls))
               (set! saved rc)
               (with-skia ([blur (make-blur-image-filter 2 2)]
                           [p (make-paint #:color 'blue #:image-filter blur)])
-                (draw-circle rc 25 25 10 p)))
+                (draw-circle! rc 25 25 10 p)))
             #:scale 2))))
      (check-equal? calls 1)
      (check-true (skia-closed? saved))

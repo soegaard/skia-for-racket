@@ -62,8 +62,8 @@
     #:style 'stroke
     #:stroke-width 5
     #:join 'round))
-  (draw-path canvas path fill)
-  (draw-path canvas path outline))
+  (draw-path! canvas path fill)
+  (draw-path! canvas path outline))
 
 ;;;
 ;;; Raster and Vector Export

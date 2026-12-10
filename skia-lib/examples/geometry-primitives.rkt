@@ -42,12 +42,12 @@
 (define (label c text x y [size 11])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
 (define (heading c title subtitle)
-  (with-skia ([paint (make-paint #:color teal)]) (draw-rect c 0 0 34 2 paint))
+  (with-skia ([paint (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 paint))
   (label c title 0 32 23) (label c subtitle 0 56 10))
 
 ; footer : canvas? exact-nonnegative-integer? any/c -> void?
@@ -66,16 +66,16 @@
 ;   Draws a checkerboard that makes transparent pixels visible.
 (define (checker c x y)
   (with-skia ([a (make-paint #:color (rgb 240 243 247))] [b (make-paint #:color (rgb 224 230 238))])
-    (draw-rect c x y 300 112 a)
+    (draw-rect! c x y 300 112 a)
     (for* ([row (in-range 7)] [col (in-range 19)] #:when (odd? (+ row col)))
-      (draw-rect c (+ x (* col 16)) (+ y (* row 16)) (min 16 (- 300 (* col 16))) 16 b))))
+      (draw-rect! c (+ x (* col 16)) (+ y (* row 16)) (min 16 (- 300 (* col 16))) 16 b))))
 
 ; panel : canvas? real? real? procedure? #:raster? [boolean?] #:svg-raster? [boolean?] -> any/c
 ;   Runs the panel drawing directly or through the explicitly selected raster fallback.
 (define (panel c x y f #:raster? [raster? #f] #:svg-raster? [svg-raster? #f])
   (checker c x y)
   (if (or raster? (and svg-raster? (eq? (canvas-annotation-backend c) 'svg)))
-      (draw-rasterized c x y 300 112 f #:scale 2)
+      (draw-rasterized! c x y 300 112 f #:scale 2)
       (at c x y f)))
 
 ;;;
@@ -88,7 +88,7 @@
   (with-skia ([outer (make-region '((12 10 125 90) (150 35 135 60)))]
               [cut (make-region '((30 30 82 50) (190 20 32 90)))]
               [r (region-difference outer cut)] [paint (make-paint #:color blue)])
-    (draw-region c r paint)))
+    (draw-region! c r paint)))
 
 ; region-scan : canvas? -> void?
 ;   Draws the region scan comparison in the current canvas coordinate system.
@@ -104,7 +104,7 @@
                                        trace)))
       (with-canvas-state c
         (canvas-translate! c 90 4) (canvas-scale! c 3.7 3.7)
-        (draw-region c r paint) (draw-path c circle outline)))))
+        (draw-region! c r paint) (draw-path! c circle outline)))))
 
 ; region-snapshot : canvas? -> void?
 ;   Draws the region snapshot comparison in the current canvas coordinate system.
@@ -115,7 +115,7 @@
   ;; The native source has already been closed here.
   (for ([r (in-list snapshot)] [i (in-naturals)])
     (with-skia ([p (make-paint #:color (list-ref (list blue teal orange) (modulo i 3)))])
-      (apply draw-rect c (append (vector->list r) (list p))))))
+      (apply draw-rect! c (append (vector->list r) (list p))))))
 
 ; region-local-clip : canvas? -> void?
 ;   Draws the region local clip comparison in the current canvas coordinate system.
@@ -125,8 +125,8 @@
     (with-canvas-state c
       (canvas-translate! c 10 4) (canvas-scale! c 2.8 2.8)
       (canvas-clip-path! c p)
-      (draw-color c teal)
-      (for ([x (in-range 0 110 12)]) (draw-rect c x 0 5 40 paint)))))
+      (draw-color! c teal)
+      (for ([x (in-range 0 110 12)]) (draw-rect! c x 0 5 40 paint)))))
 
 ; regions-page : canvas? -> void?
 ;   Draws the regions page comparison in the current canvas coordinate system.
@@ -157,9 +157,9 @@
 (define (border-image)
   (with-skia ([s (make-surface 64 40)] [p (make-paint #:color blue)] [q (make-paint #:color teal)]
               [r (make-paint #:color orange)])
-    (draw-rounded-rect (surface-canvas s) 0 0 64 40 8 8 p)
-    (draw-rect (surface-canvas s) 8 8 48 24 q)
-    (draw-rect (surface-canvas s) 0 16 8 8 r)
+    (draw-rounded-rect! (surface-canvas s) 0 0 64 40 8 8 p)
+    (draw-rect! (surface-canvas s) 8 8 48 24 q)
+    (draw-rect! (surface-canvas s) 0 16 8 8 r)
     (surface-snapshot s)))
 
 ; tiles : -> image?
@@ -167,23 +167,23 @@
 (define (tiles)
   (with-skia ([s (make-surface 64 32)] [p (make-paint #:color blue)] [q (make-paint #:color teal)]
               [r (make-paint #:color orange)])
-    (draw-rounded-rect (surface-canvas s) 0 0 32 32 6 6 p)
-    (draw-circle (surface-canvas s) 16 16 8 r)
-    (draw-rounded-rect (surface-canvas s) 32 0 32 32 6 6 q)
-    (draw-rect (surface-canvas s) 42 9 12 14 r)
+    (draw-rounded-rect! (surface-canvas s) 0 0 32 32 6 6 p)
+    (draw-circle! (surface-canvas s) 16 16 8 r)
+    (draw-rounded-rect! (surface-canvas s) 32 0 32 32 6 6 q)
+    (draw-rect! (surface-canvas s) 42 9 12 14 r)
     (surface-snapshot s)))
 
 ; nine : canvas? -> void?
 ;   Draws the nine comparison in the current canvas coordinate system.
 (define (nine c)
-  (with-skia ([im (border-image)]) (draw-image-nine c im '(8 8 48 24) 8 12 284 88)))
+  (with-skia ([im (border-image)]) (draw-image-nine! c im '(8 8 48 24) 8 12 284 88)))
 
 ; small-nine : canvas? -> void?
 ;   Draws the small nine comparison in the current canvas coordinate system.
 (define (small-nine c)
   (with-skia ([im (border-image)])
     (for ([width '(12 24 60 140)] [x '(16 44 90 156)])
-      (draw-image-nine c im '(8 8 48 24) x 28 width (min 56 (+ width 4))))))
+      (draw-image-nine! c im '(8 8 48 24) x 28 width (min 56 (+ width 4))))))
 
 ; lattice : canvas? -> void?
 ;   Defines the image-grid layout reused by the portable drawing pages.
@@ -194,7 +194,7 @@
         #:cell-types '(default default fixed-color default transparent default fixed-color default
           default)
         #:colors (list 'white 'white orange 'white 'white 'white teal 'white 'white)))
-    (draw-image-lattice c im grid 8 12 284 88 #:sampling 'nearest)))
+    (draw-image-lattice! c im grid 8 12 284 88 #:sampling 'nearest)))
 
 ; sprites : canvas? -> void?
 ;   Builds the portable atlas drawing for the supplied source image.
@@ -203,7 +203,7 @@
     (define transforms
       (for/list ([x '(25 80 140 205 265)] [rot '(-15 20 -30 35 0)] [scale '(1 1.4 1.7 1.3 1.4)])
         (make-atlas-transform x 56 #:rotation rot #:scale scale #:anchor '(16 16))))
-    (draw-atlas c im transforms '((0 0 32 32) (32 0 32 32) (0 0 32 32) (32 0 32 32) (0 0 32 32))
+    (draw-atlas! c im transforms '((0 0 32 32) (32 0 32 32) (0 0 32 32) (32 0 32 32) (0 0 32 32))
                 #:colors (list 'white 'white 'white 'white (rgba 255 255 255 140)))))
 
 ; images-page : canvas? -> void?
@@ -236,7 +236,7 @@
   (with-skia ([v (make-vertices 'triangles '((10 10) (286 10) (150 106)) #:colors (list blue teal
     orange))]
               [p (make-paint #:color 'white)])
-    (draw-vertices c v p)))
+    (draw-vertices! c v p)))
 
 ; mesh-texture : canvas? -> void?
 ;   Draws the mesh texture comparison in the current canvas coordinate system.
@@ -246,7 +246,7 @@
               [p (make-paint #:shader s)]
               [v (make-vertices 'triangles '((18 16) (284 5) (264 104) (36 96))
                    #:texture-coordinates '((0 0) (128 0) (128 64) (0 64)) #:indices '(0 1 2 0 2 3))])
-    (draw-vertices c v p)))
+    (draw-vertices! c v p)))
 
 ; patch-points : list?
 ;   Orders the twelve cubic boundary control points expected by the patch drawing API.
@@ -257,7 +257,7 @@
 ;   Draws the patch colors comparison in the current canvas coordinate system.
 (define (patch-colors c)
   (with-skia ([p (make-paint #:color 'white)])
-    (draw-patch c (make-cubic-patch patch-points #:colors (list blue teal orange 'white)) p)))
+    (draw-patch! c (make-cubic-patch patch-points #:colors (list blue teal orange 'white)) p)))
 
 ; patch-texture : canvas? -> void?
 ;   Draws the patch texture comparison in the current canvas coordinate system.
@@ -265,7 +265,7 @@
   (with-skia ([im (tiles)] [s (make-image-shader im #:tile-x 'repeat #:tile-y 'repeat #:sampling
     'linear)]
               [p (make-paint #:shader s)])
-    (draw-patch c (make-cubic-patch patch-points #:texture-coordinates '((0 0) (128 0) (128 64) (0
+    (draw-patch! c (make-cubic-patch patch-points #:texture-coordinates '((0 0) (128 0) (128 64) (0
       64))) p)))
 
 ; meshes-page : canvas? -> void?

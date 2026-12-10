@@ -81,16 +81,16 @@
 (define (label c text x y [size 10])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; checker : canvas? real? real? -> void?
 ;   Draws a checkerboard that makes transparent pixels visible.
 (define (checker c x y)
   (with-skia ([a (make-paint #:color (rgb 242 245 248) #:antialias? #f)]
               [b (make-paint #:color (rgb 225 232 240) #:antialias? #f)])
-    (draw-rect c x y 300 96 a)
+    (draw-rect! c x y 300 96 a)
     (for* ([row (in-range 6)] [col (in-range 19)] #:when (odd? (+ row col)))
-      (draw-rect c (+ x (* col 16)) (+ y (* row 16)) (min 16 (- 300 (* col 16))) 16 b))))
+      (draw-rect! c (+ x (* col 16)) (+ y (* row 16)) (min 16 (- 300 (* col 16))) 16 b))))
 
 ; palette : list?
 ;   Orders the input color swatches used to compare filter behavior.
@@ -102,17 +102,17 @@
 (define (swatches c filter)
   (for ([color (in-list palette)] [i (in-naturals)])
     (with-skia ([p (make-paint #:color color #:color-filter filter #:antialias? #f)])
-      (draw-rect c (* i 50) 0 50 36 p)))
+      (draw-rect! c (* i 50) 0 50 36 p)))
   ;; One continuous gradient avoids independently antialiased touching SVG
   ;; rectangles in the native control panel.
   (with-skia ([ramp (make-linear-gradient-shader 0 44 300 44 '(black white))]
               [p (make-paint #:shader ramp #:color-filter filter)])
-    (draw-rect c 0 44 300 24 p))
+    (draw-rect! c 0 44 300 24 p))
   (for ([color (in-list palette)] [i (in-naturals)])
     (define v (color->rgba color))
     (with-skia ([p (make-paint #:color (rgba (rgba-red v) (rgba-green v) (rgba-blue v) 128)
                                #:color-filter filter)])
-      (draw-circle c (+ 25 (* i 50)) 84 9 p))))
+      (draw-circle! c (+ 25 (* i 50)) 84 9 p))))
 
 ; panel : canvas? any/c any/c real? real? boolean? -> any/c
 ;   Draws filtered swatches directly or records the explicit document-output group.
@@ -121,7 +121,7 @@
     (define (content local) (swatches local cf))
     (cond
       [pdf-document?
-       (define result (draw-output-group c x y 300 96 content #:scale 2 #:label (symbol->string
+       (define result (draw-output-group! c x y 300 96 content #:scale 2 #:label (symbol->string
          name)))
        (when (current-decisions)
          (set-box! (current-decisions)
@@ -138,7 +138,7 @@
 ;   Draws the page component in the current canvas coordinate system.
 (define (draw-page c index pdf-document?)
   (define page (list-ref page-names index))
-  (with-skia ([p (make-paint #:color teal)]) (draw-rect c 0 0 34 2 p))
+  (with-skia ([p (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 p))
   (label c (list-ref titles index) 0 32 21)
   (label c (list-ref subtitles index) 0 55 9.5)
   (for ([name (in-list (list-ref names-by-page index))]

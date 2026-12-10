@@ -45,7 +45,7 @@
         (check-exn exn:fail:contract? (lambda () (group-label 'test label)))
         (define called? #f)
         (check-exn #rx"1 through 200"
-          (lambda () (draw-output-group #f 0 0 10 10
+          (lambda () (draw-output-group! #f 0 0 10 10
                        (lambda (_) (set! called? #t)) #:label label)))
         (check-exn exn:fail:contract?
           (lambda () (call-with-output-label label (lambda () (set! called? #t)))))
@@ -131,7 +131,7 @@
       (check-eq? (output-capability-status (output-capability-for 'raster 'rasterized-annotation))
         'discarded))
     (test-case "invalid callback rejected before native access"
-      (check-exn exn:fail:contract? (lambda () (draw-output-group #f 0 0 10 10 12))))
+      (check-exn exn:fail:contract? (lambda () (draw-output-group! #f 0 0 10 10 12))))
     (test-case "invalid report rejected"
       (check-exn exn:fail:contract? (lambda () (output-group-report->jsexpr 'report))))
 ))

@@ -25,7 +25,7 @@ it as vector graphics.
 
 @section{Shapes, Paint, and Paths}
 
-@defproc[(draw-rect [canvas canvas?]
+@defproc[(draw-rect! [canvas canvas?]
                     [x real?] [y real?]
                     [width (and/c real? (>=/c 0))]
                     [height (and/c real? (>=/c 0))]
@@ -43,7 +43,7 @@ applies.
 @racketblock[
 (with-skia ([surface (make-surface 160 100 #:background 'white)]
             [paint (make-paint #:color "#326DE6")])
-  (draw-rect (surface-canvas surface) 20 20 120 60 paint)
+  (draw-rect! (surface-canvas surface) 20 20 120 60 paint)
   (save-png surface "rectangle.png" #:exists 'replace))
 ]
 
@@ -51,14 +51,14 @@ applies.
                   "A blue filled rectangle on a white background."]
 }
 
-@defproc[(draw-paint [canvas canvas?] [paint paint?]) void?]{
+@defproc[(draw-paint! [canvas canvas?] [paint paint?]) void?]{
 Draws @racket[paint] across the current clip without a separate geometric shape.
 The paint's shader and blending apply. A stroke style does not turn the clip
 boundary into an outlined shape. Unlike @racket[canvas-clear!], this operation
 uses the supplied paint's blending and effects.
 }
 
-@defproc[(draw-line [canvas canvas?] [x0 real?] [y0 real?]
+@defproc[(draw-line! [canvas canvas?] [x0 real?] [y0 real?]
                     [x1 real?] [y1 real?] [paint paint?]) void?]{
 Draws a line segment from coordinates @racket[x0], @racket[y0] to coordinates
 @racket[x1], @racket[y1]. The paint's stroke width and cap apply; its fill style
@@ -67,18 +67,18 @@ hairline. The endpoints may coincide.
 }
 
 @para{@bold{Rounded rectangles.} For the same corner radii at every corner, use
-the coordinate-based form of @racket[draw-rounded-rect]:}
+the coordinate-based form of @racket[draw-rounded-rect!]:}
 
 @racketblock0[
-(draw-rounded-rect canvas x y width height radius-x radius-y paint)
+(draw-rounded-rect! canvas x y width height radius-x radius-y paint)
 ]
 
 The horizontal and vertical radii apply to all four corners. The paint selects
-filling, stroking, or both. See the full @racket[draw-rounded-rect] entry in
+filling, stroking, or both. See the full @racket[draw-rounded-rect!] entry in
 @secref["skia-rounded-rectangles"] for the argument contracts and the form
 that accepts a rounded-rectangle value with different radii at each corner.
 
-@defproc[(draw-double-rounded-rect [canvas canvas?]
+@defproc[(draw-double-rounded-rect! [canvas canvas?]
           [outer rounded-rect?]
           [inner rounded-rect?]
           [paint paint?])
@@ -96,26 +96,26 @@ is ignored and the outer shape is drawn alone.
 (define inner (make-rounded-rect 55 35 70 30 #:radii 10))
 (with-skia ([surface (make-surface 180 100 #:background 'white)]
             [paint (make-paint #:color "#326DE6")])
-  (draw-double-rounded-rect (surface-canvas surface) outer inner paint))
+  (draw-double-rounded-rect! (surface-canvas surface) outer inner paint))
 ]
 
 @reference-figure["double-rounded-rect.png"
                   "A blue rounded rectangular frame formed by subtracting a smaller rounded rectangle from a larger one."]
 }
 
-@defproc[(draw-circle [canvas canvas?] [x real?] [y real?]
+@defproc[(draw-circle! [canvas canvas?] [x real?] [y real?]
                       [radius (and/c real? (>=/c 0))] [paint paint?]) void?]{
 Draws a circle centered at coordinates @racket[x] and @racket[y]. Its radius is
 measured in @tech{local coordinates}, so nonuniform canvas scaling produces an ellipse.
 The radius may be zero but must not be negative.
 }
 
-@defproc[(draw-oval [canvas canvas?] [x real?] [y real?]
+@defproc[(draw-oval! [canvas canvas?] [x real?] [y real?]
                     [width (and/c real? (>=/c 0))]
                     [height (and/c real? (>=/c 0))] [paint paint?]) void?]{
 Draws the ellipse inscribed in the rectangle given by position and size.
 The width and height are diameters, not radii. Both extents and the computed
-right and bottom coordinates follow the same restrictions as @racket[draw-rect].
+right and bottom coordinates follow the same restrictions as @racket[draw-rect!].
 }
 
 @racketblock[
@@ -126,23 +126,23 @@ right and bottom coordinates follow the same restrictions as @racket[draw-rect].
                                 #:style 'stroke
                                 #:stroke-width 4)])
   (define canvas (surface-canvas surface))
-  (draw-rect canvas 15 20 45 35 blue)
-  (draw-circle canvas 100 38 22 orange)
-  (draw-oval canvas 140 18 65 40 stroke)
-  (draw-rounded-rect canvas 35 75 150 30 10 10 blue))
+  (draw-rect! canvas 15 20 45 35 blue)
+  (draw-circle! canvas 100 38 22 orange)
+  (draw-oval! canvas 140 18 65 40 stroke)
+  (draw-rounded-rect! canvas 35 75 150 30 10 10 blue))
 ]
 
 @reference-figure["primitive-gallery.png"
                   "A small gallery showing a blue rectangle, orange circle, outlined oval, and blue rounded rectangle."]
 
-@defproc[(draw-path [canvas canvas?] [path skia-path?] [paint paint?]) void?]{
+@defproc[(draw-path! [canvas canvas?] [path skia-path?] [paint paint?]) void?]{
 Draws the contours of @racket[path] using @racket[paint]. Filling uses the path's
 @tech{fill rule}. Stroking follows its contours, with the paint's width, cap, join, and
 @tech{path effect}. The path itself is unchanged. A recording captures the drawing
 operation; later mutation of the source path does not edit earlier drawing.
 }
 
-@defproc[(draw-polygon [canvas canvas?]
+@defproc[(draw-polygon! [canvas canvas?]
                        [points (or/c list? vector?)]
                        [paint paint?] [#:closed? closed? boolean? #t]) void?]{
 Draws connected straight segments through @racket[points], a list or vector
@@ -161,7 +161,7 @@ draw an unfilled open polyline.
 @racketblock[
 (with-skia ([surface (make-surface 120 80 #:background 'white)]
             [paint (make-paint #:style 'stroke #:stroke-width 3 #:cap 'round)])
-  (draw-polygon (surface-canvas surface) '((10 60) (55 15) (100 60))
+  (draw-polygon! (surface-canvas surface) '((10 60) (55 15) (100 60))
                 paint #:closed? #f)
   (save-png surface "polyline.png" #:exists 'replace))
 ]
@@ -174,17 +174,17 @@ draw an unfilled open polyline.
 
 @section[#:tag "skia-drawing-batches"]{Points and Arcs}
 
-Use @racket[draw-point] to place a round or square mark at a coordinate, and
-@racket[draw-points] to draw several marks or line segments with the same paint.
+Use @racket[draw-point!] to place a round or square mark at a coordinate, and
+@racket[draw-points!] to draw several marks or line segments with the same paint.
 The paint's stroke width controls their thickness. For a connected outline
-with joined corners, use @racket[draw-polygon] or @racket[draw-path] instead.
+with joined corners, use @racket[draw-polygon!] or @racket[draw-path!] instead.
 
-Use @racket[draw-arc] to draw part of a circle or ellipse, for example in a gauge
+Use @racket[draw-arc!] to draw part of a circle or ellipse, for example in a gauge
 or progress indicator. The bounding rectangle determines the oval, and the start
 and sweep angles select the portion to draw. An arc can also form a filled
 shape, such as a pie-chart wedge.
 
-@defproc[(draw-point [canvas canvas?]
+@defproc[(draw-point! [canvas canvas?]
           [x real?]
           [y real?]
           [paint paint?])
@@ -195,21 +195,21 @@ hairline coverage. Paint style does not turn the point into a filled path.
 
 The @seclink["skia-native-libraries"]{supported Skia version} does not implement
 isolated-point drawing in its SVG writer. For SVG output, use
-@racket[draw-markers] to draw circles or squares instead.
+@racket[draw-markers!] to draw circles or squares instead.
 
 @racketblock[
 (with-skia ([surface (make-surface 220 100 #:background 'white)]
             [round (make-paint #:color "#326DE6" #:stroke-width 18 #:cap 'round)]
             [square (make-paint #:color "#E94F37" #:stroke-width 18 #:cap 'square)])
   (for ([x '(25 60 95 130 165 200)])
-    (draw-point (surface-canvas surface) x 32 round)
-    (draw-point (surface-canvas surface) x 70 square)))
+    (draw-point! (surface-canvas surface) x 32 round)
+    (draw-point! (surface-canvas surface) x 70 square)))
 ]
 @reference-figure["point-caps-stage8.png"
                   "A row of blue round points sits above a row of red square points at the same positions."]
 }
 
-@defproc[(draw-points [canvas canvas?]
+@defproc[(draw-points! [canvas canvas?]
           [points (or/c list? vector?)]
           [paint paint?]
           [#:mode mode (or/c 'points 'lines 'polygon) 'points])
@@ -223,9 +223,9 @@ paint joins do not join their endpoints. A single polygon point draws nothing.
 All input points are validated before drawing. An empty list or vector still
 requires a valid canvas and paint.
 
-For SVG output, use @racket[draw-markers] instead of @racket['points] mode.
+For SVG output, use @racket[draw-markers!] instead of @racket['points] mode.
 This mode is unsupported by the Skia SVG writer used by this package, as
-described under @racket[draw-point]. This limitation does not affect
+described under @racket[draw-point!]. This limitation does not affect
 @racket['lines] or @racket['polygon] mode.
 
 The submitted buffer, including the explicit segment-pair expansion for polygon
@@ -237,16 +237,16 @@ coordinates are copied; later mutation does not change a recorded operation.
             [points-paint (make-paint #:color "#326DE6" #:stroke-width 8 #:cap 'round)]
             [lines-paint (make-paint #:color "#EFA02B" #:stroke-width 4 #:cap 'round)]
             [poly-paint (make-paint #:color "#20344E" #:stroke-width 4 #:cap 'round)])
-  (draw-points (surface-canvas surface) '((20 25) (40 45) (60 25)) points-paint #:mode 'points)
-  (draw-points (surface-canvas surface) '((85 25) (105 55) (125 25) (145 55)) lines-paint #:mode 'lines)
-  (draw-points (surface-canvas surface) '((165 55) (185 20) (205 55)) poly-paint #:mode 'polygon))
+  (draw-points! (surface-canvas surface) '((20 25) (40 45) (60 25)) points-paint #:mode 'points)
+  (draw-points! (surface-canvas surface) '((85 25) (105 55) (125 25) (145 55)) lines-paint #:mode 'lines)
+  (draw-points! (surface-canvas surface) '((165 55) (185 20) (205 55)) poly-paint #:mode 'polygon))
 ]
 
 @reference-figure["points-modes.png"
                   "Three groups demonstrating independent points, paired line segments, and a connected polygonal stroke."]
 }
 
-@defproc[(draw-arc [canvas canvas?]
+@defproc[(draw-arc! [canvas canvas?]
           [x real?]
           [y real?]
           [width (and/c real? (>=/c 0))]
@@ -266,8 +266,8 @@ A sweep of at least a full turn in magnitude draws the oval.
 (with-skia ([surface (make-surface 190 90 #:background 'white)]
             [stroke (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 5)]
             [fill (make-paint #:color "#EFA02B")])
-  (draw-arc (surface-canvas surface) 15 10 70 70 25 250 stroke)
-  (draw-arc (surface-canvas surface) 105 10 70 70 25 250 fill #:use-center? #t))
+  (draw-arc! (surface-canvas surface) 15 10 70 70 25 250 stroke)
+  (draw-arc! (surface-canvas surface) 105 10 70 70 25 250 fill #:use-center? #t))
 ]
 
 @reference-figure["arc-wedge.png"
@@ -278,7 +278,7 @@ A sweep of at least a full turn in magnitude draws the oval.
 (with-skia ([surface (make-surface 180 100 #:background 'white)])
   (define canvas (surface-canvas surface))
   (with-skia ([paint (make-paint #:color "#326DE6")])
-    (draw-arc canvas 28 18 124 64 205 250 paint #:use-center? #f))
+    (draw-arc! canvas 28 18 124 64 205 250 paint #:use-center? #f))
 )
 ]
 @reference-figure["arc-chord-stage9.png"
@@ -289,7 +289,7 @@ A sweep of at least a full turn in magnitude draws the oval.
 (with-skia ([surface (make-surface 200 100 #:background 'white)]
             [paint (make-paint #:color "#326DE6" #:style 'stroke
                                #:stroke-width 6 #:cap 'round)])
-  (draw-arc (surface-canvas surface) 30 15 140 70 20 230 paint))
+  (draw-arc! (surface-canvas surface) 30 15 140 70 20 230 paint))
 ]
 @reference-figure["arc-open-stage8.png"
                   "A thick blue open oval arc sweeps clockwise across most of an ellipse without connecting to its center."]
@@ -297,7 +297,7 @@ A sweep of at least a full turn in magnitude draws the oval.
 
 @section{Device-Clip Color}
 
-@defproc[(draw-color [canvas canvas?]
+@defproc[(draw-color! [canvas canvas?]
           [color color?]
           [#:blend-mode mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in 'dst-in
                  'src-out 'dst-out 'src-atop 'dst-atop 'xor 'plus 'modulate
@@ -315,7 +315,7 @@ rather than source-over blends by default.
   (define canvas (surface-canvas surface))
   (canvas-clip-rect! canvas 0 0 4 8)
   (canvas-translate! canvas 100 100)
-  (draw-color canvas 'red)
+  (draw-color! canvas 'red)
   (map (lambda (x) (color->argb (surface-pixel surface x 2))) '(2 6)))
 ]
 
@@ -333,10 +333,10 @@ to the preview.
   (define canvas (surface-canvas surface))
   (with-skia ([path (make-path)]
               [orange (make-paint #:color "#EFA02B")])
-    (draw-paint canvas orange)
+    (draw-paint! canvas orange)
     (path-add-circle! path 90 50 36)
     (canvas-clip-path! canvas path #:antialias? #t)
-    (draw-color canvas "#326DE6"))
+    (draw-color! canvas "#326DE6"))
 )
 ]
 @reference-figure["draw-color-clipped-stage9.png"
@@ -350,8 +350,8 @@ to the preview.
         [x '(0 80 160)])
     (with-canvas-state canvas
       (canvas-clip-rect! canvas x 0 80 100)
-      (draw-color canvas "#326DE6" #:blend-mode mode))))
+      (draw-color! canvas "#326DE6" #:blend-mode mode))))
 ]
 @reference-figure["draw-color-blends-stage8.png"
-                  "Three blue-over-orange panels compare multiply, screen, and difference blending through draw-color."]
+                  "Three blue-over-orange panels compare multiply, screen, and difference blending through draw-color!."]
 }

@@ -235,8 +235,8 @@
          canvas-translate! canvas-scale! canvas-rotate!
          canvas-rotate-radians! canvas-skew! canvas-reset-transform!
          canvas-clip-rect! canvas-clip-path!
-         draw-paint draw-line draw-rect draw-circle draw-oval
-         draw-path draw-polygon
+         draw-paint! draw-line! draw-rect! draw-circle! draw-oval!
+         draw-path! draw-polygon!
          paint? make-paint paint-copy paint-color paint-shader paint-path-effect
          paint-color-filter paint-mask-filter paint-image-filter
          paint-set-color! paint-set-style! paint-set-stroke-width!
@@ -281,8 +281,8 @@
          image->rgba-bytes image-original-encoded-bytes
          image->png-bytes image->jpeg-bytes image->webp-bytes
          image->encoded-bytes save-image image-subset
-         draw-image draw-image-rect draw-image-subrect
-         draw-picture picture->image
+         draw-image! draw-image-rect! draw-image-subrect!
+         draw-picture! picture->image
          encoded-image-info? encoded-image-info-width encoded-image-info-height
          encoded-image-info-format encoded-image-info-color-type
          encoded-image-info-alpha-type encoded-image-info-origin
@@ -307,15 +307,15 @@
          font-metrics-cap-height font-metrics-underline-thickness
          font-metrics-underline-position font-metrics-strikeout-thickness
          font-metrics-strikeout-position font-metrics-spacing
-         draw-simple-text measure-simple-text simple-text-bounds
+         draw-simple-text! measure-simple-text simple-text-bounds
          font-text->glyphs font-char->glyph font-glyph-path simple-text-path
          text-blob? make-positioned-text-blob text-blob-bounds text-blob-unique-id
-         draw-text-blob
+         draw-text-blob!
          shaper? make-shaper
          shaped-run? shaped-run-glyphs shaped-run-clusters shaped-run-positions
          shaped-run-advance-x shaped-run-advance-y shaped-run-glyph-count
          shaped-run-text shaped-run-direction
-         shape-text shaped-run->text-blob draw-shaped-run draw-shaped-text
+         shape-text shaped-run->text-blob draw-shaped-run! draw-shaped-text!
          layout-break-opportunity? make-layout-break-opportunity
          layout-break-opportunity-index layout-break-opportunity-insert
          text-layout? text-layout-text text-layout-lines text-layout-width text-layout-height
@@ -324,7 +324,7 @@
          text-layout-line-origin-x text-layout-line-baseline
          text-layout-line-width text-layout-line-direction
          text-layout-line-source-range text-layout-line-source-map
-         layout-text draw-text-layout
+         layout-text draw-text-layout!
          mixed-text-layout? mixed-text-layout-text mixed-text-layout-lines mixed-text-layout-width
          mixed-text-layout-height mixed-text-layout-line-height
          mixed-text-layout-line-count
@@ -336,7 +336,7 @@
          mixed-text-run-origin-x mixed-text-run-width mixed-text-run-direction
          mixed-text-run-level mixed-text-run-script mixed-text-run-family
          mixed-text-run-source-range mixed-text-run-source-map
-         layout-mixed-text draw-mixed-text-layout)
+         layout-mixed-text draw-mixed-text-layout!)
 
 ;;;
 ;;; Surface, Canvas, and Resource Records
@@ -943,7 +943,7 @@
   ;; pictures/drawables could otherwise hide such runs from this boundary.
   (when (and (specialized-canvas-owner? owner)
              (eq? (specialized-canvas-owner-kind owner) 'overdraw)
-             (memq who '(draw-simple-text draw-text-blob draw-picture draw-drawable
+             (memq who '(draw-simple-text! draw-text-blob! draw-picture! draw-drawable!
                           canvas-save-layer! call-with-canvas-layer
                           canvas-save-layer/options! call-with-canvas-layer/options)))
     (error who
@@ -1025,7 +1025,7 @@
          svg-document-finish! svg-document-abort!
          svg-document->bytes svg-document->string save-svg
          call-with-svg-bytes call-with-svg-string call-with-svg-file
-         shaped-run->path draw-rasterized)
+         shaped-run->path draw-rasterized!)
 
 ;;;
 ;;; SVG Document Lifecycle
@@ -1292,15 +1292,15 @@
 ;;; Explicit Raster Output
 ;;;
 
-; draw-rasterized : canvas? real? real? (and/c real? (>/c 0)) (and/c real? (>/c 0)) (-> canvas? any)
+; draw-rasterized! : canvas? real? real? (and/c real? (>/c 0)) (and/c real? (>/c 0)) (-> canvas? any)
 ;   [#:scale (real-in 1/1024 1024)] [#:padding (or/c real? list?)] [#:color-space (or/c color-space?
 ;   #f)] -> void?
 ;   Draws the callback into a temporary transparent CPU surface, then draws its snapshot onto the
 ;   destination.
-(define (draw-rasterized c x y width height proc
+(define (draw-rasterized! c x y width height proc
                          #:scale [scale (current-raster-output-scale)]
                          #:padding [padding 0] #:color-space [cs #f])
-  (define who 'draw-rasterized)
+  (define who 'draw-rasterized!)
   (when (gpu-surface? (canvas-owner who c))
     (error who
       "CPU raster fallback on GPU targets is not implicit; draw directly or explicitly transfer a CPU image"))
@@ -1333,7 +1333,7 @@
      #:recording-handle
      (and (eq? backend 'recording) (picture-recorder-handle owner)))
     (with-skia ([im (surface-snapshot s)])
-      (draw-image-rect c im dx dy bw bh #:sampling 'linear)))
+      (draw-image-rect! c im dx dy bw bh #:sampling 'linear)))
   (void))
 
 (provide pdf-document? make-pdf-document pdf-document-state pdf-document-page-count
@@ -3207,63 +3207,63 @@
 
 ;; Drawing ------------------------------------------------------------------
 
-; draw-paint : canvas? paint? -> void?
+; draw-paint! : canvas? paint? -> void?
 ;   Draws paint across the current clip without a separate geometric shape.
-(define (draw-paint c p)
-  (define form '(draw-paint canvas paint))
-  (call-on-canvas 'draw-paint c (list (paint-h 'draw-paint p form)) sk_canvas_draw_paint form))
+(define (draw-paint! c p)
+  (define form '(draw-paint! canvas paint))
+  (call-on-canvas 'draw-paint! c (list (paint-h 'draw-paint! p form)) sk_canvas_draw_paint form))
 
-; draw-line : canvas? real? real? real? real? paint? -> void?
+; draw-line! : canvas? real? real? real? real? paint? -> void?
 ;   Draws a line segment from coordinates x0, y0 to coordinates x1, y1.
-(define (draw-line c x0 y0 x1 y1 p)
-  (define form '(draw-line canvas x0 y0 x1 y1 paint))
+(define (draw-line! c x0 y0 x1 y1 p)
+  (define form '(draw-line! canvas x0 y0 x1 y1 paint))
   (define coordinates
     (for/list ([value (in-list (list x0 y0 x1 y1))] [name (in-list '(x0 y0 x1 y1))])
-      (scalar 'draw-line value form name)))
-  (call-on-canvas 'draw-line c (list (paint-h 'draw-line p form))
+      (scalar 'draw-line! value form name)))
+  (call-on-canvas 'draw-line! c (list (paint-h 'draw-line! p form))
     (lambda (cp pp) (apply sk_canvas_draw_line cp (append coordinates (list pp)))) form))
 
-; draw-rect : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) paint? -> void?
+; draw-rect! : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) paint? -> void?
 ;   Draws a rectangle on canvas with its upper-left corner at coordinates x and y, the given width
 ;   and height, and the specified paint.
-(define (draw-rect c x y w h p)
-  (define form '(draw-rect canvas x y width height paint))
-  (define r (rect 'draw-rect x y w h form))
-  (call-on-canvas 'draw-rect c (list (paint-h 'draw-rect p form))
+(define (draw-rect! c x y w h p)
+  (define form '(draw-rect! canvas x y width height paint))
+  (define r (rect 'draw-rect! x y w h form))
+  (call-on-canvas 'draw-rect! c (list (paint-h 'draw-rect! p form))
     (lambda (cp pp) (sk_canvas_draw_rect cp r pp)) form))
 
-; draw-circle : canvas? real? real? (and/c real? (>=/c 0)) paint? -> void?
+; draw-circle! : canvas? real? real? (and/c real? (>=/c 0)) paint? -> void?
 ;   Draws a circle centered at coordinates x and y.
-(define (draw-circle c x y radius p)
-  (define form '(draw-circle canvas x y radius paint))
-  (define fx (scalar 'draw-circle x form 'x))
-  (define fy (scalar 'draw-circle y form 'y))
-  (define fr (nonnegative-scalar 'draw-circle radius form 'radius))
-  (call-on-canvas 'draw-circle c (list (paint-h 'draw-circle p form))
+(define (draw-circle! c x y radius p)
+  (define form '(draw-circle! canvas x y radius paint))
+  (define fx (scalar 'draw-circle! x form 'x))
+  (define fy (scalar 'draw-circle! y form 'y))
+  (define fr (nonnegative-scalar 'draw-circle! radius form 'radius))
+  (call-on-canvas 'draw-circle! c (list (paint-h 'draw-circle! p form))
     (lambda (cp pp) (sk_canvas_draw_circle cp fx fy fr pp)) form))
 
-; draw-oval : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) paint? -> void?
+; draw-oval! : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) paint? -> void?
 ;   Draws the ellipse inscribed in the rectangle given by position and size.
-(define (draw-oval c x y w h p)
-  (define form '(draw-oval canvas x y width height paint))
-  (define r (rect 'draw-oval x y w h form))
-  (call-on-canvas 'draw-oval c (list (paint-h 'draw-oval p form))
+(define (draw-oval! c x y w h p)
+  (define form '(draw-oval! canvas x y width height paint))
+  (define r (rect 'draw-oval! x y w h form))
+  (call-on-canvas 'draw-oval! c (list (paint-h 'draw-oval! p form))
     (lambda (cp pp) (sk_canvas_draw_oval cp r pp)) form))
 
-; draw-path : canvas? skia-path? paint? -> void?
+; draw-path! : canvas? skia-path? paint? -> void?
 ;   Draws the contours of path using paint.
-(define (draw-path c path p)
-  (define form '(draw-path canvas path paint))
-  (call-on-canvas 'draw-path c (list (path-h 'draw-path path form) (paint-h 'draw-path p form))
+(define (draw-path! c path p)
+  (define form '(draw-path! canvas path paint))
+  (call-on-canvas 'draw-path! c (list (path-h 'draw-path! path form) (paint-h 'draw-path! p form))
                  sk_canvas_draw_path form))
 
-; draw-polygon : canvas? (or/c list? vector?) paint? [#:closed? boolean?] -> void?
+; draw-polygon! : canvas? (or/c list? vector?) paint? [#:closed? boolean?] -> void?
 ;   Draws connected straight segments through points.
-(define (draw-polygon c points p #:closed? [closed? #t])
-  (define form '(draw-polygon canvas points paint #:closed? closed?))
-  (boolean 'draw-polygon closed? form '#:closed?)
+(define (draw-polygon! c points p #:closed? [closed? #t])
+  (define form '(draw-polygon! canvas points paint #:closed? closed?))
+  (boolean 'draw-polygon! closed? form '#:closed?)
   (unless (or (list? points) (vector? points))
-    (raise-call-argument-error 'draw-polygon "list or vector of two-coordinate points"
+    (raise-call-argument-error 'draw-polygon! "list or vector of two-coordinate points"
                                points form 'points))
   (define point-list (if (vector? points) (vector->list points) points))
   (define commands
@@ -3271,21 +3271,21 @@
       (match pt
         [(or (list x y) (vector x y))
          (list (if (= i 0) 'move 'line)
-               (scalar 'draw-polygon x form 'points
+               (scalar 'draw-polygon! x form 'points
                        (list "point index (0-based)" i "coordinate" 'x))
-               (scalar 'draw-polygon y form 'points
+               (scalar 'draw-polygon! y form 'points
                        (list "point index (0-based)" i "coordinate" 'y)))]
-        [_ (raise-call-argument-error 'draw-polygon "two-element list or vector point" pt form 'points
+        [_ (raise-call-argument-error 'draw-polygon! "two-element list or vector point" pt form 'points
                                       (list "point index (0-based)" i))])))
-  (define ph (paint-h 'draw-polygon p form))
+  (define ph (paint-h 'draw-polygon! p form))
   (cond
     [(null? commands)
-     (call-on-canvas 'draw-polygon c (list ph) (lambda (_cp _pp) (void)) form)]
+     (call-on-canvas 'draw-polygon! c (list ph) (lambda (_cp _pp) (void)) form)]
     [else
      (unless (canvas? c)
-       (raise-call-argument-error 'draw-polygon "canvas?" c form 'canvas))
+       (raise-call-argument-error 'draw-polygon! "canvas?" c form 'canvas))
      (with-skia ([path (make-path (if closed? (append commands '((close))) commands))])
-       (draw-path c path p))]))
+       (draw-path! c path p))]))
 
 ;;;
 ;;; Mutable Paths and Geometry
@@ -4252,10 +4252,10 @@
      (call-with-owned who (list fh)
        (lambda (fp) (proc fp #f)))]))
 
-; draw-simple-text : canvas? string? real? real? font? paint? -> void?
+; draw-simple-text! : canvas? string? real? real? font? paint? -> void?
 ;   Draws unshaped text with the baseline origin at coordinates x and y, using font and paint.
-(define (draw-simple-text c text x y f p)
-  (define who 'draw-simple-text)
+(define (draw-simple-text! c text x y f p)
+  (define who 'draw-simple-text!)
   (define bs (utf8-text who text))
   (define fx (scalar who x))
   (define fy (scalar who y))
@@ -4264,7 +4264,7 @@
     [(eq? (current-text-output-mode) 'outline)
      (call-on-canvas who c handles (lambda ignored (void)))
      (with-skia ([outline (simple-text-path f text fx fy)])
-       (draw-path c outline p))]
+       (draw-path! c outline p))]
     [else
      (call-on-canvas
       who c handles
@@ -4515,10 +4515,10 @@
           (lambda (p) (path-add-path! out p #:dx (car pos) #:dy (cadr pos))))))
     out))
 
-; draw-text-blob : canvas? text-blob? real? real? paint? -> void?
+; draw-text-blob! : canvas? text-blob? real? real? paint? -> void?
 ;   Draws the blob translated by the drawing scalars x and y.
-(define (draw-text-blob c blob x y p)
-  (define who 'draw-text-blob)
+(define (draw-text-blob! c blob x y p)
+  (define who 'draw-text-blob!)
   (define fx (scalar who x))
   (define fy (scalar who y))
   (define handles (list (text-blob-h who blob) (paint-h who p)))
@@ -4528,7 +4528,7 @@
      (with-skia ([outline (text-blob->path blob)])
        (with-canvas-state c
          (canvas-translate! c fx fy)
-         (draw-path c outline p)))]
+         (draw-path! c outline p)))]
     [else
      (call-on-canvas who c handles
        (lambda (cp bp pp) (sk_canvas_draw_text_blob cp bp fx fy pp)))]))
@@ -4797,10 +4797,10 @@
                         (and nonempty? (shaped-run-text run))
                         (and nonempty? (shaped-run-clusters run))))
 
-; draw-shaped-run : canvas? shaped-run? real? real? paint? -> void?
+; draw-shaped-run! : canvas? shaped-run? real? real? paint? -> void?
 ;   Draws the run with its originating shaper, translating its origin by x and y.
-(define (draw-shaped-run c run x y p)
-  (define who 'draw-shaped-run)
+(define (draw-shaped-run! c run x y p)
+  (define who 'draw-shaped-run!)
   (define sh (checked-run-shaper who run))
   (define fx (scalar who x))
   (define fy (scalar who y))
@@ -4811,16 +4811,16 @@
      (with-skia ([outline (shaped-run->path run)])
        (with-canvas-state c
          (canvas-translate! c fx fy)
-         (draw-path c outline p)))]
+         (draw-path! c outline p)))]
     [else
      (with-skia ([blob (shaped-run->text-blob run)])
-       (draw-text-blob c blob x y p))]))
+       (draw-text-blob! c blob x y p))]))
 
-; draw-shaped-text : canvas? shaper? string? real? real? paint? [#:direction (or/c 'auto 'ltr 'rtl
+; draw-shaped-text! : canvas? shaper? string? real? real? paint? [#:direction (or/c 'auto 'ltr 'rtl
 ;   'ttb 'btt)] [#:script (or/c symbol? string? #f)] [#:language (or/c string? #f)] [#:features
 ;   (or/c (listof string?) (vectorof string?))] -> shaped-run?
-;   Shapes text with shape-text, draws it with draw-shaped-run, and returns the shaped run.
-(define (draw-shaped-text c sh text x y p
+;   Shapes text with shape-text, draws it with draw-shaped-run!, and returns the shaped run.
+(define (draw-shaped-text! c sh text x y p
                           #:direction [direction 'auto]
                           #:script [script #f]
                           #:language [language #f]
@@ -4831,7 +4831,7 @@
                 #:script script
                 #:language language
                 #:features features))
-  (draw-shaped-run c run x y p)
+  (draw-shaped-run! c run x y p)
   run)
 
 
@@ -5725,11 +5725,11 @@
               (max 0.0 descent))))
      (text-layout sh text lines box-width height line-step))))
 
-; draw-text-layout : canvas? text-layout? real? real? paint? -> void?
+; draw-text-layout! : canvas? text-layout? real? real? paint? -> void?
 ;   Draws the layout box with origin at the drawing scalars x and y, using each line's stored x
 ;   offset and baseline.
-(define (draw-text-layout c layout x y p)
-  (define who 'draw-text-layout)
+(define (draw-text-layout! c layout x y p)
+  (define who 'draw-text-layout!)
   (unless (text-layout? layout)
     (raise-argument-error who "text-layout?" layout))
   (define fx (scalar who x))
@@ -5741,7 +5741,7 @@
   ;; Validate the borrowed canvas even when every line is empty.
   (call-on-canvas who c '() (lambda (_) (void)))
   (for ([line (in-list (text-layout-lines layout))])
-    (draw-shaped-run c (text-layout-line-run line)
+    (draw-shaped-run! c (text-layout-line-run line)
                      (+ fx (text-layout-line-origin-x line))
                      (+ fy (text-layout-line-baseline line))
                      p))
@@ -6367,10 +6367,10 @@
 ;;; Mixed-Text Drawing
 ;;;
 
-; draw-mixed-text-layout : canvas? mixed-text-layout? real? real? paint? -> void?
+; draw-mixed-text-layout! : canvas? mixed-text-layout? real? real? paint? -> void?
 ;   Draws the stored layout at its upper-left box origin.
-(define (draw-mixed-text-layout c layout x y p)
-  (define who 'draw-mixed-text-layout)
+(define (draw-mixed-text-layout! c layout x y p)
+  (define who 'draw-mixed-text-layout!)
   (unless (mixed-text-layout? layout)
     (raise-argument-error who "mixed-text-layout?" layout))
   (define fx (scalar who x))
@@ -6382,7 +6382,7 @@
   (call-on-canvas who c '() (lambda (_) (void)))
   (for ([line (in-list (mixed-text-layout-lines layout))])
     (for ([run (in-list (mixed-text-line-runs line))])
-      (draw-shaped-run
+      (draw-shaped-run!
        c (mixed-text-run-shaped-run run)
        (+ fx (mixed-text-line-origin-x line) (mixed-text-run-origin-x run))
        (+ fy (mixed-text-line-baseline line)) p)))
@@ -7179,40 +7179,40 @@
 ;;; Image and Picture Drawing
 ;;;
 
-; draw-image : canvas? image? real? real? [#:sampling (or/c 'nearest 'linear)] [#:paint (or/c paint?
+; draw-image! : canvas? image? real? real? [#:sampling (or/c 'nearest 'linear)] [#:paint (or/c paint?
 ;   #f)] -> void?
 ;   Draws the image with its upper-left corner at coordinates x and y, using its pixel width and
 ;   height as local drawing dimensions.
-(define (draw-image c im x y #:sampling [mode 'nearest] #:paint [p #f])
-  (define ih (image-h 'draw-image im))
-  (define fx (scalar 'draw-image x))
-  (define fy (scalar 'draw-image y))
-  (define smp (sampling 'draw-image mode))
-  (define others (if p (list ih (paint-h 'draw-image p)) (list ih)))
-  (call-on-canvas 'draw-image c others
+(define (draw-image! c im x y #:sampling [mode 'nearest] #:paint [p #f])
+  (define ih (image-h 'draw-image! im))
+  (define fx (scalar 'draw-image! x))
+  (define fy (scalar 'draw-image! y))
+  (define smp (sampling 'draw-image! mode))
+  (define others (if p (list ih (paint-h 'draw-image! p)) (list ih)))
+  (call-on-canvas 'draw-image! c others
     (lambda (cp ip . paints)
       (sk_canvas_draw_image cp ip fx fy smp (if p (car paints) #f)))))
 
-; draw-image-rect : canvas? image? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0))
+; draw-image-rect! : canvas? image? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0))
 ;   [#:sampling (or/c 'nearest 'linear)] [#:paint (or/c paint? #f)] -> void?
 ;   Scales the complete image to the destination rectangle.
-(define (draw-image-rect c im x y w h #:sampling [mode 'linear] #:paint [p #f])
-  (define ih (image-h 'draw-image-rect im))
-  (define src (rect 'draw-image-rect 0 0 (image-width im) (image-height im)))
-  (define dst (rect 'draw-image-rect x y w h))
-  (define smp (sampling 'draw-image-rect mode))
-  (define others (if p (list ih (paint-h 'draw-image-rect p)) (list ih)))
-  (call-on-canvas 'draw-image-rect c others
+(define (draw-image-rect! c im x y w h #:sampling [mode 'linear] #:paint [p #f])
+  (define ih (image-h 'draw-image-rect! im))
+  (define src (rect 'draw-image-rect! 0 0 (image-width im) (image-height im)))
+  (define dst (rect 'draw-image-rect! x y w h))
+  (define smp (sampling 'draw-image-rect! mode))
+  (define others (if p (list ih (paint-h 'draw-image-rect! p)) (list ih)))
+  (call-on-canvas 'draw-image-rect! c others
     (lambda (cp ip . paints)
       (sk_canvas_draw_image_rect cp ip src dst smp (if p (car paints) #f)))))
 
-; draw-image-subrect : canvas? image? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) (and/c real?
+; draw-image-subrect! : canvas? image? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) (and/c real?
 ;   (>=/c 0)) (and/c real? (>=/c 0)) real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0))
 ;   [#:sampling (or/c 'nearest 'linear)] [#:paint (or/c paint? #f)] -> void?
 ;   Draws the selected source rectangle into the destination rectangle.
-(define (draw-image-subrect c im sx sy sw sh dx dy dw dh
+(define (draw-image-subrect! c im sx sy sw sh dx dy dw dh
                             #:sampling [mode 'linear] #:paint [p #f])
-  (define who 'draw-image-subrect)
+  (define who 'draw-image-subrect!)
   (define ih (image-h who im))
   (define src (source-rect who sx sy sw sh (image-width im) (image-height im)))
   (define dst (rect who dx dy dw dh))
@@ -7223,11 +7223,11 @@
       (sk_canvas_draw_image_rect cp ip src dst smp (if p (car paints) #f)))))
 
 
-; draw-picture : canvas? picture? [#:x real?] [#:y real?] [#:width (or/c #f (and/c real? (>=/c 0)))]
+; draw-picture! : canvas? picture? [#:x real?] [#:y real?] [#:width (or/c #f (and/c real? (>=/c 0)))]
 ;   [#:height (or/c #f (and/c real? (>=/c 0)))] -> void?
 ;   Replays the picture with a translation and optional scaling.
-(define (draw-picture c pic #:x [x 0] #:y [y 0] #:width [w #f] #:height [h #f])
-  (define who 'draw-picture)
+(define (draw-picture! c pic #:x [x 0] #:y [y 0] #:width [w #f] #:height [h #f])
+  (define who 'draw-picture!)
   (define _ph (picture-h who pic))
   (define fx (scalar who x))
   (define fy (scalar who y))
@@ -7262,7 +7262,7 @@
   (define _ph (picture-h who pic))
   (check-dimensions who width height)
   (with-skia ([surface (make-surface width height #:background background)])
-    (draw-picture (surface-canvas surface) pic #:width width #:height height)
+    (draw-picture! (surface-canvas surface) pic #:width width #:height height)
     (surface-snapshot surface)))
 
 ;;;

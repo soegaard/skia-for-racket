@@ -66,7 +66,7 @@ image of a blue rectangle. Defining the helper alone does not create a context.
   (render-gpu->raster-image 8 6
     (lambda (canvas)
       (with-skia ([paint (make-paint #:color 'blue #:antialias? #f)])
-        (draw-rect canvas 0 0 8 6 paint)))
+        (draw-rect! canvas 0 0 8 6 paint)))
     #:backend 'metal #:background 'white))
 ]
 }

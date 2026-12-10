@@ -29,7 +29,7 @@
 
 ; source : canvas? paint? -> void?
 ;   Draws the small source rectangle used to expose filter bounds and offsets.
-(define (source c p) (draw-rect c 8 8 8 8 p))
+(define (source c p) (draw-rect! c 8 8 8 8 p))
 
 ; render : image-filter? [procedure?] -> bytes?
 ;   Captures a drawing with the selected image-filter graph on a temporary surface.
@@ -134,7 +134,7 @@
    (test-case "merge preserves source-over input order"
      (with-skia ([bg (solid 'blue '(4 4 12 12))] [fg (solid 'red '(10 10 12 12))]
                  [f (make-merge-image-filter (list bg fg))])
-       (define bs (render f draw-paint))
+       (define bs (render f draw-paint!))
        (check-equal? (px bs 6 6) '(0 0 255 255))
        (check-equal? (px bs 11 11) '(255 0 0 255))))
    (test-case "merge allows a repeated child and a dynamic source slot"
@@ -152,7 +152,7 @@
    (test-case "blend source-over and crop"
      (with-skia ([b (solid 'blue '(0 0 30 24))] [f (solid 'red '(10 0 20 24))]
                  [blend (make-blend-image-filter 'src-over b f #:crop '(4 4 20 16))])
-       (define bs (render blend draw-paint))
+       (define bs (render blend draw-paint!))
        (check-equal? (px bs 6 8) '(0 0 255 255))
        (check-equal? (px bs 16 8) '(255 0 0 255))
        (check-true (all-clear-outside? bs 4 4 20 16))))
@@ -167,7 +167,7 @@
    (test-case "arithmetic averages opaque red and blue"
      (with-skia ([b (solid 'blue '(0 0 30 24))] [f (solid 'red '(0 0 30 24))]
                  [mix (make-arithmetic-image-filter 0 1/2 1/2 0 b f)])
-       (define v (px (render mix draw-paint) 12 12))
+       (define v (px (render mix draw-paint!) 12 12))
        (check-= (car v) 128 2) (check-equal? (cadr v) 0)
        (check-= (caddr v) 128 2) (check-equal? (cadddr v) 255)))
    (test-case "optimized arithmetic identity with dynamic source"
@@ -235,29 +235,29 @@
      (define im (make-source-image))
      (with-skia ([f (make-image-source-filter im #:destination '(8 8 16 16) #:sampling 'nearest)])
        (skia-close! im) (collect-garbage)
-       (check-equal? (px (render f draw-paint) 12 12) '(0 0 255 255))))
+       (check-equal? (px (render f draw-paint!) 12 12) '(0 0 255 255))))
    (test-case "image source validates subsets and supports cropping"
      (with-skia ([im (make-source-image)])
        (check-exn exn:fail:contract? (lambda () (make-image-source-filter im #:source '(7 0 2 1))))
        (with-skia ([f (make-image-source-filter im #:source '(0 0 4 4)
                        #:destination '(4 4 12 12) #:crop '(5 5 4 4))])
-         (check-true (all-clear-outside? (render f draw-paint) 5 5 4 4)))))
+         (check-true (all-clear-outside? (render f draw-paint!) 5 5 4 4)))))
    (test-case "shader source owns its input and does not inherit paint color"
      (define sh (make-color-shader 'blue))
      (with-skia ([f (make-shader-image-filter sh #:crop '(4 4 8 8))])
        (skia-close! sh)
-       (check-equal? (px (render f draw-paint) 6 6) '(0 0 255 255))))
+       (check-equal? (px (render f draw-paint!) 6 6) '(0 0 255 255))))
    (test-case "picture source retains the recorded drawing"
      (define pic (call-with-picture 20 20
                    (lambda (c) (with-skia ([p (make-paint #:color 'blue)])
-                                 (draw-rect c 4 4 8 8 p)))))
+                                 (draw-rect! c 4 4 8 8 p)))))
      (with-skia ([f (make-picture-image-filter pic #:crop '(5 5 4 4))])
        (skia-close! pic)
-       (check-equal? (px (render f draw-paint) 6 6) '(0 0 255 255))))
+       (check-equal? (px (render f draw-paint!) 6 6) '(0 0 255 255))))
    (test-case "tile repeats explicit source subset"
      (with-skia ([s (solid 'blue '(0 0 4 4))]
                  [f (make-tile-image-filter '(0 0 8 8) '(0 0 32 24) #:input s)])
-       (define bs (render f draw-paint))
+       (define bs (render f draw-paint!))
        (check-equal? (px bs 9 9) '(0 0 255 255))
        (check-equal? (alpha bs 6 6) 0)))
    (test-case "magnifier accepts unity and zoomed lens"
@@ -318,7 +318,7 @@
      (define bs
        (call-with-svg-bytes 40 32
          (lambda (c)
-           (draw-rasterized c 0 0 40 32
+           (draw-rasterized! c 0 0 40 32
              (lambda (rc)
                (with-skia ([f (make-dilate-image-filter 2 2)]
                            [p (make-paint #:color 'blue #:image-filter f)])
@@ -330,7 +330,7 @@
                  [f (make-crop-image-filter '(4 4 4 4))]
                  [p (make-paint #:color 'red #:image-filter f)])
        (canvas-scale! (surface-canvas s) 2)
-       (draw-rect (surface-canvas s) 0 0 16 16 p)
+       (draw-rect! (surface-canvas s) 0 0 16 16 p)
        (check-equal? (surface-pixel s 10 10) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 6 10)) 0)))))
 (module+ test (run-tests filter-graph-native-tests))

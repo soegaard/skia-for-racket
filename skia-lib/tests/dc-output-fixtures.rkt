@@ -71,7 +71,7 @@
   (output-fill dc "red" 8 68 40 24)
   (output-fill dc "blue" 28 68 40 24)
   (send dc end-alpha)
-  (draw-dc-raster-group dc 100 70 64 32
+  (draw-dc-raster-group! dc 100 70 64 32
     (lambda (r)
       (raster-callback r)
       (output-fill r "red" 0 0 16 24)

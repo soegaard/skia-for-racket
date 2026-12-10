@@ -42,8 +42,8 @@
   (canvas-clear! canvas (rgb 17 34 51))
   (with-skia ([red (make-paint #:color (rgb 229 41 53) #:antialias? #f)]
               [green (make-paint #:color (rgb 11 179 67) #:antialias? #f)])
-    (draw-rect canvas 2 3 11 7 red)
-    (draw-rect canvas 15 10 13 10 green)))
+    (draw-rect! canvas 2 3 11 7 red)
+    (draw-rect! canvas 15 10 13 10 green)))
 
 ; native-string : cpointer? [exact-positive-integer?] -> string?
 ;   Copies a NUL-terminated GL string with a bound that rejects runaway native reads.

@@ -39,7 +39,7 @@
 ;   Draws the shared perspective-transformed scene for raster/vector behavior checks.
 (define (projective-drawing c)
   (canvas-concat-matrix3! c (matrix3-perspective 1/32 0))
-  (with-skia ([p (make-paint #:color 'red)]) (draw-rect c 16 16 32 32 p)))
+  (with-skia ([p (make-paint #:color 'red)]) (draw-rect! c 16 16 32 32 p)))
 
 ;;;
 ;;; Regression Suite
@@ -117,7 +117,7 @@
    (test-case "perspective affects raster coverage rather than just readback"
      (with-skia ([s (make-surface 64 64)] [p (make-paint #:color 'red #:antialias? #f)])
        (define c (surface-canvas s)) (canvas-set-matrix3! c (matrix3-perspective 1/32 0))
-       (draw-rect c 16 16 32 32 p)
+       (draw-rect! c 16 16 32 32 p)
        (check-equal? (surface-pixel s 15 15) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 30 15)) 0))
    )
@@ -281,7 +281,7 @@
    (test-case "explicit document raster groups resolve perspective"
      (for ([backend '(pdf svg)])
        (define-values (bs r) (output->bytes/audit
-         (page (lambda (c) (draw-rasterized c 0 0 64 64 projective-drawing #:scale 2))) backend
+         (page (lambda (c) (draw-rasterized! c 0 0 64 64 projective-drawing #:scale 2))) backend
                                #:policy 'error))
        (check-true (has-feature? r 'projective-transform 'rasterized))
        (check-false (output-audit-report-blocking? r))
@@ -292,21 +292,21 @@
      (for ([backend '(pdf svg)])
        (define-values (_bs r) (output->bytes/audit
          (page (lambda (c) (with-canvas-matrix c (matrix4-translate 10 20)
-           (with-skia ([p (make-paint #:color 'red)]) (draw-rect c 0 0 20 20 p))))) backend
+           (with-skia ([p (make-paint #:color 'red)]) (draw-rect! c 0 0 20 20 p))))) backend
                                 #:policy 'vector-only))
        (check-true (output-audit-report-vector-only? r)))
    )
    (test-case "pre-recorded perspective content keeps its provenance"
      (with-skia ([pic (call-with-picture 64 64 projective-drawing)])
        (for ([backend '(pdf svg)])
-         (define r (analyze-output-page (page (lambda (c) (draw-picture c pic))) backend))
+         (define r (analyze-output-page (page (lambda (c) (draw-picture! c pic))) backend))
          (check-true (has-feature? r 'projective-transform 'needs-raster))))
    )
    (test-case "pre-recorded perspective content works inside explicit fallback"
      (with-skia ([pic (call-with-picture 64 64 projective-drawing)])
        (define-values (_bs r) (output->bytes/audit
          (page (lambda (c)
-                 (draw-rasterized c 0 0 64 64 (lambda (r) (draw-picture r pic)) #:scale 2))) 'svg
+                 (draw-rasterized! c 0 0 64 64 (lambda (r) (draw-picture! r pic)) #:scale 2))) 'svg
                                 #:policy 'error))
        (check-true (has-feature? r 'projective-transform 'rasterized)))
    )
@@ -331,8 +331,8 @@
      (for ([backend '(pdf svg)])
        (define r (analyze-output-page
          (page (lambda (c) (canvas-concat-matrix3! c (matrix3-perspective 1/32 0))
-           (draw-rasterized c 0 0 30 30
-             (lambda (r) (with-skia ([p (make-paint)]) (draw-rect r 0 0 20 20 p)))))) backend))
+           (draw-rasterized! c 0 0 30 30
+             (lambda (r) (with-skia ([p (make-paint)]) (draw-rect! r 0 0 20 20 p)))))) backend))
        (check-true (has-feature? r 'projective-transform 'needs-raster)))
    )
 ))

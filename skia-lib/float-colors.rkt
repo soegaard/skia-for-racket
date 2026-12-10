@@ -19,7 +19,7 @@
          "matrix.rkt" (only-in (submod "image-info.rkt" internals) copy-descriptor)
          (submod "private/core.rkt" float-color-internals))
 (provide make-paint/color4f paint-color4f paint-set-color4f!
-         canvas-clear-color4f! draw-color4f
+         canvas-clear-color4f! draw-color4f!
          make-color4f-shader make-linear-gradient-color4f-shader
          make-radial-gradient-color4f-shader make-sweep-gradient-color4f-shader
          make-two-point-conical-gradient-color4f-shader)
@@ -81,14 +81,14 @@
   (call-on-canvas 'canvas-clear-color4f! canvas '()
     (lambda (cp) (sk_canvas_clear_color4f cp native))))
 
-; draw-color4f : canvas? color4f? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in
+; draw-color4f! : canvas? color4f? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in
 ;   'dst-in 'src-out 'dst-out 'src-atop 'dst-atop 'xor 'plus 'modulate 'screen 'overlay 'darken
 ;   'lighten 'color-dodge 'color-burn 'hard-light 'soft-light 'difference 'exclusion 'multiply 'hue
 ;   'saturation 'color 'luminosity)] -> void?
 ;   Fills the current clip with the extended-sRGB color, combined with the destination using the
 ;   selected blend mode.
-(define (draw-color4f canvas color #:blend-mode [mode 'src-over])
-  (define who 'draw-color4f)
+(define (draw-color4f! canvas color #:blend-mode [mode 'src-over])
+  (define who 'draw-color4f!)
   (define native (color4f-native who color))
   (define blend (choice who mode blend-values))
   (call-on-canvas who canvas '() (lambda (cp) (sk_canvas_draw_color4f cp native blend))))

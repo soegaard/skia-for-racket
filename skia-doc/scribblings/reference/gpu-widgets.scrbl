@@ -11,7 +11,7 @@
 @(declare-exporting skia/gpu-gui #:use-sources (skia/gpu-gui))
 
 Use @racket[gpu-canvas%] when you want to draw directly with Skia functions
-such as @racket[draw-circle] and @racket[draw-path]. Its render callback
+such as @racket[draw-circle!] and @racket[draw-path!]. Its render callback
 receives a @tech{GPU frame}; call @racket[gpu-frame-canvas] to obtain the Skia
 canvas to draw on. The frame and its @tech{borrowed canvas} are valid only during
 that callback. The @racket[gpu-window%] class provides a convenience window

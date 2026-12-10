@@ -47,9 +47,9 @@
               (make-output-page 96 64
                 (lambda (c)
                   (set! count (add1 count))
-                  (draw-image c im 16 16 #:sampling 'nearest)
+                  (draw-image! c im 16 16 #:sampling 'nearest)
                   (with-skia ([p (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-                    (draw-rect c 2 2 4 4 p))
+                    (draw-rect! c 2 2 4 4 p))
                   (canvas-annotate-url! c 2 2 4 4
                     (string-append "https://example.invalid/float/" prefix)))
                 #:background 'white))

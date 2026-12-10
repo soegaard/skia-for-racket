@@ -68,11 +68,11 @@
                 #:style 'stroke
                 #:stroke-width 3))
   (define dot (make-paint #:color "#F6B86C"))
-  (draw-rounded-rect canvas 2 4 196 170 22 22 fill)
+  (draw-rounded-rect! canvas 2 4 196 170 22 22 fill)
   (for ([radius '(62 43 24)])
-    (draw-circle canvas 100 89 radius ring))
-  (draw-line canvas 27 142 173 142 ring)
-  (draw-circle canvas 100 89 10 dot))
+    (draw-circle! canvas 100 89 radius ring))
+  (draw-line! canvas 27 142 173 142 ring)
+  (draw-circle! canvas 100 89 10 dot))
 
 ;;;
 ;;; Pixel Artwork
@@ -89,15 +89,15 @@
   (for* ([row (in-range 4)]
          [column (in-range 4)]
          #:when (even? (+ row column)))
-    (draw-rect canvas (* column 8) (* row 8) 8 8 teal))
-  (draw-rect canvas 9 9 14 14 amber)
+    (draw-rect! canvas (* column 8) (* row 8) 8 8 teal))
+  (draw-rect! canvas 9 9 14 14 amber)
   (surface-snapshot surface))
 
 ; draw-pixel-art : canvas? -> void?
 ;   Draws the pixel art component in the current canvas coordinate system.
 (define (draw-pixel-art canvas)
   (define tile (make-pixel-tile))
-  (draw-image-rect canvas tile 4 0 192 192
+  (draw-image-rect! canvas tile 4 0 192 192
                    #:sampling 'nearest))
 
 ;;;
@@ -113,7 +113,7 @@
   (define fill
     (make-paint #:color "#24A7A0"
                 #:image-filter shadow))
-  (draw-rounded-rect canvas 26 18 146 116 24 24 fill))
+  (draw-rounded-rect! canvas 26 18 146 116 24 24 fill))
 
 ; draw-fallback-art : canvas? -> void?
 ;   Draws the fallback art component in the current canvas coordinate system.
@@ -124,11 +124,11 @@
                 #:stroke-width 2.5))
   (define center (make-paint #:color "#FFF3DA"))
   (with-output-label "bounded raster"
-    (draw-rasterized canvas 0 0 206 180 draw-filtered-badge
+    (draw-rasterized! canvas 0 0 206 180 draw-filtered-badge
                      #:scale 2))
   (with-output-label "vector details"
-    (draw-rounded-rect canvas 26 18 146 116 24 24 border)
-    (draw-circle canvas 99 76 15 center)))
+    (draw-rounded-rect! canvas 26 18 146 116 24 24 border)
+    (draw-circle! canvas 99 76 15 center)))
 
 ;;;
 ;;; Comparison Sheet Assembly
@@ -151,16 +151,16 @@
                 #:style 'stroke
                 #:stroke-width 1.5))
 
-  (draw-simple-text canvas "What stays vector?" 48 84 title-font ink)
-  (draw-simple-text canvas "One page can contain shapes and pixels." 50 119
+  (draw-simple-text! canvas "What stays vector?" 48 84 title-font ink)
+  (draw-simple-text! canvas "One page can contain shapes and pixels." 50 119
                     subtitle-font muted)
   (for ([x '(44 328 612)])
-    (draw-rounded-rect canvas x 159 244 354 18 18 panel-fill)
-    (draw-rounded-rect canvas x 159 244 354 18 18 rule))
+    (draw-rounded-rect! canvas x 159 244 354 18 18 panel-fill)
+    (draw-rounded-rect! canvas x 159 244 354 18 18 rule))
 
-  (draw-simple-text canvas "01   PATHS + GRADIENT" 62 201 label-font blue)
-  (draw-simple-text canvas "02   RASTER IMAGE" 346 201 label-font blue)
-  (draw-simple-text canvas "03   LOCAL FALLBACK" 630 201 label-font blue)
+  (draw-simple-text! canvas "01   PATHS + GRADIENT" 62 201 label-font blue)
+  (draw-simple-text! canvas "02   RASTER IMAGE" 346 201 label-font blue)
+  (draw-simple-text! canvas "03   LOCAL FALLBACK" 630 201 label-font blue)
 
   (with-output-label "vector motif"
     (with-canvas-state canvas
@@ -174,15 +174,15 @@
     (canvas-translate! canvas 630 238)
     (draw-fallback-art canvas))
 
-  (draw-simple-text canvas "Resizable geometry" 63 471 caption-font ink)
-  (draw-simple-text canvas "32 x 32 source pixels" 347 471 caption-font ink)
-  (draw-simple-text canvas "Pixels only in this group" 631 471
+  (draw-simple-text! canvas "Resizable geometry" 63 471 caption-font ink)
+  (draw-simple-text! canvas "32 x 32 source pixels" 347 471 caption-font ink)
+  (draw-simple-text! canvas "Pixels only in this group" 631 471
                     caption-font ink)
 
-  (draw-line canvas 48 546 850 546 rule)
-  (draw-simple-text canvas "SVG and PDF can keep the frame, paths and labels as vectors."
+  (draw-line! canvas 48 546 850 546 rule)
+  (draw-simple-text! canvas "SVG and PDF can keep the frame, paths and labels as vectors."
                     50 573 small-font muted)
-  (draw-simple-text canvas "Embedded images and the bounded effect remain pixels."
+  (draw-simple-text! canvas "Embedded images and the bounded effect remain pixels."
                     50 593 small-font muted))
 
 ;;;

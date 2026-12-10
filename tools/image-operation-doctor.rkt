@@ -44,8 +44,8 @@
              (lambda (c)
                (set! count (add1 count))
                (with-skia ([marker (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-                 (draw-rect c 2 2 5 5 marker))
-               (draw-image c im (+ 24 (vector-ref offset 0)) (+ 20 (vector-ref offset 1))
+                 (draw-rect! c 2 2 5 5 marker))
+               (draw-image! c im (+ 24 (vector-ref offset 0)) (+ 20 (vector-ref offset 1))
                  #:sampling 'nearest)
                (canvas-annotate-url! c 2 2 5 5
                  (string-append "https://example.invalid/image-operations/" prefix)))

@@ -16,7 +16,7 @@
   (define bm
     (with-skia ([s (make-surface 320 240)]
                 [p (make-paint #:color (rgba 35 115 235 180))])
-      (draw-circle (surface-canvas s) 160 120 80 p)
+      (draw-circle! (surface-canvas s) 160 120 80 p)
       (surface->bitmap s)))
   ;; This example deliberately exercises racket/draw's PNG encoder instead.
   (when (file-exists? filename)

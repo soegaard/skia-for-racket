@@ -58,11 +58,11 @@
 ;   Draws a green placement marker and a nearest-neighbor image at the declared scale.
 (define (draw-integer-fixture canvas image #:scale [scale 16])
   (with-skia ([marker (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-    (draw-rect canvas 2 2 4 4 marker))
+    (draw-rect! canvas 2 2 4 4 marker))
   (with-canvas-state canvas
     (canvas-translate! canvas 8 24)
     (canvas-scale! canvas scale scale)
-    (draw-image canvas image 0 0 #:sampling 'nearest)))
+    (draw-image! canvas image 0 0 #:sampling 'nearest)))
 
 ;; Explicit staging for document/GPU consumers: selected integer source ->
 ;; nearest-neighbor RGBA pixmap -> independent immutable image. The image is

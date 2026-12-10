@@ -78,7 +78,7 @@ as "almost implemented":
 | Combined or grapheme tabs / hard breaks | Use the library's paragraph layout API, or position single-line DC calls explicitly. |
 | Native Cairo-handle brushes | Use public bitmap stipples, gradients or ordinary brushes. No native Cairo surface is imported. |
 | Persistent GPU DC | GPU callback DCs expire. Use the explicit persistent raster API when required. |
-| Document pixel reads, copy, erase | Use `draw-dc-raster-group` for a bounded isolated pixel operation; include its needed backdrop. |
+| Document pixel reads, copy, erase | Use `draw-dc-raster-group!` for a bounded isolated pixel operation; include its needed backdrop. |
 | Automatic CPU fallback for GPU failures | Not supplied. Renderer selection and failures remain explicit. |
 
 Unsupported descriptions reject before Skia drawing. Pango can know newer fields

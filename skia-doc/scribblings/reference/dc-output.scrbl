@@ -22,7 +22,7 @@ only during the callback. The adapter closes it automatically. See
 differences between the adapters.
 
 The bridge does not turn the entire document into a bitmap or use the GPU
-implicitly. Use @racket[draw-dc-raster-group] for a specific part of the drawing
+implicitly. Use @racket[draw-dc-raster-group!] for a specific part of the drawing
 that should become an image in the output.
 
 @local-table-of-contents[#:style 'immediate-only]
@@ -109,7 +109,7 @@ than once runs the page's authoring callback once per export.
 
 @section{Explicit Raster Groups}
 
-@defproc[(draw-dc-raster-group
+@defproc[(draw-dc-raster-group!
           [dc (is-a?/c draw:dc<%>)] [x real?] [y real?]
           [width (and/c real? (>/c 0))] [height (and/c real? (>/c 0))]
           [draw (-> (is-a?/c draw:dc<%>) any)]
@@ -155,7 +155,7 @@ drawing.
   (send dc draw-rectangle 4 4 172 92)
   (send dc set-text-foreground navy)
   (send dc draw-text "vector frame" 12 14)
-  (draw-dc-raster-group
+  (draw-dc-raster-group!
    dc 100 30 52 45
    (lambda (group)
      (send group set-pen black 1 'transparent)

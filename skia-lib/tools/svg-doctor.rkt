@@ -31,7 +31,7 @@
       (set! stale c)
       (with-canvas-state c
         (canvas-clip-rect! c 2 2 50 30)
-        (draw-rect c 0 0 64 40 p))
+        (draw-rect! c 0 0 64 40 p))
       (svg-document-finish! d)
       (unless (skia-closed? c) (error 'doctor "finished SVG canvas is still live"))
       (svg-document->bytes d)))
@@ -47,10 +47,10 @@
   (define raster
     (call-with-svg-bytes 16 16
       (lambda (c)
-        (draw-rasterized c 0 0 16 16
+        (draw-rasterized! c 0 0 16 16
           (lambda (rc)
             (with-skia ([p (make-paint #:color 'red)])
-              (draw-circle rc 8 8 4 p))) #:scale 2))))
+              (draw-circle! rc 8 8 4 p))) #:scale 2))))
   (unless (regexp-match? #rx#"data:image/png;base64," raster)
     (error 'doctor "SVG explicit raster embedding failed"))
   (printf "SVG output passed; vector XML, stable IDs, embedded PNG, and canvas invalidation\n"))

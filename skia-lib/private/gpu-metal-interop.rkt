@@ -182,7 +182,7 @@
              ;; an independent Skia-owned allocation, not the external storage.
              (with-skia ([surface (make-gpu-surface context w h #:color-space space)]
                          [paint (make-paint #:blend-mode 'src #:antialias? #f)])
-               (draw-image (surface-canvas surface) borrowed 0 0 #:sampling 'nearest #:paint paint)
+               (draw-image! (surface-canvas surface) borrowed 0 0 #:sampling 'nearest #:paint paint)
                (set! out (gpu-surface-snapshot surface)))
              (record-gpu-io! (hasheq 'kind "external-image-copy" 'backend "metal"
                'aliases_source #f 'cpu_readback #f 'skia_copy_draws 1))

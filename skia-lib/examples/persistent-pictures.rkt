@@ -38,12 +38,12 @@
 (define (label c text x y [size 11])
   (with-skia ([font (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
 (define (heading c title subtitle)
-  (with-skia ([p (make-paint #:color teal)]) (draw-rect c 0 0 34 2 p))
+  (with-skia ([p (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 p))
   (label c title 0 32 23) (label c subtitle 0 56 10))
 
 ; footer : canvas? exact-nonnegative-integer? -> void?
@@ -62,9 +62,9 @@
 (define (checker c x y)
   (with-skia ([a (make-paint #:color (rgb 240 243 247))]
               [b (make-paint #:color (rgb 224 230 238))])
-    (draw-rect c x y 300 180 a)
+    (draw-rect! c x y 300 180 a)
     (for* ([row (in-range 12)] [col (in-range 19)] #:when (odd? (+ row col)))
-      (draw-rect c (+ x (* col 16)) (+ y (* row 16))
+      (draw-rect! c (+ x (* col 16)) (+ y (* row 16))
                  (min 16 (- 300 (* col 16))) (min 16 (- 180 (* row 16))) b))))
 
 ;;;
@@ -78,11 +78,11 @@
               [fill (make-paint #:shader gradient)]
               [accent (make-paint #:color orange)]
               [stroke (make-paint #:color ink #:style 'stroke #:stroke-width 3)])
-    (draw-rounded-rect c 0 0 240 140 18 18 fill)
-    (draw-circle c 70 70 33 accent)
-    (draw-line c 125 45 208 45 stroke)
-    (draw-line c 125 70 191 70 stroke)
-    (draw-line c 125 95 208 95 stroke)))
+    (draw-rounded-rect! c 0 0 240 140 18 18 fill)
+    (draw-circle! c 70 70 33 accent)
+    (draw-line! c 125 45 208 45 stroke)
+    (draw-line! c 125 70 191 70 stroke)
+    (draw-line! c 125 95 208 95 stroke)))
 
 ; indexed-art : canvas? -> void?
 ;   Draws the indexed art comparison in the current canvas coordinate system.
@@ -91,16 +91,16 @@
               [dot (make-paint #:color orange)])
     (for* ([row (in-range 6)] [col (in-range 12)])
       (define x (+ 20 (* col 48))) (define y (+ 20 (* row 48)))
-      (draw-rounded-rect c x y 38 38 7 7 (if (even? (+ row col)) a b))
-      (draw-circle c (+ x 19) (+ y 19) 7 dot))))
+      (draw-rounded-rect! c x y 38 38 7 7 (if (even? (+ row col)) a b))
+      (draw-circle! c (+ x 19) (+ y 19) 7 dot))))
 
 ; tile-art : canvas? -> void?
 ;   Draws the tile art comparison in the current canvas coordinate system.
 (define (tile-art c)
   (with-skia ([a (make-paint #:color teal)] [b (make-paint #:color blue)]
               [dot (make-paint #:color orange)])
-    (draw-rect c 0 0 32 48 a) (draw-rect c 32 0 32 48 b)
-    (draw-circle c 18 24 10 dot)))
+    (draw-rect! c 0 0 32 48 a) (draw-rect! c 32 0 32 48 b)
+    (draw-circle! c 18 24 10 dot)))
 
 ;;;
 ;;; Serialization and Indexed Replay
@@ -115,8 +115,8 @@
     (label c "01  Live recording: known provenance" 0 92)
     (label c "02  Loaded stream: unknown provenance" 352 92)
     (checker c 0 110) (checker c 352 110)
-    (with-output-label "live-recording" (draw-picture c original #:x 30 #:y 130))
-    (with-output-label "loaded-stream" (draw-picture c loaded #:x 382 #:y 130))
+    (with-output-label "live-recording" (draw-picture! c original #:x 30 #:y 130))
+    (with-output-label "loaded-stream" (draw-picture! c loaded #:x 382 #:y 130))
     (label c "The native stream contains drawing commands and resources, not a screenshot." 0 320)
     (label c
       "This page deliberately uses report policy: an opaque imported picture is not certified as vector." 0 348 10)
@@ -140,7 +140,7 @@
         (with-canvas-state c
           (canvas-translate! c x 110)
           (canvas-clip-rect! c 0 0 300 180)
-          (draw-picture c picture #:x shift #:y -20))))
+          (draw-picture! c picture #:x shift #:y -20))))
     (label c "Cull bounds are a drawing promise, not an exact painted-bounds or clipping query." 0
       320)
     (label c
@@ -159,9 +159,9 @@
 ;   Draws the shader panel comparison in the current canvas coordinate system.
 (define (shader-panel c x paint)
   (checker c x 110)
-  (define (draw r) (draw-rect r 0 0 300 180 paint))
+  (define (draw r) (draw-rect! r 0 0 300 180 paint))
   (if (memq (canvas-annotation-backend c) '(pdf svg))
-      (draw-rasterized c x 110 300 180 draw #:scale 2)
+      (draw-rasterized! c x 110 300 180 draw #:scale 2)
       (at c x 110 draw)))
 
 ; shaders-page : paint? paint? -> procedure?
@@ -274,8 +274,8 @@
             (make-output-page 240 140
               (lambda (c)
                 (if raster?
-                    (draw-rasterized c 0 0 240 140 (lambda (r) (draw-picture r loaded)))
-                    (draw-picture c loaded)))))
+                    (draw-rasterized! c 0 0 240 140 (lambda (r) (draw-picture! r loaded)))
+                    (draw-picture! c loaded)))))
           (hasheq 'raster_group raster?
                   'report (output-audit-report->jsexpr (analyze-output-page page backend)))))
       (define base (html-escape (path->string (file-name-from-path prefix))))

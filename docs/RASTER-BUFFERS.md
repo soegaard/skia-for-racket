@@ -34,8 +34,8 @@ Run from the repository root:
    buffer
    (lambda (canvas)
      (with-skia ([paint (make-paint #:color 'white #:stroke-width 3)])
-       (draw-line canvas 80 32 140 32 paint)
-       (draw-line canvas 80 48 140 48 paint))))
+       (draw-line! canvas 80 32 140 32 paint)
+       (draw-line! canvas 80 48 140 48 paint))))
 
   (with-skia ([snapshot (raster-buffer->image buffer)])
     (save-image snapshot "raster-card.png" 'png #:exists 'replace)))
@@ -160,7 +160,7 @@ atomic section.
 
 ## Documents, snapshots, and limits
 
-Publish a copied image to PDF/SVG using `draw-image`, `draw-image-rect`, or an
+Publish a copied image to PDF/SVG using `draw-image!`, `draw-image-rect!`, or an
 output group. These remain existing raster source images with `embedded-raster`
 classification, not vector art. A compatible output group can replay natively
 without generating a second panel-sized bitmap; `vector-only` still rejects it.

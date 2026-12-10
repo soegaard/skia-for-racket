@@ -210,12 +210,12 @@
       (canvas-translate! canvas x-offset y-offset)
       (canvas-scale! canvas scale scale)
       (canvas-clip-rect! canvas 0 0 source-width source-height)
-      (draw-rect canvas 0 0 source-width source-height (bad-apple-scene-white scene))
+      (draw-rect! canvas 0 0 source-width source-height (bad-apple-scene-white scene))
       ;; Keep source coordinates in the prepared native paths. The conversion then costs one
       ;; canvas concatenation per painted frame instead of one native path mutation per path at
       ;; startup; the scoped canvas state restores the display transform afterward.
       (with-canvas-state canvas
         (canvas-concat! canvas (bad-apple-scene-source->view-box scene))
         (for ([path (in-vector (vector-ref (bad-apple-scene-frames scene) frame-index))])
-          (draw-path canvas path (bad-apple-scene-fill scene))))))
+          (draw-path! canvas path (bad-apple-scene-fill scene))))))
   (void))

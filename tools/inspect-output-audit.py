@@ -229,7 +229,7 @@ def fake_png(w: int = 2, h: int = 2) -> bytes:
 def fake_report(feature: str = 'geometry', status: str = 'vector') -> dict:
     return {'backend': 'svg', 'mode': 'export', 'pages': 1, 'scope': 'Synthetic fixture only',
             'blocking': status in BLOCKING, 'vector_only': status == 'vector',
-            'events': [{'page': 1, 'operation': 'draw-rect', 'scope': [], 'feature': feature,
+            'events': [{'page': 1, 'operation': 'draw-rect!', 'scope': [], 'feature': feature,
                         'status': status, 'reason': 'synthetic', 'details': {}}]}
 
 class Checks(unittest.TestCase):

@@ -70,7 +70,7 @@ can extend to either side of its advance interval. These simple operations use
 one typeface and the input character order. A newline does not request a new
 baseline; paragraph line breaking is provided by @racket[layout-text].
 
-@defproc[(draw-simple-text [canvas canvas?] [text string?] [x real?] [y real?]
+@defproc[(draw-simple-text! [canvas canvas?] [text string?] [x real?] [y real?]
                   [font font?] [paint paint?]) void?]{
 Draws unshaped text with the @tech{baseline} origin at coordinates @racket[x] and
 @racket[y], using @racket[font] and @racket[paint]. The @tech{canvas transform} and clip
@@ -90,7 +90,7 @@ substitution require the shaped-text operations.
 (with-skia ([surface (make-surface 240 80 #:background 'white)]
             [font (make-font #:size 24)]
             [paint (make-paint #:color 'black)])
-  (draw-simple-text (surface-canvas surface) "Skia" 16 48 font paint)
+  (draw-simple-text! (surface-canvas surface) "Skia" 16 48 font paint)
   (save-png surface "simple-text.png" #:exists 'replace))
 ]
 
@@ -140,9 +140,9 @@ its target rectangle is @math{(origin-x+bx, baseline-y+by, bw, bh)}.
   (define x 25)
   (define y 62)
   (define-values (bx by bw bh) (vector->values (simple-text-bounds font "Skia")))
-  (draw-line (surface-canvas surface) 10 y 235 y baseline-paint)
-  (draw-simple-text (surface-canvas surface) "Skia" x y font text-paint)
-  (draw-rect (surface-canvas surface) (+ x bx) (+ y by) bw bh bounds-paint))
+  (draw-line! (surface-canvas surface) 10 y 235 y baseline-paint)
+  (draw-simple-text! (surface-canvas surface) "Skia" x y font text-paint)
+  (draw-rect! (surface-canvas surface) (+ x bx) (+ y by) bw bh bounds-paint))
 ]
 
 @reference-figure["font-bounds.png"
@@ -178,10 +178,10 @@ breaking or shaping-aware wrapping. An empty input returns 0 and 0.0.
               [blue (make-paint #:color "#326DE6")]
               [rule (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 2)])
     (define text "Skia for Racket")
-    (draw-simple-text canvas text 15 55 font gray)
+    (draw-simple-text! canvas text 15 55 font gray)
     (define-values (count width) (font-break-text font text 145))
-    (draw-simple-text canvas (substring text 0 count) 15 55 font blue)
-    (draw-line canvas 15 70 (+ 15 width) 70 rule)))
+    (draw-simple-text! canvas (substring text 0 count) 15 55 font blue)
+    (draw-line! canvas 15 70 (+ 15 width) 70 rule)))
 ]
 @reference-figure["font-break-prefix-stage10.png"
                   "The longest prefix fitting a width is colored blue, with a blue rule showing its measured advance."]
@@ -236,11 +236,11 @@ Sets the font's size in local drawing units. The new size must be positive.
 (with-skia ([surface (make-surface 250 130 #:background 'white)]
             [font (make-font #:size 18)]
             [paint (make-paint #:color "#20344E")])
-  (draw-simple-text (surface-canvas surface) "Skia" 15 30 font paint)
+  (draw-simple-text! (surface-canvas surface) "Skia" 15 30 font paint)
   (font-set-size! font 30)
-  (draw-simple-text (surface-canvas surface) "Skia" 15 72 font paint)
+  (draw-simple-text! (surface-canvas surface) "Skia" 15 72 font paint)
   (font-set-size! font 44)
-  (draw-simple-text (surface-canvas surface) "Skia" 100 112 font paint))
+  (draw-simple-text! (surface-canvas surface) "Skia" 100 112 font paint))
 ]
 @reference-figure["font-sizes.png"
                   "The word Skia drawn three times at increasing font sizes."]
@@ -258,8 +258,8 @@ Sets the font's horizontal scale factor. The new factor must be positive.
             [normal (make-font #:size 34)] [wide (make-font #:size 34)]
             [paint (make-paint #:color "#20344E")])
   (font-set-scale-x! wide 1.7)
-  (draw-simple-text (surface-canvas surface) "Skia" 15 42 normal paint)
-  (draw-simple-text (surface-canvas surface) "Skia" 15 86 wide paint))
+  (draw-simple-text! (surface-canvas surface) "Skia" 15 42 normal paint)
+  (draw-simple-text! (surface-canvas surface) "Skia" 15 86 wide paint))
 ]
 @reference-figure["font-scale-x.png"
                   "The word Skia at normal width above a horizontally stretched version produced by font scale-x."]
@@ -277,8 +277,8 @@ Sets the font's horizontal shear factor. The factor is not an angle.
             [normal (make-font #:size 34)] [skewed (make-font #:size 34)]
             [paint (make-paint #:color "#20344E")])
   (font-set-skew-x! skewed 0.4)
-  (draw-simple-text (surface-canvas surface) "Skia" 15 42 normal paint)
-  (draw-simple-text (surface-canvas surface) "Skia" 15 86 skewed paint))
+  (draw-simple-text! (surface-canvas surface) "Skia" 15 42 normal paint)
+  (draw-simple-text! (surface-canvas surface) "Skia" 15 86 skewed paint))
 ]
 @reference-figure["font-skew-x.png"
                   "The word Skia at normal slant above a visibly skewed version produced by font skew-x."]
@@ -334,8 +334,8 @@ without selecting a bold typeface.
   (with-skia ([normal (make-font #:size 36)]
               [bold (make-font #:size 36 #:embolden? #t)]
               [paint (make-paint #:color "#20344E")])
-    (draw-simple-text canvas "Skia" 15 42 normal paint)
-    (draw-simple-text canvas "Skia" 15 92 bold paint)))
+    (draw-simple-text! canvas "Skia" 15 42 normal paint)
+    (draw-simple-text! canvas "Skia" 15 92 bold paint)))
 ]
 @reference-figure["font-embolden-stage10.png"
                   "The word Skia is shown normally and again with the font embolden flag enabled."]
@@ -513,23 +513,23 @@ guide; the advance is the next origin, not an ink bound.
   (define ascent (+ baseline (font-metrics-ascent metrics)))
   (define descent (+ baseline (font-metrics-descent metrics)))
   (define advance (measure-simple-text font text))
-  (draw-line canvas 22 ascent 235 ascent ascent-paint)
-  (draw-line canvas 22 baseline 235 baseline baseline-paint)
-  (draw-line canvas 22 descent 235 descent descent-paint)
-  (draw-simple-text canvas text x baseline font text-paint)
-  (draw-line canvas x 160 (+ x advance) 160 advance-paint)
-  (draw-simple-text canvas "ascent" 250 (+ ascent 4) label-font label-paint)
-  (draw-simple-text canvas "baseline" 250 (+ baseline 4) label-font label-paint)
-  (draw-simple-text canvas "descent" 250 (+ descent 4) label-font label-paint)
-  (draw-simple-text canvas "advance" 35 183 label-font label-paint))
+  (draw-line! canvas 22 ascent 235 ascent ascent-paint)
+  (draw-line! canvas 22 baseline 235 baseline baseline-paint)
+  (draw-line! canvas 22 descent 235 descent descent-paint)
+  (draw-simple-text! canvas text x baseline font text-paint)
+  (draw-line! canvas x 160 (+ x advance) 160 advance-paint)
+  (draw-simple-text! canvas "ascent" 250 (+ ascent 4) label-font label-paint)
+  (draw-simple-text! canvas "baseline" 250 (+ baseline 4) label-font label-paint)
+  (draw-simple-text! canvas "descent" 250 (+ descent 4) label-font label-paint)
+  (draw-simple-text! canvas "advance" 35 183 label-font label-paint))
 ]
 @reference-figure["font-metrics-guides.png"
                   "The word glyph is drawn between colored ascent, baseline, and descent guides, with a separate horizontal guide ending at its measured advance."]
 
 @section[#:tag "skia-font-glyph-mapping"]{Character Mapping, Measurements, and Outlines}
 
-For unshaped text, use @racket[draw-simple-text], @racket[measure-simple-text],
-or @racket[simple-text-bounds]. Use @racket[draw-shaped-text] when shaping is
+For unshaped text, use @racket[draw-simple-text!], @racket[measure-simple-text],
+or @racket[simple-text-bounds]. Use @racket[draw-shaped-text!] when shaping is
 needed. The operations in this section expose individual glyph IDs, measurements,
 and outlines; they do not perform contextual @tech{shaping} or @tech{font fallback}.
 
@@ -655,10 +655,10 @@ outline and strokes the other. Neither row uses native text drawing.
   (define canvas (surface-canvas surface))
   (with-skia ([filled (simple-text-path font "path" 20 78)]
               [stroked (simple-text-path font "path" 20 170)])
-    (draw-simple-text canvas "filled monochrome outline" 20 20 label-font label-paint)
-    (draw-path canvas filled fill-paint)
-    (draw-simple-text canvas "stroked monochrome outline" 20 110 label-font label-paint)
-    (draw-path canvas stroked stroke-paint)))
+    (draw-simple-text! canvas "filled monochrome outline" 20 20 label-font label-paint)
+    (draw-path! canvas filled fill-paint)
+    (draw-simple-text! canvas "stroked monochrome outline" 20 110 label-font label-paint)
+    (draw-path! canvas stroked stroke-paint)))
 ]
 @reference-figure["simple-text-path-outlines.png"
                   "Two copies of path converted with simple-text-path: a filled blue monochrome outline above and the same orange stroked outline below."]
@@ -703,7 +703,7 @@ Partial results are released if construction fails.
       (lambda (path)
         (with-canvas-state (surface-canvas surface)
           (canvas-translate! (surface-canvas surface) 35 78)
-          (draw-path (surface-canvas surface) path paint))))))
+          (draw-path! (surface-canvas surface) path paint))))))
 ]
 
 @reference-figure["glyph-outline.png"

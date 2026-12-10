@@ -11,7 +11,7 @@ picture-approximate-bytes-used make-picture-shader
 OUTPUT_EXPORTS = '''
 unit->points output-page? make-output-page output-page-width output-page-height
 output-page-unit output-page-margins output-page-background output-page-clip?
-output-page-size-in-points output-page-content-size draw-output-page
+output-page-size-in-points output-page-content-size draw-output-page!
 output-page->image output->bytes save-output
 '''.split()
 ANNOTATION_EXPORTS = '''
@@ -47,7 +47,7 @@ for names, arity in (
 OUTPUT_PROCEDURES.update({
     'picture-recorder-begin-recording!': (32, ['spatial-index']),
     'call-with-picture': (8, ['spatial-index']),
-    'draw-picture': (4, ['height', 'width', 'x', 'y']),
+    'draw-picture!': (4, ['height', 'width', 'x', 'y']),
     'picture->image': (8, ['background']),
     'picture-approximate-op-count': (2, ['nested?']),
     'picture-from-bytes': (2, ['height', 'trusted?', 'width']),
@@ -65,10 +65,10 @@ OUTPUT_PROCEDURES.update({
     'call-with-svg-string': (8, SVG_OPTIONS),
     'call-with-svg-file': (16, sorted([*SVG_OPTIONS, 'exists'])),
     'make-output-page': (8, ['background', 'clip?', 'margins', 'unit']),
-    'draw-output-page': (4, ['raster-dpi', 'text-mode']),
+    'draw-output-page!': (4, ['raster-dpi', 'text-mode']),
     'output-page->image': (2, ['color-space', 'dpi', 'text-mode']),
     'output->bytes': (4, PAGE_OPTIONS),
     'save-output': (8, sorted([*PAGE_OPTIONS, 'exists'])),
-    'draw-rasterized': (64, ['color-space', 'padding', 'scale']),
+    'draw-rasterized!': (64, ['color-space', 'padding', 'scale']),
     'svg-destination-id': (2, ['id-prefix']),
 })

@@ -171,7 +171,7 @@
                    '(21 9 0 0 10.25 4.5)))
    (test-case "invalid padding and oversized temporary rasters fail before drawing"
      (check-exn exn:fail:contract?
-                (lambda () (draw-rasterized #f 0 0 10 10 void #:padding -1)))
+                (lambda () (draw-rasterized! #f 0 0 10 10 void #:padding -1)))
      (parameterize ([current-skia-byte-limit 16])
        (check-exn #rx"byte-limit" (lambda () (rasterized-geometry 'test 2 2 1 1))))
      (check-exn exn:fail:contract? (lambda () (text-blob->path #f))))

@@ -48,14 +48,14 @@
               (lambda (c)
                 (with-skia ([p (make-paint #:color 'blue)] [font (make-font #:size 14)])
                   ;; Text and rule remain outside the raster and stay vector.
-                  (draw-simple-text c "Vector page / GPU effect" 20 28 font p)
-                  (draw-line c 20 34 220 34 p))
-                (draw-output-group c 40 60 140 60
+                  (draw-simple-text! c "Vector page / GPU effect" 20 28 font p)
+                  (draw-line! c 20 34 220 34 p))
+                (draw-output-group! c 40 60 140 60
                   (lambda (g)
                     (with-skia ([e (make-runtime-effect
                                    "half4 main(float2 p) { return half4(p.x/140, 0.5, 0.8, 1); }")]
                                 [s (runtime-effect->shader e)] [p (make-paint #:shader s)])
-                      (draw-rounded-rect g 0 0 140 60 12 12 p)))
+                      (draw-rounded-rect! g 0 0 140 60 12 12 p)))
                   #:padding 8 #:raster-executor executor #:label "effect"))))
           (for ([format '(pdf svg)])
             (save-output/audit page (string-append prefix "." (symbol->string format)) format

@@ -40,9 +40,9 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 12)]
               [text (make-paint #:color label-color)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ;;;
 ;;; Parsed SVG Path Gallery
@@ -70,25 +70,25 @@
 
     (with-skia ([p (svg-path->path
       "M 80 160 C 80 110, 120 80, 160 110 C 200 80, 240 110, 240 160 C 240 210, 190 245, 160 270 C 130 245, 80 210, 80 160 Z")])
-      (draw-path c p fill)
-      (draw-path c p stroke))
+      (draw-path! c p fill)
+      (draw-path! c p stroke))
 
     (with-skia ([p (make-path '((move 410 130) (rline 70 0) (rline 25 55) (rline -60 50) (rline -65
       -30) (close)))])
-      (draw-path c p teal)
-      (draw-path c p slate))
+      (draw-path! c p teal)
+      (draw-path! c p slate))
 
     (with-skia ([p (make-path)])
       (path-move-to! p 770 245)
       (path-conic-to! p 705 100 840 95 0.45)
       (path-conic-to! p 910 220 825 270 0.45)
-      (draw-path c p stroke))
+      (draw-path! c p stroke))
 
     (with-skia ([p (make-path)])
           (define shape (make-rounded-rect 70 425 210 170 #:radii 30))
           (path-add-rounded-rect! p shape)
-      (draw-path c p teal)
-      (draw-path c p slate))
+      (draw-path! c p teal)
+      (draw-path! c p slate))
 
     (with-skia ([base (make-path '((move 0 0) (line 120 0) (line 120 105) (line 0 105) (close)))]
                 [bubble (svg-path->path
@@ -97,18 +97,18 @@
       ;; Compose two local paths into one destination path inside this panel.
       (path-add-path! combined base #:dx 430 #:dy 455)
       (path-add-path! combined bubble #:dx 390 #:dy 420)
-      (draw-path c combined fill)
-      (draw-path c combined stroke))
+      (draw-path! c combined fill)
+      (draw-path! c combined stroke))
 
     (with-skia ([p (svg-path->path "M 735 438 L 892 438 L 942 512 L 812 590 L 710 530 Z")])
-      (draw-path c p teal)
-      (draw-path c p slate)
+      (draw-path! c p teal)
+      (draw-path! c p slate)
       (define svg (path->svg-path p))
       (define preview
         (if (> (string-length svg) 34)
             (string-append (substring svg 0 34) "...")
             svg))
-      (draw-simple-text c preview 700 640 font text))
+      (draw-simple-text! c preview 700 640 font text))
 
     (save-png surface out #:exists 'replace)))
 

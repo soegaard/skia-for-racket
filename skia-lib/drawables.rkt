@@ -16,7 +16,7 @@
          "private/check.rkt" "private/lifetime.rkt" "private/audit-trace.rkt"
          "matrix.rkt" "pictures.rkt"
          (submod "private/core.rkt" advanced-canvas-internals))
-(provide drawable? picture->drawable call-with-drawable draw-drawable
+(provide drawable? picture->drawable call-with-drawable draw-drawable!
          drawable->picture drawable-bounds drawable-generation-id
          drawable-approximate-bytes-used drawable-notify-drawing-changed!)
 
@@ -123,11 +123,11 @@
         (new-owned who 'picture (lambda () (sk_drawable_new_picture_snapshot dp)) sk_picture_unref))))
   (make-picture-record handle (recorded-drawable-width d) (recorded-drawable-height d)))
 
-; draw-drawable : canvas? drawable? [#:matrix (or/c matrix? #f)] [#:mode (or/c 'retained
+; draw-drawable! : canvas? drawable? [#:matrix (or/c matrix? #f)] [#:mode (or/c 'retained
 ;   'immediate)] -> void?
 ;   Draws the recorded content with an optional affine transform.
-(define (draw-drawable c d #:matrix [transform #f] #:mode [mode 'retained])
-  (define who 'draw-drawable)
+(define (draw-drawable! c d #:matrix [transform #f] #:mode [mode 'retained])
+  (define who 'draw-drawable!)
   (unless (memq mode '(retained immediate))
     (raise-argument-error who "'retained or 'immediate" mode))
   (unless (or (not transform) (matrix? transform))

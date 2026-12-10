@@ -289,7 +289,7 @@
         (skia-close! font)
         (check-equal? (text-run-info-utf8 (vector-ref (text-blob-runs blob) 0)) #"AB")
         (with-skia ([surface (make-surface 400 120)] [paint (make-paint)])
-          (check-not-exn (lambda () (draw-text-blob (surface-canvas surface) blob 0 0 paint)))))))
+          (check-not-exn (lambda () (draw-text-blob! (surface-canvas surface) blob 0 0 paint)))))))
   (test-case "contour selection and normal orientation use the selected tangent"
     (with-skia ([face (test-face)] [font (make-font face #:size 24)]
                 [shaper (make-shaper font)]
@@ -325,9 +325,9 @@
       (check-false (shaped-run->text-blob/on-path run path))
       (check-exn exn:fail?
                  (lambda () (shaped-run->text-blob/on-path run path #:overflow 'unknown)))
-      (check-exn exn:fail? (lambda () (draw-shaped-run/on-path #f run path paint)))
+      (check-exn exn:fail? (lambda () (draw-shaped-run/on-path! #f run path paint)))
       (define before (surface->rgba-bytes surface))
-      (check-true (void? (draw-shaped-run/on-path (surface-canvas surface) run path paint)))
+      (check-true (void? (draw-shaped-run/on-path! (surface-canvas surface) run path paint)))
       (check-equal? (surface->rgba-bytes surface) before)
       (skia-close! path)
       (check-exn exn:fail? (lambda () (shaped-run->text-blob/on-path run path)))))
@@ -345,8 +345,8 @@
       (canvas-translate! c2 5 7)
       (with-skia ([blob (shaped-run->text-blob/on-path run path
                                                      #:start-offset 20 #:normal-offset 5)])
-        (draw-text-blob c1 blob 0 0 paint))
-      (draw-shaped-run/on-path c2 run path paint #:start-offset 20 #:normal-offset 5)
+        (draw-text-blob! c1 blob 0 0 paint))
+      (draw-shaped-run/on-path! c2 run path paint #:start-offset 20 #:normal-offset 5)
       (check-equal? (surface->rgba-bytes first) (surface->rgba-bytes second))
       (check-false (skia-closed? path))
       (check-false (skia-closed? shaper))

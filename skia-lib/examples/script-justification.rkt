@@ -44,23 +44,23 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 12)]
               [text (make-paint #:color ink)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ; small-label : canvas? string? real? real? -> void?
 ;   Draws a compact explanatory label at the supplied baseline.
 (define (small-label c text x y)
   (with-skia ([font (make-font #:size 12)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; guides : canvas? real? real? real? real? -> void?
 ;   Draws layout guides so the text placement can be compared visually.
 (define (guides c x y w h)
   (with-skia ([p (make-paint #:color guide-color #:style 'stroke #:stroke-width 1)])
-    (draw-line c x y x (+ y h) p)
-    (draw-line c (+ x w) y (+ x w) (+ y h) p)))
+    (draw-line! c x y x (+ y h) p)
+    (draw-line! c (+ x w) y (+ x w) (+ y h) p)))
 
 ;;;
 ;;; Script-Aware Justification
@@ -91,39 +91,39 @@
     (define latin
       (layout-text sh "alpha beta gamma"
                    #:width 230 #:align 'justify-all))
-    (draw-text-layout c latin 50 90 blue)
+    (draw-text-layout! c latin 50 90 blue)
     (small-label c "U+0020 remains an expansion point" 50 250)
 
     (define cjk
       (layout-mixed-text sh fm "世界中文排版"
                          #:width 230 #:align 'justify-all #:language "zh"))
-    (draw-mixed-text-layout c cjk 375 90 orange)
+    (draw-mixed-text-layout! c cjk 375 90 orange)
     (small-label c "unspaced CJK fills the measure" 375 250)
 
     (define japanese
       (layout-mixed-text sh fm "世界かなカナ"
                          #:width 230 #:align 'justify-all #:language "ja"))
-    (draw-mixed-text-layout c japanese 700 90 teal)
+    (draw-mixed-text-layout! c japanese 700 90 teal)
     (small-label c "spacing crosses Han/kana run edges" 700 250)
 
     (define arabic-word
       (layout-mixed-text sh fm "مرحبابكم"
                          #:width 230 #:align 'justify-all
                          #:direction 'rtl #:language "ar"))
-    (draw-mixed-text-layout c arabic-word 50 425 blue)
+    (draw-mixed-text-layout! c arabic-word 50 425 blue)
     (small-label c "joining-compatible tatweel elongation" 50 585)
 
     (define arabic-spaces
       (layout-mixed-text sh fm "مرحبا بكم في العالم"
                          #:width 230 #:align 'justify-all
                          #:direction 'rtl #:language "ar"))
-    (draw-mixed-text-layout c arabic-spaces 375 425 orange)
+    (draw-mixed-text-layout! c arabic-spaces 375 425 orange)
     (small-label c "kashida and word spaces share slack" 375 585)
 
     (define mixed
       (layout-mixed-text sh fm "Racket 世界かな"
                          #:width 230 #:align 'justify-all #:language "ja"))
-    (draw-mixed-text-layout c mixed 700 425 teal)
+    (draw-mixed-text-layout! c mixed 700 425 teal)
     (small-label c "opportunities distribute across runs" 700 585)
 
     (save-png surface out #:exists 'replace)))

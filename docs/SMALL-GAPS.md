@@ -90,7 +90,7 @@ Use the existing public alternative:
     (with-canvas-state canvas
       (canvas-translate! canvas 10 20)
       (with-skia ([paint (make-paint #:color (rgb 30 100 180))])
-        (draw-rect canvas 0 0 80 40 paint)))))
+        (draw-rect! canvas 0 0 80 40 paint)))))
 ```
 
 The callback receives a borrowed `canvas?`, **not a `surface?`**. Its execution

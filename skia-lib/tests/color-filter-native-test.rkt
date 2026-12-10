@@ -36,7 +36,7 @@
   (make-output-page 48 32
     (lambda (c)
       (with-skia ([p (make-paint #:color filter-swatch-color #:color-filter cf)])
-        (draw-rect c 2 2 44 28 p)))))
+        (draw-rect! c 2 2 44 28 p)))))
 
 ;;;
 ;;; Regression Suite
@@ -183,16 +183,16 @@
                  [imf (make-color-filter-image-filter cf)]
                  [p (make-paint #:color 'red #:image-filter imf #:antialias? #f)]
                  [s (make-surface 8 8)])
-       (draw-rect (surface-canvas s) 0 0 8 8 p)
+       (draw-rect! (surface-canvas s) 0 0 8 8 p)
        (close-color? (surface-pixel s 4 4) (rgb 0 255 255) 1)))
    (test-case "picture retains new filters after closure"
      (define cf (make-table-argb-color-filter #:red inverse-table))
      (with-skia ([pic (call-with-picture 8 8
                        (lambda (c)
                          (with-skia ([p (make-paint #:color 'red #:color-filter cf)])
-                           (draw-rect c 0 0 8 8 p))))]
+                           (draw-rect! c 0 0 8 8 p))))]
                  [s (make-surface 8 8)])
-       (skia-close! cf) (draw-picture (surface-canvas s) pic)
+       (skia-close! cf) (draw-picture! (surface-canvas s) pic)
        (close-color? (surface-pixel s 4 4) (rgb 0 0 0) 1)))
    (test-case "closed and cross-thread filters reject including lerp endpoints"
      (with-skia ([a (make-luma-color-filter)] [b (make-luma-color-filter)])
@@ -218,10 +218,10 @@
            (make-output-page 48 32
              (lambda (c)
                (set! result
-                 (draw-output-group c 0 0 48 32
+                 (draw-output-group! c 0 0 48 32
                    (lambda (local)
                      (with-skia ([p (make-paint #:color 'red #:color-filter cf)])
-                       (draw-rect local 0 0 48 32 p))) #:scale 2)))))
+                       (draw-rect! local 0 0 48 32 p))) #:scale 2)))))
          (define-values (bs report) (output->bytes/audit page format #:policy 'error))
          (check-true (positive? (bytes-length bs)))
          (check-false (output-audit-report-blocking? report))
@@ -239,8 +239,8 @@
                  [pic (call-with-picture 8 8
                         (lambda (c)
                           (with-skia ([p (make-paint #:color 'red #:color-filter cf)])
-                            (draw-rect c 0 0 8 8 p))))]
+                            (draw-rect! c 0 0 8 8 p))))]
                  [loaded (picture-from-bytes (picture->bytes pic) #:trusted? #t)]
                  [s (make-surface 8 8)])
-       (draw-picture (surface-canvas s) loaded)
+       (draw-picture! (surface-canvas s) loaded)
        (close-color? (surface-pixel s 4 4) (rgb 0 255 255) 1)))))

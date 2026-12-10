@@ -14,7 +14,7 @@ explicit @tech{GPU readback}.
 
 A @deftech{GPU image} is an owned @tech{image} tied to one @tech{GPU context}. It also satisfies
 @racket[image?]. Draw a GPU image with the ordinary canvas image-drawing
-functions, such as @racket[draw-image] and @racket[draw-image-rect], while
+functions, such as @racket[draw-image!] and @racket[draw-image-rect!], while
 its context is active. CPU-only image operations require an explicit transfer.
 GPU images can also be used to construct image @tech{shaders}. A texture-backed
 result is not an independently usable CPU image. Use the explicit operations in
@@ -168,7 +168,7 @@ the receiver and image to belong to the same active context.
         (with-skia ([part (gpu-image-subset owned
                            (vector-ref valid 0) (vector-ref valid 1)
                            (vector-ref valid 2) (vector-ref valid 3))])
-          (draw-image canvas part (vector-ref offset 0) (vector-ref offset 1)
+          (draw-image! canvas part (vector-ref offset 0) (vector-ref offset 1)
                       #:sampling 'nearest))))))
 ]
 }

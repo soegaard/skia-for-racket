@@ -7,11 +7,11 @@ close/thread rules. No raw pointers or native rounded-rectangle handles escape.
 ## Points, line sets, and arcs
 
 ```racket
-(draw-point canvas x y paint)
-(draw-points canvas points paint #:mode 'points)
-(draw-arc canvas x y width height start-degrees sweep-degrees paint
+(draw-point! canvas x y paint)
+(draw-points! canvas points paint #:mode 'points)
+(draw-arc! canvas x y width height start-degrees sweep-degrees paint
           #:use-center? #f)
-(draw-color canvas color #:blend-mode 'src-over)
+(draw-color! canvas color #:blend-mode 'src-over)
 ```
 
 `points` is a list or vector of two-element point lists/vectors. Modes are:
@@ -21,7 +21,7 @@ close/thread rules. No raw pointers or native rounded-rectangle handles escape.
 - `'lines`: independent pairs. The wrapper requires an even count instead of
   silently dropping a trailing point.
 - `'polygon`: consecutive line segments, without a closing edge. This differs
-  from the existing closed `draw-polygon` helper. Segments use native point-mode
+  from the existing closed `draw-polygon!` helper. Segments use native point-mode
   semantics, not a single joined stroked path. The wrapper submits explicit
   independent pairs, also when recording, so SVG cannot turn them into joined
   vertices. The expanded native buffer is included in byte-limit validation.
@@ -39,7 +39,7 @@ accepts negative sweeps. `#:use-center? #t` includes the oval center (a sector);
 otherwise an open stroked arc or a chord-closed filled segment is drawn. Empty
 ovals and zero sweeps paint nothing. Paint fill/stroke and cap settings apply.
 
-`draw-color` covers the current clip and applies the selected blend mode; it is
+`draw-color!` covers the current clip and applies the selected blend mode; it is
 not a transformed finite rectangle. Default source-over differs from the
 source-replacing behavior of `canvas-clear!` when alpha is present.
 
@@ -48,7 +48,7 @@ leaving the device clip unchanged. This avoids the pinned SVG drawPaint
 implementation applying a local transform to its device-sized rectangle.
 An unbounded color fill stored in a picture remains replay/clip-dependent:
 the auditor conservatively requires rasterization for its SVG replay. Use a
-finite `draw-rect` when a recorded background should have fixed local bounds.
+finite `draw-rect!` when a recorded background should have fixed local bounds.
 
 ## Four-corner rounded rectangles
 
@@ -58,9 +58,9 @@ finite `draw-rect` when a recorded background should have fixed local bounds.
 (rounded-rect-bounds specification) ; immutable #(x y width height)
 (rounded-rect-radii specification)  ; immutable vector of four immutable #(rx ry)
 
-(draw-rounded-rect canvas specification paint)
-(draw-rounded-rect canvas x y width height radius-x radius-y paint)
-(draw-double-rounded-rect canvas outer inner paint)
+(draw-rounded-rect! canvas specification paint)
+(draw-rounded-rect! canvas x y width height radius-x radius-y paint)
+(draw-double-rounded-rect! canvas outer inner paint)
 (canvas-clip-rounded-rect! canvas specification
                            #:operation 'intersect #:antialias? #f)
 ```
@@ -78,7 +78,7 @@ order. Lists and vectors are accepted and deeply copied. For example:
 (define shape
   (make-rounded-rect 20 30 200 100
                      #:radii '((0 0) (30 20) (12 12) (24 36))))
-(draw-rounded-rect canvas shape paint)
+(draw-rounded-rect! canvas shape paint)
 ```
 
 The accessors return the requested specification. On submission, Skia normalizes
@@ -138,7 +138,7 @@ exact shape intersection tests.
 `thunk` takes **zero arguments**, as in `call-with-canvas-state`, and can return
 any number of values. The macro permits either keyword, both (in either order),
 or neither. Drawing keeps the same local coordinate system; this is not the
-origin-resetting interface of `draw-rasterized`.
+origin-resetting interface of `draw-rasterized!`.
 
 A layer starts transparent, receives subsequent drawing, and composites into
 its parent when restored. Its paint applies group alpha, color/image filters,
@@ -152,8 +152,8 @@ its paint state, so the caller can close or mutate that paint after save.
             [red (make-paint #:color 'red)]
             [blue (make-paint #:color 'blue)])
   (with-canvas-layer canvas #:paint group
-    (draw-rect canvas 10 10 120 80 red)
-    (draw-rect canvas 70 10 120 80 blue)))
+    (draw-rect! canvas 10 10 120 80 red)
+    (draw-rect! canvas 70 10 120 80 blue)))
 ```
 
 The overlap is blue inside the group, then receives group opacity. Giving both
@@ -194,7 +194,7 @@ unsuccessful export; raster pixels are not transactional.
 
 The new operations participate in direct, preflight, and recorded-picture audits.
 Arcs, rounded geometry, line pairs/open polylines, and intersection clips use the
-ordinary geometry/paint rules. Non-default `draw-color` blending is reported.
+ordinary geometry/paint rules. Non-default `draw-color!` blending is reported.
 
 | Feature | PDF audit | SVG audit |
 | --- | --- | --- |
@@ -205,7 +205,7 @@ ordinary geometry/paint rules. Non-default `draw-color` blending is reported.
 
 The pinned SVG device does not implement independent point sprites. Normal
 un-audited SVG output can omit them. Strict audited export rejects the unsupported
-call rather than silently repairing it. Use `draw-rasterized`, or explicitly draw
+call rather than silently repairing it. Use `draw-rasterized!`, or explicitly draw
 circle/rectangle geometry when that matches the desired semantics. Do not infer
 hairline or cap behavior from geometric replacements.
 

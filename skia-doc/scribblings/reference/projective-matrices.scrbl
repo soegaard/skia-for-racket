@@ -383,13 +383,13 @@ This is not a bounding-volume operation for a three-dimensional box.
                      (matrix4-rotate-y-degrees 38)
                      (matrix4-rotate-x-degrees -14)
                      (matrix4-translate -70 -45 40)))
-  (draw-simple-text canvas "matrix4-projected asymmetric grid" 68 17 font label)
+  (draw-simple-text! canvas "matrix4-projected asymmetric grid" 68 17 font label)
   (with-canvas-matrix canvas tilt
-    (for ([x (in-range 0 141 20)]) (draw-line canvas x 0 x 90 grid))
-    (for ([y (in-range 0 91 15)]) (draw-line canvas 0 y 140 y grid))
-    (draw-line canvas 0 0 140 90 axis)
-    (draw-circle canvas 18 18 6 marker))
-  (draw-simple-text canvas "purple corner marker prevents mirror ambiguity" 35 175 font label)
+    (for ([x (in-range 0 141 20)]) (draw-line! canvas x 0 x 90 grid))
+    (for ([y (in-range 0 91 15)]) (draw-line! canvas 0 y 140 y grid))
+    (draw-line! canvas 0 0 140 90 axis)
+    (draw-circle! canvas 18 18 6 marker))
+  (draw-simple-text! canvas "purple corner marker prevents mirror ambiguity" 35 175 font label)
   surface)
 ]
 @reference-figure["matrix4-projected-grid.png"
@@ -459,7 +459,7 @@ is raised. A successful finite product need not equal the pure matrix product bi
       (make-matrix3 1 0 25
                     0 1 20
                     0.004 0 1)
-    (draw-rect canvas 0 0 110 60 paint)))
+    (draw-rect! canvas 0 0 110 60 paint)))
 ]
 
 @reference-figure["projective-transform.png"
@@ -487,8 +487,8 @@ target, its state is not restored. Drawing already performed is not undone.
             [restored (make-paint #:color 'blue)])
   (define canvas (surface-canvas surface))
   (with-canvas-matrix canvas (matrix4-translate 5 6)
-    (draw-rect canvas 0 0 4 3 inside))
-  (draw-rect canvas 0 0 4 3 restored)
+    (draw-rect! canvas 0 0 4 3 inside))
+  (draw-rect! canvas 0 0 4 3 restored)
   (equal? (canvas-matrix4 canvas) matrix4-identity))
 ]
 

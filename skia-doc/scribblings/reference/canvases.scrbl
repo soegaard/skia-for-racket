@@ -48,14 +48,14 @@ The release rules in @secref["skia-resources"] still apply.
   (define canvas (surface-canvas surface))
   (with-skia ([blue (make-paint #:color "#326DE6")]
               [orange (make-paint #:color "#EFA02B")])
-    (draw-rounded-rect canvas 15 18 55 40 8 8 blue)
+    (draw-rounded-rect! canvas 15 18 55 40 8 8 blue)
     (with-canvas-state canvas
       (canvas-translate! canvas 62 18)
-      (draw-rounded-rect canvas 15 18 55 40 8 8 orange)
+      (draw-rounded-rect! canvas 15 18 55 40 8 8 orange)
       (with-canvas-state canvas
         (canvas-translate! canvas 62 18)
         (canvas-rotate! canvas 12)
-        (draw-rounded-rect canvas 15 18 55 40 8 8 blue))))
+        (draw-rounded-rect! canvas 15 18 55 40 8 8 blue))))
 )
 ]
 @reference-figure["canvas-nested-state-stage9.png"
@@ -74,7 +74,7 @@ The canvas expression is evaluated once. Internal definitions are permitted.
   (with-canvas-state canvas
     (canvas-translate! canvas 20 10)
     (canvas-clip-rect! canvas 0 0 40 30)
-    (draw-rect canvas 0 0 60 50 paint))
+    (draw-rect! canvas 0 0 60 50 paint))
   (equal? (canvas-transform canvas) matrix-identity))
 ]
 
@@ -114,10 +114,10 @@ displacement is transformed by any earlier scale or rotation.
             [guide (make-paint #:color "#D9DEE4")]
             [paint (make-paint #:color "#326DE6")])
   (define canvas (surface-canvas surface))
-  (draw-rect canvas 20 20 50 35 guide)
+  (draw-rect! canvas 20 20 50 35 guide)
   (with-canvas-state canvas
     (canvas-translate! canvas 75 30)
-    (draw-rect canvas 20 20 50 35 paint)))
+    (draw-rect! canvas 20 20 50 35 paint)))
 ]
 @reference-figure["canvas-translate.png"
                   "A gray reference rectangle and the same rectangle translated down and right in blue."]
@@ -134,11 +134,11 @@ axis and makes the transform noninvertible. Omitting @racket[y] uses
             [guide (make-paint #:color "#D9DEE4")]
             [paint (make-paint #:color "#326DE6")])
   (define canvas (surface-canvas surface))
-  (draw-rect canvas 18 18 45 30 guide)
+  (draw-rect! canvas 18 18 45 30 guide)
   (with-canvas-state canvas
     (canvas-translate! canvas 75 20)
     (canvas-scale! canvas 1.8 1.6)
-    (draw-rect canvas 0 0 45 30 paint)))
+    (draw-rect! canvas 0 0 45 30 paint)))
 ]
 @reference-figure["canvas-scale.png"
                   "A small gray reference rectangle and a larger blue rectangle produced by canvas scaling."]
@@ -158,12 +158,12 @@ by 1.6.
       (canvas-clip-rect! canvas 0 0 120 110)
       (canvas-translate! canvas 20 25)
       (canvas-scale! canvas 1.6 1)
-      (draw-rect canvas 0 0 45 55 blue))
+      (draw-rect! canvas 0 0 45 55 blue))
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 120 0 120 110)
       (canvas-scale! canvas 1.6 1)
       (canvas-translate! canvas 82 25)
-      (draw-rect canvas 0 0 45 55 orange)))
+      (draw-rect! canvas 0 0 45 55 orange)))
 )
 ]
 @reference-figure["transform-order-stage9.png"
@@ -180,11 +180,11 @@ the origin first to rotate around another point.
             [guide (make-paint #:color "#D9DEE4")]
             [paint (make-paint #:color "#326DE6")])
   (define canvas (surface-canvas surface))
-  (draw-rect canvas 55 40 70 40 guide)
+  (draw-rect! canvas 55 40 70 40 guide)
   (with-canvas-state canvas
     (canvas-translate! canvas 90 60)
     (canvas-rotate! canvas 28)
-    (draw-rect canvas -35 -20 70 40 paint)))
+    (draw-rect! canvas -35 -20 70 40 paint)))
 ]
 @reference-figure["canvas-rotate.png"
                   "A blue rectangle rotated clockwise over a gray unrotated reference rectangle."]
@@ -195,12 +195,12 @@ the origin first to rotate around another point.
   (define canvas (surface-canvas surface))
   (with-skia ([paint (make-paint #:color "#326DE6")]
               [axis (make-paint #:color "#AEB7C2" #:style 'stroke #:stroke-width 1)])
-    (draw-line canvas 100 12 100 108 axis)
-    (draw-line canvas 18 60 182 60 axis)
+    (draw-line! canvas 100 12 100 108 axis)
+    (draw-line! canvas 18 60 182 60 axis)
     (with-canvas-state canvas
       (canvas-translate! canvas 100 60)
       (canvas-rotate! canvas 30)
-      (draw-rect canvas -55 -20 110 40 paint)))
+      (draw-rect! canvas -55 -20 110 40 paint)))
 )
 ]
 @reference-figure["rotate-around-point-stage9.png"
@@ -223,7 +223,7 @@ with coordinates @math{u} and @math{v}.
   (define canvas (surface-canvas surface))
   (canvas-translate! canvas 60 0)
   (canvas-skew! canvas 0.55 0)
-  (draw-rect canvas 0 30 60 45 paint))
+  (draw-rect! canvas 0 30 60 45 paint))
 ]
 @reference-figure["canvas-skew.png"
                   "A blue rectangle sheared horizontally by the canvas skew transform."]
@@ -242,9 +242,9 @@ separation explicitly.
   (with-skia ([blue (make-paint #:color "#326DE6")]
               [orange (make-paint #:color "#EFA02B")])
     (canvas-translate! canvas 95 20)
-    (draw-rect canvas 0 0 70 45 blue)
+    (draw-rect! canvas 0 0 70 45 blue)
     (canvas-reset-transform! canvas)
-    (draw-rect canvas 20 45 70 45 orange))
+    (draw-rect! canvas 20 45 70 45 orange))
 )
 ]
 @reference-figure["canvas-reset-transform-stage9.png"
@@ -270,7 +270,7 @@ Replaces the current transform with @racket[matrix]. The clip is unchanged.
      canvas
      (matrix-compose (matrix-translate 55 25)
                      (matrix-scale 1.6 0.75)))
-    (draw-rect canvas 0 0 70 65 paint))
+    (draw-rect! canvas 0 0 70 65 paint))
 )
 ]
 @reference-figure["canvas-set-transform-stage9.png"
@@ -318,7 +318,7 @@ edges and defaults to @racket[#f]. Zero extents are accepted.
   (define canvas (surface-canvas surface))
   (canvas-clip-rect! canvas 20 15 120 70)
   (canvas-clip-rect! canvas 65 30 90 45 #:operation 'intersect)
-  (draw-paint canvas paint))
+  (draw-paint! canvas paint))
 ]
 @reference-figure["clip-intersect.png"
                   "Blue paint appears only in the intersection of two rectangular canvas clips."]
@@ -329,7 +329,7 @@ edges and defaults to @racket[#f]. Zero extents are accepted.
   (define canvas (surface-canvas surface))
   (canvas-clip-rect! canvas 20 15 140 70)
   (canvas-clip-rect! canvas 60 30 60 40 #:operation 'difference)
-  (draw-paint canvas paint))
+  (draw-paint! canvas paint))
 ]
 @reference-figure["clip-difference.png"
                   "A blue rectangular clipped area with a white rectangular hole removed by difference clipping."]
@@ -348,7 +348,7 @@ before the next iteration; it does not undo the drawing.
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 0 0 6 6)
       (canvas-clip-rect! canvas 2 2 2 2 #:operation operation)
-      (draw-paint canvas paint))
+      (draw-paint! canvas paint))
     (for/list ([x '(3 1 7)])
       (equal? (surface-pixel surface x 3) (color->rgba 'blue)))))
 ]
@@ -368,11 +368,11 @@ clip; it does not select everything outside the rectangle across the surface.
               [separator (make-paint #:color "#BCC5CF" #:style 'stroke #:stroke-width 1)])
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 15.5 15.5 75 68 #:antialias? #f)
-      (draw-paint canvas paint))
+      (draw-paint! canvas paint))
     (with-canvas-state canvas
       (canvas-clip-rect! canvas 129.5 15.5 75 68 #:antialias? #t)
-      (draw-paint canvas paint))
-    (draw-line canvas 110 8 110 92 separator))
+      (draw-paint! canvas paint))
+    (draw-line! canvas 110 8 110 92 separator))
 )
 ]
 @reference-figure["clip-antialias-stage9.png"
@@ -396,7 +396,7 @@ path, or releasing it, do not change the established clip.
               [paint (make-paint #:color "#326DE6")])
     (path-add-circle! path 90 50 38)
     (canvas-clip-path! canvas path #:antialias? #t)
-    (draw-paint canvas paint))
+    (draw-paint! canvas paint))
 )
 ]
 @reference-figure["clip-path-circle-stage9.png"
@@ -420,7 +420,7 @@ The corners may have different radii; SVG output preserves these differences too
   (with-skia ([paint (make-paint #:color "#326DE6")])
     (define shape (make-rounded-rect 22 15 136 70 #:radii 24))
     (canvas-clip-rounded-rect! canvas shape #:antialias? #t)
-    (draw-paint canvas paint))
+    (draw-paint! canvas paint))
 )
 ]
 @reference-figure["clip-rrect-stage9.png"

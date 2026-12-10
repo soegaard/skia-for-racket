@@ -46,7 +46,7 @@
      (with-skia ([image (bitmap->image source #:mask #f)]
                  [surface (make-surface 8 6 #:background 'white)]
                  [paint (make-paint #:antialias? #f)])
-       (draw-image (surface-canvas surface) image 2 1 #:paint paint)
+       (draw-image! (surface-canvas surface) image 2 1 #:paint paint)
        (define copied (surface->bitmap surface))
        (define argb (make-bytes 4))
        (send copied get-argb-pixels 2 1 1 1 argb #f #t)
@@ -93,7 +93,7 @@
      (with-skia ([path (dc-path->skia-path draw-source #:fill-style 'winding)]
                  [surface (make-surface 20 14)]
                  [paint (make-paint #:color 'blue #:antialias? #f)])
-       (draw-path (surface-canvas surface) path paint)
+       (draw-path! (surface-canvas surface) path paint)
        (check-equal? (pixel (surface->rgba-bytes surface #:premultiplied? #t) 20 4 4)
                      (bytes 0 0 255 255))))))
 

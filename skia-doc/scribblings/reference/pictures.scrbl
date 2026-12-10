@@ -10,7 +10,7 @@
 
 Use a picture to draw reusable artwork at several positions or scales without
 rerunning the Racket code that constructed it. Record the drawing with
-@racket[call-with-picture] and replay it with @racket[draw-picture]. Choose an
+@racket[call-with-picture] and replay it with @racket[draw-picture!]. Choose an
 @tech{image} instead when you want a fixed pixel result rather than a recording
 of drawing commands.
 
@@ -49,7 +49,7 @@ pixel counts. Recording does not allocate a raster page, so there is no
 32768-unit ceiling or RGBA-size check on these bounds. Ordinary coordinate
 restrictions still apply. Rasterization and serialization have their own size
 limits. A zero nominal dimension is allowed, but prevents scaled replay with
-@racket[draw-picture]. For a nonzero recording origin, use
+@racket[draw-picture!]. For a nonzero recording origin, use
 @racket[picture-recorder-begin-recording!]; see @secref["skia-picture-recorders"].
 
 @racketblock[
@@ -57,9 +57,9 @@ limits. A zero nominal dimension is allowed, but prevents scaled replay with
              (call-with-picture 40 20
                (lambda (canvas)
                  (with-skia ([paint (make-paint #:color 'blue)])
-                   (draw-rect canvas 0 0 40 20 paint))))]
+                   (draw-rect! canvas 0 0 40 20 paint))))]
             [surface (make-surface 100 40 #:background 'white)])
-  (draw-picture (surface-canvas surface) picture #:x 10 #:y 10)
+  (draw-picture! (surface-canvas surface) picture #:x 10 #:y 10)
   (save-png surface "recording.png" #:exists 'replace))
 ]
 
@@ -71,7 +71,7 @@ In this example, the paint is closed before the picture is replayed.
 
 @section{Playback and Inspection}
 
-@defproc[(draw-picture [canvas canvas?] [picture picture?]
+@defproc[(draw-picture! [canvas canvas?] [picture picture?]
                       [#:x x real? 0] [#:y y real? 0]
                       [#:width width (or/c #f (and/c real? (>=/c 0))) #f]
                       [#:height height (or/c #f (and/c real? (>=/c 0))) #f]) void?]{
@@ -94,15 +94,15 @@ the picture. Playback on a document backend is not guaranteed to remain entirely
                (call-with-picture 35 35
                  (lambda (pc)
                    (with-skia ([orange (make-paint #:color "#EFA02B")])
-                     (draw-circle pc 18 18 13 orange))))])
+                     (draw-circle! pc 18 18 13 orange))))])
     (with-skia ([parent
                  (call-with-picture 100 60
                    (lambda (pc)
                      (with-skia ([blue (make-paint #:color "#326DE6")])
-                       (draw-rounded-rect pc 0 0 100 60 12 12 blue))
-                     (draw-picture pc child #:x 10 #:y 12)
-                     (draw-picture pc child #:x 55 #:y 12)))])
-      (draw-picture canvas parent #:x 60 #:y 25))))
+                       (draw-rounded-rect! pc 0 0 100 60 12 12 blue))
+                     (draw-picture! pc child #:x 10 #:y 12)
+                     (draw-picture! pc child #:x 55 #:y 12)))])
+      (draw-picture! canvas parent #:x 60 #:y 25))))
 ]
 @reference-figure["picture-nested-stage10.png"
                   "A parent picture records a blue rounded rectangle and two replays of a nested orange-circle picture."]
@@ -113,7 +113,7 @@ the picture. Playback on a document backend is not guaranteed to remain entirely
                          [#:background background color? 'transparent]) image?]{
 Replays a CPU-compatible picture into a new raster image with the given pixel
 dimensions and color-specification background. Playback scales the picture as
-in @racket[draw-picture]. The temporary surface is released and the returned
+in @racket[draw-picture!]. The temporary surface is released and the returned
 image is independently owned. Raster dimensions and storage must fit the normal
 surface limits. GPU readback is not implicit.
 
@@ -125,9 +125,9 @@ surface limits. GPU readback is not implicit.
                (call-with-picture 50 35
                  (lambda (pc)
                    (with-skia ([blue (make-paint #:color (rgba 50 109 230 180))])
-                     (draw-circle pc 25 18 15 blue))))]
+                     (draw-circle! pc 25 18 15 blue))))]
               [image (picture->image picture 160 90 #:background "#F4D35E")])
-    (draw-image canvas image 30 10)))
+    (draw-image! canvas image 30 10)))
 ]
 @reference-figure["picture-image-background-stage10.png"
                   "A translucent recorded blue circle is rasterized onto an explicit yellow background."]
@@ -145,7 +145,7 @@ as @racket[picture-width].
 
 @section[#:tag "skia-picture-inspection"]{Detailed Picture Inspection}
 
-Use @racket[draw-picture] to replay a picture or @racket[picture->image] to
+Use @racket[draw-picture!] to replay a picture or @racket[picture->image] to
 rasterize it. These queries inspect native bounds and storage estimates; they
 are not needed for ordinary playback.
 
@@ -274,7 +274,7 @@ size can preserve placement when reloading an R-tree recording.
              (call-with-picture 20 20
                (lambda (canvas)
                  (with-skia ([paint (make-paint #:color 'blue)])
-                   (draw-rect canvas 0 0 20 20 paint))))])
+                   (draw-rect! canvas 0 0 20 20 paint))))])
   (define data (picture->bytes picture))
   (with-skia ([copy (picture-from-bytes data #:trusted? #t
                                       #:width 20 #:height 20)])
@@ -324,12 +324,12 @@ recording and does not guarantee vector output.
                (lambda (canvas)
                  (with-skia ([blue (make-paint #:color "#326DE6")]
                              [orange (make-paint #:color "#EFA02B")])
-                   (draw-rect canvas 0 0 36 36 blue)
-                   (draw-circle canvas 18 18 10 orange))))]
+                   (draw-rect! canvas 0 0 36 36 blue)
+                   (draw-circle! canvas 18 18 10 orange))))]
             [shader (make-picture-shader picture #:tile-x 'repeat #:tile-y 'repeat)]
             [paint (make-paint #:shader shader)]
             [surface (make-surface 180 100 #:background 'white)])
-  (draw-rect (surface-canvas surface) 0 0 180 100 paint))
+  (draw-rect! (surface-canvas surface) 0 0 180 100 paint))
 ]
 
 @reference-figure["picture-shader.png"
@@ -344,11 +344,11 @@ recording and does not guarantee vector output.
                  (lambda (pc)
                    (with-skia ([blue (make-paint #:color "#326DE6")]
                                [orange (make-paint #:color "#EFA02B")])
-                     (draw-rect pc 0 0 36 36 blue)
-                     (draw-circle pc 10 18 8 orange))))]
+                     (draw-rect! pc 0 0 36 36 blue)
+                     (draw-circle! pc 10 18 8 orange))))]
               [shader (make-picture-shader picture #:tile-x 'mirror #:tile-y 'mirror)]
               [paint (make-paint #:shader shader)])
-    (draw-rect canvas 0 0 220 110 paint)))
+    (draw-rect! canvas 0 0 220 110 paint)))
 ]
 @reference-figure["picture-shader-mirror-stage10.png"
                   "A picture shader mirrors an off-center orange circle across repeated blue tiles."]
@@ -362,10 +362,10 @@ recording and does not guarantee vector output.
                (lambda (canvas)
                  (with-skia ([blue (make-paint #:color "#326DE6")]
                              [orange (make-paint #:color "#EFA02B")])
-                   (draw-rect canvas 0 0 40 30 blue)
-                   (draw-circle canvas 20 15 9 orange))))]
+                   (draw-rect! canvas 0 0 40 30 blue)
+                   (draw-circle! canvas 20 15 9 orange))))]
             [surface (make-surface 180 120 #:background 'white)])
-  (draw-picture (surface-canvas surface) picture
+  (draw-picture! (surface-canvas surface) picture
                 #:x 25 #:y 15 #:width 130 #:height 90))
 ]
 @reference-figure["picture-scaled.png"
@@ -377,11 +377,11 @@ recording and does not guarantee vector output.
                (lambda (canvas)
                  (with-skia ([blue (make-paint #:color "#326DE6")]
                              [orange (make-paint #:color "#EFA02B")])
-                   (draw-rect canvas 0 0 40 30 blue)
-                   (draw-circle canvas 20 15 9 orange))))]
+                   (draw-rect! canvas 0 0 40 30 blue)
+                   (draw-circle! canvas 20 15 9 orange))))]
             [image (picture->image picture 130 90 #:background 'white)]
             [surface (make-surface 180 120 #:background 'white)])
-  (draw-image (surface-canvas surface) image 25 15))
+  (draw-image! (surface-canvas surface) image 25 15))
 ]
 @reference-figure["picture-rasterized.png"
                   "The same recorded blue-and-orange scene rasterized into an image at a requested pixel size."]

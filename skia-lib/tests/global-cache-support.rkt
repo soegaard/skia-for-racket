@@ -48,7 +48,7 @@
               [font (make-font face #:size 28)]
               [paint (make-paint #:color 'black)]
               [s (make-surface 80 48 #:background 'white)])
-    (draw-simple-text (surface-canvas s) fixture-text 4 36 font paint)
+    (draw-simple-text! (surface-canvas s) fixture-text 4 36 font paint)
     (surface->rgba-bytes s)))
 
 ; cache-test-pixels : -> bytes?
@@ -56,5 +56,5 @@
 (define (cache-test-pixels)
   (with-skia ([paint (make-paint #:color 'red #:antialias? #f)]
               [surface (make-surface 8 6 #:background 'white)])
-    (draw-rect (surface-canvas surface) 2 1 4 4 paint)
+    (draw-rect! (surface-canvas surface) 2 1 4 4 paint)
     (surface->rgba-bytes surface)))

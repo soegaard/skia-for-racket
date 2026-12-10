@@ -316,10 +316,10 @@
        (check-exn exn:fail:contract? (lambda () (call-with-drawable size 10 void)))
        (check-exn exn:fail:contract? (lambda () (call-with-drawable 10 size void))))
      (check-exn exn:fail:contract? (lambda () (call-with-picture 10 10 #f))))
-   (test-case "draw-picture keywords validate before native loading"
-     (check-exn exn:fail:contract? (lambda () (draw-picture 'not-a-canvas 'not-a-picture #:width 10)))
+   (test-case "draw-picture! keywords validate before native loading"
+     (check-exn exn:fail:contract? (lambda () (draw-picture! 'not-a-canvas 'not-a-picture #:width 10)))
      (check-exn exn:fail:contract?
-       (lambda () (draw-picture 'not-a-canvas 'not-a-picture #:width 10 #:height 'bad))))
+       (lambda () (draw-picture! 'not-a-canvas 'not-a-picture #:width 10 #:height 'bad))))
    (test-case "font-manager options validate before native loading"
      (check-exn exn:fail:contract? (lambda () (font-manager-family-count 'not-a-manager)))
      (check-exn exn:fail:contract?
@@ -333,7 +333,7 @@
                 (lambda () (make-positioned-text-blob 'not-a-font '#(1) '((0 0)))))
      (check-exn exn:fail:contract? (lambda () (text-blob-bounds 'not-a-blob)))
      (check-exn exn:fail:contract?
-                (lambda () (draw-text-blob 'not-a-canvas 'not-a-blob 0 0 'not-a-paint))))
+                (lambda () (draw-text-blob! 'not-a-canvas 'not-a-blob 0 0 'not-a-paint))))
 
    ;;;
    ;;; Shaping and Layout Argument Checks
@@ -353,7 +353,7 @@
      (check-exn exn:fail:contract? (lambda () (layout-text 'not-a-shaper "x" #:direction 'ttb)))
      (check-exn exn:fail:contract? (lambda () (layout-text 'not-a-shaper "x" #:line-height 0)))
      (check-exn exn:fail:contract?
-       (lambda () (draw-text-layout 'not-a-canvas 'not-a-layout 0 0 'not-a-paint))))
+       (lambda () (draw-text-layout! 'not-a-canvas 'not-a-layout 0 0 'not-a-paint))))
    (test-case "justification validates width before native loading"
      (check-exn #rx"requires a positive #:width"
                 (lambda () (layout-text 'not-a-shaper "alpha beta" #:align 'justify)))
@@ -492,7 +492,7 @@
      (check-exn exn:fail:contract?
                 (lambda () (layout-mixed-text 'bad 'also-bad "x" #:align 'diagonal)))
      (check-exn exn:fail:contract?
-                (lambda () (draw-mixed-text-layout 'bad 'not-a-layout 0 0 'paint))))
+                (lambda () (draw-mixed-text-layout! 'bad 'not-a-layout 0 0 'paint))))
    (test-case "UAX #14 line-break classes use Unicode 15.1 defaults"
      (check-eq? (line-break-class #\A) 'AL)
      (check-eq? (line-break-class #\界) 'ID)

@@ -26,7 +26,7 @@ effect. If a backdrop filter or initialization from previous content needs a
 background when using @tech{raster fallback}, draw that background inside the
 same rasterized group before creating the layer. Content already drawn elsewhere
 on the PDF or SVG page is not automatically copied into the group. See
-@racket[draw-rasterized] and @racket[draw-output-group].
+@racket[draw-rasterized!] and @racket[draw-output-group!].
 
 @bold{Conceptual diagram.} Drawing two translucent rectangles directly onto a
 surface makes their overlap more opaque. Drawing two opaque rectangles in a
@@ -80,8 +80,8 @@ would permit it.
             [ink (make-paint #:color 'red)])
   (define canvas (surface-canvas surface))
   (with-canvas-layer canvas #:paint group-paint #:bounds '(0 0 160 100)
-    (draw-rect canvas 20 20 80 60 ink)
-    (draw-rect canvas 60 20 80 60 ink))
+    (draw-rect! canvas 20 20 80 60 ink)
+    (draw-rect! canvas 60 20 80 60 ink))
   (canvas-save-count canvas))
 ]
 
@@ -221,7 +221,7 @@ ends.
   (define canvas (surface-canvas surface))
   (call-with-canvas-layer/options
    canvas
-   (lambda () (draw-rect canvas 0 0 16 16 ink))
+   (lambda () (draw-rect! canvas 0 0 16 16 ink))
    #:options (make-layer-options #:bounds '(0 0 16 16))
    #:clip '(2 2 12 12)))
 ]
@@ -249,10 +249,10 @@ two replace it with their initial content.
             [clip-outline (make-paint #:color "#E94F37" #:style 'stroke #:stroke-width 2)]
             [border (make-paint #:color "#20344E" #:style 'stroke #:stroke-width 1)])
   (define (draw-pattern canvas)
-    (draw-paint canvas base)
+    (draw-paint! canvas base)
     (for ([x (in-range -10 130 20)])
-      (draw-rect canvas x 0 10 85 (if (even? (quotient (+ x 10) 20)) stripe-a stripe-b)))
-    (draw-circle canvas 78 42 21 dot))
+      (draw-rect! canvas x 0 10 85 (if (even? (quotient (+ x 10) 20)) stripe-a stripe-b)))
+    (draw-circle! canvas 78 42 21 dot))
   (define zone '(25 20 70 46))
   (define (render-panel kind)
     (with-skia ([page (make-surface 120 85)]
@@ -284,13 +284,13 @@ two replace it with their initial content.
     (define canvas (surface-canvas surface))
     (for ([title '("empty src layer" "initialize previous" "backdrop blur")]
           [x '(12 150 290)])
-      (draw-simple-text canvas title x 17 font label))
+      (draw-simple-text! canvas title x 17 font label))
     (for ([image (list empty-image initialized-image backdrop-image)]
           [x '(12 150 290)])
-      (draw-image canvas image x 30)
-      (draw-rect canvas x 30 120 85 border)
-      (draw-rect canvas (+ x 25) 50 70 46 clip-outline))
-    (draw-simple-text canvas
+      (draw-image! canvas image x 30)
+      (draw-rect! canvas x 30 120 85 border)
+      (draw-rect! canvas (+ x 25) 50 70 46 clip-outline))
+    (draw-simple-text! canvas
                       "same striped-and-circle backdrop; orange is the explicit clip"
                       12 135 font label)))
 surface

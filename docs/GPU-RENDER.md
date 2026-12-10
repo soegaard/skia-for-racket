@@ -10,7 +10,7 @@ existing GPU backends and ordinary canvas drawing API, with no new native ABI.
 
 (define (draw-scene canvas)
   (define paint (make-paint #:color "#326DE6"))
-  (draw-circle canvas 160 90 55 paint))
+  (draw-circle! canvas 160 90 55 paint))
 
 (define image
   (render-gpu->raster-image 320 180 draw-scene

@@ -30,7 +30,7 @@
        (with-pdf-page (c doc 200 100)
          (set! expired c)
          (with-skia ([paint (make-paint #:color 'red)])
-           (draw-circle c 50 50 25 paint)))
+           (draw-circle! c 50 50 25 paint)))
        (with-pdf-page (c doc 100 200)
          (unless (skia-closed? expired)
            (error 'doctor "ended PDF canvas became live on the next page"))

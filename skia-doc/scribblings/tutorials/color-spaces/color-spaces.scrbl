@@ -116,7 +116,7 @@ same linear source drawn directly into a one-pixel sRGB surface:
 
 @colors-racketblock+eval[
 (define preview (make-surface 1 1 #:color-space srgb))
-(draw-image (surface-canvas preview) linear-gray 0 0)
+(draw-image! (surface-canvas preview) linear-gray 0 0)
 ]
 @colors-interaction[(bytes->list (surface->rgba-bytes preview))]
 

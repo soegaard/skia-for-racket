@@ -54,9 +54,9 @@
                    [orange (make-paint #:color (rgba 239 156 43 255))]
                    [font (make-font #:size 28)])
          (define canvas (surface-canvas surface))
-         (draw-rect canvas 32 100 240 180 blue)
-         (draw-circle canvas 438 190 90 orange)
-         (draw-simple-text canvas "EGL / Ganesh - no window" 32 56 font blue)
+         (draw-rect! canvas 32 100 240 180 blue)
+         (draw-circle! canvas 438 190 90 orange)
+         (draw-simple-text! canvas "EGL / Ganesh - no window" 32 56 font blue)
          (gpu-surface->raster-image surface)))))
   (make-directory* (or (path-only (string->path output)) (current-directory)))
   (with-skia ([detached image]) (save-image detached output 'png #:exists 'replace))

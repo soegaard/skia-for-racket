@@ -229,7 +229,7 @@
    (test-case "shared PDF export forwards PDF-A mode"
      (define p (make-output-page 120 80
                  (lambda (c) (with-skia ([ink (make-paint #:color 'blue)])
-                               (draw-circle c 30 30 10 ink)))))
+                               (draw-circle! c 30 30 10 ink)))))
      (check-true (regexp-match? #rx#"/OutputIntents" (output->bytes p 'pdf #:pdfa? #t))))
    (test-case "file PDF helper forwards PDF-A mode"
      (with-temp

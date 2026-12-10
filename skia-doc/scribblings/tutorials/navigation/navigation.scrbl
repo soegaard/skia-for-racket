@@ -113,7 +113,7 @@ Inside the drawing region, install the translation and then the scale:
 (with-canvas-state canvas
   (canvas-translate! canvas (view-state-pan-x view) (view-state-pan-y view))
   (canvas-scale! canvas (view-state-zoom view) (view-state-zoom view))
-  (draw-path canvas path paint))
+  (draw-path! canvas path paint))
 ]
 
 This composes the model-to-window mapping shown above. Reversing the two calls

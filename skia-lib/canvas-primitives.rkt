@@ -17,7 +17,7 @@
          "private/check.rkt" "private/lifetime.rkt" "private/path-matrix.rkt"
          (submod "private/core.rkt" canvas-primitive-internals))
 (provide rounded-rect? make-rounded-rect rounded-rect-bounds rounded-rect-radii
-         draw-point draw-points draw-arc draw-rounded-rect draw-double-rounded-rect draw-color
+         draw-point! draw-points! draw-arc! draw-rounded-rect! draw-double-rounded-rect! draw-color!
          canvas-clip-rounded-rect! canvas-local-clip-bounds canvas-device-clip-bounds
          canvas-clip-empty? canvas-clip-rect? canvas-quick-reject?
          canvas-save-layer! call-with-canvas-layer with-canvas-layer)
@@ -131,21 +131,21 @@
     (for/list ([value (in-list xy)] [coordinate (in-list '(x y))])
       (scalar who value form 'points (append details (list "coordinate" coordinate))))))
 
-; draw-point : canvas? real? real? paint? -> void?
+; draw-point! : canvas? real? real? paint? -> void?
 ;   Draws a point using the paint's stroke width and cap.
-(define (draw-point c x y paint)
-  (define who 'draw-point)
-  (define form '(draw-point canvas x y paint))
+(define (draw-point! c x y paint)
+  (define who 'draw-point!)
+  (define form '(draw-point! canvas x y paint))
   (define fx (scalar who x form 'x))
   (define fy (scalar who y form 'y))
   (call-on-canvas who c (list (paint-h who paint form))
                   (lambda (cp pp) (sk_canvas_draw_point cp fx fy pp)) form))
 
-; draw-points : canvas? (or/c list? vector?) paint? [#:mode (or/c 'points 'lines 'polygon)] -> void?
+; draw-points! : canvas? (or/c list? vector?) paint? [#:mode (or/c 'points 'lines 'polygon)] -> void?
 ;   Draws a list or vector of two-coordinate point lists or vectors.
-(define (draw-points c points paint #:mode [mode 'points])
-  (define who 'draw-points)
-  (define form '(draw-points canvas points paint #:mode mode))
+(define (draw-points! c points paint #:mode [mode 'points])
+  (define who 'draw-points!)
+  (define form '(draw-points! canvas points paint #:mode mode))
   (define requested-mode (choice who mode point-modes form '#:mode))
   (define source (checked-points who points mode form))
   ;; Point-mode polygons are independent capped segments, not joined paths.
@@ -171,12 +171,12 @@
    form)
   (void))
 
-; draw-arc : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) real? real? paint?
+; draw-arc! : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) real? real? paint?
 ;   [#:use-center? boolean?] -> void?
 ;   Draws an arc of the oval bounds.
-(define (draw-arc c x y width height start sweep paint #:use-center? [use-center? #f])
-  (define who 'draw-arc)
-  (define form '(draw-arc canvas x y width height start sweep paint #:use-center? use-center?))
+(define (draw-arc! c x y width height start sweep paint #:use-center? [use-center? #f])
+  (define who 'draw-arc!)
+  (define form '(draw-arc! canvas x y width height start sweep paint #:use-center? use-center?))
   (define bounds (rect who x y width height form))
   (define a (scalar who start form 'start))
   (define b (scalar who sweep form 'sweep))
@@ -184,33 +184,33 @@
   (call-on-canvas who c (list (paint-h who paint form))
                   (lambda (cp pp) (sk_canvas_draw_arc cp bounds a b use-center? pp)) form))
 
-; draw-rounded-rect : canvas? rounded-rect? paint? -> void?
-; draw-rounded-rect : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0))
+; draw-rounded-rect! : canvas? rounded-rect? paint? -> void?
+; draw-rounded-rect! : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0))
 ;   (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) paint? -> void?
 ;   Draws a rounded-rectangle value or coordinates with shared horizontal and vertical corner radii.
-(define draw-rounded-rect
+(define draw-rounded-rect!
   (case-lambda
     [(canvas shape paint)
-     (define who 'draw-rounded-rect)
-     (define form '(draw-rounded-rect canvas shape paint))
+     (define who 'draw-rounded-rect!)
+     (define form '(draw-rounded-rect! canvas shape paint))
      (check-rounded-rect who shape form 'shape)
      (call-on-canvas who canvas (list (paint-h who paint form))
        (lambda (cp pp)
          (call-with-rrect who shape (lambda (rp) (sk_canvas_draw_rrect cp rp pp)))) form)]
     [(canvas x y width height radius-x radius-y paint)
-     (define who 'draw-rounded-rect)
-     (define form '(draw-rounded-rect canvas x y width height radius-x radius-y paint))
+     (define who 'draw-rounded-rect!)
+     (define form '(draw-rounded-rect! canvas x y width height radius-x radius-y paint))
      (define bounds (rect who x y width height form))
      (define rx (nonnegative-scalar who radius-x form 'radius-x))
      (define ry (nonnegative-scalar who radius-y form 'radius-y))
      (call-on-canvas who canvas (list (paint-h who paint form))
        (lambda (cp pp) (sk_canvas_draw_round_rect cp bounds rx ry pp)) form)]))
 
-; draw-double-rounded-rect : canvas? rounded-rect? rounded-rect? paint? -> void?
+; draw-double-rounded-rect! : canvas? rounded-rect? rounded-rect? paint? -> void?
 ;   Draws the outer rounded rectangle with the inner shape removed.
-(define (draw-double-rounded-rect c outer inner paint)
-  (define who 'draw-double-rounded-rect)
-  (define form '(draw-double-rounded-rect canvas outer inner paint))
+(define (draw-double-rounded-rect! c outer inner paint)
+  (define who 'draw-double-rounded-rect!)
+  (define form '(draw-double-rounded-rect! canvas outer inner paint))
   (check-rounded-rect who outer form 'outer)
   (check-rounded-rect who inner form 'inner)
   (define ib (rectangle-spec who (rounded-rect-bounds inner)))
@@ -236,26 +236,26 @@
    form)
   (void))
 
-; draw-color : canvas? color? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in
+; draw-color! : canvas? color? [#:blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in
 ;   'dst-in 'src-out 'dst-out 'src-atop 'dst-atop 'xor 'plus 'modulate 'screen 'overlay 'darken
 ;   'lighten 'color-dodge 'color-burn 'hard-light 'soft-light 'difference 'exclusion 'multiply 'hue
 ;   'saturation 'color 'luminosity)] -> void?
 ;   Blends the color across the current device clip, independently of the current local transform.
-(define (draw-color c color #:blend-mode [mode 'src-over])
-  (define form '(draw-color canvas color #:blend-mode mode))
+(define (draw-color! c color #:blend-mode [mode 'src-over])
+  (define form '(draw-color! canvas color #:blend-mode mode))
   (unless (color? color)
-    (raise-call-argument-error 'draw-color "color?" color form 'color))
+    (raise-call-argument-error 'draw-color! "color?" color form 'color))
   (define argb (color->argb color))
-  (define m (choice 'draw-color mode blend-values form '#:blend-mode))
+  (define m (choice 'draw-color! mode blend-values form '#:blend-mode))
   (unless (canvas? c)
-    (raise-call-argument-error 'draw-color "canvas?" c form 'canvas))
+    (raise-call-argument-error 'draw-color! "canvas?" c form 'canvas))
   ;; The color covers the device clip, independent of the local transform.
   ;; SkSVGDevice implements drawPaint as a transformed device-sized rect; reset
   ;; only the matrix while keeping the existing device-space clip intact.
   (call-with-canvas-state
    c (lambda ()
        (canvas-reset-transform! c)
-       (call-on-canvas 'draw-color c '() (lambda (cp) (sk_canvas_draw_color cp argb m))))))
+       (call-on-canvas 'draw-color! c '() (lambda (cp) (sk_canvas_draw_color cp argb m))))))
 
 ;;;
 ;;; Canvas Clipping and Bounds Queries

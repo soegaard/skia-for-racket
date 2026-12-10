@@ -1,6 +1,6 @@
 # GPU execution for bounded output groups
 
-`draw-output-group` separates the representation of document content from the
+`draw-output-group!` separates the representation of document content from the
 place where an explicitly selected raster is rendered:
 
 ```
@@ -32,15 +32,15 @@ Import `skia/gpu-output` explicitly, alongside `skia` and `skia/gpu`:
         (lambda (canvas)
           ;; This content remains ordinary document geometry.
           (with-skia ([ink (make-paint #:color 'black)])
-            (draw-line canvas 20 30 220 30 ink))
-          (draw-output-group canvas 40 54 120 72
+            (draw-line! canvas 20 30 220 30 ink))
+          (draw-output-group! canvas 40 54 120 72
             (lambda (group-canvas)
               (with-skia ([effect
                            (make-runtime-effect
                             "half4 main(float2 p) { return half4(0.2,0.5,0.8,1); }")]
                           [shader (runtime-effect->shader effect)]
                           [paint (make-paint #:shader shader)])
-                (draw-rounded-rect group-canvas 12 12 96 48 8 8 paint)))
+                (draw-rounded-rect! group-canvas 12 12 96 48 8 8 paint)))
             #:padding '(8 10 12 14)
             #:scale 3/2
             #:raster-executor executor))))
@@ -113,7 +113,7 @@ failure.
 
 ## Group selection and nested capture
 
-`draw-output-group` accepts the additional optional keyword:
+`draw-output-group!` accepts the additional optional keyword:
 
 ```racket
 #:raster-executor [executor #f]
@@ -194,7 +194,7 @@ and fields keep their meanings. The added execution fields are:
 | `image_storage` | `cpu-owned` after raster production, otherwise false. |
 | `target` | Detached native GPU surface diagnostics, or false. |
 
-The `draw-output-group` audit event remains the **pre-execution decision** and
+The `draw-output-group!` audit event remains the **pre-execution decision** and
 may say `planned`; it does not certify a completed download. The additional
 `execute-output-group` event records actual raster production and transfer. GPU
 execution emits that event before destination embedding (`rasterized`); the

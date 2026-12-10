@@ -75,7 +75,7 @@ Returns the native blob identifier. It identifies the native object, not
 its text content, and is not a persistent identifier across program runs.
 }
 
-@defproc[(draw-text-blob [canvas canvas?] [blob text-blob?] [x real?] [y real?] [paint paint?])
+@defproc[(draw-text-blob! [canvas canvas?] [blob text-blob?] [x real?] [y real?] [paint paint?])
           void?]{
 Draws the blob translated by @racket[x] and @racket[y].
 The canvas transform, clip, and supplied paint apply. Reusing a blob does not
@@ -89,7 +89,7 @@ open. Outline output uses @racket[text-blob->path].
               font (font-text->glyphs font "AB") '((0 0) (55 0)))]
             [paint (make-paint #:color 'black)]
             [surface (make-surface 180 80 #:background 'white)])
-  (draw-text-blob (surface-canvas surface) blob 20 55 paint))
+  (draw-text-blob! (surface-canvas surface) blob 20 55 paint))
 ]
 
 @reference-figure["text-blob.png"
@@ -111,7 +111,7 @@ runs may use different fonts. Successful appends copy their inputs; later input
 mutation, font mutation, or closure of the original font does not change them.
 
 Finishing closes the builder; it cannot be reused. A finished blob is independent
-of the builder's lifetime and can be used with @racket[draw-text-blob], @racket[text-blob-bounds],
+of the builder's lifetime and can be used with @racket[draw-text-blob!], @racket[text-blob-bounds],
 and @racket[text-blob->path]. Closing
 an unfinished builder discards its runs and releases the resources it owns.
 A builder is not a reusable accumulator, and finishing does not reset it.
@@ -233,7 +233,7 @@ same mutable font.
   (text-blob-builder-add-run! builder font (font-text->glyphs font " BIG")
                              #:origin '(105 68))
   (with-skia ([blob (text-blob-builder-finish! builder)])
-    (draw-text-blob (surface-canvas surface) blob 0 0 paint)))
+    (draw-text-blob! (surface-canvas surface) blob 0 0 paint)))
 ]
 
 @reference-figure["multi-run-text-blob.png"
@@ -250,7 +250,7 @@ same mutable font.
   (text-blob-builder-add-run! builder font (font-text->glyphs font "BOTTOM")
                              #:origin '(95 92))
   (with-skia ([blob (text-blob-builder-finish! builder)])
-    (draw-text-blob (surface-canvas surface) blob 0 0 paint)))
+    (draw-text-blob! (surface-canvas surface) blob 0 0 paint)))
 ]
 @reference-figure["blob-run-origins-stage8.png"
                   "Two text runs in one blob use independent origins, placing TOP high on the left and BOTTOM lower on the right."]
@@ -277,7 +277,7 @@ is performed. The shared run-input and metadata rules apply.
   (define glyphs (font-text->glyphs font "ABC"))
   (text-blob-builder-add-horizontal-run! builder font glyphs '(0 55 125) #:y 0)
   (with-skia ([blob (text-blob-builder-finish! builder)])
-    (draw-text-blob (surface-canvas surface) blob 20 58 paint)))
+    (draw-text-blob! (surface-canvas surface) blob 20 58 paint)))
 ]
 @reference-figure["horizontal-text-run.png"
                   "The glyphs A, B, and C placed at explicit horizontal positions with uneven spacing."]
@@ -322,7 +322,7 @@ character and would be rejected.
   (text-blob-builder-add-positioned-run!
    builder font glyphs '((15 65) (75 42) (135 70) (200 35)))
   (with-skia ([blob (text-blob-builder-finish! builder)])
-    (draw-text-blob (surface-canvas surface) blob 0 0 paint)))
+    (draw-text-blob! (surface-canvas surface) blob 0 0 paint)))
 ]
 @reference-figure["blob-positioned-wave-stage8.png"
                   "The blue letters WAVE occupy explicit two-dimensional positions that rise and fall like a wave."]
@@ -367,7 +367,7 @@ Use @racket[make-atlas-transform] for placement by scale, angle, and anchor.
          (make-atlas-transform 100 55 #:scale 1.2 #:rotation 8)
          (make-atlas-transform 185 75 #:scale 0.9 #:rotation 22)))
   (with-skia ([blob (text-blob-builder-finish! builder)])
-    (draw-text-blob (surface-canvas surface) blob 0 0 paint)))
+    (draw-text-blob! (surface-canvas surface) blob 0 0 paint)))
 ]
 @reference-figure["transformed-text-run.png"
                   "The glyphs A, B, and C individually translated, scaled, and rotated within one transformed text run."]
@@ -411,7 +411,7 @@ append does not invalidate the captured blob font.
   (text-blob-builder-add-shaped-run! builder run
                                     #:origin '(25 62) )
   (with-skia ([blob (text-blob-builder-finish! builder)])
-    (draw-text-blob (surface-canvas surface) blob 0 0 paint)))
+    (draw-text-blob! (surface-canvas surface) blob 0 0 paint)))
 ]
 @reference-figure["blob-shaped-run-stage8.png"
                   "The word office is drawn from a shaped run added to a text-blob builder."]
@@ -563,13 +563,13 @@ appends, so the large exclamation mark belongs to a separate run.
   (with-skia ([blob (text-blob-builder-finish! builder)]
               [outline (text-blob->path blob)])
     (define canvas (surface-canvas surface))
-    (draw-simple-text canvas "completed blob: two runs" 18 24
+    (draw-simple-text! canvas "completed blob: two runs" 18 24
                       label-font label-paint)
-    (draw-text-blob canvas blob 0 0 source-paint)
-    (draw-simple-text canvas "text-blob->path" 228 24 label-font label-paint)
+    (draw-text-blob! canvas blob 0 0 source-paint)
+    (draw-simple-text! canvas "text-blob->path" 228 24 label-font label-paint)
     (with-canvas-state canvas
       (canvas-translate! canvas 210 0)
-      (draw-path canvas outline outline-paint))))
+      (draw-path! canvas outline outline-paint))))
 ]
 @reference-figure["text-blob-multirun-outline.png"
                   "A filled blue two-run text blob with small and large glyphs is shown beside the orange stroked path returned by text-blob->path."]
@@ -608,7 +608,7 @@ copied input and resulting geometry are checked against the byte limit.
   (with-skia ([path
                (positioned-glyphs->path
                 font glyphs '((10 65) (60 65) (115 65) (170 65)))])
-    (draw-path (surface-canvas surface) path paint)))
+    (draw-path! (surface-canvas surface) path paint)))
 ]
 @reference-figure["glyphs-to-path-stage8.png"
                   "The word PATH is drawn as one filled blue vector path assembled from positioned glyph outlines."]
@@ -658,7 +658,7 @@ stored glyph positions share the same coordinate system.
             [blob (make-positioned-text-blob font (font-text->glyphs font "AB")
                                              '((0 55) (70 55)))]
             [text-paint (make-paint #:color "#20344E")])
-  (draw-text-blob (surface-canvas surface) blob 20 10 text-paint)
+  (draw-text-blob! (surface-canvas surface) blob 20 10 text-paint)
   (text-blob-intercepts blob 35 45))
 ]
 @reference-figure["text-blob-intercepts.png"
@@ -672,7 +672,7 @@ stored glyph positions share the same coordinate system.
 Use these operations to place a previously shaped run along a curve. They
 rotate and position whole glyphs; they do not bend their outlines or fit an
 overlong run to the path. Create a blob once for repeated drawing, or use
-@racket[draw-shaped-run/on-path] for one drawing.
+@racket[draw-shaped-run/on-path!] for one drawing.
 
 @defproc[(shaped-run->text-blob/on-path
           [run shaped-run?] [path skia-path?]
@@ -745,10 +745,10 @@ the function raises an exception without returning a partial blob.
     (skia-close! path)
     (skia-close! shaper)
     (define canvas (surface-canvas surface))
-    (draw-path canvas guide-path guide)
-    (draw-text-blob canvas blob 0 0 paint)
-    (draw-line canvas 30 40 30 45 mark)
-    (draw-simple-text canvas "start +20; normal +5" 10 88 label-font label)
+    (draw-path! canvas guide-path guide)
+    (draw-text-blob! canvas blob 0 0 paint)
+    (draw-line! canvas 30 40 30 45 mark)
+    (draw-simple-text! canvas "start +20; normal +5" 10 88 label-font label)
     (text-run-info-transforms (vector-ref (text-blob-runs blob) 0))))
 ]
 
@@ -764,7 +764,7 @@ Its translation includes the start offset and the five-unit normal offset;
 exact glyph positions also depend on shaping.
 }
 
-@defproc[(draw-shaped-run/on-path
+@defproc[(draw-shaped-run/on-path!
           [canvas canvas?] [run shaped-run?]
           [path skia-path?] [paint paint?]
           [#:start-offset start real? 0]
@@ -780,7 +780,7 @@ The canvas and paint are validated even for an empty run; the path-placement
 operation then validates the other inputs. An empty run draws nothing. The
 operation does not close the caller's path, shaper, paint, or canvas owner.
 For repeated drawing at the same placement, create a blob once with
-@racket[shaped-run->text-blob/on-path] and reuse it with @racket[draw-text-blob].
+@racket[shaped-run->text-blob/on-path] and reuse it with @racket[draw-text-blob!].
 
 @racketblock[
 (with-skia ([surface (make-surface 330 120 #:background 'white)]
@@ -789,10 +789,10 @@ For repeated drawing at the same placement, create a blob once with
             [path (make-path '((move 15 80) (cubic 85 15 245 15 315 80)))]
             [guide (make-paint #:color "#BBBBBB" #:style 'stroke #:stroke-width 1)]
             [text-paint (make-paint #:color "#20344E")])
-  (draw-path (surface-canvas surface) path guide)
+  (draw-path! (surface-canvas surface) path guide)
   (define run (shape-text shaper "Text follows the curve"
                           #:direction 'ltr #:script 'latn #:language "en"))
-  (draw-shaped-run/on-path (surface-canvas surface) run path text-paint
+  (draw-shaped-run/on-path! (surface-canvas surface) run path text-paint
                            #:start-offset 10))
 ]
 
@@ -807,10 +807,10 @@ For repeated drawing at the same placement, create a blob once with
             [path (make-path '((move 15 72) (line 315 72)))]
             [guide (make-paint #:color "#BBBBBB" #:style 'stroke)]
             [paint (make-paint #:color "#20344E")])
-  (draw-path (surface-canvas surface) path guide)
+  (draw-path! (surface-canvas surface) path guide)
   (define run (shape-text shaper "offset from the path"
                           #:direction 'ltr #:script 'latn))
-  (draw-shaped-run/on-path (surface-canvas surface) run path paint
+  (draw-shaped-run/on-path! (surface-canvas surface) run path paint
                            #:start-offset 25 #:normal-offset -14))
 ]
 @reference-figure["text-path-offset-stage8.png"

@@ -30,7 +30,7 @@
 ;   Draws an unaliased blue rectangle whose interior and exterior pixels are deterministic.
 (define (blue-box canvas)
   (with-skia ([ink (make-paint #:color 'blue #:antialias? #f)])
-    (draw-rect canvas 2 2 8 8 ink)))
+    (draw-rect! canvas 2 2 8 8 ink)))
 
 (module+ test
 
@@ -126,7 +126,7 @@
       (define canvas (surface-canvas surface))
       (canvas-translate! canvas 100 100)
       (canvas-clip-region! canvas region)
-      (draw-color canvas 'red)
+      (draw-color! canvas 'red)
       (check-equal? (argb surface 2 2) #xffff0000)
       (check-equal? (argb surface 7 2) 0)
       (check-equal? (canvas-device-clip-bounds canvas) #(0 0 4 10))))
@@ -139,9 +139,9 @@
     (with-skia ([surface (make-surface 16 16)]
                 [paint (make-paint #:color 'red #:antialias? #f)])
       (define canvas (surface-canvas surface))
-      (check-exn exn:fail? (lambda () (draw-points canvas '((1 1)) paint #:mode 'lines)))
+      (check-exn exn:fail? (lambda () (draw-points! canvas '((1 1)) paint #:mode 'lines)))
       (check-equal? (argb surface 1 1) 0)
-      (draw-markers canvas '((4 4) (12 4)) 4 paint #:shape 'square)
+      (draw-markers! canvas '((4 4) (12 4)) 4 paint #:shape 'square)
       (check-equal? (argb surface 4 4) #xffff0000)
       (check-equal? (argb surface 12 4) #xffff0000)))
 
@@ -153,7 +153,7 @@
                 [paint (make-paint #:color 'white #:antialias? #f)])
       (vector-set! (vector-ref positions 0) 0 99)
       (vector-set! colors 0 'blue)
-      (draw-vertices (surface-canvas surface) mesh paint)
+      (draw-vertices! (surface-canvas surface) mesh paint)
       (check-equal? (argb surface 4 4) #xffff0000)
       (skia-close! mesh)
       (check-equal? (vertices-count mesh) 3)
@@ -161,7 +161,7 @@
       (check-true (immutable? (vertices-colors mesh)))
       (check-equal? (vector->list (vertices-colors mesh))
                     (list (rgb 255 0 0) (rgb 255 0 0) (rgb 255 0 0)))
-      (check-exn exn:fail? (lambda () (draw-vertices (surface-canvas surface) mesh paint)))))
+      (check-exn exn:fail? (lambda () (draw-vertices! (surface-canvas surface) mesh paint)))))
 
   (test-case "canvas matrix scope restores the full matrix on escape"
     (with-skia ([surface (make-surface 16 16)])
@@ -182,7 +182,7 @@
       (check-exn exn:fail?
         (lambda ()
           (with-canvas-layer canvas #:bounds '(0 0 16 16)
-            (draw-rect canvas 2 2 8 8 paint)
+            (draw-rect! canvas 2 2 8 8 paint)
             (error 'expected "escape"))))
       (check-equal? (canvas-save-count canvas) 1)
       (check-equal? (argb surface 5 5) #xff0000ff)))
@@ -195,7 +195,7 @@
        (call-with-values
         (lambda ()
           (call-with-canvas-layer/options canvas
-            (lambda () (draw-rect canvas 0 0 16 16 paint) (values 1 2))
+            (lambda () (draw-rect! canvas 0 0 16 16 paint) (values 1 2))
             #:options (make-layer-options #:bounds '(0 0 16 16)) #:clip '(2 2 12 12)))
         list) '(1 2))
       (check-equal? (argb surface 0 0) 0)
@@ -212,15 +212,15 @@
                            (lambda (canvas) (set! calls (add1 calls)) (blue-box canvas)))]
                 [surface (make-surface 16 16)]
                 [picture (drawable->picture drawable)])
-      (draw-drawable (surface-canvas surface) drawable)
-      (draw-drawable (surface-canvas surface) drawable #:mode 'immediate)
+      (draw-drawable! (surface-canvas surface) drawable)
+      (draw-drawable! (surface-canvas surface) drawable #:mode 'immediate)
       (check-equal? calls 1)
       (define old-id (drawable-generation-id drawable))
       (drawable-notify-drawing-changed! drawable)
       (check-not-equal? (drawable-generation-id drawable) old-id)
       (skia-close! drawable)
       (canvas-clear! (surface-canvas surface) 'transparent)
-      (draw-picture (surface-canvas surface) picture)
+      (draw-picture! (surface-canvas surface) picture)
       (check-equal? (argb surface 5 5) #xff0000ff)
       (check-equal? calls 1)))
 
@@ -274,13 +274,13 @@
     (with-skia ([tile (make-surface 2 2 #:background 'red)]
                 [image (surface-snapshot tile)] [surface (make-surface 12 6)])
       (define canvas (surface-canvas surface))
-      (draw-atlas/portable canvas image
+      (draw-atlas/portable! canvas image
         (list (make-atlas-transform 1 1) (make-atlas-transform 7 1 #:scale 2))
         '((0 0 2 2) (0 0 2 2)))
       (check-equal? (argb surface 1 1) #xffff0000)
       (check-equal? (argb surface 8 2) #xffff0000)
       (check-equal? (canvas-matrix4 canvas) matrix4-identity)
       (check-exn exn:fail?
-        (lambda () (draw-atlas/portable canvas image (list (make-atlas-transform 0 0))
+        (lambda () (draw-atlas/portable! canvas image (list (make-atlas-transform 0 0))
                                         '((0.5 0 1 1)))))))
 )

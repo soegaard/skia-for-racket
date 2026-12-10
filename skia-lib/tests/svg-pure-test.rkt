@@ -114,9 +114,9 @@
    (test-case "rasterized helper validates size, scale, and callback"
      (define-values (w h) (rasterized-dimensions 'test 10.5 20.25 2))
      (check-equal? (list w h) '(21 41))
-     (check-exn exn:fail:contract? (lambda () (draw-rasterized #f 0 0 0 10 void)))
-     (check-exn exn:fail:contract? (lambda () (draw-rasterized #f 0 0 10 10 void #:scale 0)))
-     (check-exn exn:fail:contract? (lambda () (draw-rasterized #f 0 0 10 10 (lambda () 0))))
+     (check-exn exn:fail:contract? (lambda () (draw-rasterized! #f 0 0 0 10 void)))
+     (check-exn exn:fail:contract? (lambda () (draw-rasterized! #f 0 0 10 10 void #:scale 0)))
+     (check-exn exn:fail:contract? (lambda () (draw-rasterized! #f 0 0 10 10 (lambda () 0))))
      (parameterize ([current-skia-byte-limit 100])
        (check-exn exn:fail? (lambda () (rasterized-dimensions 'test 10 10 1)))))
    (test-case "outline helper validates public objects"

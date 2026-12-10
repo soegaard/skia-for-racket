@@ -418,7 +418,7 @@ class Compatibility(unittest.TestCase):
         self.assertIn("#:tile-x 'decal #:tile-y 'decal",source)
     def test_text_is_skia_harfbuzz_not_reference_dc(self):
         source=(source_path(ROOT, 'private/dc-text.rkt')).read_text()
-        for token in ('sk:layout-mixed-text','sk:draw-mixed-text-layout','sk:font-get-metrics'):
+        for token in ('sk:layout-mixed-text','sk:draw-mixed-text-layout!','sk:font-get-metrics'):
             self.assertIn(token,source)
         for token in ('bitmap-dc%','unsafe/pango','pango_cairo'):
             self.assertNotIn(token,'\n'.join(l for l in source.splitlines() if not l.lstrip().startswith(';')))

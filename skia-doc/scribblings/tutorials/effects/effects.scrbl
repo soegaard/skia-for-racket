@@ -52,7 +52,7 @@ an almost-white blue background.
 
 (define (draw-flat-card canvas)
   (define white (make-paint #:color 'white))
-  (draw-rounded-rect canvas
+  (draw-rounded-rect! canvas
                      card-x card-y card-width card-height
                      28 28 white))
 ]
@@ -81,7 +81,7 @@ image filter works on the drawing attached to a paint.
   (define white
     (make-paint #:color 'white
                 #:image-filter shadow))
-  (draw-rounded-rect canvas
+  (draw-rounded-rect! canvas
                      card-x card-y card-width card-height
                      28 28 white))
 ]
@@ -93,7 +93,7 @@ horizontal offset. The alpha value 90 in @racket[(rgba 27 47 70 90)] is out
 of 255, so the dark blue shadow is translucent.
 
 The @racket[#:image-filter] argument attaches the filter to the paint. The
-@racket[draw-rounded-rect] call still uses the same dimensions and radii;
+@racket[draw-rounded-rect!] call still uses the same dimensions and radii;
 the filtered drawing now includes a shadow beyond the original rectangle.
 
 @(tutorial-figure
@@ -133,8 +133,8 @@ The values appear in the figure so you can compare them directly.
        0 offset sigma sigma (rgba 27 47 70 110)))
     (define white
       (make-paint #:color 'white #:image-filter shadow))
-    (draw-simple-text canvas caption x (- y 35) font label-paint)
-    (draw-rounded-rect canvas x y 230 118 18 18 white)))
+    (draw-simple-text! canvas caption x (- y 35) font label-paint)
+    (draw-rounded-rect! canvas x y 230 118 18 18 white)))
 ]
 
 @(tutorial-figure
@@ -164,8 +164,8 @@ function softens the rendered content of each circle, including its edge.
   (define apricot
     (make-paint #:color (rgba 245 154 108 165)
                 #:image-filter blur))
-  (draw-circle canvas 665 288 78 teal)
-  (draw-circle canvas 744 373 58 apricot))
+  (draw-circle! canvas 665 288 78 teal)
+  (draw-circle! canvas 744 373 58 apricot))
 ]
 
 The circles use translucent colors. Both paints use the same blur filter,
@@ -216,12 +216,12 @@ its teal and orange halves meet at a hard edge.
     (make-paint #:shader stripe #:image-filter image-blur))
   (define font (make-font #:size 18))
   (define label-paint (make-paint #:color ink-color))
-  (draw-simple-text canvas "Mask blur" 48 33 font label-paint)
-  (draw-rounded-rect canvas 48 95 240 110 16 16 mask-paint)
+  (draw-simple-text! canvas "Mask blur" 48 33 font label-paint)
+  (draw-rounded-rect! canvas 48 95 240 110 16 16 mask-paint)
   (with-canvas-state canvas
     (canvas-translate! canvas 324 0)
-    (draw-simple-text canvas "Image blur" 48 33 font label-paint)
-    (draw-rounded-rect canvas 48 95 240 110 16 16 image-paint)))
+    (draw-simple-text! canvas "Image blur" 48 33 font label-paint)
+    (draw-rounded-rect! canvas 48 95 240 110 16 16 image-paint)))
 ]
 
 @(tutorial-figure
@@ -254,13 +254,13 @@ now add ordinary strokes and filled dots. These paints do not have filters.
                 #:stroke-width 1.2))
   (define blue (make-paint #:color blue-color))
   (define teal (make-paint #:color teal-color))
-  (draw-circle canvas 703 319 101 ring)
-  (draw-circle canvas 703 319 72 light-ring)
-  (draw-line canvas 595 319 811 319 light-ring)
-  (draw-line canvas 703 210 703 428 light-ring)
-  (draw-circle canvas 703 319 9 blue)
-  (draw-circle canvas 703 218 5 teal)
-  (draw-circle canvas 804 319 5 teal))
+  (draw-circle! canvas 703 319 101 ring)
+  (draw-circle! canvas 703 319 72 light-ring)
+  (draw-line! canvas 595 319 811 319 light-ring)
+  (draw-line! canvas 703 210 703 428 light-ring)
+  (draw-circle! canvas 703 319 9 blue)
+  (draw-circle! canvas 703 218 5 teal)
+  (draw-circle! canvas 804 319 5 teal))
 
 (define (draw-card-with-rings canvas)
   (draw-shadowed-card canvas)
@@ -299,16 +299,16 @@ paints and sits above the colored decorations, just like the ring motif.
     (make-paint #:color "#D5DFE9"
                 #:style 'stroke
                 #:stroke-width 2))
-  (draw-simple-text canvas "SKIA / LIGHT STUDY" 132 137 kicker-font blue)
-  (draw-simple-text canvas "Light and depth" 129 225 title-font ink)
-  (draw-simple-text canvas "A few filters change the mood." 132 270
+  (draw-simple-text! canvas "SKIA / LIGHT STUDY" 132 137 kicker-font blue)
+  (draw-simple-text! canvas "Light and depth" 129 225 title-font ink)
+  (draw-simple-text! canvas "A few filters change the mood." 132 270
                     subtitle-font muted)
-  (draw-line canvas 132 318 516 318 rule)
-  (draw-simple-text canvas "SOFT SHADOW" 132 367 caption-font blue)
-  (draw-simple-text canvas "BLURRED COLOR" 132 405 caption-font blue)
-  (draw-simple-text canvas "SHARP DETAILS" 132 443 caption-font blue)
-  (draw-simple-text canvas "GEOMETRY  /  COLOR  /  LIGHT" 132 514 caption-font muted)
-  (draw-simple-text canvas "10" 829 514 caption-font muted))
+  (draw-line! canvas 132 318 516 318 rule)
+  (draw-simple-text! canvas "SOFT SHADOW" 132 367 caption-font blue)
+  (draw-simple-text! canvas "BLURRED COLOR" 132 405 caption-font blue)
+  (draw-simple-text! canvas "SHARP DETAILS" 132 443 caption-font blue)
+  (draw-simple-text! canvas "GEOMETRY  /  COLOR  /  LIGHT" 132 514 caption-font muted)
+  (draw-simple-text! canvas "10" 829 514 caption-font muted))
 
 (define (draw-card canvas)
   (draw-card-with-rings canvas)

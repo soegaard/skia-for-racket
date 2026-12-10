@@ -70,7 +70,7 @@
            background-bottom)
      #:positions '(0 3/5 1)))
   (define paint (make-paint #:shader shader))
-  (draw-rect canvas 0 0 width height paint))
+  (draw-rect! canvas 0 0 width height paint))
 
 ; draw-orb : canvas? -> void?
 ;   Draws the orb component in the current canvas coordinate system.
@@ -83,7 +83,7 @@
            (rgba 243 91 116 0))
      #:positions '(0 3/5 1)))
   (define paint (make-paint #:shader shader))
-  (draw-circle canvas 520 190 165 paint))
+  (draw-circle! canvas 520 190 165 paint))
 
 ; draw-transparent-shapes : canvas? -> void?
 ;   Draws the transparent shapes component in the current canvas coordinate system.
@@ -92,9 +92,9 @@
     (make-paint #:color (rgba 69 194 199 62)))
   (define hot-paint
     (make-paint #:color (rgba 243 91 116 52)))
-  (draw-circle canvas 120 255 92 cool-paint)
-  (draw-circle canvas 195 330 72 hot-paint)
-  (draw-rounded-rect canvas 68 220 220 180 32 32 cool-paint))
+  (draw-circle! canvas 120 255 92 cool-paint)
+  (draw-circle! canvas 195 330 72 hot-paint)
+  (draw-rounded-rect! canvas 68 220 220 180 32 32 cool-paint))
 
 ; draw-repeat-band : canvas? -> void?
 ;   Draws the repeat band component in the current canvas coordinate system.
@@ -109,7 +109,7 @@
      #:positions '(0 7/20 13/20 1)
      #:tile-mode 'repeat))
   (define paint (make-paint #:shader shader))
-  (draw-rounded-rect canvas 60 418 600 96 20 20 paint))
+  (draw-rounded-rect! canvas 60 418 600 96 20 20 paint))
 
 ; make-checker-image : -> image?
 ;   Constructs checker image for the example's drawing pipeline.
@@ -121,10 +121,10 @@
     (make-paint #:color (rgba 248 241 229 55)))
   (define cool
     (make-paint #:color (rgba 69 194 199 26)))
-  (draw-rect canvas 0 0 16 16 light)
-  (draw-rect canvas 16 16 16 16 light)
-  (draw-rect canvas 16 0 16 16 cool)
-  (draw-rect canvas 0 16 16 16 cool)
+  (draw-rect! canvas 0 0 16 16 light)
+  (draw-rect! canvas 16 16 16 16 light)
+  (draw-rect! canvas 16 0 16 16 cool)
+  (draw-rect! canvas 0 16 16 16 cool)
   (surface-snapshot surface))
 
 ; draw-pattern-strip : canvas? -> void?
@@ -137,7 +137,7 @@
                        #:tile-y 'repeat
                        #:sampling 'nearest))
   (define paint (make-paint #:shader shader))
-  (draw-rounded-rect canvas 82 696 556 56 12 12 paint))
+  (draw-rounded-rect! canvas 82 696 556 56 12 12 paint))
 
 ; draw-blended-panel : canvas? -> void?
 ;   Draws the blended panel component in the current canvas coordinate system.
@@ -159,8 +159,8 @@
     (make-paint #:color (rgba 248 241 229 50)
                 #:style 'stroke
                 #:stroke-width 2))
-  (draw-rounded-rect canvas 60 548 600 238 30 30 paint)
-  (draw-rounded-rect canvas 60 548 600 238 30 30 border))
+  (draw-rounded-rect! canvas 60 548 600 238 30 30 paint)
+  (draw-rounded-rect! canvas 60 548 600 238 30 30 border))
 
 ;;;
 ;;; Typography and Scene Assembly
@@ -176,15 +176,15 @@
     (make-paint #:color light-color))
   (define quiet-paint
     (make-paint #:color (rgba 248 241 229 185)))
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "SKIA / STUDY 05"
                     58 76
                     kicker-font quiet-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "NIGHT / SIGNAL"
                     58 842
                     title-font title-paint)
-  (draw-simple-text canvas
+  (draw-simple-text! canvas
                     "PAINTS  /  GRADIENTS  /  SHADERS"
                     62 876
                     subtitle-font quiet-paint))

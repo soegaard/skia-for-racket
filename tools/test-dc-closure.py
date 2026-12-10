@@ -321,7 +321,7 @@ class Sources(unittest.TestCase):
         self.assertIn("sk:typeface-from-family", text); self.assertIn("sk:font-manager-match-character", text)
     def test_native_rendering_still_uses_skia_harfbuzz(self):
         text = self.source("private/dc-text.rkt")
-        for term in ("sk:layout-mixed-text", "sk:draw-mixed-text-layout", "sk:font-get-metrics"):
+        for term in ("sk:layout-mixed-text", "sk:draw-mixed-text-layout!", "sk:font-get-metrics"):
             self.assertIn(term, text)
         self.assertNotIn("pango_cairo", text)
     def test_new_query_is_additive(self):

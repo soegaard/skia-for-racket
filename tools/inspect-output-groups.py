@@ -194,11 +194,11 @@ def decisions_info(data: dict) -> dict:
 
 def actual_raster_events(events: list) -> list:
     return [e for e in events
-            if e.get("operation") == "draw-rasterized" and e.get("feature") == "raster-group"]
+            if e.get("operation") == "draw-rasterized!" and e.get("feature") == "raster-group"]
 
 
 def decision_events(events: list) -> list:
-    return [e for e in events if e.get("operation") == "draw-output-group"]
+    return [e for e in events if e.get("operation") == "draw-output-group!"]
 
 
 def audit_info(report: dict, backend: str, name: str | None = None) -> dict:
@@ -214,7 +214,7 @@ def audit_info(report: dict, backend: str, name: str | None = None) -> dict:
     rasters = actual_raster_events(events)
     if name is None:
         # The choice and isolation fallbacks execute on the document canvas and
-        # therefore emit draw-rasterized events. The nested fallback executes
+        # therefore emit draw-rasterized! events. The nested fallback executes
         # while the outer group is being captured with collection disabled; on
         # document replay it is observed as an embedded image instead.
         expected = [EXPECTED_IMAGES["choice"][0], EXPECTED_IMAGES["isolation"][0]]
@@ -228,7 +228,7 @@ def audit_info(report: dict, backend: str, name: str | None = None) -> dict:
     else:
         if name == "nested":
             require(len(rasters) == 0,
-                    "nested SVG fallback should occur during capture, not as a document draw-rasterized event")
+                    "nested SVG fallback should occur during capture, not as a document draw-rasterized! event")
             require(any(e.get("feature") == "image" and e.get("status") == "embedded-raster"
                         for e in events), "nested SVG fallback was not observed as an embedded image")
         else:
@@ -310,22 +310,22 @@ def fixture_decisions():
 
 def fixture_audit(name: str | None, backend: str):
     names = PAGES if name is None else (name,)
-    events = [{"operation": "draw-rect", "feature": "geometry", "status": "vector", "details": {}}]
+    events = [{"operation": "draw-rect!", "feature": "geometry", "status": "vector", "details": {}}]
     decision_count = 0
     for n in names:
         top = 1 if n == "nested" else 2
         decision_count += top
         for i in range(top):
             is_raster = (n in ("choice", "isolation") and i == 1)
-            events.append({"operation": "draw-output-group",
+            events.append({"operation": "draw-output-group!",
                            "feature": "raster-group" if is_raster else "output-group",
                            "status": "rasterized" if is_raster else "vector", "details": {}})
         if n == "nested":
-            events.append({"operation": "draw-picture", "feature": "image",
+            events.append({"operation": "draw-picture!", "feature": "image",
                            "status": "embedded-raster", "details": {}})
         else:
             w, h = EXPECTED_IMAGES[n][0]
-            events.append({"operation": "draw-rasterized", "feature": "raster-group",
+            events.append({"operation": "draw-rasterized!", "feature": "raster-group",
                            "status": "rasterized", "details": {"pixel_width": w, "pixel_height": h}})
     return {"backend": backend, "mode": "export", "pages": 3 if name is None else 1,
             "blocking": False, "vector_only": False, "events": events}
@@ -397,7 +397,7 @@ class Checks(unittest.TestCase):
 
     def test_audit_missing_raster(self):
         data = fixture_audit("choice", "svg")
-        data["events"] = [e for e in data["events"] if e["operation"] != "draw-rasterized"]
+        data["events"] = [e for e in data["events"] if e["operation"] != "draw-rasterized!"]
         with self.assertRaises(ValueError):
             audit_info(data, "svg", "choice")
 

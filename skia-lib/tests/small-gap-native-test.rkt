@@ -147,7 +147,7 @@
             (check-equal? (canvas-save-count c) (add1 before))
             (canvas-clear! c (rgb 17 34 51))
             (with-skia ([p (make-paint #:color (rgb 229 41 53))])
-              (draw-rect c 2 3 11 7 p)))
+              (draw-rect! c 2 3 11 7 p)))
           (check-equal? (canvas-save-count c) before))))
     (test-case "no-draw scope preserves multiple values"
       (check-equal? (call-with-values

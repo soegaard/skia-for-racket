@@ -48,11 +48,11 @@
      (define white (make-paint #:color 'white))
      (define dark (make-paint #:color "#243653"))
      (define translucent (make-paint #:color (rgba 255 150 50 128)))
-     (draw-rect canvas 0 0 pixel-width 92 paint)
-     (draw-circle canvas 46 45 27 white)
-     (draw-rounded-rect canvas 100 20 65 50 8 8 dark)
+     (draw-rect! canvas 0 0 pixel-width 92 paint)
+     (draw-circle! canvas 46 45 27 white)
+     (draw-rounded-rect! canvas 100 20 65 50 8 8 dark)
      ;; The strip has real transparency, not a checkerboard baked into its pixels.
-     (draw-rect canvas 0 102 pixel-width 26 translucent)))
+     (draw-rect! canvas 0 102 pixel-width 26 translucent)))
   buffer)
 
 ; make-tiny-buffer : -> raster-buffer?
@@ -129,7 +129,7 @@
     (canvas-clip-rect! canvas x y width height)
     (for* ([row (in-range (ceiling (/ height 12)))]
            [column (in-range (ceiling (/ width 12)))])
-      (draw-rect canvas (+ x (* column 12)) (+ y (* row 12)) 12 12
+      (draw-rect! canvas (+ x (* column 12)) (+ y (* row 12)) 12 12
                  (if (even? (+ row column)) light dark)))))
 
 ; draw-pixel-study : canvas? list? -> void?
@@ -139,15 +139,15 @@
   (define font (make-font #:size 14))
   (define ink (make-paint #:color "#203653"))
   (canvas-clear! canvas "#F7F8FA")
-  (draw-simple-text canvas "TWO INKS, ONE PIXEL BUFFER" 28 46 title-font ink)
-  (draw-simple-text canvas "Copy samples. Transform them. Publish independent images."
+  (draw-simple-text! canvas "TWO INKS, ONE PIXEL BUFFER" 28 46 title-font ink)
+  (draw-simple-text! canvas "Copy samples. Transform them. Publish independent images."
                     30 76 font ink)
   (for ([image (in-list images)] [x '(28 276 524)]
         [caption '("Original snapshot" "Duotone snapshot" "After region write")])
     (draw-checker canvas x 106 225 150)
-    (draw-image-rect canvas image x 106 225 150 #:sampling 'nearest)
-    (draw-simple-text canvas caption x 284 font ink))
-  (draw-simple-text canvas "The checkerboard is behind the images; alpha remains in their pixels."
+    (draw-image-rect! canvas image x 106 225 150 #:sampling 'nearest)
+    (draw-simple-text! canvas caption x 284 font ink))
+  (draw-simple-text! canvas "The checkerboard is behind the images; alpha remains in their pixels."
                     30 329 font ink))
 
 ;;;

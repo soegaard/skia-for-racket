@@ -7,15 +7,15 @@
 
 @(declare-exporting skia)
 
-Use @racket[layout-text] and @racket[draw-text-layout] for wrapping and alignment
-with one font. Use @racket[layout-mixed-text] and @racket[draw-mixed-text-layout]
+Use @racket[layout-text] and @racket[draw-text-layout!] for wrapping and alignment
+with one font. Use @racket[layout-mixed-text] and @racket[draw-mixed-text-layout!]
 when a paragraph also needs mixed-direction ordering or @tech{font fallback}.
-For one run at a chosen baseline without line layout, @racket[draw-shaped-text]
+For one run at a chosen baseline without line layout, @racket[draw-shaped-text!]
 is simpler.
 
 A @deftech{text layout} arranges @tech{shaped runs} into horizontal lines. The layout
 origin is the upper-left corner of its layout box, not the @tech{baseline} origin
-used by @racket[draw-simple-text] and @racket[draw-shaped-text]. The lines
+used by @racket[draw-simple-text!] and @racket[draw-shaped-text!]. The lines
 supply baseline positions relative to that box.
 
 For the baseline-relative @tech{font metrics} that determine a layout's first baseline
@@ -68,8 +68,8 @@ including for an empty line.
   (define requested (max 1 (/ natural 2)))
   (define layout (layout-text shaper text #:width requested))
   (define canvas (surface-canvas surface))
-  (draw-line canvas (+ 20 requested) 18 (+ 20 requested) 72 guide)
-  (draw-text-layout canvas layout 20 25 paint)
+  (draw-line! canvas (+ 20 requested) 18 (+ 20 requested) 72 guide)
+  (draw-text-layout! canvas layout 20 25 paint)
   (list (text-layout-line-count layout) (text-layout-width layout)))
 ]
 
@@ -95,7 +95,7 @@ stays visible on one line, even though its advance exceeds the requested width.
       (error 'hebrew-layout "the selected typeface does not cover the displayed text"))
     (define layout
       (layout-text shaper hebrew #:width 260 #:direction 'rtl #:align 'start))
-    (draw-text-layout (surface-canvas surface) layout 20 18 paint)))
+    (draw-text-layout! (surface-canvas surface) layout 20 18 paint)))
 ]
 @reference-figure["layout-rtl-stage8.png"
                   "A Hebrew line rendered with one verified Hebrew-capable face uses right-to-left start alignment at the right side of its layout box."]
@@ -111,13 +111,13 @@ per-character fallback.
   (define layout
     (layout-text shaper "Wrapping is disabled for this long single line."
                  #:width #f))
-  (draw-text-layout (surface-canvas surface) layout 10 20 paint))
+  (draw-text-layout! (surface-canvas surface) layout 10 20 paint))
 ]
 @reference-figure["layout-nowrap-stage8.png"
                   "A long sentence stays on one line because wrapping is disabled with a false width."]
 }
 
-@defproc[(draw-text-layout [canvas canvas?] [layout text-layout?] [x real?] [y real?] [paint
+@defproc[(draw-text-layout! [canvas canvas?] [layout text-layout?] [x real?] [y real?] [paint
           paint?]) void?]{
 Draws the layout box with origin at @racket[x] and @racket[y], using each line's
 stored x offset and baseline. The @tech{canvas transform}
@@ -131,7 +131,7 @@ The layout must remain open.
             [paint (make-paint #:color 'black)])
   (define layout (layout-text shaper "A short paragraph with several words."
                               #:width 220 #:line-height 28))
-  (draw-text-layout (surface-canvas surface) layout 20 16 paint)
+  (draw-text-layout! (surface-canvas surface) layout 20 16 paint)
   (save-png surface "text-layout.png" #:exists 'replace))
 ]
 
@@ -192,7 +192,7 @@ The run directions expose reordering independently of whether the chosen fonts
 contain every glyph.
 }
 
-@defproc[(draw-mixed-text-layout [canvas canvas?] [layout mixed-text-layout?] [x real?] [y real?]
+@defproc[(draw-mixed-text-layout! [canvas canvas?] [layout mixed-text-layout?] [x real?] [y real?]
           [paint paint?]) void?]{
 Draws the stored layout at its upper-left box origin. The layout must be open,
 even for an empty line. The canvas transform and existing clip apply without
@@ -209,7 +209,7 @@ already performed by earlier runs is not undone.
             [paint (make-paint #:color 'black)])
   (define layout
     (layout-mixed-text shaper manager "ABC אבג 123" #:width 260))
-  (draw-mixed-text-layout (surface-canvas surface) layout 20 20 paint))
+  (draw-mixed-text-layout! (surface-canvas surface) layout 20 20 paint))
 ]
 
 @reference-figure["mixed-text-layout.png"
@@ -272,7 +272,7 @@ The alignment choices are:
             [paint (make-paint #:color "#20344E")])
   (define layout (layout-text shaper "Centered lines wrap inside a fixed width."
                               #:width 260 #:align 'center #:line-height 30))
-  (draw-text-layout (surface-canvas surface) layout 20 15 paint))
+  (draw-text-layout! (surface-canvas surface) layout 20 15 paint))
 ]
 @reference-figure["layout-center.png"
                   "A wrapped paragraph whose line advances are centered within a fixed-width layout box."]
@@ -282,7 +282,7 @@ The alignment choices are:
             [font (make-font #:size 22)] [shaper (make-shaper font)]
             [paint (make-paint #:color "#20344E")])
   (define layout (layout-text shaper "End aligned" #:width 250 #:align 'end))
-  (draw-text-layout (surface-canvas surface) layout 20 20 paint))
+  (draw-text-layout! (surface-canvas surface) layout 20 20 paint))
 ]
 @reference-figure["layout-end.png"
                   "A short left-to-right line positioned at the end, or right side, of its layout box."]
@@ -318,7 +318,7 @@ Mixed-text layout determines scripts for its individual runs.
     (layout-text shaper
                  "Skia makes drawing fast, portable, and expressive."
                  #:width 280 #:align 'justify-all #:line-height 28))
-  (draw-text-layout (surface-canvas surface) layout 20 15 paint))
+  (draw-text-layout! (surface-canvas surface) layout 20 15 paint))
 ]
 
 @reference-figure["justified-text.png"
@@ -353,10 +353,10 @@ wider and remains fully drawable.
             [blue (make-paint #:color "#326DE6")]
             [orange (make-paint #:color "#EFA02B")])
   (define text "One two three four five six seven eight.")
-  (draw-text-layout (surface-canvas surface)
+  (draw-text-layout! (surface-canvas surface)
                     (layout-text shaper text #:width 130 #:line-height 20)
                     10 10 blue)
-  (draw-text-layout (surface-canvas surface)
+  (draw-text-layout! (surface-canvas surface)
                     (layout-text shaper text #:width 130 #:line-height 34)
                     175 10 orange))
 ]
@@ -365,7 +365,7 @@ wider and remains fully drawable.
 
 @section[#:tag "skia-layout-inspection"]{Inspecting Layouts}
 
-Use @racket[draw-text-layout] or @racket[draw-mixed-text-layout] to draw a complete
+Use @racket[draw-text-layout!] or @racket[draw-mixed-text-layout!] to draw a complete
 layout. These accessors expose its dimensions, lines, and runs for callers that
 need to inspect placement. Inspection does not reflow text.
 
@@ -669,14 +669,14 @@ hyphen, while the caller's logical text remains @racket["longword"].
   (define wide (layout-text shaper text #:width 170 #:break-provider provider))
   (define narrow (layout-text shaper text #:width 90 #:break-provider provider))
   (define canvas (surface-canvas surface))
-  (draw-rect canvas 18 40 170 82 guide)
-  (draw-rect canvas 228 40 90 82 guide)
-  (draw-simple-text canvas "wide: no break selected" 18 25 label-font label-paint)
-  (draw-text-layout canvas wide 18 48 text-paint)
-  (draw-simple-text canvas "narrow: selected break inserts -" 228 25
+  (draw-rect! canvas 18 40 170 82 guide)
+  (draw-rect! canvas 228 40 90 82 guide)
+  (draw-simple-text! canvas "wide: no break selected" 18 25 label-font label-paint)
+  (draw-text-layout! canvas wide 18 48 text-paint)
+  (draw-simple-text! canvas "narrow: selected break inserts -" 228 25
                     label-font label-paint)
-  (draw-text-layout canvas narrow 228 48 text-paint)
-  (draw-simple-text canvas "logical input stays: longword" 18 148
+  (draw-text-layout! canvas narrow 228 48 text-paint)
+  (draw-simple-text! canvas "logical input stays: longword" 18 148
                     label-font label-paint)
   (list (map text-layout-line-text (text-layout-lines wide))
         (map text-layout-line-text (text-layout-lines narrow))))

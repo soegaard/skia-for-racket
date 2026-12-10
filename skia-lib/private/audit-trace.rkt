@@ -589,7 +589,7 @@
                  (and (eq? backend 'raster) (pair? (raster-groups)))))
       (let ([id (add1 (collector-next-group c))])
         (set-collector-next-group! c id)
-        (emit! 'draw-rasterized backend '(raster-group)
+        (emit! 'draw-rasterized! backend '(raster-group)
                (hash-set (hash-set details 'pixel_width width) 'pixel_height height))
         (parameterize ([raster-groups (cons id (raster-groups))]) (run)))
       (run)))
@@ -617,7 +617,7 @@
 ;   Emits the representation decision before drawing so an enclosing strict policy can reject
 ;   raster fallback.
 (define (audit-output-group! backend raster? details)
-  (emit! 'draw-output-group backend
+  (emit! 'draw-output-group! backend
          (list (if raster? 'raster-group 'output-group)) details))
 
 ;; This event is separate from the policy decision above. It records actual

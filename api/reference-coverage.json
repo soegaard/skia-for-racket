@@ -5,7 +5,7 @@
   "snapshots": [
     {
       "file": "api/public-api-headless.json",
-      "git_blob": "4bf4408665bde6f86e1e41cb51f730d323da9a44"
+      "git_blob": "281a111edce5b04e656dd2594e6bafcf4aa7455d"
     },
     {
       "file": "api/public-api-gui.json",
@@ -1026,7 +1026,7 @@
       "space": null
     },
     {
-      "name": "draw-rect",
+      "name": "draw-rect!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -1036,7 +1036,7 @@
       "space": null
     },
     {
-      "name": "draw-paint",
+      "name": "draw-paint!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -1046,7 +1046,7 @@
       "space": null
     },
     {
-      "name": "draw-line",
+      "name": "draw-line!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -1056,7 +1056,7 @@
       "space": null
     },
     {
-      "name": "draw-rounded-rect",
+      "name": "draw-rounded-rect!",
       "chapter": "scribblings/reference/rounded-rectangles.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -1067,7 +1067,7 @@
       "space": null
     },
     {
-      "name": "draw-circle",
+      "name": "draw-circle!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -1077,7 +1077,7 @@
       "space": null
     },
     {
-      "name": "draw-oval",
+      "name": "draw-oval!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -1087,7 +1087,7 @@
       "space": null
     },
     {
-      "name": "draw-path",
+      "name": "draw-path!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -1097,7 +1097,7 @@
       "space": null
     },
     {
-      "name": "draw-polygon",
+      "name": "draw-polygon!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -2099,7 +2099,7 @@
       "space": null
     },
     {
-      "name": "draw-image",
+      "name": "draw-image!",
       "chapter": "scribblings/reference/images.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -2109,7 +2109,7 @@
       "space": null
     },
     {
-      "name": "draw-image-rect",
+      "name": "draw-image-rect!",
       "chapter": "scribblings/reference/images.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -2119,7 +2119,7 @@
       "space": null
     },
     {
-      "name": "draw-image-subrect",
+      "name": "draw-image-subrect!",
       "chapter": "scribblings/reference/images.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -3071,7 +3071,7 @@
       "space": null
     },
     {
-      "name": "draw-simple-text",
+      "name": "draw-simple-text!",
       "chapter": "scribblings/reference/fonts.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -3416,7 +3416,7 @@
       "space": null
     },
     {
-      "name": "draw-shaped-run",
+      "name": "draw-shaped-run!",
       "chapter": "scribblings/reference/shaping.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -3426,7 +3426,7 @@
       "space": null
     },
     {
-      "name": "draw-shaped-text",
+      "name": "draw-shaped-text!",
       "chapter": "scribblings/reference/shaping.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -3486,7 +3486,7 @@
       "space": null
     },
     {
-      "name": "draw-text-blob",
+      "name": "draw-text-blob!",
       "chapter": "scribblings/reference/text-blobs.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -3516,7 +3516,7 @@
       "space": null
     },
     {
-      "name": "draw-text-layout",
+      "name": "draw-text-layout!",
       "chapter": "scribblings/reference/text-layout.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -3706,7 +3706,7 @@
       "space": null
     },
     {
-      "name": "draw-mixed-text-layout",
+      "name": "draw-mixed-text-layout!",
       "chapter": "scribblings/reference/text-layout.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -4178,7 +4178,7 @@
       "space": null
     },
     {
-      "name": "draw-shaped-run/on-path",
+      "name": "draw-shaped-run/on-path!",
       "chapter": "scribblings/reference/text-blobs.scrbl",
       "canonical_module": "skia/text-blobs",
       "exports": [
@@ -5534,7 +5534,7 @@
       "space": null
     },
     {
-      "name": "draw-color4f",
+      "name": "draw-color4f!",
       "chapter": "scribblings/reference/float-colors.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -5700,7 +5700,7 @@
       "space": null
     },
     {
-      "name": "draw-picture",
+      "name": "draw-picture!",
       "chapter": "scribblings/reference/pictures.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -6220,7 +6220,7 @@
       "space": null
     },
     {
-      "name": "draw-output-page",
+      "name": "draw-output-page!",
       "chapter": "scribblings/reference/output-pages.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -6284,7 +6284,7 @@
       "space": null
     },
     {
-      "name": "draw-rasterized",
+      "name": "draw-rasterized!",
       "chapter": "scribblings/reference/output-pages.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -8120,7 +8120,7 @@
       "space": null
     },
     {
-      "name": "draw-point",
+      "name": "draw-point!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -8131,7 +8131,7 @@
       "space": null
     },
     {
-      "name": "draw-points",
+      "name": "draw-points!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -8142,7 +8142,7 @@
       "space": null
     },
     {
-      "name": "draw-arc",
+      "name": "draw-arc!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -8153,7 +8153,7 @@
       "space": null
     },
     {
-      "name": "draw-double-rounded-rect",
+      "name": "draw-double-rounded-rect!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -8164,7 +8164,7 @@
       "space": null
     },
     {
-      "name": "draw-color",
+      "name": "draw-color!",
       "chapter": "scribblings/reference/drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -8912,7 +8912,7 @@
       "space": null
     },
     {
-      "name": "draw-region",
+      "name": "draw-region!",
       "chapter": "scribblings/reference/regions.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9022,7 +9022,7 @@
       "space": null
     },
     {
-      "name": "draw-vertices",
+      "name": "draw-vertices!",
       "chapter": "scribblings/reference/structured-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9088,7 +9088,7 @@
       "space": null
     },
     {
-      "name": "draw-patch",
+      "name": "draw-patch!",
       "chapter": "scribblings/reference/structured-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9176,7 +9176,7 @@
       "space": null
     },
     {
-      "name": "draw-image-nine",
+      "name": "draw-image-nine!",
       "chapter": "scribblings/reference/structured-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9187,7 +9187,7 @@
       "space": null
     },
     {
-      "name": "draw-image-lattice",
+      "name": "draw-image-lattice!",
       "chapter": "scribblings/reference/structured-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9198,7 +9198,7 @@
       "space": null
     },
     {
-      "name": "draw-atlas",
+      "name": "draw-atlas!",
       "chapter": "scribblings/reference/structured-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9209,7 +9209,7 @@
       "space": null
     },
     {
-      "name": "draw-markers",
+      "name": "draw-markers!",
       "chapter": "scribblings/reference/portable-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9330,7 +9330,7 @@
       "space": null
     },
     {
-      "name": "draw-image-nine/portable",
+      "name": "draw-image-nine/portable!",
       "chapter": "scribblings/reference/structured-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9341,7 +9341,7 @@
       "space": null
     },
     {
-      "name": "draw-image-lattice/portable",
+      "name": "draw-image-lattice/portable!",
       "chapter": "scribblings/reference/structured-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9352,7 +9352,7 @@
       "space": null
     },
     {
-      "name": "draw-atlas/portable",
+      "name": "draw-atlas/portable!",
       "chapter": "scribblings/reference/portable-drawing.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -9913,7 +9913,7 @@
       "space": null
     },
     {
-      "name": "draw-drawable",
+      "name": "draw-drawable!",
       "chapter": "scribblings/reference/drawables.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -10620,7 +10620,7 @@
       "space": null
     },
     {
-      "name": "draw-output-group",
+      "name": "draw-output-group!",
       "chapter": "scribblings/reference/output-groups.scrbl",
       "canonical_module": "skia",
       "exports": [
@@ -13229,7 +13229,7 @@
       "space": null
     },
     {
-      "name": "draw-dc-raster-group",
+      "name": "draw-dc-raster-group!",
       "chapter": "scribblings/reference/dc-output.scrbl",
       "canonical_module": "skia/dc-output",
       "exports": [

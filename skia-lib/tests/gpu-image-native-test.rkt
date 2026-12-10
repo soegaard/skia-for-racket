@@ -57,7 +57,7 @@
     (with-skia ([s (make-gpu-surface gpu 8 8)])
       (proc (surface-canvas s))
       (gpu-surface->rgba-bytes s)))
-  (define (render-paint paint) (render (lambda (c) (draw-paint c paint))))
+  (define (render-paint paint) (render (lambda (c) (draw-paint! c paint))))
   (define (same-context resource) (check-eq? (skia-resource-gpu-context resource) gpu))
   (define (held factory proc)
     (call-with-skia-resource (call-with-gpu-context gpu factory) proc))
@@ -105,7 +105,7 @@
    (test-case "snapshot remains unchanged after the source surface is redrawn"
      (uploaded (lambda (cpu im)
                  (with-skia ([s (make-gpu-surface gpu 8 8)])
-                   (draw-image (surface-canvas s) im 0 0)
+                   (draw-image! (surface-canvas s) im 0 0)
                    (with-skia ([snap (gpu-surface-snapshot s)])
                      (canvas-clear! (surface-canvas s) (rgb 255 0 255))
                      (check-equal? (gpu-image->rgba-bytes snap) image-test-pixels))))))
@@ -151,8 +151,8 @@
                              [sh (make-image-shader im)] [p (make-paint #:shader sh)])
                    (define-values (ignored events)
                      (call-with-gpu-io-trace
-                      (lambda () (draw-image (surface-canvas s) im 0 0)
-                        (draw-paint (surface-canvas s) p)
+                      (lambda () (draw-image! (surface-canvas s) im 0 0)
+                        (draw-paint! (surface-canvas s) p)
                         (gpu-flush-and-submit! gpu))))
                    (check-false (for/or ([e (in-list events)])
                                   (or (equal? (hash-ref e 'kind) "readback")
@@ -201,7 +201,7 @@
                              [s (make-surface 8 8)])
                    (paint-set-shader! p #f)
                    (check-false (skia-resource-gpu-context p))
-                   (draw-paint (surface-canvas s) p)
+                   (draw-paint! (surface-canvas s) p)
                    (check-equal? (surface-pixel s 0 0) (rgb 255 0 0))))))
    (test-case "clearing one paint slot preserves a GPU filter dependency"
      (uploaded (lambda (cpu im)
@@ -245,13 +245,13 @@
                (check-equal? (render-paint p) image-test-pixels)))))))
    (test-case "recorded picture remains usable after original GPU image closure"
      (uploaded (lambda (cpu im)
-                 (with-skia ([picture (call-with-picture 8 8 (lambda (c) (draw-image c im 0 0)))])
+                 (with-skia ([picture (call-with-picture 8 8 (lambda (c) (draw-image! c im 0 0)))])
                    (same-context picture) (skia-close! im)
-                   (check-equal? (render (lambda (c) (draw-picture c picture))) image-test-pixels)))))
+                   (check-equal? (render (lambda (c) (draw-picture! c picture))) image-test-pixels)))))
    (test-case "nested picture and picture shader preserve transitive affinity"
      (uploaded (lambda (cpu im)
-                 (with-skia ([p1 (call-with-picture 8 8 (lambda (c) (draw-image c im 0 0)))]
-                             [p2 (call-with-picture 8 8 (lambda (c) (draw-picture c p1)))]
+                 (with-skia ([p1 (call-with-picture 8 8 (lambda (c) (draw-image! c im 0 0)))]
+                             [p2 (call-with-picture 8 8 (lambda (c) (draw-picture! c p1)))]
                              [sh (make-picture-shader p2 #:tile-rect '(0 0 8 8) #:sampling 'nearest)]
                              [paint (make-paint #:shader sh)])
                    (same-context p2) (same-context sh)
@@ -260,7 +260,7 @@
    (test-case "finished recorder is independent while its picture stays GPU-bound"
      (uploaded (lambda (cpu im)
                  (with-skia ([rec (make-picture-recorder)])
-                   (draw-image (picture-recorder-begin-recording! rec 0 0 8 8) im 0 0)
+                   (draw-image! (picture-recorder-begin-recording! rec 0 0 8 8) im 0 0)
                    (same-context rec)
                    (with-skia ([pic (picture-recorder-finish-recording! rec)])
                      (check-false (skia-resource-gpu-context rec))
@@ -272,7 +272,7 @@
 
    (test-case "GPU-dependent picture serialization and CPU rasterization are rejected"
      (uploaded (lambda (cpu im)
-                 (with-skia ([pic (call-with-picture 8 8 (lambda (c) (draw-image c im 0 0)))])
+                 (with-skia ([pic (call-with-picture 8 8 (lambda (c) (draw-image! c im 0 0)))])
                    (check-exn #rx"GPU" (lambda () (picture->bytes pic)))
                    (check-exn #rx"GPU" (lambda () (picture->image pic 8 8)))))))
    (test-case "GPU image rejects implicit encoding readback and raster subset"
@@ -284,12 +284,12 @@
    (test-case "CPU PDF and SVG targets reject GPU image graphs before drawing"
      (uploaded (lambda (cpu im)
                  (with-skia ([s (make-surface 8 8)])
-                   (check-exn exn:fail? (lambda () (draw-image (surface-canvas s) im 0 0))))
+                   (check-exn exn:fail? (lambda () (draw-image! (surface-canvas s) im 0 0))))
                  (check-exn #rx"GPU"
-                   (lambda () (call-with-svg-bytes 8 8 (lambda (c) (draw-image c im 0 0)))))
+                   (lambda () (call-with-svg-bytes 8 8 (lambda (c) (draw-image! c im 0 0)))))
                  (check-exn #rx"GPU" (lambda () (call-with-pdf-bytes (lambda (d)
                                                             (call-with-pdf-page d 8 8
-                                                            (lambda (c) (draw-image c im 0 0))))))))))
+                                                            (lambda (c) (draw-image! c im 0 0))))))))))
    (test-case "cross-context upload rejects without implicit transfer"
      (held (lambda () (with-skia ([cpu (cpu-image)]) (gpu-upload-image gpu cpu)))
        (lambda (im)
@@ -392,17 +392,17 @@
      (uploaded
       (lambda (cpu im)
         (with-skia ([shader (make-image-shader im)] [paint (make-paint #:shader shader)]
-                    [picture (call-with-picture 8 8 (lambda (c) (draw-paint c paint)))])
+                    [picture (call-with-picture 8 8 (lambda (c) (draw-paint! c paint)))])
           (paint-set-shader! paint #f)
           (check-false (skia-resource-gpu-context paint))
           (same-context picture)
           (skia-close! im) (skia-close! shader)
           (gpu-drain-releases! gpu)
-          (check-equal? (render (lambda (c) (draw-picture c picture))) image-test-pixels)))))
+          (check-equal? (render (lambda (c) (draw-picture! c picture))) image-test-pixels)))))
    (test-case "GPU-backed picture image filter retains a closed source picture"
      (uploaded
       (lambda (cpu im)
-        (with-skia ([picture (call-with-picture 8 8 (lambda (c) (draw-image c im 0 0)))]
+        (with-skia ([picture (call-with-picture 8 8 (lambda (c) (draw-image! c im 0 0)))]
                     [filter (make-picture-image-filter picture #:crop '(0 0 8 8))]
                     [paint (make-paint #:image-filter filter)])
           (same-context filter)

@@ -34,7 +34,7 @@
 ;   Draws overlapping opaque red and blue rectangles.
 (define (opaque-pair c)
   (with-skia ([p (make-paint #:color 'red)] [q (make-paint #:color 'blue)])
-    (draw-rect c 0 0 20 20 p) (draw-rect c 10 0 20 20 q)))
+    (draw-rect! c 0 0 20 20 p) (draw-rect! c 10 0 20 20 q)))
 
 ; layer-pair : canvas? -> void?
 ;   Composites the overlapping pair through a half-opacity save layer.
@@ -58,11 +58,11 @@
 
    (test-case "invalid canvases report the public drawing call"
      (with-skia ([paint (make-paint)] [path (make-path)])
-       (for ([draw (in-list (list (lambda () (draw-circle #f 0 0 1 paint))
-                                  (lambda () (draw-points #f '() paint))
-                                  (lambda () (draw-path #f path paint))
-                                  (lambda () (draw-polygon #f '((0 0) (1 1)) paint))))]
-             [name (in-list '(draw-circle draw-points draw-path draw-polygon))])
+       (for ([draw (in-list (list (lambda () (draw-circle! #f 0 0 1 paint))
+                                  (lambda () (draw-points! #f '() paint))
+                                  (lambda () (draw-path! #f path paint))
+                                  (lambda () (draw-polygon! #f '((0 0) (1 1)) paint))))]
+             [name (in-list '(draw-circle! draw-points! draw-path! draw-polygon!))])
          (check-exn
           (lambda (e)
             (and (exn:fail:contract? e)
@@ -71,15 +71,15 @@
                  (string-contains? (exn-message e) "argument position: 1st\n")
                  (string-contains? (exn-message e) (format "calling form: (~a " name))))
           draw))))
-   (test-case "polygon paint type errors do not name its internal draw-path call"
+   (test-case "polygon paint type errors do not name its internal draw-path! call"
      (with-skia ([surface (make-surface 8 8)])
        (check-exn
         (lambda (e)
           (and (exn:fail:contract? e)
-               (string-prefix? (exn-message e) "draw-polygon:")
+               (string-prefix? (exn-message e) "draw-polygon!:")
                (string-contains? (exn-message e) "argument: paint\n")
                (string-contains? (exn-message e) "argument position: 3rd\n")))
-        (lambda () (draw-polygon (surface-canvas surface) '((0 0) (1 1)) #f)))))
+        (lambda () (draw-polygon! (surface-canvas surface) '((0 0) (1 1)) #f)))))
    ;;;
    ;;; Points, Arcs, and Rounded Geometry
    ;;;
@@ -89,102 +89,102 @@
                  [paint (make-paint #:color 'red #:antialias? #f)])
        (define canvas (surface-canvas surface))
        (define points '((2 2) (16 2) (16 16) (2 16)))
-       (draw-polygon canvas points paint)
+       (draw-polygon! canvas points paint)
        (define expected (surface->rgba-bytes surface))
        (for ([input (in-list (list (list->vector points)
                                    (map list->vector points)
                                    (list->vector (map list->vector points))
                                    (list '(2 2) #(16 2) '(16 16) #(2 16))))])
          (canvas-clear! canvas 'transparent)
-         (draw-polygon canvas input paint)
+         (draw-polygon! canvas input paint)
          (check-equal? (surface->rgba-bytes surface) expected))))
    (test-case "empty polygons validate resources and options without drawing"
      (with-skia ([surface (make-surface 8 8)] [paint (make-paint)])
        (define canvas (surface-canvas surface))
        (define before (surface->rgba-bytes surface))
        (for ([points (in-list (list '() #()))])
-         (draw-polygon canvas points paint)
-         (check-exn exn:fail:contract? (lambda () (draw-polygon #f points paint)))
-         (check-exn exn:fail:contract? (lambda () (draw-polygon canvas points #f)))
+         (draw-polygon! canvas points paint)
+         (check-exn exn:fail:contract? (lambda () (draw-polygon! #f points paint)))
+         (check-exn exn:fail:contract? (lambda () (draw-polygon! canvas points #f)))
          (check-exn exn:fail:contract?
-                    (lambda () (draw-polygon canvas points paint #:closed? 1))))
+                    (lambda () (draw-polygon! canvas points paint #:closed? 1))))
        (check-equal? (surface->rgba-bytes surface) before)
        (define result (make-channel))
        (define worker
          (thread (lambda ()
                    (channel-put result
                      (with-handlers ([exn:fail? (lambda (_) 'rejected)])
-                       (draw-polygon canvas #() paint)
+                       (draw-polygon! canvas #() paint)
                        'accepted)))))
        (check-eq? (channel-get result) 'rejected)
        (thread-wait worker)
        (skia-close! paint)
-       (check-exn exn:fail? (lambda () (draw-polygon canvas #() paint)))
+       (check-exn exn:fail? (lambda () (draw-polygon! canvas #() paint)))
        (with-skia ([live-paint (make-paint)])
          (skia-close! surface)
-         (check-exn exn:fail? (lambda () (draw-polygon canvas '() live-paint))))))
+         (check-exn exn:fail? (lambda () (draw-polygon! canvas '() live-paint))))))
    (test-case "an invalid later polygon point leaves the canvas unchanged"
      (with-skia ([surface (make-surface 20 20)] [paint (make-paint)])
        (define before (surface->rgba-bytes surface))
        (check-exn exn:fail:contract?
                   (lambda ()
-                    (draw-polygon (surface-canvas surface)
+                    (draw-polygon! (surface-canvas surface)
                                   #(#(2 2) #(16 2) #(16 16) #(bad 16)) paint)))
        (check-equal? (surface->rgba-bytes surface) before)))
    (test-case "round point paints its center"
      (with-skia ([s (make-surface 30 30)] [p (make-paint #:color 'red #:cap 'round #:stroke-width 8)])
-       (draw-point (surface-canvas s) 10 10 p)
+       (draw-point! (surface-canvas s) 10 10 p)
        (check-equal? (surface-pixel s 10 10) (rgb 255 0 0))))
    (test-case "point sets ignore fill style and use stroke width"
      (with-skia
        ([s (make-surface 30 30)] [p (make-paint #:color 'blue #:style 'fill #:stroke-width 6)])
-       (draw-points (surface-canvas s) #(#(8 8) #(20 20)) p)
+       (draw-points! (surface-canvas s) #(#(8 8) #(20 20)) p)
        (check-equal? (surface-pixel s 8 8) (rgb 0 0 255))
        (check-equal? (rgba-alpha (surface-pixel s 14 14)) 0)))
    (test-case "independent lines do not connect the pairs"
      (with-skia ([s (make-surface 40 40)] [p (make-paint #:color 'red #:stroke-width 3)])
-       (draw-points (surface-canvas s) '((5 5) (30 5) (5 30) (30 30)) p #:mode 'lines)
+       (draw-points! (surface-canvas s) '((5 5) (30 5) (5 30) (30 30)) p #:mode 'lines)
        (check-equal? (surface-pixel s 15 5) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 18 18)) 0)))
    (test-case "polygon point mode leaves the last edge open"
      (with-skia ([s (make-surface 40 40)] [p (make-paint #:color 'red #:stroke-width 3)])
-       (draw-points (surface-canvas s) '((5 5) (30 5) (30 30)) p #:mode 'polygon)
+       (draw-points! (surface-canvas s) '((5 5) (30 5) (30 30)) p #:mode 'polygon)
        (check-equal? (surface-pixel s 30 15) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 15 15)) 0)
        (define reference (surface->rgba-bytes s))
        (canvas-clear! (surface-canvas s) 'transparent)
-       (draw-points (surface-canvas s) '((5 5) (30 5) (30 5) (30 30)) p #:mode 'lines)
+       (draw-points! (surface-canvas s) '((5 5) (30 5) (30 5) (30 30)) p #:mode 'lines)
        (check-equal? (surface->rgba-bytes s) reference)))
    (test-case "empty point list is a validated no-op"
      (with-skia ([s (make-surface 2 2)] [p (make-paint)])
-       (draw-points (surface-canvas s) '() p)
+       (draw-points! (surface-canvas s) '() p)
        (check-equal? (rgba-alpha (surface-pixel s 0 0)) 0)
        (skia-close! p)
-       (check-exn exn:fail? (lambda () (draw-points (surface-canvas s) '() p)))))
+       (check-exn exn:fail? (lambda () (draw-points! (surface-canvas s) '() p)))))
    (test-case "arc sector uses clockwise angles in y-down coordinates"
      (with-skia ([s (make-surface 40 40)] [p (make-paint #:color 'red)])
-       (draw-arc (surface-canvas s) 10 10 20 20 0 90 p #:use-center? #t)
+       (draw-arc! (surface-canvas s) 10 10 20 20 0 90 p #:use-center? #t)
        (check-equal? (surface-pixel s 23 23) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 16 16)) 0)))
    (test-case "full sweep fills an oval"
      (with-skia ([s (make-surface 40 40)] [p (make-paint #:color 'red)])
-       (draw-arc (surface-canvas s) 5 5 30 30 10 400 p)
+       (draw-arc! (surface-canvas s) 5 5 30 30 10 400 p)
        (check-equal? (surface-pixel s 20 20) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 5 5)) 0)))
    (test-case "zero sweep and empty oval have no pixels"
      (with-skia ([s (make-surface 20 20)] [p (make-paint #:color 'red)])
-       (draw-arc (surface-canvas s) 0 0 20 20 0 0 p)
-       (draw-arc (surface-canvas s) 0 0 0 20 0 90 p)
+       (draw-arc! (surface-canvas s) 0 0 20 20 0 0 p)
+       (draw-arc! (surface-canvas s) 0 0 0 20 0 90 p)
        (check-equal? (surface->rgba-bytes s) (make-bytes 1600 0))))
    (test-case "per-corner rounded rect has square and rounded corners"
      (with-skia ([s (make-surface 50 50)] [p (make-paint #:color 'red)])
-       (draw-rounded-rect (surface-canvas s)
+       (draw-rounded-rect! (surface-canvas s)
          (make-rounded-rect 5 5 40 40 #:radii '((0 0) (15 15) (0 0) (15 15))) p)
        (check-equal? (surface-pixel s 6 6) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 43 6)) 0)))
    (test-case "oversized corner radii are normalized by Skia"
      (with-skia ([s (make-surface 30 30)] [p (make-paint #:color 'red)])
-       (draw-rounded-rect (surface-canvas s) (make-rounded-rect 5 5 20 20 #:radii 100) p)
+       (draw-rounded-rect! (surface-canvas s) (make-rounded-rect 5 5 20 20 #:radii 100) p)
        (check-equal? (surface-pixel s 15 15) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 5 5)) 0)))
    (test-case "rounded rectangle calling forms draw the same shared radii"
@@ -198,17 +198,17 @@
            (canvas-clip-rect! (surface-canvas surface) 0 0 30 35))
          (define shape (make-rounded-rect 5 5 35 30 #:radii (make-list 4 radii)))
          (check-true
-          (void? (draw-rounded-rect (surface-canvas coordinates) 5 5 35 30
+          (void? (draw-rounded-rect! (surface-canvas coordinates) 5 5 35 30
                                     (car radii) (cadr radii) paint)))
-         (check-true (void? (draw-rounded-rect (surface-canvas specification) shape paint)))
+         (check-true (void? (draw-rounded-rect! (surface-canvas specification) shape paint)))
          (check-equal? (surface->rgba-bytes coordinates)
                        (surface->rgba-bytes specification)))))
    (test-case "both rounded rectangle forms reject closed drawing resources"
      (with-skia ([surface (make-surface 20 20)] [paint (make-paint)])
        (define canvas (surface-canvas surface))
        (define shape (make-rounded-rect 2 2 16 16 #:radii 4))
-       (define (draw-value) (draw-rounded-rect canvas shape paint))
-       (define (draw-coordinates) (draw-rounded-rect canvas 2 2 16 16 4 4 paint))
+       (define (draw-value) (draw-rounded-rect! canvas shape paint))
+       (define (draw-coordinates) (draw-rounded-rect! canvas 2 2 16 16 4 4 paint))
        (skia-close! surface)
        (check-exn exn:fail? draw-value)
        (check-exn exn:fail? draw-coordinates))
@@ -216,11 +216,11 @@
        (define canvas (surface-canvas surface))
        (define shape (make-rounded-rect 2 2 16 16 #:radii 4))
        (skia-close! paint)
-       (check-exn exn:fail? (lambda () (draw-rounded-rect canvas shape paint)))
-       (check-exn exn:fail? (lambda () (draw-rounded-rect canvas 2 2 16 16 4 4 paint)))))
+       (check-exn exn:fail? (lambda () (draw-rounded-rect! canvas shape paint)))
+       (check-exn exn:fail? (lambda () (draw-rounded-rect! canvas 2 2 16 16 4 4 paint)))))
    (test-case "double rounded rectangle leaves the inner hole"
      (with-skia ([s (make-surface 80 70)] [p (make-paint #:color 'red)])
-       (draw-double-rounded-rect (surface-canvas s)
+       (draw-double-rounded-rect! (surface-canvas s)
          (make-rounded-rect 5 5 70 60 #:radii 8) (make-rounded-rect 18 18 40 30 #:radii 4) p)
        (check-equal? (surface-pixel s 10 30) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 30 30)) 0)))
@@ -234,20 +234,20 @@
                 (string-contains? (exn-message e) "argument positions: 2nd, 3rd\n")
                 (string-contains?
                  (exn-message e)
-                 "calling form: (draw-double-rounded-rect canvas outer inner paint)")))
-         (lambda () (draw-double-rounded-rect (surface-canvas s)
+                 "calling form: (draw-double-rounded-rect! canvas outer inner paint)")))
+         (lambda () (draw-double-rounded-rect! (surface-canvas s)
                       (make-rounded-rect 0 0 10 10) (make-rounded-rect 8 8 10 10) p)))))
 
    ;;;
    ;;; Clip Queries and Quick Rejection
    ;;;
 
-   (test-case "draw-color obeys clipping and source blend"
+   (test-case "draw-color! obeys clipping and source blend"
      (with-skia ([s (make-surface 20 20 #:background 'white)])
        (define c (surface-canvas s))
        (canvas-clip-rect! c 0 0 10 20)
        (canvas-translate! c 100 70)
-       (draw-color c 'red #:blend-mode 'src)
+       (draw-color! c 'red #:blend-mode 'src)
        (define-values (tx ty) (vector->values (matrix-map-point (canvas-transform c) 0 0)))
        (check-equal? (list tx ty) '(100.0 70.0))
        (check-equal? (surface-pixel s 5 5) (rgb 255 0 0))
@@ -257,18 +257,18 @@
        (define c (surface-canvas s))
        (canvas-clip-rounded-rect! c (make-rounded-rect 5 5 30 30 #:radii 10))
        (check-false (canvas-clip-empty? c)) (check-false (canvas-clip-rect? c))
-       (draw-color c 'red)
+       (draw-color! c 'red)
        (check-equal? (surface-pixel s 20 20) (rgb 255 0 0))
        (check-equal? (rgba-alpha (surface-pixel s 5 5)) 0))
      (define (clipped c)
        (canvas-clip-rounded-rect! c (make-rounded-rect 5 5 30 30
                                      #:radii '((0 0) (10 6) (5 10) (8 5))))
-       (draw-color c 'red))
+       (draw-color! c 'red))
      (define bs (call-with-svg-bytes 40 40 clipped))
      ;; A native RRect clip would incorrectly serialize all corners as one pair.
      (check-true (regexp-match? #rx#"<clipPath[^>]*>[^<]*<path" bs))
      (with-skia ([pic (call-with-picture 40 40 clipped)])
-       (define replay (call-with-svg-bytes 40 40 (lambda (c) (draw-picture c pic))))
+       (define replay (call-with-svg-bytes 40 40 (lambda (c) (draw-picture! c pic))))
        (check-true (regexp-match? #rx#"<clipPath[^>]*>[^<]*<path" replay))))
    (test-case "device clip bounds ignore later CTM changes"
      (with-skia ([s (make-surface 100 80)])
@@ -353,7 +353,7 @@
      (define s (make-surface 20 20)) (define c (surface-canvas s)) (skia-close! s)
      (check-exn exn:fail? (lambda () (canvas-save-layer! c)))
      (check-exn exn:fail? (lambda () (canvas-device-clip-bounds c)))
-     (check-exn exn:fail? (lambda () (draw-color c 'red))))
+     (check-exn exn:fail? (lambda () (draw-color! c 'red))))
    (test-case "queries and layers enforce thread affinity"
      (with-skia ([s (make-surface 20 20)])
        (define c (surface-canvas s)) (define ch (make-channel))
@@ -377,7 +377,7 @@
    (test-case "SVG native point sprites are a blocking audit feature"
      (define r (analyze-output-page
                  (page (lambda (c)
-                         (with-skia ([p (make-paint #:stroke-width 5)]) (draw-point c 10 10 p))))
+                         (with-skia ([p (make-paint #:stroke-width 5)]) (draw-point! c 10 10 p))))
                  'svg))
      (check-true (has-feature? r 'point-sprites 'needs-raster)))
    (test-case "SVG arcs and rounded geometry pass vector-only"
@@ -385,8 +385,8 @@
        (output->bytes/audit
         (page (lambda (c)
                 (with-skia ([p (make-paint)])
-                  (draw-arc c 5 5 30 30 0 160 p)
-                  (draw-rounded-rect c (make-rounded-rect 45 5 35 30 #:radii 5) p))))
+                  (draw-arc! c 5 5 30 30 0 160 p)
+                  (draw-rounded-rect! c (make-rounded-rect 45 5 35 30 #:radii 5) p))))
         'svg #:policy 'vector-only))
      (check-true (output-audit-report-vector-only? r)) (check-true (regexp-match? #rx#"<path" bs)))
    (test-case "SVG direct layers are rejected before the body runs"
@@ -398,7 +398,7 @@
      (check-equal? count 0))
    (test-case "explicit SVG raster group resolves native layers"
      (define-values (bs r)
-       (output->bytes/audit (page (lambda (c) (draw-rasterized c 0 0 40 25 layer-pair #:scale 2)))
+       (output->bytes/audit (page (lambda (c) (draw-rasterized! c 0 0 40 25 layer-pair #:scale 2)))
          'svg #:policy 'error))
      (check-true (has-feature? r 'layer 'rasterized))
      (check-false (output-audit-report-blocking? r)) (check-true (regexp-match? #rx#"<image" bs)))
@@ -412,12 +412,12 @@
      (check-true (has-feature? r 'image-filter 'native-expansion)))
    (test-case "recorded layer provenance survives closure"
      (with-skia ([pic (call-with-picture 40 25 layer-pair)])
-       (define r (analyze-output-page (page (lambda (c) (draw-picture c pic))) 'svg))
+       (define r (analyze-output-page (page (lambda (c) (draw-picture! c pic))) 'svg))
        (check-true (has-feature? r 'layer 'needs-raster))))
    (test-case "m119 unfiltered layer bounds may restrict the source"
      (with-skia ([s (make-surface 40 25)] [p (make-paint #:color 'red)])
        (define c (surface-canvas s))
-       (with-canvas-layer c #:bounds '(15 8 5 5) (draw-rect c 3 3 30 18 p))
+       (with-canvas-layer c #:bounds '(15 8 5 5) (draw-rect! c 3 3 30 18 p))
        (check-equal? (rgba-alpha (surface-pixel s 5 5)) 0)
        (check-equal? (surface-pixel s 17 10) (rgb 255 0 0))))
    (test-case "recording cannot finish inside protected layer scope"
@@ -434,16 +434,16 @@
    (test-case "recorded point arrays do not borrow caller vectors"
      (define xy (vector (vector 10 10) (vector 20 20)))
      (with-skia ([p (make-paint #:color 'red #:stroke-width 6)]
-                 [pic (call-with-picture 30 30 (lambda (c) (draw-points c xy p)))]
+                 [pic (call-with-picture 30 30 (lambda (c) (draw-points! c xy p)))]
                  [s (make-surface 30 30)])
        (vector-set! (vector-ref xy 0) 0 999)
-       (skia-close! p) (draw-picture (surface-canvas s) pic)
+       (skia-close! p) (draw-picture! (surface-canvas s) pic)
        (check-equal? (surface-pixel s 10 10) (rgb 255 0 0))))
    (test-case "non-default color blend and unbounded recorded fills are audited"
      (check-true
        (has-feature? (analyze-output-page
-                       (page (lambda (c) (draw-color c 'red #:blend-mode 'multiply))) 'svg)
+                       (page (lambda (c) (draw-color! c 'red #:blend-mode 'multiply))) 'svg)
                               'blend-mode 'needs-raster))
-     (with-skia ([pic (call-with-picture 20 20 (lambda (c) (draw-color c 'red)))])
-       (check-true (has-feature? (analyze-output-page (page (lambda (c) (draw-picture c pic))) 'svg)
+     (with-skia ([pic (call-with-picture 20 20 (lambda (c) (draw-color! c 'red)))])
+       (check-true (has-feature? (analyze-output-page (page (lambda (c) (draw-picture! c pic))) 'svg)
                                 'recorded-color-fill 'needs-raster))))))

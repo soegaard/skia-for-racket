@@ -46,7 +46,7 @@ Open `output/canvas-primitives-0.30.review.html` and the actual
 | Suffix | Check | SVG images |
 | --- | --- | --- |
 | `.geometry.svg` | Round/square point sprites; line pairs and open polyline; arcs; asymmetric corners and hollow rounded frame | one 600 x 224 PNG |
-| `.clips.svg` | Rounded clip; draw-color; clip-before-transform; local/device query trace | none |
+| `.clips.svg` | Rounded clip; draw-color!; clip-before-transform; local/device query trace | none |
 | `.layers.svg` | Per-object versus group alpha; filtered layer; m119 content-bound restriction | three 600 x 224 PNGs |
 
 PDF submits points and layers to the native backend. SVG explicitly rasterizes

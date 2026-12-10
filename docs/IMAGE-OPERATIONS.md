@@ -45,7 +45,7 @@ add the valid-subset origin to the geometric offset a second time.
     (image-apply-filter source filter #:clip '(-8 -8 64 48)))
   (with-skia ([result filtered]
               [visible (apply image-subset result (vector->list valid))])
-    (draw-image canvas visible
+    (draw-image! canvas visible
                 (+ x (vector-ref offset 0))
                 (+ y (vector-ref offset 1))
                 #:sampling 'nearest)))

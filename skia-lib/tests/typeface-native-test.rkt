@@ -30,7 +30,7 @@
   (with-skia ([font (make-font face #:size 40 #:hinting 'none #:edging 'alias)]
               [paint (make-paint #:color 'black #:antialias? #f)]
               [surface (make-surface 96 64 #:background 'white)])
-    (draw-simple-text (surface-canvas surface) fixture-text 8 48 font paint)
+    (draw-simple-text! (surface-canvas surface) fixture-text 8 48 font paint)
     (surface->rgba-bytes surface #:premultiplied? #t)))
 
 ; ink? : bytes? -> boolean?

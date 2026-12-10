@@ -42,14 +42,14 @@
 (define (filtered-color filter color)
   (with-skia ([surface (make-surface 4 4)]
               [paint (make-paint #:color color #:color-filter filter)])
-    (draw-paint (surface-canvas surface) paint)
+    (draw-paint! (surface-canvas surface) paint)
     (surface-pixel surface 1 1)))
 
 ; shader-color : shader? -> color?
 ;   Renders a shader into a small surface and samples an interior pixel.
 (define (shader-color shader)
   (with-skia ([surface (make-surface 4 4)] [paint (make-paint #:shader shader)])
-    (draw-paint (surface-canvas surface) paint)
+    (draw-paint! (surface-canvas surface) paint)
     (surface-pixel surface 1 1)))
 
 ; gain-source : string?
@@ -70,7 +70,7 @@
                 [paint (make-paint #:color 'red #:style 'stroke #:stroke-width 2
                                    #:antialias? #f #:path-effect dash)])
       (skia-close! dash)
-      (draw-line (surface-canvas surface) 0 4 40 4 paint)
+      (draw-line! (surface-canvas surface) 0 4 40 4 paint)
       (check-equal? (surface-pixel surface 3 4) (color->rgba 'red))
       (check-equal? (rgba-alpha (surface-pixel surface 10 4)) 0)))
   (test-case "RGBA matrix offsets use normalized rather than byte-valued channels"
@@ -107,7 +107,7 @@
                 [surface (make-surface 30 10)])
       (skia-close! shift)
       (skia-close! both)
-      (draw-rect (surface-canvas surface) 0 0 5 5 paint)
+      (draw-rect! (surface-canvas surface) 0 0 5 5 paint)
       (check-equal? (surface-pixel surface 2 2) (color->rgba 'blue))
       (check-equal? (surface-pixel surface 12 2) (color->rgba 'blue))
       (check-equal? (rgba-alpha (surface-pixel surface 7 2)) 0)))
@@ -123,7 +123,7 @@
                 [paint (make-paint #:image-filter source)]
                 [surface (make-surface 4 4)])
       (skia-close! image)
-      (draw-paint (surface-canvas surface) paint)
+      (draw-paint! (surface-canvas surface) paint)
       (check-equal? (surface-pixel surface 1 1) (color->rgba 'red))))
 
   ;;;

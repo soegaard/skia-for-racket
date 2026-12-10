@@ -4,6 +4,18 @@
 
 @title[#:tag "skia-notation"]{Notation and Conventions}
 
+@section{Mutating Procedures}
+
+Procedures that mutate an existing Skia object have a trailing @tt{!}.
+Drawing procedures such as @racket[draw-line!] change their destination, even
+when they also return a useful value, as @racket[draw-shaped-text!] and
+@racket[draw-output-group!] do. The bang follows variant suffixes:
+@racket[draw-atlas/portable!] and @racket[draw-shaped-run/on-path!].
+
+File-writing procedures such as @racket[save-png], parameters, and
+@racket[call-with-canvas-state] retain their conventional names. Racket Draw
+methods also retain their interface names, such as @tt{(send dc draw-line ...)}.
+
 @section{Contracts and Restrictions}
 
 Argument contracts are supplemented by restrictions in the entry's description,
@@ -41,8 +53,8 @@ order and point-application order.
 The arguments @racket[_x], @racket[_y], @racket[_width], and @racket[_height]
 describe a rectangle by position and size, not by opposite corners. Its computed
 right and bottom coordinates must also fit the drawing-scalar range. Operations
-that enlarge bounds with padding, such as @racket[draw-rasterized] and
-@racket[draw-output-group], require the enlarged bounds to fit this range too.
+that enlarge bounds with padding, such as @racket[draw-rasterized!] and
+@racket[draw-output-group!], require the enlarged bounds to fit this range too.
 
 @section[#:tag "skia-antialiasing"]{Pixel Coverage and Antialiasing}
 

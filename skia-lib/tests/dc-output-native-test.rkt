@@ -119,14 +119,14 @@
      (define calls 0)
      (define xml (export (lambda (dc)
        (fill dc)
-       (draw-dc-raster-group dc 12 12 20 10 (lambda (r)
+       (draw-dc-raster-group! dc 12 12 20 10 (lambda (r)
          (set! calls (add1 calls)) (fill r "red" 0 0 10 10)
          (send r copy 0 0 10 10 5 0)) #:scale 2)) 'svg))
      (check-equal? calls 1) (check-true (regexp-match? #rx#"<image" xml)))
    (test-case "raster group callback has logical dimensions and expires on exit"
      (define saved #f)
      (export (lambda (dc)
-       (draw-dc-raster-group dc 0 0 20 10
+       (draw-dc-raster-group! dc 0 0 20 10
          (lambda (r)
            (set! saved r)
            (check-equal? (call-with-values (lambda () (send r get-size)) list) '(20.0 10.0))
@@ -135,12 +135,12 @@
    (test-case "explicit raster groups reject annotations instead of losing them"
      (check-exn exn:fail:skia-dc:unsupported?
        (lambda () (export (lambda (dc)
-         (draw-dc-raster-group dc 0 0 20 10
+         (draw-dc-raster-group! dc 0 0 20 10
            (lambda (r) (dc-annotate-url! r 0 0 10 10 "https://example.org")))) 'svg))))
    (test-case "require-vector rejects explicit raster before its callback"
      (define calls 0)
      (check-exn exn:fail? (lambda () (export (lambda (dc)
-       (draw-dc-raster-group dc 0 0 10 10 (lambda (_) (set! calls (add1 calls)))))
+       (draw-dc-raster-group! dc 0 0 10 10 (lambda (_) (set! calls (add1 calls)))))
        'svg #:policy 'require-vector)))
      (check-equal? calls 0))
    (test-case "URL annotations survive the document DC bridge"
@@ -168,7 +168,7 @@
      (check-true (> (bytes-length (sk:output->bytes p 'pdf)) 100)))
    (test-case "strict audit accepts handled subgroup fallback"
      (define-values (bytes report) (sk:output->bytes/audit
-       (page (lambda (dc) (draw-dc-raster-group dc 1 1 20 10 fill))) 'svg #:policy 'error))
+       (page (lambda (dc) (draw-dc-raster-group! dc 1 1 20 10 fill))) 'svg #:policy 'error))
      (check-false (sk:output-audit-report-blocking? report))
      (check-true (regexp-match? #rx#"<image" bytes)))))
 

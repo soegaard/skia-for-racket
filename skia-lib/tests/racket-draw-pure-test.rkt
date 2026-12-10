@@ -48,8 +48,8 @@
      (check-equal? (rgba-premul->argb (argb-premul->rgba argb)) argb))
    (test-case "Draw colors preserve byte RGB and round every byte alpha"
      (for ([alpha (in-range 256)])
-       (define draw-color (make-object rd:color% 17 91 203 (/ alpha 255.0)))
-       (define converted (color%->rgba draw-color))
+       (define draw-color! (make-object rd:color% 17 91 203 (/ alpha 255.0)))
+       (define converted (color%->rgba draw-color!))
        (check-equal? (list (rgba-red converted) (rgba-green converted)
                            (rgba-blue converted) (rgba-alpha converted))
                      (list 17 91 203 alpha))

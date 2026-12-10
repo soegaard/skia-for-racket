@@ -51,14 +51,14 @@ functions and canvas transforms needed for a flower-like emblem:
     (for ([petal-index (in-range 8)])
       (with-canvas-state canvas
         (canvas-rotate! canvas (* 45 petal-index))
-        (draw-oval canvas -12 -49 24 36
+        (draw-oval! canvas -12 -49 24 36
                    (cond
                      [(zero? petal-index) amber]
                      [(even? petal-index) blue]
                      [else teal]))))
-    (draw-circle canvas 0 0 19 amber)
-    (draw-circle canvas 0 0 19 ink)
-    (draw-circle canvas 0 -8 5 highlight)))
+    (draw-circle! canvas 0 0 19 amber)
+    (draw-circle! canvas 0 0 19 ink)
+    (draw-circle! canvas 0 -8 5 highlight)))
 ]
 
 The @racket[draw-emblem] function receives a canvas and draws eight petals
@@ -108,12 +108,12 @@ The following queries inspect the recorded result:
 (picture-height emblem-picture)
 ]
 
-To draw the picture, use @racket[draw-picture] rather than calling the
+To draw the picture, use @racket[draw-picture!] rather than calling the
 original drawing function:
 
 @pictures-racketblock+eval[
 (define (draw-one-replay canvas)
-  (draw-picture canvas emblem-picture #:x 35 #:y 35))
+  (draw-picture! canvas emblem-picture #:x 35 #:y 35))
 ]
 
 @(tutorial-figure
@@ -133,9 +133,9 @@ The same picture can be drawn at several positions without calling
 
 @pictures-racketblock+eval[
 (define (draw-three-replays canvas)
-  (draw-picture canvas emblem-picture #:x 28 #:y 24)
-  (draw-picture canvas emblem-picture #:x 178 #:y 24)
-  (draw-picture canvas emblem-picture #:x 328 #:y 24))
+  (draw-picture! canvas emblem-picture #:x 28 #:y 24)
+  (draw-picture! canvas emblem-picture #:x 178 #:y 24)
+  (draw-picture! canvas emblem-picture #:x 328 #:y 24))
 ]
 
 @(tutorial-figure
@@ -155,11 +155,11 @@ A picture can also be replayed at a different size. Supply both
 
 @pictures-racketblock+eval[
 (define (draw-scaled-replays canvas)
-  (draw-picture canvas emblem-picture
+  (draw-picture! canvas emblem-picture
                 #:x 44 #:y 83 #:width 82 #:height 82)
-  (draw-picture canvas emblem-picture
+  (draw-picture! canvas emblem-picture
                 #:x 185 #:y 57 #:width 135 #:height 135)
-  (draw-picture canvas emblem-picture
+  (draw-picture! canvas emblem-picture
                 #:x 374 #:y 27 #:width 190 #:height 190))
 ]
 
@@ -184,7 +184,7 @@ system, and draw the picture around that origin:
   (with-canvas-state canvas
     (canvas-translate! canvas center-x center-y)
     (canvas-rotate! canvas angle)
-    (draw-picture canvas picture
+    (draw-picture! canvas picture
                   #:x (- (/ size 2))
                   #:y (- (/ size 2))
                   #:width size
@@ -196,7 +196,7 @@ system, and draw the picture around that origin:
   (for ([center-x '(115 305 495)]
         [angle '(0 24 -32)]
         [caption '("0°" "24°" "−32°")])
-    (draw-simple-text canvas caption
+    (draw-simple-text! canvas caption
                       (- center-x (/ (measure-simple-text label-font caption) 2))
                       52 label-font label-paint)
     (draw-placed-emblem canvas emblem-picture center-x 150 128 angle)))
@@ -238,11 +238,11 @@ Now display the original picture and that actual image at the same size:
 (define (draw-picture-image-comparison canvas)
   (define font (make-font #:size 17))
   (define ink (make-paint #:color "#24405E"))
-  (draw-simple-text canvas "PICTURE REPLAY" 60 38 font ink)
-  (draw-simple-text canvas "48 x 48 IMAGE AT 4x" 352 38 font ink)
-  (draw-picture canvas emblem-picture
+  (draw-simple-text! canvas "PICTURE REPLAY" 60 38 font ink)
+  (draw-simple-text! canvas "48 x 48 IMAGE AT 4x" 352 38 font ink)
+  (draw-picture! canvas emblem-picture
                 #:x 60 #:y 65 #:width 192 #:height 192)
-  (draw-image-rect canvas small-image 360 65 192 192
+  (draw-image-rect! canvas small-image 360 65 192 192
                    #:sampling 'nearest))
 ]
 
@@ -295,12 +295,12 @@ picture for each cell.
   (define caption-font (make-font #:size 18))
   (define footer-font (make-font #:size 14))
 
-  (draw-rounded-rect canvas 42 35 916 690 24 24 paper)
-  (draw-simple-text canvas "SKIA / RECORDING STUDY" 82 94 label-font blue)
-  (draw-simple-text canvas "A pattern of pictures" 79 161 title-font ink)
-  (draw-simple-text canvas "One recording, many placements." 82 193
+  (draw-rounded-rect! canvas 42 35 916 690 24 24 paper)
+  (draw-simple-text! canvas "SKIA / RECORDING STUDY" 82 94 label-font blue)
+  (draw-simple-text! canvas "A pattern of pictures" 79 161 title-font ink)
+  (draw-simple-text! canvas "One recording, many placements." 82 193
                     caption-font muted)
-  (draw-rect canvas 82 216 836 2 rule)
+  (draw-rect! canvas 82 216 836 2 rule)
 
   (for* ([row (in-range 3)]
          [column (in-range 5)])
@@ -310,14 +310,14 @@ picture for each cell.
     (define center-y (+ 301 (* row 139)))
     (draw-placed-emblem canvas picture center-x center-y size angle))
 
-  (draw-rect canvas 82 650 836 2 rule)
-  (draw-simple-text canvas "REPLAY  /  RESIZE  /  ROTATE" 82 690 footer-font muted)
-  (draw-simple-text canvas "11" 895 690 footer-font blue))
+  (draw-rect! canvas 82 650 836 2 rule)
+  (draw-simple-text! canvas "REPLAY  /  RESIZE  /  ROTATE" 82 690 footer-font muted)
+  (draw-simple-text! canvas "11" 895 690 footer-font blue))
 ]
 
 The drawing function records the emblem once for each sheet. Its fifteen
 placements all reuse that picture. The recorded picture stays available until
-all of the calls to @racket[draw-picture] have finished.
+all of the calls to @racket[draw-picture!] have finished.
 
 The finished sheet combines the fifteen placements with a heading and caption:
 

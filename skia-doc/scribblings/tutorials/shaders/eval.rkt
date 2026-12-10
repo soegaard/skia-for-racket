@@ -50,7 +50,7 @@
   (with-skia ([compiled (make-runtime-effect source)]
               [shader (runtime-effect->shader compiled #:uniforms uniforms)]
               [paint (make-paint #:shader shader)])
-    (render-pict 320 180 (lambda (canvas) (draw-rect canvas 0 0 320 180 paint)))))
+    (render-pict 320 180 (lambda (canvas) (draw-rect! canvas 0 0 320 180 paint)))))
 
 ; bands-pict : -> pict?
 ;   Renders the bands illustration from the tutorial's drawing code.
@@ -168,10 +168,10 @@
                    (define font (make-font #:size 13))
                    (define shader (make-wave-shader effect 224 136))
                    (define paint (make-paint #:shader shader))
-                   (draw-simple-text canvas "Same rectangle at (48, 32)" 16 20 font ink)
+                   (draw-simple-text! canvas "Same rectangle at (48, 32)" 16 20 font ink)
                    (if local-origin?
                        (draw-wave-panel canvas effect 48 32 224 136)
-                       (draw-rounded-rect canvas 48 32 224 136 20 20 paint)))))
+                       (draw-rounded-rect! canvas 48 32 224 136 20 20 paint)))))
   (figure-row
    (captioned-pict "Rectangle moved; origin unchanged" (one #f))
    (captioned-pict "Origin moved with the rectangle" (one #t))))

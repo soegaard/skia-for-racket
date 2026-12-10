@@ -89,12 +89,12 @@
 (define (label c text x y size [color ink])
   (with-skia ([f (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [p (make-paint #:color color)])
-    (draw-simple-text c text x y f p)))
+    (draw-simple-text! c text x y f p)))
 
 ; fill-shader : canvas? shader? -> void?
 ;   Draws the fill shader comparison in the current canvas coordinate system.
 (define (fill-shader c sh)
-  (with-skia ([p (make-paint #:shader sh)]) (draw-paint c p)))
+  (with-skia ([p (make-paint #:shader sh)]) (draw-paint! c p)))
 
 ; motif : canvas? [any/c] -> void?
 ;   Draws the motif comparison in the current canvas coordinate system.
@@ -102,19 +102,19 @@
   (with-skia ([a (make-paint #:color blue #:color-filter cf)]
               [b (make-paint #:color orange #:color-filter cf)]
               [t (make-paint #:color teal #:color-filter cf #:style 'stroke #:stroke-width 7)])
-    (draw-rounded-rect c 24 14 196 80 15 15 a)
-    (draw-line c 52 32 186 75 t)
-    (draw-line c 111 20 138 86 t)
-    (draw-circle c 239 74 31 b)))
+    (draw-rounded-rect! c 24 14 196 80 15 15 a)
+    (draw-line! c 52 32 186 75 t)
+    (draw-line! c 111 20 138 86 t)
+    (draw-circle! c 239 74 31 b)))
 
 ; checker : canvas? real? real? -> void?
 ;   Draws a checkerboard that makes transparent pixels visible.
 (define (checker c x y)
   (with-skia ([light (make-paint #:color "#f1f4f7")]
               [dark (make-paint #:color "#e2e7ee")])
-    (draw-rect c x y 312 112 light)
+    (draw-rect! c x y 312 112 light)
     (for* ([row (in-range 7)] [col (in-range 20)] #:when (odd? (+ row col)))
-      (draw-rect c (+ x (* col 16)) (+ y (* row 16)) (min 16 (- 312 (* col 16))) 16 dark))))
+      (draw-rect! c (+ x (* col 16)) (+ y (* row 16)) (min 16 (- 312 (* col 16))) 16 dark))))
 
 ; panel : canvas? real? real? string? string? procedure? -> void?
 ;   Draws one labeled comparison panel using the example's shared layout.
@@ -123,9 +123,9 @@
   (checker c x y)
   ;; Explicit, bounded fallback on BOTH vector backends. Generic SkSL and
   ;; custom blend programs are not claimed to have a PDF/SVG representation.
-  (draw-rasterized c x y 312 112 draw #:scale 2)
+  (draw-rasterized! c x y 312 112 draw #:scale 2)
   (with-skia ([border (make-paint #:color "#cbd5e2" #:style 'stroke #:stroke-width 0.5)])
-    (draw-rect c x y 312 112 border))
+    (draw-rect! c x y 312 112 border))
   (label c description x (+ y 130) 9))
 
 ; page : string? string? list? -> output-page?
@@ -134,7 +134,7 @@
   (make-output-page
    720 500
    (lambda (c)
-     (with-skia ([p (make-paint #:color teal)]) (draw-rect c 0 0 34 2 p))
+     (with-skia ([p (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 p))
      (label c title 0 32 22)
      (label c subtitle 0 54 10)
      (for ([spec (in-list panels)] [xy (in-list '((0 100) (352 100) (0 276) (352 276)))])
@@ -156,8 +156,8 @@
   (with-skia ([s (make-surface 32 32 #:background teal)]
               [a (make-paint #:color blue)] [b (make-paint #:color orange)])
     (define c (surface-canvas s))
-    (draw-rect c 0 0 16 16 a) (draw-rect c 16 16 16 16 a)
-    (draw-circle c 16 16 8 b)
+    (draw-rect! c 0 0 16 16 a) (draw-rect! c 16 16 16 16 a)
+    (draw-circle! c 16 16 8 b)
     (surface-snapshot s)))
 
 ;;;
@@ -290,9 +290,9 @@
                      (with-skia ([bg (make-paint #:color blue)]
                                  [fg (make-paint #:color orange)]
                                  [b (runtime-effect->blender mix #:uniforms (hash 'amount 0.45))])
-                       (draw-rounded-rect c 26 18 190 72 15 15 bg)
+                       (draw-rounded-rect! c 26 18 190 72 15 15 bg)
                        (paint-set-blender! fg b)
-                       (draw-circle c 216 61 44 fg))))
+                       (draw-circle! c 216 61 44 fg))))
              (list "04  Closed parents do not invalidate the result"
                "Program and original child closed before this drawing."
                    (lambda (c)

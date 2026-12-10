@@ -73,7 +73,7 @@ that is software-functionality evidence, not a hardware-performance claim.
 
 Import `skia/gpu-output` for `make-gpu-raster-executor` and
 `call-with-gpu-raster-executor`. Pass the resulting `output-raster-executor?`
-to `draw-output-group` using `#:raster-executor`; explicit `'cpu` selects the
+to `draw-output-group!` using `#:raster-executor`; explicit `'cpu` selects the
 existing CPU path. An omitted value inherits only from the exact enclosing
 output-group recorder, otherwise it selects CPU. Native/rejected groups do
 not prepare a lazy GPU context. Representation policy is unchanged.
@@ -173,7 +173,7 @@ helpers reject GPU targets. An explicit `gpu-surface->raster-image` produces a
 CPU-owned image usable by the existing image, shader, picture and document APIs,
 including after GPU teardown. Use `gpu-surface-snapshot` for a resident image
 that remains bound to its GPU context.
-`draw-output-group` and `draw-rasterized` reject GPU destinations in this
+`draw-output-group!` and `draw-rasterized!` reject GPU destinations in this
 revision, rather than introducing an implicit CPU intermediate. This does not
 change their existing CPU/PDF/SVG behavior.
 
@@ -305,7 +305,7 @@ result is rolled back before raising an error.
 
 General matrix operations use the `projective-transform` output feature. They
 are conservatively `needs-raster` in both PDF and SVG, and `rasterized` inside
-an explicit group. Install the matrix inside the `draw-rasterized` callback:
+an explicit group. Install the matrix inside the `draw-rasterized!` callback:
 a later group does not repair an outer perspective transform. Canonical affine
 matrices remain vector-compatible. Recording retains this feature even before
 an audit starts. No automatic rasterization, near/far planes, Z buffer, or
@@ -341,7 +341,7 @@ Rectangles use `(x y width height)`; geometry input lists/vectors are copied.
 (region-translate region dx dy) ; independent result
 (path->region path clip-region) ; explicit finite integer clip
 (region->path region) ; independent owned path
-(draw-region canvas region paint)
+(draw-region! canvas region paint)
 (canvas-clip-region! canvas region #:operation [operation 'intersect])
 
 (vertices? value)
@@ -353,7 +353,7 @@ Rectangles use `(x y width height)`; geometry input lists/vectors are copied.
 (vertices-texture-coordinates vertices)
 (vertices-colors vertices)
 (vertices-indices vertices)
-(draw-vertices canvas vertices paint #:blend-mode [blend 'modulate])
+(draw-vertices! canvas vertices paint #:blend-mode [blend 'modulate])
 
 (image-lattice? value)
 (make-image-lattice x-divisions y-divisions #:bounds [bounds #f]
@@ -363,16 +363,16 @@ Rectangles use `(x y width height)`; geometry input lists/vectors are copied.
 (image-lattice-bounds lattice)
 (image-lattice-cell-types lattice)
 (image-lattice-colors lattice)
-(draw-image-nine canvas image center x y width height
+(draw-image-nine! canvas image center x y width height
                  #:sampling [sampling 'linear] #:paint [paint #f])
-(draw-image-lattice canvas image lattice x y width height
+(draw-image-lattice! canvas image lattice x y width height
                     #:sampling [sampling 'linear] #:paint [paint #f])
 
 (atlas-transform? value)
 (make-atlas-transform x y #:scale [scale 1] #:rotation [degrees 0]
                       #:anchor [anchor '(0 0)])
 (atlas-transform-coefficients transform) ; #(scos ssin tx ty)
-(draw-atlas canvas image transforms source-rectangles
+(draw-atlas! canvas image transforms source-rectangles
             #:colors [colors #f] #:blend-mode [blend 'modulate]
             #:sampling [sampling 'linear] #:cull [cull #f] #:paint [paint #f])
 
@@ -381,7 +381,7 @@ Rectangles use `(x y width height)`; geometry input lists/vectors are copied.
 (cubic-patch-points patch)
 (cubic-patch-colors patch)
 (cubic-patch-texture-coordinates patch)
-(draw-patch canvas patch paint #:blend-mode [blend 'modulate])
+(draw-patch! canvas patch paint #:blend-mode [blend 'modulate])
 ```
 
 Regions and vertices are owned resources recognized by `skia-resource?` and
@@ -428,13 +428,13 @@ Available from `skia` and `skia/canvas-primitives`. See the
 (rounded-rect-bounds spec) ; immutable #(x y width height)
 (rounded-rect-radii spec)  ; immutable #(#(rx ry) ...), TL TR BR BL
 
-(draw-point canvas x y paint)
-(draw-points canvas points paint #:mode [mode 'points])
-(draw-arc canvas x y width height start sweep paint #:use-center? [flag #f])
-(draw-rounded-rect canvas spec paint)
-(draw-rounded-rect canvas x y width height radius-x radius-y paint)
-(draw-double-rounded-rect canvas outer-spec inner-spec paint)
-(draw-color canvas color #:blend-mode [mode 'src-over])
+(draw-point! canvas x y paint)
+(draw-points! canvas points paint #:mode [mode 'points])
+(draw-arc! canvas x y width height start sweep paint #:use-center? [flag #f])
+(draw-rounded-rect! canvas spec paint)
+(draw-rounded-rect! canvas x y width height radius-x radius-y paint)
+(draw-double-rounded-rect! canvas outer-spec inner-spec paint)
+(draw-color! canvas color #:blend-mode [mode 'src-over])
 
 (canvas-clip-rounded-rect! canvas spec
                            #:operation [operation 'intersect]
@@ -473,7 +473,7 @@ The output auditor classifies native point sprites as SVG `needs-raster`, and
 native layers as PDF `native-expansion` / SVG `needs-raster`. Use explicit
 bounded raster groups where needed, and add document annotations outside them.
 Recorded unbounded color fills also require explicit rasterization for SVG;
-use finite rectangles for portable recorded backgrounds. Live `draw-color`
+use finite rectangles for portable recorded backgrounds. Live `draw-color!`
 resets/restores only the matrix while retaining the existing device clip.
 These operations do not add automatic fallback, backdrop capture, or exact
 native allocation accounting.
@@ -628,7 +628,7 @@ preserve Skia's diagnostics, copied source, and requested kind.
 
 `layout(color)` uniforms are unpremultiplied extended sRGB colors; shader output
 must be premultiplied. No implicit time, mutable uniform buffer, GPU context, or
-source-code sandbox is installed. Use `draw-rasterized` for generic runtime nodes
+source-code sandbox is installed. Use `draw-rasterized!` for generic runtime nodes
 in PDF/SVG; backdrop-dependent blenders require their backdrop in the same group.
 The new example rasterizes only four bounded panels per page, not the whole page.
 
@@ -848,7 +848,7 @@ are nonnegative, shininess 1..128, spot exponent 0..128, cutoff angle 0..90 degr
 
 Inputs are retained natively, and valid identity graph results remain owned.
 Closed or cross-thread wrappers cannot be used to create new graphs. General
-SVG filter graphs require explicit `draw-rasterized`; native PDF filters can
+SVG filter graphs require explicit `draw-rasterized!`; native PDF filters can
 rasterize and are not guaranteed to remain vector. Existing calls that omit
 `#:crop` retain their behavior.
 
@@ -931,7 +931,7 @@ the measure's current contour.
 
 Shader-local matrices change sampling coordinates, retain the source natively,
 and leave drawing geometry unchanged. Native SVG cannot reliably represent
-these transforms: use an explicit bounded `draw-rasterized` group for them.
+these transforms: use an explicit bounded `draw-rasterized!` group for them.
 See [the guide](PATH-MATRIX.md) and [ABI audit](PATH-MATRIX-ABI.md).
 
 ## Shared PDF/SVG page output
@@ -967,7 +967,7 @@ native backend; they use the PDF and SVG interfaces below. See the
              #:text-mode [text-mode 'auto] #:raster-dpi [raster-dpi 144]
              #:id-prefix [id-prefix #f] #:encoding-quality [quality #f])
 
-(draw-output-page canvas page
+(draw-output-page! canvas page
                   #:text-mode [text-mode 'native] #:raster-dpi [raster-dpi 144])
 (output-page->image page #:dpi [dpi 96] #:text-mode [text-mode 'native]
                         #:color-space [color-space #f])
@@ -1007,7 +1007,7 @@ DPI and default explicit-group scale, not vector resolution. The derived scale
 and options are checked before drawing the first page. Additional transforms
 inside a callback do not automatically alter raster density.
 
-`draw-output-page` assumes one current destination unit corresponds to one point,
+`draw-output-page!` assumes one current destination unit corresponds to one point,
 before the page's unit conversion. It preserves the existing transform/clip.
 `output-page->image` returns an independently owned snapshot with pixel sizes
 `ceiling(point-size * dpi / 72)`, subject to raster dimension/byte limits. It is
@@ -1117,7 +1117,7 @@ automatic raster fallback. See the [SVG coverage table](SVG-OUTPUT.md#backend-co
 
 ```racket
 (shaped-run->path run #:missing-outline [missing-outline 'error]) ; independent owned path, baseline-local positions
-(draw-rasterized canvas x y width height draw
+(draw-rasterized! canvas x y width height draw
                  #:scale [scale (current-raster-output-scale)]
                  #:padding [padding 0] #:color-space [color-space #f])
 ```
@@ -1128,10 +1128,10 @@ outlives the shaper; an empty run gives an empty path. A glyph with visible boun
 `#:missing-outline 'skip` deliberately omits it. Spaces without visible bounds
 do not raise. The same policy applies to `simple-text-path`, `text-blob->path`,
 and `positioned-glyphs->path`; color emoji are not preserved by outlining. The result is geometry, not selectable
-text. Use `simple-text-path` for unshaped labels and draw either with `draw-path`.
+text. Use `simple-text-path` for unshaped labels and draw either with `draw-path!`.
 These helpers work on raster and PDF backends too.
 
-`draw-rasterized` draws once into a transparent local raster canvas and embeds
+`draw-rasterized!` draws once into a transparent local raster canvas and embeds
 its snapshot. The callback keeps local content bounds `(0,0)..(width,height)`.
 Padding is a nonnegative scalar or `(list left top right bottom)` in those units;
 it expands the image to `(x-left,y-top,width+left+right,height+top+bottom)` without
@@ -1490,7 +1490,7 @@ The two pixel-output flags must be booleans.
 Styles: `'fill`, `'stroke`, `'stroke-and-fill`. Caps: `'butt`, `'round`,
 `'square`. Joins: `'miter`, `'round`, `'bevel`. Width 0 requests Skia's hairline
 stroke semantics, not an invisible stroke. The default is fill; request stroke
-explicitly when drawing open curves. `draw-line` uses line-stroke semantics.
+explicitly when drawing open curves. `draw-line!` uses line-stroke semantics.
 Paints are mutable; `paint-copy` creates an independently owned copy.
 A paint may hold a shader, path effect, color filter, mask filter, and image
 filter simultaneously. The native paint retains its own references, so wrappers
@@ -1588,7 +1588,7 @@ local transform (`#f` means no transform). `shader-with-local-matrix` applies
 such a transform to an existing shader.
 Canvas transforms still affect the complete drawing operation. The pinned SVG
 serializer does not reliably serialize shader-local transforms; use a bounded
-`draw-rasterized` group for these shaders when exporting SVG.
+`draw-rasterized!` group for these shaders when exporting SVG.
 
 ## Path effects
 
@@ -1737,25 +1737,25 @@ path's fill rule, not a paint's stroke settings.
 ## Drawing geometry
 
 ```racket
-(draw-paint canvas paint)
-(draw-line canvas x0 y0 x1 y1 paint)
-(draw-rect canvas x y width height paint)
-(draw-rounded-rect canvas shape paint)
-(draw-rounded-rect canvas x y width height radius-x radius-y paint)
-(draw-circle canvas center-x center-y radius paint)
-(draw-oval canvas x y width height paint)
-(draw-path canvas path paint)
-(draw-polygon canvas points paint #:closed? [flag #t])
+(draw-paint! canvas paint)
+(draw-line! canvas x0 y0 x1 y1 paint)
+(draw-rect! canvas x y width height paint)
+(draw-rounded-rect! canvas shape paint)
+(draw-rounded-rect! canvas x y width height radius-x radius-y paint)
+(draw-circle! canvas center-x center-y radius paint)
+(draw-oval! canvas x y width height paint)
+(draw-path! canvas path paint)
+(draw-polygon! canvas points paint #:closed? [flag #t])
 ```
 
-`draw-paint` covers the current clip. Other operations apply the canvas
+`draw-paint!` covers the current clip. Other operations apply the canvas
 transform and clipping. `points` is a list or vector of two-element lists or
 vectors, for example `'((10 10) (90 20) (40 80))` or `#(#(10 10) #(90 20) #(40 80))`.
 An empty collection draws nothing but still checks the canvas, paint, and options.
 All coordinates are checked before drawing. The polygon helper constructs and
 closes a temporary path automatically. Pass `#:closed? #f` for an open polyline;
 use a stroke paint to avoid implicit filled-contour closure by the rasterizer.
-`draw-rounded-rect` accepts either a `rounded-rect?` value or coordinates with
+`draw-rounded-rect!` accepts either a `rounded-rect?` value or coordinates with
 one pair of radii shared by all four corners. Use the value form for different
 corner radii or for a shape reused in clipping and path construction. Both
 forms use Skia's radius fitting when the corner radii are too large.
@@ -2004,13 +2004,13 @@ The explicit `format` argument, not the filename extension, selects the codec.
 ```racket
 (image-subset image x y width height)
 
-(draw-image canvas image x y
+(draw-image! canvas image x y
             #:sampling [mode 'nearest]
             #:paint [paint-or-false #f])
-(draw-image-rect canvas image x y width height
+(draw-image-rect! canvas image x y width height
                  #:sampling [mode 'linear]
                  #:paint [paint-or-false #f])
-(draw-image-subrect canvas image
+(draw-image-subrect! canvas image
                     source-x source-y source-width source-height
                     destination-x destination-y destination-width destination-height
                     #:sampling [mode 'linear]
@@ -2020,9 +2020,9 @@ The explicit `format` argument, not the filename extension, selects the codec.
 `image-subset` requires an exact-integer source rectangle with positive width
 and height fully inside the image. It returns a new owned immutable image.
 
-Sampling is `'nearest` or `'linear`. `draw-image` places the image at its
-natural size before the canvas transform. `draw-image-rect` maps the **entire
-source image** to the destination rectangle. `draw-image-subrect` instead maps
+Sampling is `'nearest` or `'linear`. `draw-image!` places the image at its
+natural size before the canvas transform. `draw-image-rect!` maps the **entire
+source image** to the destination rectangle. `draw-image-subrect!` instead maps
 the supplied source rectangle to the supplied destination rectangle without
 allocating an intermediate subset image. Source coordinates/extents for the
 drawing operation are finite nonnegative reals and must remain inside the
@@ -2199,7 +2199,7 @@ available; the remaining fields are numbers.
 ### Simple text, glyph IDs, and outlines
 
 ```racket
-(draw-simple-text canvas text x y font paint)
+(draw-simple-text! canvas text x y font paint)
 (measure-simple-text font text #:paint [paint-or-false #f])
 (simple-text-bounds font text #:paint [paint-or-false #f])
 (font-text->glyphs font text) ; -> vector of exact glyph IDs
@@ -2215,7 +2215,7 @@ reordering, line breaking, paragraph layout, or multi-font fallback. It is
 appropriate for simple runs whose appearance does not require contextual
 shaping. Complex scripts and full typography need a later shaping/layout API.
 
-`draw-simple-text` places the run at `(x,y)`, where `y` is the text baseline,
+`draw-simple-text!` places the run at `(x,y)`, where `y` is the text baseline,
 and applies the current canvas transform and clip. The paint controls color,
 style, stroke, antialiasing, and compositing exactly as for geometry.
 
@@ -2239,14 +2239,14 @@ produces for the simple text run at the supplied baseline origin.
 (make-positioned-text-blob font glyphs positions)
 (text-blob-bounds blob) ; -> immutable #(x y width height)
 (text-blob-unique-id blob)
-(draw-text-blob canvas blob x y paint)
+(draw-text-blob! canvas blob x y paint)
 ```
 
 `make-positioned-text-blob` builds one immutable native `SkTextBlob` run.
 `glyphs` is a list or vector of exact glyph IDs from 0 through 65535.
 `positions` is a same-length list/vector whose elements are `(list x y)` or
 `#(x y)` finite coordinates. Empty glyphs and positions return `#f` after validating the font. The positions are
-absolute positions inside the blob run; `(draw-text-blob ... x y ...)` adds the
+absolute positions inside the blob run; `(draw-text-blob! ... x y ...)` adds the
 requested drawing origin when replaying the blob.
 
 The constructor allocates a temporary native `SkTextBlobBuilder`, requests a
@@ -2257,7 +2257,7 @@ needs, so the source `font?` and its typeface wrapper may be closed after blob
 construction.
 
 `text-blob-bounds` returns native blob bounds relative to its run origin.
-`text-blob-unique-id` is Skia's unsigned blob identifier. `draw-text-blob` uses
+`text-blob-unique-id` is Skia's unsigned blob identifier. `draw-text-blob!` uses
 an ordinary paint and current canvas state. This API deliberately accepts
 already-selected glyphs and positions; it does not map Unicode to multiple
 font runs, perform bidi, or shape complex scripts.
@@ -2294,7 +2294,7 @@ does not provide a Skia `dc%`, zero-copy sharing, or vector interchange.
 (picture-recorder-begin-recording! recorder x y width height)
 (picture-recorder-finish-recording! recorder)
 
-(draw-picture canvas picture
+(draw-picture! canvas picture
               #:x [x 0]
               #:y [y 0]
               #:width [width #f]
@@ -2320,7 +2320,7 @@ recorder is already active, or attempting to finish while it is inactive, is an
 error. A recording canvas becomes invalid immediately after
 `picture-recorder-finish-recording!`.
 
-`draw-picture` replays the immutable recording. With only `#:x` and `#:y`, it
+`draw-picture!` replays the immutable recording. With only `#:x` and `#:y`, it
 translates the replay origin. Supplying both `#:width` and `#:height` scales the
 picture from its recorded size to the requested destination size. Both scaling
 keywords must be supplied together.
@@ -2406,8 +2406,8 @@ harfbuzz-package-version
             #:features [features '()])
 
 (shaped-run->text-blob run)
-(draw-shaped-run canvas run x y paint)
-(draw-shaped-text canvas shaper text x y paint
+(draw-shaped-run! canvas run x y paint)
+(draw-shaped-text! canvas shaper text x y paint
                   #:direction [direction 'auto]
                   #:script [script #f]
                   #:language [language #f]
@@ -2435,8 +2435,8 @@ offsets and advances are converted using the snapshotted font's size and
 horizontal scale, following SkiaSharp.HarfBuzz's m119 shaping convention.
 
 `shaped-run->text-blob` creates an independently owned blob with the run's
-source text and clusters; empty shaped runs return `#f`. `draw-shaped-run`
-and `draw-shaped-text` treat an empty run as a no-op.
+source text and clusters; empty shaped runs return `#f`. `draw-shaped-run!`
+and `draw-shaped-text!` treat an empty run as a no-op.
 
 This API shapes a single font run. It does not perform paragraph-level bidi,
 script/fallback segmentation, line breaking, wrapping, or justification.
@@ -2478,11 +2478,11 @@ script/fallback segmentation, line breaking, wrapping, or justification.
              #:break-provider [break-provider #f]
              #:line-height [line-height #f])
 
-(draw-text-layout canvas layout x y paint)
+(draw-text-layout! canvas layout x y paint)
 ```
 
 `layout-text` creates an owned layout containing one `shaped-run?` per
-line. `x` and `y` in `draw-text-layout` are the top-left of the layout box; the
+line. `x` and `y` in `draw-text-layout!` are the top-left of the layout box; the
 line baselines stored in the layout are relative to that top edge. The default
 line height comes from the shaper font's native metrics; an explicit positive
 `#:line-height` overrides the baseline spacing.
@@ -2583,7 +2583,7 @@ script-specific justification as inferred scripts.
                    #:break-provider [break-provider #f]
                    #:line-height [line-height #f])
 
-(draw-mixed-text-layout canvas layout x y paint)
+(draw-mixed-text-layout! canvas layout x y paint)
 ```
 
 `layout-mixed-text` extends the single-run paragraph layer to visual lines made

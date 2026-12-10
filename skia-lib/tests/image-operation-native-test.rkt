@@ -43,7 +43,7 @@
 (define (render-source source filter)
   (with-skia ([surface (make-surface 96 64 #:background 'white)]
               [paint (make-paint #:image-filter filter #:antialias? #f)])
-    (draw-image (surface-canvas surface) source 24 20 #:paint paint #:sampling 'nearest)
+    (draw-image! (surface-canvas surface) source 24 20 #:paint paint #:sampling 'nearest)
     (surface->rgba-bytes surface)))
 
 ; render-result : image? vector? vector? -> bytes?
@@ -51,7 +51,7 @@
 (define (render-result result valid offset)
   (with-skia ([visible (apply image-subset result (vector->list valid))]
               [surface (make-surface 96 64 #:background 'white)])
-    (draw-image (surface-canvas surface) visible (+ 24 (vector-ref offset 0))
+    (draw-image! (surface-canvas surface) visible (+ 24 (vector-ref offset 0))
       (+ 20 (vector-ref offset 1))
                 #:sampling 'nearest)
     (surface->rgba-bytes surface)))
@@ -129,7 +129,7 @@
                   [shader (make-raw-image-shader source #:tile-x 'repeat #:matrix
                             (make-matrix 1 0 0 1 1 0))]
                  [paint (make-paint #:shader shader #:antialias? #f)] [s (make-surface 4 1)])
-       (draw-rect (surface-canvas s) 0 0 4 1 paint)
+       (draw-rect! (surface-canvas s) 0 0 4 1 paint)
        (check-equal? (surface->rgba-bytes s)
                      (bytes 0 0 255 255 255 0 0 255 0 0 255 255 255 0 0 255))))
    (test-case "out-of-bounds reads reject without mutating destination"
@@ -253,14 +253,14 @@
      (with-skia ([source (make-operation-source)] [shader (make-raw-image-shader source)]
                  [paint (make-paint #:shader shader)] [surface (make-surface 16 12)])
        (skia-close! source) (skia-close! shader)
-       (draw-rect (surface-canvas surface) 0 0 16 12 paint)
+       (draw-rect! (surface-canvas surface) 0 0 16 12 paint)
        (check-equal? (bytes->list (subbytes (surface->rgba-bytes surface) 0 4)) '(32 96 192 255))))
    (test-case "raw shader bypasses source to destination color conversion"
      (with-skia ([source (make-operation-float-source 'srgb)] [shader (make-raw-image-shader source)]
                  [paint (make-paint #:shader shader #:antialias? #f)]
                   [b (make-raster-buffer-from-info
                        (make-image-info 4 3 #:color-type 'rgba-f32 #:color-space 'linear-srgb))])
-       (call-with-raster-buffer-canvas b (lambda (c) (draw-rect c 0 0 4 3 paint)))
+       (call-with-raster-buffer-canvas b (lambda (c) (draw-rect! c 0 0 4 3 paint)))
        (near-vector (first-sample b) '#(0.5009765625 0.25 0.75 1.0) 0.00001)))
    (test-case "raw shader rejects unsupported cubic sampling"
      (with-skia ([source (make-operation-source)])
@@ -273,7 +273,7 @@
      (with-skia
        ([source (make-operation-source)] [shader (make-raw-image-shader source)]
          [paint (make-paint #:shader shader)])
-       (define page (make-output-page 32 24 (lambda (c) (draw-rect c 0 0 16 12 paint))))
+       (define page (make-output-page 32 24 (lambda (c) (draw-rect! c 0 0 16 12 paint))))
        (for ([kind '(pdf svg)])
          (check-exn exn:fail:output-audit?
            (lambda () (output->bytes/audit page kind #:policy 'error))))))
@@ -294,7 +294,7 @@
              (image-apply-filter source filter #:clip '(0 0 4 3)))
            (with-skia ([out im])
              (check-eq? (image-color-type out) 'rgba-f32)
-             (define page (make-output-page 8 8 (lambda (c) (draw-image c out 0 0))))
+             (define page (make-output-page 8 8 (lambda (c) (draw-image! c out 0 0))))
              (check-exn exn:fail:output-audit?
                         (lambda () (output->bytes/audit page 'pdf #:policy 'error)))
              'preserved)))

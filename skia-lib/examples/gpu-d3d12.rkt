@@ -45,7 +45,7 @@
        (write-json (gpu-context-info context)) (newline)
        (with-skia ([surface (make-gpu-surface context 320 180 #:background 'white)]
                    [paint (make-paint #:color 'blue)])
-         (draw-rect (surface-canvas surface) 24 24 140 96 paint)
+         (draw-rect! (surface-canvas surface) 24 24 140 96 paint)
          ;; Explicit completion and CPU transfer are part of this call.
          (gpu-surface->raster-image surface)))))
   ;; The context is closed: only the detached CPU image remains.

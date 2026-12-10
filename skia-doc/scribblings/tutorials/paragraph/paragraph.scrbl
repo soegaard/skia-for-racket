@@ -42,13 +42,13 @@ platform's default typeface:
   (layout-text shaper sample-text))
 ]
 
-Without a width, this sample occupies one line. The @racket[draw-text-layout]
+Without a width, this sample occupies one line. The @racket[draw-text-layout!]
 function positions the upper-left corner of the layout box, rather than a text
 baseline:
 
 @paragraph-racketblock+eval[
 (define (draw-unwrapped canvas)
-  (draw-text-layout canvas unwrapped 40 32 text-paint))
+  (draw-text-layout! canvas unwrapped 40 32 text-paint))
 ]
 
 @(tutorial-figure
@@ -89,7 +89,7 @@ Draw the wrapped layout on a smaller surface:
 
 @paragraph-racketblock+eval[
 (define (draw-wrapped-plain canvas)
-  (draw-text-layout canvas wrapped 44 32 text-paint))
+  (draw-text-layout! canvas wrapped 44 32 text-paint))
 ]
 
 @(tutorial-figure
@@ -119,10 +119,10 @@ those actual measurements to draw guides behind the paragraph:
 (define (draw-layout-guides canvas layout x y)
   (define box-width (text-layout-width layout))
   (define box-height (text-layout-height layout))
-  (draw-rect canvas x y box-width box-height frame-paint)
+  (draw-rect! canvas x y box-width box-height frame-paint)
   (for ([line (in-list (text-layout-lines layout))])
     (define baseline (+ y (text-layout-line-baseline line)))
-    (draw-line canvas x baseline (+ x box-width) baseline baseline-paint)))
+    (draw-line! canvas x baseline (+ x box-width) baseline baseline-paint)))
 
 (define (draw-wrapped canvas)
   (draw-layout-guides canvas wrapped 44 32)
@@ -139,8 +139,8 @@ The outer rectangle uses the reported layout width and height. The horizontal
 rules use @racket[text-layout-line-baseline], so they track the chosen font's
 metrics. The text is drawn over those rules at the layout box origin.
 
-The two drawing APIs use different origins. The @racket[draw-simple-text]
-function positions an origin on the text baseline. The @racket[draw-text-layout]
+The two drawing APIs use different origins. The @racket[draw-simple-text!]
+function positions an origin on the text baseline. The @racket[draw-text-layout!]
 function positions the layout box's upper-left corner. Each line's baseline is
 an offset below that corner, so its canvas y coordinate is the box y coordinate
 plus @racket[text-layout-line-baseline].
@@ -165,10 +165,10 @@ Use the same width and text with three alignments:
       (layout-text shaper alignment-text
                    #:width 264
                    #:align alignment))
-    (draw-simple-text canvas (symbol->string alignment)
+    (draw-simple-text! canvas (symbol->string alignment)
                       x 42 label-font label-paint)
     (draw-layout-guides canvas layout x 66)
-    (draw-text-layout canvas layout x 66 text-paint)))
+    (draw-text-layout! canvas layout x 66 text-paint)))
 ]
 
 @(tutorial-figure
@@ -209,11 +209,11 @@ manager for fallback typefaces when the base font lacks characters.
               #:stroke-width 1))
 
 (define (draw-mixed-example canvas)
-  (draw-rect canvas 48 38
+  (draw-rect! canvas 48 38
              (mixed-text-layout-width mixed-layout)
              (mixed-text-layout-height mixed-layout)
              mixed-frame)
-  (draw-mixed-text-layout canvas mixed-layout 48 38 text-paint))
+  (draw-mixed-text-layout! canvas mixed-layout 48 38 text-paint))
 ]
 
 @(tutorial-figure
@@ -270,11 +270,11 @@ Hebrew-first sentence that contains Arabic, English, and a number:
                      #:align 'start))
 
 (define (draw-right-to-left canvas)
-  (draw-rect canvas 48 38
+  (draw-rect! canvas 48 38
              (mixed-text-layout-width right-to-left-layout)
              (mixed-text-layout-height right-to-left-layout)
              mixed-frame)
-  (draw-mixed-text-layout canvas right-to-left-layout 48 38 text-paint))
+  (draw-mixed-text-layout! canvas right-to-left-layout 48 38 text-paint))
 ]
 
 @(tutorial-figure
@@ -318,9 +318,9 @@ function. Here @racket[right-to-left-text] names a layout, not the earlier
 sample string:
 
 @racketblock[
-(draw-text-layout canvas introduction 88 222 ink)
-(draw-mixed-text-layout canvas multilingual-text 88 376 ink)
-(draw-mixed-text-layout canvas right-to-left-text 108 562 ink)
+(draw-text-layout! canvas introduction 88 222 ink)
+(draw-mixed-text-layout! canvas multilingual-text 88 376 ink)
+(draw-mixed-text-layout! canvas right-to-left-text 108 562 ink)
 ]
 
 These coordinates place layout-box corners, not baselines. The heading and

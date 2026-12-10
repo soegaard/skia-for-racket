@@ -143,7 +143,7 @@ def audit_info(report, name):
             "unexpected effect, raster fallback, or unknown content")
     require(not any(e.get("feature") in ("raster-group", "point-sprites", "image-grid", "image-atlas") for e in events),
             "native batch/fallback provenance leaked into portable drawing")
-    decisions = [e for e in events if e.get("operation") == "draw-output-group"]
+    decisions = [e for e in events if e.get("operation") == "draw-output-group!"]
     require(len(decisions) == GROUP_COUNTS[name], "wrong group decision count")
     for e in decisions:
         require(e.get("feature") == "output-group" and e.get("details", {}).get("strategy") == "native",
@@ -323,11 +323,11 @@ def fixture_svg(name):
 
 
 def fixture_report(name):
-    events = [{"feature": "geometry", "status": "vector", "operation": "draw-rect"}]
-    events += [{"feature": "output-group", "status": "vector", "operation": "draw-output-group",
+    events = [{"feature": "geometry", "status": "vector", "operation": "draw-rect!"}]
+    events += [{"feature": "output-group", "status": "vector", "operation": "draw-output-group!",
                 "details": {"strategy": "native"}} for _ in range(GROUP_COUNTS[name])]
     if name != "markers":
-        events.append({"feature": "image", "status": "embedded-raster", "operation": "draw-picture"})
+        events.append({"feature": "image", "status": "embedded-raster", "operation": "draw-picture!"})
     return {"backend": "pdf" if name == "pdf" else "svg", "mode": "export", "blocking": False,
             "pages": 3 if name == "pdf" else 1, "vector_only": name == "markers", "events": events}
 

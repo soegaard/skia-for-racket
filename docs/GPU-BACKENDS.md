@@ -84,7 +84,7 @@ A Direct3D context now works with the existing `skia/gpu-output` executor:
 (define executor (make-gpu-raster-executor context))
 ```
 
-Pass `executor` as `#:raster-executor` to `draw-output-group`, exactly as for
+Pass `executor` as `#:raster-executor` to `draw-output-group!`, exactly as for
 OpenGL or Metal. The borrowed executor does not own `context`; close the
 context after its resources and work are retired. The existing lazy owned
 executor form also accepts a factory creating a Direct3D context.

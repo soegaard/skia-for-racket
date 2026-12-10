@@ -9,7 +9,7 @@
 
 Use shaped text when direct character-to-glyph mapping is insufficient, for
 example for Arabic letter forms, combining marks, or ligatures. For a single
-drawing, @racket[draw-shaped-text] performs shaping and drawing together.
+drawing, @racket[draw-shaped-text!] performs shaping and drawing together.
 
 The process of @deftech{shaping} maps text to glyphs and positions using a
 @tech{typeface}'s layout rules. It can combine characters into ligatures, select
@@ -56,14 +56,14 @@ The result is @racket[#t]; changing the original font does not resize the shaper
 
 @section[#:tag "skia-shaped-text-drawing"]{Drawing Shaped Text}
 
-@defproc[(draw-shaped-text [canvas canvas?] [shaper shaper?] [text string?] [x real?] [y real?]
+@defproc[(draw-shaped-text! [canvas canvas?] [shaper shaper?] [text string?] [x real?] [y real?]
           [paint paint?]
                 [#:direction direction (or/c 'auto 'ltr 'rtl 'ttb 'btt) 'auto]
                 [#:script script (or/c symbol? string? #f) #f]
                 [#:language language (or/c string? #f) #f]
                 [#:features features (or/c (listof string?) (vectorof string?)) '()]) shaped-run?]{
 Shapes @racket[text] with @racket[shape-text], draws it with
-@racket[draw-shaped-run], and returns the shaped run. All shaping options have
+@racket[draw-shaped-run!], and returns the shaped run. All shaping options have
 the same meaning as in @racket[shape-text].
 
 @racketblock[
@@ -72,7 +72,7 @@ the same meaning as in @racket[shape-text].
             [shaper (make-shaper font)]
             [paint (make-paint #:color 'black)])
   (define run
-    (draw-shaped-text (surface-canvas surface) shaper "office" 16 48 paint
+    (draw-shaped-text! (surface-canvas surface) shaper "office" 16 48 paint
                       #:direction 'ltr #:script 'latn #:language "en"))
   (save-png surface "shaped-text.png" #:exists 'replace)
   (shaped-run-glyph-count run))
@@ -86,8 +86,8 @@ The glyph count depends on the typeface and its shaping features.
 
 @section[#:tag "skia-shaped-run-reuse"]{Shaping and Reusing Runs}
 
-Use @racket[draw-shaped-text] to shape and draw text in one call. Use
-@racket[shape-text] and @racket[draw-shaped-run] separately to inspect a run
+Use @racket[draw-shaped-text!] to shape and draw text in one call. Use
+@racket[shape-text] and @racket[draw-shaped-run!] separately to inspect a run
 before drawing or to draw it more than once.
 
 A run remembers its originating shaper; drawing and conversion do not take a
@@ -133,8 +133,8 @@ offsets, see @secref["skia-text-indices"].
     (define kerned (shape-text shaper "AVATAR" #:direction 'ltr #:script 'latn))
     (define unkerned (shape-text shaper "AVATAR" #:direction 'ltr #:script 'latn
                                  #:features '("kern=0")))
-    (draw-shaped-run canvas kerned 20 42 blue)
-    (draw-shaped-run canvas unkerned 20 94 orange)))
+    (draw-shaped-run! canvas kerned 20 42 blue)
+    (draw-shaped-run! canvas unkerned 20 94 orange)))
 ]
 @reference-figure["shaping-kern-stage10.png"
                   "AVATAR is shaped with normal kerning in blue and with kerning disabled in orange."]
@@ -147,14 +147,14 @@ offsets, see @secref["skia-text-indices"].
   (define default-run (shape-text shaper "office" #:language "en"))
   (define no-liga-run (shape-text shaper "office" #:language "en"
                                   #:features '("liga=0")))
-  (draw-shaped-run (surface-canvas surface) default-run 20 42 blue)
-  (draw-shaped-run (surface-canvas surface) no-liga-run 20 92 orange))
+  (draw-shaped-run! (surface-canvas surface) default-run 20 42 blue)
+  (draw-shaped-run! (surface-canvas surface) no-liga-run 20 92 orange))
 ]
 @reference-figure["ligature-shaping.png"
                   "The word office shaped once with default features and once with standard ligatures disabled; the exact difference is font-dependent."]
 }
 
-@defproc[(draw-shaped-run [canvas canvas?] [run shaped-run?] [x real?] [y real?]
+@defproc[(draw-shaped-run! [canvas canvas?] [run shaped-run?] [x real?] [y real?]
           [paint paint?]) void?]{
 Draws the run with its origin translated by @racket[x] and @racket[y].
 The canvas, paint, and run's originating shaper must be usable, even for
@@ -180,7 +180,7 @@ shaping, and keeps that one face for the whole run. It does not use mixed-text f
     (define run (shape-text shaper hebrew #:direction 'rtl #:script 'hebr))
     (with-skia ([blob (shaped-run->text-blob run)])
       (define-values (left _top width _height) (vector->values (text-blob-bounds blob)))
-      (draw-shaped-run (surface-canvas surface) run (- 230 (+ left width)) 58 paint))))
+      (draw-shaped-run! (surface-canvas surface) run (- 230 (+ left width)) 58 paint))))
 ]
 @reference-figure["rtl-shaping.png"
                   "The Hebrew word שלום is shaped with one verified Hebrew-capable face; the right edge of its blob bounds is aligned at x = 230 rather than treating the supplied baseline origin as a right-edge anchor."]
@@ -246,8 +246,8 @@ character ranges in the original input; see
 
 @section[#:tag "skia-shaped-run-inspection"]{Inspecting Shaped Runs}
 
-For drawing without inspecting glyph data, use @racket[draw-shaped-text] or
-@racket[draw-shaped-run]. These accessors expose @tech{glyph IDs}, @tech{cluster offsets},
+For drawing without inspecting glyph data, use @racket[draw-shaped-text!] or
+@racket[draw-shaped-run!]. These accessors expose @tech{glyph IDs}, @tech{cluster offsets},
 positions, and @tech{advances}. Glyph indices and UTF-8 byte offsets are not Racket
 character indices.
 
@@ -295,9 +295,9 @@ coordinates. The paragraph-layout operations support horizontal text only.
               [text-paint (make-paint #:color "#20344E")]
               [mark (make-paint #:color "#E94F37")])
     (define run (shape-text shaper "office" #:direction 'ltr #:script 'latn))
-    (draw-shaped-run canvas run 20 62 text-paint)
+    (draw-shaped-run! canvas run 20 62 text-paint)
     (for ([position (in-vector (shaped-run-positions run))])
-      (draw-circle canvas (+ 20 (vector-ref position 0)) (+ 62 (vector-ref position 1)) 2.5 mark))))
+      (draw-circle! canvas (+ 20 (vector-ref position 0)) (+ 62 (vector-ref position 1)) 2.5 mark))))
 ]
 @reference-figure["shaped-positions-stage10.png"
                   "Small red dots mark the stored glyph origins beneath the shaped word office."]
@@ -320,8 +320,8 @@ See the advance-versus-ink-bounds explanation in @secref["skia-font-metrics"].
               [rule (make-paint #:color "#326DE6" #:style 'stroke #:stroke-width 2)])
     (define run (shape-text shaper "Skia" #:direction 'ltr #:script 'latn))
     (define advance (abs (shaped-run-advance-x run)))
-    (draw-shaped-run canvas run 20 58 text-paint)
-    (draw-line canvas 20 75 (+ 20 advance) 75 rule)))
+    (draw-shaped-run! canvas run 20 58 text-paint)
+    (draw-line! canvas 20 75 (+ 20 advance) 75 rule)))
 ]
 @reference-figure["shaped-advance-stage10.png"
                   "A blue rule below the shaped word Skia visualizes the run horizontal advance."]
@@ -339,7 +339,7 @@ Returns the number of glyph IDs in the run, not the number of characters or clus
 
 @section[#:tag "skia-shaped-run-conversion"]{Converting Shaped Runs}
 
-Use @racket[draw-shaped-run] for direct drawing. Conversion is useful when a
+Use @racket[draw-shaped-run!] for direct drawing. Conversion is useful when a
 caller needs a reusable @tech{text blob} or a @tech{path}. Each converted resource
 has its own lifetime and must be released separately.
 
@@ -371,7 +371,7 @@ The path remains usable after the shaper is closed and does not include paint se
   (with-skia ([path (shaped-run->path run)])
     (with-canvas-state (surface-canvas surface)
       (canvas-translate! (surface-canvas surface) 20 78)
-      (draw-path (surface-canvas surface) path paint))))
+      (draw-path! (surface-canvas surface) path paint))))
 ]
 @reference-figure["shaped-outline.png"
                   "The shaped word Skia drawn as blue stroked glyph outlines rather than as native text."]

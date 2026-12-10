@@ -135,7 +135,7 @@ of a paint's @tech{antialiasing} setting.
 
 Nearest sampling preserves hard pixel boundaries and is useful for pixel art.
 Linear sampling blends neighboring pixels and is useful when resizing an
-image. A canvas transform can resize an image drawn with @racket[draw-image],
+image. A canvas transform can resize an image drawn with @racket[draw-image!],
 even though the function has no width or height arguments. Pass
 @racket[#:sampling] @racket['linear] when you want interpolation in that case.
 
@@ -144,8 +144,8 @@ even though the function has no width or height arguments. Pass
                  (bytes 255 0 0 255 0 128 0 255
                         0 0 255 255 255 255 0 255))]
             [surface (make-surface 210 100 #:background 'white)])
-  (draw-image-rect (surface-canvas surface) image 10 10 85 80 #:sampling 'nearest)
-  (draw-image-rect (surface-canvas surface) image 115 10 85 80 #:sampling 'linear))
+  (draw-image-rect! (surface-canvas surface) image 10 10 85 80 #:sampling 'nearest)
+  (draw-image-rect! (surface-canvas surface) image 115 10 85 80 #:sampling 'linear))
 ]
 @reference-figure["sampling-comparison.png"
                   "The same four-color image enlarged with nearest sampling on the left and linear sampling on the right."]
@@ -163,23 +163,23 @@ For example, a paint can make an image translucent without changing its pixels:
             [image (surface-snapshot source)]
             [alpha-paint (make-paint #:color (rgba 255 255 255 100))]
             [target (make-surface 200 90 #:background "#EFA02B")])
-  (draw-image-rect (surface-canvas target) image 20 20 50 50 #:sampling 'nearest)
-  (draw-image-rect (surface-canvas target) image 125 20 50 50
+  (draw-image-rect! (surface-canvas target) image 20 20 50 50 #:sampling 'nearest)
+  (draw-image-rect! (surface-canvas target) image 125 20 50 50
                    #:sampling 'nearest #:paint alpha-paint))
 ]
 @reference-figure["image-alpha-paint.png"
                   "Two blue images on orange: the right copy is translucent because its drawing paint reduces alpha."]
 
-@defproc[(draw-image [canvas canvas?] [image image?] [x real?] [y real?]
+@defproc[(draw-image! [canvas canvas?] [image image?] [x real?] [y real?]
                      [#:sampling sampling (or/c 'nearest 'linear) 'nearest]
                      [#:paint paint (or/c paint? #f) #f]) void?]{
 Draws the image with its upper-left corner at coordinates @racket[x] and
 @racket[y], using its pixel width and height as local drawing dimensions.
-The default is @tech{nearest sampling}; @racket[draw-image-rect] and
-@racket[draw-image-subrect] default to @tech{linear sampling}.
+The default is @tech{nearest sampling}; @racket[draw-image-rect!] and
+@racket[draw-image-subrect!] default to @tech{linear sampling}.
 }
 
-@defproc[(draw-image-rect [canvas canvas?] [image image?] [x real?] [y real?]
+@defproc[(draw-image-rect! [canvas canvas?] [image image?] [x real?] [y real?]
                           [width (and/c real? (>=/c 0))]
                           [height (and/c real? (>=/c 0))]
                           [#:sampling sampling (or/c 'nearest 'linear) 'linear]
@@ -192,7 +192,7 @@ Use a reflected canvas transform to mirror an image.
 @racketblock[
 (with-skia ([image (rgba-bytes->image 2 1 (bytes 255 0 0 255 0 0 255 255))]
             [surface (make-surface 80 40)])
-  (draw-image-rect (surface-canvas surface) image 0 0 80 40 #:sampling 'nearest)
+  (draw-image-rect! (surface-canvas surface) image 0 0 80 40 #:sampling 'nearest)
   (save-png surface "image-pair.png" #:exists 'replace))
 ]
 
@@ -206,17 +206,17 @@ edge and use a horizontal scale of @racket[-1]:
 (with-skia ([image (rgba-bytes->image 2 1 (bytes 255 0 0 255 0 0 255 255))]
             [surface (make-surface 220 90 #:background 'white)])
   (define canvas (surface-canvas surface))
-  (draw-image-rect canvas image 15 20 80 50 #:sampling 'nearest)
+  (draw-image-rect! canvas image 15 20 80 50 #:sampling 'nearest)
   (with-canvas-state canvas
     (canvas-translate! canvas 205 20)
     (canvas-scale! canvas -1 1)
-    (draw-image-rect canvas image 0 0 80 50 #:sampling 'nearest)))
+    (draw-image-rect! canvas image 0 0 80 50 #:sampling 'nearest)))
 ]
 @reference-figure["image-mirror.png"
                   "A red-left blue-right image beside a horizontally reflected copy with blue on the left."]
 }
 
-@defproc[(draw-image-subrect [canvas canvas?] [image image?]
+@defproc[(draw-image-subrect! [canvas canvas?] [image image?]
                              [source-x (and/c real? (>=/c 0))]
                              [source-y (and/c real? (>=/c 0))]
                              [source-width (and/c real? (>=/c 0))]
@@ -229,7 +229,7 @@ edge and use a horizontal scale of @racket[-1]:
 Draws the selected source rectangle into the destination rectangle. Source
 coordinates and sizes can be fractional, but the entire source
 rectangle must fit inside the image. Destination position and size follow the
-same rules as @racket[draw-image-rect]. Zero source or destination extents are
+same rules as @racket[draw-image-rect!]. Zero source or destination extents are
 accepted by the wrapper but need not produce visible output.
 
 For a CPU filter result's separate returned source rectangle and placement
@@ -238,11 +238,11 @@ offset, see @secref["skia-image-filter-results"].
 @racketblock[
 (with-skia ([source (make-surface 80 50 #:background "#F4D35E")]
             [blue (make-paint #:color "#326DE6")])
-  (draw-circle (surface-canvas source) 40 25 18 blue)
+  (draw-circle! (surface-canvas source) 40 25 18 blue)
   (with-skia ([image (surface-snapshot source)]
               [target (make-surface 220 90 #:background 'white)])
-    (draw-image-rect (surface-canvas target) image 10 15 80 50 #:sampling 'nearest)
-    (draw-image-subrect (surface-canvas target) image
+    (draw-image-rect! (surface-canvas target) image 10 15 80 50 #:sampling 'nearest)
+    (draw-image-subrect! (surface-canvas target) image
                         20 5 40 40 125 5 80 80 #:sampling 'nearest)))
 ]
 
@@ -266,12 +266,12 @@ images require an explicit GPU-subset or transfer operation instead.
 @racketblock[
 (with-skia ([source (make-surface 80 60 #:background "#F4D35E")]
             [blue (make-paint #:color "#326DE6")])
-  (draw-circle (surface-canvas source) 40 30 22 blue)
+  (draw-circle! (surface-canvas source) 40 30 22 blue)
   (with-skia ([image (surface-snapshot source)]
               [part (image-subset image 20 10 40 40)]
               [target (make-surface 220 100 #:background 'white)])
-    (draw-image-rect (surface-canvas target) image 10 20 80 60 #:sampling 'nearest)
-    (draw-image-rect (surface-canvas target) part 125 5 80 80 #:sampling 'nearest)))
+    (draw-image-rect! (surface-canvas target) image 10 20 80 60 #:sampling 'nearest)
+    (draw-image-rect! (surface-canvas target) part 125 5 80 80 #:sampling 'nearest)))
 ]
 @reference-figure["image-subset.png"
                   "A complete yellow image with a blue circle beside an enlarged independently owned central subset."]
@@ -292,7 +292,7 @@ including the requirement to transfer GPU images explicitly before conversion.
 @section[#:tag "skia-image-pixel-copies"]{Raw Pixel Construction and Readback}
 
 To load encoded images, use @racket[image-from-file] or @racket[image-from-bytes].
-To display an image, use @racket[draw-image] or @racket[draw-image-rect]. The
+To display an image, use @racket[draw-image!] or @racket[draw-image-rect!]. The
 operations in this section instead accept or return raw RGBA pixels. Callers
 must account for the pixel layout and alpha representation.
 
@@ -320,13 +320,13 @@ without converting them. The image retains its own native color-space reference.
             [font (make-font #:size 12)]
             [label (make-paint #:color "#20344E")])
   (define canvas (surface-canvas surface))
-  (draw-simple-text canvas "opaque red" 20 20 font label)
-  (draw-simple-text canvas "blue alpha 128" 105 20 font label)
+  (draw-simple-text! canvas "opaque red" 20 20 font label)
+  (draw-simple-text! canvas "blue alpha 128" 105 20 font label)
   (for* ([row (in-range 3)] [column (in-range 8)])
-    (draw-rect canvas (+ 20 (* column 20)) (+ 35 (* row 20)) 20 20
+    (draw-rect! canvas (+ 20 (* column 20)) (+ 35 (* row 20)) 20 20
                (if (even? (+ row column)) light dark)))
-  (draw-image-rect canvas image 20 35 160 50 #:sampling 'nearest)
-  (draw-rect canvas 20 35 160 50 outline)
+  (draw-image-rect! canvas image 20 35 160 50 #:sampling 'nearest)
+  (draw-rect! canvas 20 35 160 50 outline)
   (bytes->list (image->rgba-bytes image)))
 ]
 

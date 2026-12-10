@@ -151,7 +151,7 @@
             (set! saved-canvas canvas)
             (set! saved-paint paint)
             (check-false (skia-resource? canvas))
-            (draw-rect canvas 1 1 2 1 paint)
+            (draw-rect! canvas 1 1 2 1 paint)
             (check-equal? (color->argb (surface-pixel surface 1 1)) #xffff0000)
             (check-equal? (color->argb (surface-pixel surface 0 0)) 0)
             (save-png surface path)
@@ -211,7 +211,7 @@
         (with-skia ([surface (make-surface 1 1 #:background (rgba 80 120 200 128))]
                     [paint (make-paint #:color (rgba 240 180 100 128)
                                        #:blend-mode mode #:antialias? #f)])
-          (draw-rect (surface-canvas surface) 0 0 1 1 paint)
+          (draw-rect! (surface-canvas surface) 0 0 1 1 paint)
           (check-= (rgba-alpha (surface-pixel surface 0 0)) alpha 1)))
       (check-exn exn:fail? (lambda () (make-surface 0 1)))
       (parameterize ([current-skia-byte-limit 3])

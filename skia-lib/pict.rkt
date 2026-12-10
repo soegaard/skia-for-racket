@@ -120,7 +120,7 @@
       (canvas-scale! canvas (/ pixel-width logical-width) (/ pixel-height logical-height))
       (canvas-translate! canvas (- x) (- y))
       (canvas-clip-rect! canvas x y logical-width logical-height)
-      (draw-picture canvas picture))
+      (draw-picture! canvas picture))
     (with-skia ([snapshot (surface-snapshot surface)])
       (image->pict/geometry who snapshot pixel-width pixel-height
                             logical-width logical-height))))

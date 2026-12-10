@@ -35,7 +35,7 @@ the explicit presentation validator exercises it on a GUI-capable host.
   (define h (gpu-frame-height frame))
   (sk:canvas-clear! canvas 'white)
   (sk:with-skia ([paint (sk:make-paint #:color "#177C9C")])
-    (sk:draw-circle canvas (/ w 2) (/ h 2) (* 0.3 (min w h)) paint)))
+    (sk:draw-circle! canvas (/ w 2) (/ h 2) (* 0.3 (min w h)) paint)))
 
 ;; Contexts, targets and callbacks belong to this eventspace's handler thread.
 (queue-callback

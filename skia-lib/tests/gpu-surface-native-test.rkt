@@ -88,7 +88,7 @@
         (with-skia ([r (make-paint #:color 'red #:antialias? #f)]
                     [g (make-paint #:color 'green #:antialias? #f)]
                     [b (make-paint #:color 'blue #:antialias? #f)])
-          (draw-rect c 0 0 3 4 r) (draw-rect c 4 0 4 4 g) (draw-rect c 0 4 3 4 b))
+          (draw-rect! c 0 0 3 4 r) (draw-rect! c 4 0 4 4 g) (draw-rect! c 0 4 3 4 b))
         (define pixels (gpu-surface->rgba-bytes s))
         (check-equal? (pixel pixels 1 1) (bytes 255 0 0 255))
         (check-equal? (pixel pixels 1 6) (bytes 0 0 255 255))
@@ -192,22 +192,22 @@
       (lambda (s c)
         (define calls 0)
         (check-exn exn:fail?
-          (lambda () (draw-output-group c 0 0 8 8 (lambda (ignored) (set! calls (add1 calls))))))
+          (lambda () (draw-output-group! c 0 0 8 8 (lambda (ignored) (set! calls (add1 calls))))))
         (check-equal? calls 0))))
    (test-case "explicit CPU raster groups on GPU targets reject before the callback"
      (target
       (lambda (s c)
         (define calls 0)
-        (check-exn exn:fail? (lambda () (draw-rasterized c 0 0 8 8
+        (check-exn exn:fail? (lambda () (draw-rasterized! c 0 0 8 8
                                          (lambda (ignored) (set! calls (add1 calls))))))
         (check-equal? calls 0))))
    (test-case "ordinary recorded pictures replay on the GPU"
      (with-skia ([picture (call-with-picture 8 8
                            (lambda (c)
                              (with-skia ([paint (make-paint #:color 'red #:antialias? #f)])
-                               (draw-rect c 0 0 8 8 paint))))])
+                               (draw-rect! c 0 0 8 8 paint))))])
        (target (lambda (s c)
-                 (draw-picture c picture)
+                 (draw-picture! c picture)
                  (check-equal? (pixel (gpu-surface->rgba-bytes s) 4 4) (bytes 255 0 0 255))))))
    (test-case "checked strided readback preserves padding and alpha"
      (target
@@ -274,7 +274,7 @@
                      [s (make-gpu-surface gpu 8 8 #:color-space linear)])
            ;; Native SkColor clears may themselves be color transformed. Use
            ;; tagged sample data, not a paint color, to establish linear 128.
-           (draw-image-rect (surface-canvas s) image 0 0 8 8 #:sampling 'nearest)
+           (draw-image-rect! (surface-canvas s) image 0 0 8 8 #:sampling 'nearest)
            (define converted (gpu-surface->rgba-bytes s #:color-space srgb))
            (for ([i '(0 1 2)]) (check-true (<= 186 (bytes-ref converted i) 190)))))))
    (test-case "unsupported sample request fails instead of choosing CPU rendering"

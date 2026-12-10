@@ -228,7 +228,7 @@
        (lambda (context)
          (with-skia ([surface (make-gpu-surface context 4 2 #:background 'red)]
                      [paint (make-paint #:color 'blue #:antialias? #f)])
-           (draw-rect (surface-canvas surface) 2 0 2 2 paint)
+           (draw-rect! (surface-canvas surface) 2 0 2 2 paint)
            (with-skia ([image (gpu-surface-snapshot surface)]
                        [part (gpu-image-subset image 2 0 2 2)])
              (check-exn exn:fail? (lambda () (gpu-image-subset image 4 0 1 1)))

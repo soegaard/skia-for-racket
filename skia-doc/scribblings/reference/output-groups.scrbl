@@ -10,7 +10,7 @@
 
 Use a bounded output group when one part of a PDF or SVG drawing may need
 rasterization but the surrounding content should remain vector where
-supported. Wrap that part in @racket[draw-output-group] and choose whether to
+supported. Wrap that part in @racket[draw-output-group!] and choose whether to
 prefer vector output, require it, or force a raster image. This makes the
 representation decision local to the selected region.
 
@@ -34,7 +34,7 @@ whose compatibility is unknown or recover annotations that were already flattene
 
 @section{Drawing Bounded Groups}
 
-@defproc[(draw-output-group [canvas canvas?] [x real?] [y real?] [width (and/c real? (>/c 0))]
+@defproc[(draw-output-group! [canvas canvas?] [x real?] [y real?] [width (and/c real? (>/c 0))]
           [height (and/c real? (>/c 0))] [draw (-> canvas? any)] [#:policy policy (or/c
           'prefer-vector 'require-vector 'raster) 'prefer-vector] [#:padding padding (or/c real?
           list?) 0] [#:scale scale (real-in 1/1024 1024) (current-raster-output-scale)]
@@ -47,7 +47,7 @@ Records the drawing produced by @racket[draw] and replays it as a group on
 The callback receives a borrowed recording canvas. Its local origin is placed
 at @racket[x] and @racket[y] on the destination. Logical dimensions must be positive.
 Padding accepts a nonnegative real number or the left/top/right/bottom
-list forms used by @racket[draw-rasterized]. It enlarges the captured region without shrinking
+list forms used by @racket[draw-rasterized!]. It enlarges the captured region without shrinking
 the original content. Both replay strategies use the same padded local clip.
 
 The destination is a supported document or CPU-raster canvas. An ordinary @tech{picture recorder} has
@@ -102,10 +102,10 @@ with @racket[call-with-output-label]. The default @racket[#f] supplies no label.
 (with-skia ([surface (make-surface 20 20)]
             [ink (make-paint #:color 'red)])
   (define report
-    (draw-output-group (surface-canvas surface) 4 5 8 6
+    (draw-output-group! (surface-canvas surface) 4 5 8 6
       (lambda (canvas)
         (set! calls (add1 calls))
-        (draw-rect canvas 0 0 8 6 ink))
+        (draw-rect! canvas 0 0 8 6 ink))
       #:policy 'raster #:scale 2 #:padding 1))
   (list calls (output-group-report-strategy report)
         (output-group-report-pixel-size report)))
@@ -122,7 +122,7 @@ scaling, but does not move the group's logical red content or become visible col
 @defproc[(output-raster-executor? [v any/c])
           boolean?]{
 Identifies an output @tech{raster executor} value supplied by the output integration
-interface. The @racket['cpu] symbol is accepted by @racket[draw-output-group],
+interface. The @racket['cpu] symbol is accepted by @racket[draw-output-group!],
 but is not an executor value. The predicate does not certify that an executor's
 scope is still live or that its backend is available.
 }

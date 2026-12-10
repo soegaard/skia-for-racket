@@ -73,7 +73,7 @@ def check_source(root: Path) -> dict:
     first = middle.section(shaders, 'Start with a Constant Color')
     for code in ('(define solid-surface (make-surface 320 180))',
                  '(define solid-paint (make-paint #:shader solid-shader))',
-                 '(draw-rect (surface-canvas solid-surface) 0 0 320 180 solid-paint)'):
+                 '(draw-rect! (surface-canvas solid-surface) 0 0 320 180 solid-paint)'):
         need(code in first, f'missing first-shader drawing step: {code}')
     need(first.index('solid-paint') < first.index('@(tutorial-figure'), 'late shader/paint bridge')
     need("SkSL is Skia's shading language" in shaders, 'SkSL is not introduced')

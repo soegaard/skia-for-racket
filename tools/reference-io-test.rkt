@@ -341,7 +341,7 @@
         (lambda (canvas)
           (set! calls (add1 calls))
           (with-skia ([paint (make-paint #:color 'red)])
-            (draw-rect canvas 1 1 8 6 paint)))))
+            (draw-rect! canvas 1 1 8 6 paint)))))
     (define output (open-output-bytes))
     (dynamic-wind void
       (lambda ()

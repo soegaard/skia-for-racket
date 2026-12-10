@@ -105,18 +105,18 @@
 (define (draw-background canvas width height)
   (canvas-clear! canvas scene-background)
   (for ([x (in-range 28 width 44)])
-    (draw-line canvas x 0 x height grid-paint))
+    (draw-line! canvas x 0 x height grid-paint))
   (for ([y (in-range 24 height 44)])
-    (draw-line canvas 0 y width y grid-paint)))
+    (draw-line! canvas 0 y width y grid-paint)))
 
 ; draw-orbits : canvas? real? real? real? -> void?
 ;   Draws the orbits component in the current canvas coordinate system.
 (define (draw-orbits canvas x y scale)
-  (draw-oval canvas
+  (draw-oval! canvas
              (- x (* 245 scale)) (- y (* 117 scale))
              (* 490 scale) (* 234 scale)
              wide-orbit-paint)
-  (draw-oval canvas
+  (draw-oval! canvas
              (- x (* 132 scale)) (- y (* 175 scale))
              (* 264 scale) (* 350 scale)
              tall-orbit-paint))
@@ -124,10 +124,10 @@
 ; draw-disc : canvas? real? real? real? any/c -> void?
 ;   Draws the disc component in the current canvas coordinate system.
 (define (draw-disc canvas x y radius paints)
-  (draw-circle canvas x y (* 2 radius) (first paints))
-  (draw-circle canvas x y (* 1.4 radius) (second paints))
-  (draw-circle canvas x y radius (third paints))
-  (draw-circle canvas x y (* 0.30 radius) highlight-paint))
+  (draw-circle! canvas x y (* 2 radius) (first paints))
+  (draw-circle! canvas x y (* 1.4 radius) (second paints))
+  (draw-circle! canvas x y radius (third paints))
+  (draw-circle! canvas x y (* 0.30 radius) highlight-paint))
 
 ; draw-scene : canvas? real? real? real? -> void?
 ;   Draws the scene component in the current canvas coordinate system.
@@ -151,10 +151,10 @@
   (draw-disc canvas blue-x blue-y (* 20 scale) blue-paints)
   (draw-disc canvas violet-x violet-y (* 16 scale) violet-paints)
 
-  (draw-simple-text canvas "ORBITING LIGHTS" 30 45 title-font title-paint)
-  (draw-simple-text canvas "Two orbits. One drawing function." 31 80
+  (draw-simple-text! canvas "ORBITING LIGHTS" 30 45 title-font title-paint)
+  (draw-simple-text! canvas "Two orbits. One drawing function." 31 80
                     detail-font subtitle-paint)
-  (draw-simple-text canvas "SKIA / ANIMATION STUDY" 30 (- height 22)
+  (draw-simple-text! canvas "SKIA / ANIMATION STUDY" 30 (- height 22)
                     detail-font subtitle-paint))
 
 ;;;

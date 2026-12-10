@@ -22,6 +22,15 @@ baselines; policy and evidence details live in [docs/](../docs/README.md).
 The stage notes below are retained historical context; their version labels are
 not a substitute for the current manifest contents.
 
+## Drawing-name revision
+
+The unreleased naming change appends `!` to all 40 public drawing procedures,
+including `draw-shaped-text!`, `draw-output-group!`, and the portable/on-path
+variants. The checked-in headless snapshot and Reference coverage map use the
+new names with the same arities and keywords. The generated index and capability
+anchors are updated together. Historical capture metadata and archived source
+fixtures remain historical; the rename does not recertify their execution.
+
 ## Chapter 13 API revision
 
 The `call-with-skia-dc` signature and Reference coverage entry were added from

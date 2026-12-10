@@ -298,7 +298,7 @@ class Source(unittest.TestCase):
     def test_normalization_not_direct_draw_image_optimization(self):
         s = (source_path(ROOT, 'private/gpu-d3d12-interop.rkt')).read_text()
         self.assertIn('(make-image-shader snapshot #:sampling \'nearest)', s)
-        self.assertIn('(draw-rect (surface-canvas borrowed-surface) 0 0 w h paint)', s)
+        self.assertIn('(draw-rect! (surface-canvas borrowed-surface) 0 0 w h paint)', s)
         self.assertIn('(call-with-canvas-state canvas', s)
     def test_only_checked_device_accessor(self):
         s = (source_path(ROOT, 'private/gpu-d3d12-interop.rkt')).read_text()

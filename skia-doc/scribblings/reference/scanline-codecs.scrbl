@@ -206,8 +206,8 @@ A complete two-row read yields @racket[#t], @racket[2], @racket[2], and @racket[
 (with-skia ([source (make-surface 90 60 #:background 'red)]
             [green (make-paint #:color 'green)]
             [blue (make-paint #:color 'blue)])
-  (draw-rect (surface-canvas source) 0 20 90 20 green)
-  (draw-rect (surface-canvas source) 0 40 90 20 blue)
+  (draw-rect! (surface-canvas source) 0 20 90 20 green)
+  (draw-rect! (surface-canvas source) 0 40 90 20 blue)
   (with-skia ([image (surface-snapshot source)]
               [session (codec-scanline-from-bytes (image->jpeg-bytes image))]
               [target (make-surface 90 60 #:background 'white)])
@@ -215,7 +215,7 @@ A complete two-row read yields @racket[#t], @racket[2], @racket[2], and @racket[
       (define batch (codec-scanline-read! session count))
       (with-skia ([buffer (scanline-batch->raster-buffer batch)]
                   [part (raster-buffer->image buffer)])
-        (draw-image (surface-canvas target) part 0
+        (draw-image! (surface-canvas target) part 0
                     (scanline-batch-first-row batch))))))
 ]
 
@@ -291,7 +291,7 @@ and black. The small input is constructed here so no external image file is need
   (for ([batch (list lower-batch upper-batch)])
     (with-skia ([buffer (scanline-batch->raster-buffer batch)]
                 [part (raster-buffer->image buffer)])
-      (draw-image (surface-canvas target) part 0
+      (draw-image! (surface-canvas target) part 0
                   (scanline-batch-first-row batch))))
   (list (scanline-batch-first-row lower-batch)
         (scanline-batch-first-row upper-batch)))

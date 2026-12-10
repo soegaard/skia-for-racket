@@ -48,14 +48,14 @@
     (for ([petal-index (in-range 8)])
       (with-canvas-state canvas
         (canvas-rotate! canvas (* 45 petal-index))
-        (draw-oval canvas -12 -49 24 36
+        (draw-oval! canvas -12 -49 24 36
                    (cond
                      [(zero? petal-index) amber]
                      [(even? petal-index) blue]
                      [else teal]))))
-    (draw-circle canvas 0 0 19 amber)
-    (draw-circle canvas 0 0 19 ink)
-    (draw-circle canvas 0 -8 5 highlight)))
+    (draw-circle! canvas 0 0 19 amber)
+    (draw-circle! canvas 0 0 19 ink)
+    (draw-circle! canvas 0 -8 5 highlight)))
 
 ; record-emblem : -> picture?
 ;   Records the emblem once so placements can reuse the same drawing.
@@ -68,7 +68,7 @@
   (with-canvas-state canvas
     (canvas-translate! canvas center-x center-y)
     (canvas-rotate! canvas angle)
-    (draw-picture canvas picture
+    (draw-picture! canvas picture
                   #:x (- (/ size 2))
                   #:y (- (/ size 2))
                   #:width size
@@ -104,12 +104,12 @@
   (define caption-font (make-font #:size 18))
   (define footer-font (make-font #:size 14))
 
-  (draw-rounded-rect canvas 42 35 916 690 24 24 paper)
-  (draw-simple-text canvas "SKIA / RECORDING STUDY" 82 94 label-font blue)
-  (draw-simple-text canvas "A pattern of pictures" 79 161 title-font ink)
-  (draw-simple-text canvas "One recording, many placements." 82 193
+  (draw-rounded-rect! canvas 42 35 916 690 24 24 paper)
+  (draw-simple-text! canvas "SKIA / RECORDING STUDY" 82 94 label-font blue)
+  (draw-simple-text! canvas "A pattern of pictures" 79 161 title-font ink)
+  (draw-simple-text! canvas "One recording, many placements." 82 193
                     caption-font muted)
-  (draw-rect canvas 82 216 836 2 rule)
+  (draw-rect! canvas 82 216 836 2 rule)
 
   (for* ([row (in-range 3)]
          [column (in-range 5)])
@@ -119,9 +119,9 @@
     (define center-y (+ 301 (* row 139)))
     (draw-placed-emblem canvas picture center-x center-y size angle))
 
-  (draw-rect canvas 82 650 836 2 rule)
-  (draw-simple-text canvas "REPLAY  /  RESIZE  /  ROTATE" 82 690 footer-font muted)
-  (draw-simple-text canvas "11" 895 690 footer-font blue))
+  (draw-rect! canvas 82 650 836 2 rule)
+  (draw-simple-text! canvas "REPLAY  /  RESIZE  /  ROTATE" 82 690 footer-font muted)
+  (draw-simple-text! canvas "11" 895 690 footer-font blue))
 
 ;;;
 ;;; Command-Line Entry Point

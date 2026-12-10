@@ -389,9 +389,9 @@ establish the exact viewport transform and clip; replay the picture once; copy
 the resulting pixels through the same bitmap transfer; and close all temporary
 resources. Use existing canvas-state and resource scopes.
 
-Do not use `draw-picture`'s width/height scaling for the explicit-viewport
+Do not use `draw-picture!`'s width/height scaling for the explicit-viewport
 path: that scales nominal picture size, which is a different operation.
-Unscaled `draw-picture` under the established transform is the intended route.
+Unscaled `draw-picture!` under the established transform is the intended route.
 
 Exit condition: nonzero/negative origins, fractional bounds, nominal-versus-cull
 differences, density changes, empty content, and CPU/GPU restrictions have
@@ -568,7 +568,7 @@ Show the normal snapshot lifetime explicitly:
 (define icon
   (with-skia ([surface (make-surface 48 48)]
               [paint (make-paint #:color 'steelblue)])
-    (draw-circle (surface-canvas surface) 24 24 18 paint)
+    (draw-circle! (surface-canvas surface) 24 24 18 paint)
     (surface->pict surface)))
 
 ;; The surface and paint are closed. icon is still usable.

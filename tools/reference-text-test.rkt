@@ -216,11 +216,11 @@
       (check-true (skia-resource? layout))
       (define width (text-layout-width layout))
       (skia-close! shaper)
-      (check-not-exn (lambda () (draw-text-layout (surface-canvas surface) layout 0 0 paint)))
+      (check-not-exn (lambda () (draw-text-layout! (surface-canvas surface) layout 0 0 paint)))
       (skia-close! layout)
       (check-equal? (text-layout-width layout) width)
       (check-exn exn:fail?
-                 (lambda () (draw-text-layout (surface-canvas surface) layout 0 0 paint)))))
+                 (lambda () (draw-text-layout! (surface-canvas surface) layout 0 0 paint)))))
   (test-case "mixed layout records bidi runs independently of its source manager"
     (with-skia ([face (test-face)] [font (make-font face #:size 20)]
                 [shaper (make-shaper font)] [manager (make-font-manager)]
@@ -234,7 +234,7 @@
       (skia-close! manager)
       (skia-close! shaper)
       (check-not-exn
-       (lambda () (draw-mixed-text-layout (surface-canvas surface) layout 0 0 paint)))
+       (lambda () (draw-mixed-text-layout! (surface-canvas surface) layout 0 0 paint)))
       (skia-close! layout)
       (check-exn exn:fail?
-                 (lambda () (draw-mixed-text-layout (surface-canvas surface) layout 0 0 paint))))))
+                 (lambda () (draw-mixed-text-layout! (surface-canvas surface) layout 0 0 paint))))))

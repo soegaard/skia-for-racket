@@ -60,8 +60,8 @@ form for drawing. The input coefficients are copied.
             [filtered (make-paint #:color 'blue #:color-filter filter)]
             [surface (make-surface 160 70 #:background 'white)])
   (define canvas (surface-canvas surface))
-  (draw-rect canvas 20 15 45 40 source)
-  (draw-rect canvas 95 15 45 40 filtered)
+  (draw-rect! canvas 20 15 45 40 source)
+  (draw-rect! canvas 95 15 45 40 filtered)
   (surface-pixel surface 110 30))
 ]
 
@@ -100,8 +100,8 @@ preserved. This operation does not model a spatial light source or surface norma
             [plain (make-paint #:color "#326DE6")]
             [filtered (make-paint #:color "#326DE6" #:color-filter filter)]
             [surface (make-surface 180 80 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 15 18 60 44 8 8 plain)
-  (draw-rounded-rect (surface-canvas surface) 105 18 60 44 8 8 filtered))
+  (draw-rounded-rect! (surface-canvas surface) 15 18 60 44 8 8 plain)
+  (draw-rounded-rect! (surface-canvas surface) 105 18 60 44 8 8 filtered))
 ]
 
 @reference-figure["lighting-color-filter.png"
@@ -176,7 +176,7 @@ Supplying no tables returns an owned identity filter, not @racket[#f].
 (with-skia ([filter (make-table-argb-color-filter)]
             [paint (make-paint #:color "#326DE6" #:color-filter filter)]
             [surface (make-surface 4 4)])
-  (draw-paint (surface-canvas surface) paint)
+  (draw-paint! (surface-canvas surface) paint)
   (equal? (surface-pixel surface 1 1) (color->rgba "#326DE6")))
 ]
 }
@@ -262,8 +262,8 @@ colors or gradients.
             [gray (make-linear-gradient-shader 0 0 120 0 '(black white))]
             [spectrum-paint (make-paint #:shader spectrum)]
             [gray-paint (make-paint #:shader gray)])
-  (draw-rect (surface-canvas color-source) 0 0 120 50 spectrum-paint)
-  (draw-rect (surface-canvas gray-source) 0 0 120 50 gray-paint)
+  (draw-rect! (surface-canvas color-source) 0 0 120 50 spectrum-paint)
+  (draw-rect! (surface-canvas gray-source) 0 0 120 50 gray-paint)
   (with-skia ([color-image (surface-snapshot color-source)]
               [gray-image (surface-snapshot gray-source)]
               [hsla (make-hsla-matrix-filter
@@ -286,13 +286,13 @@ colors or gradients.
     (define canvas (surface-canvas surface))
     (for ([text '("source strip" "HSLA hue + desaturate" "blue table inverted")]
           [x '(15 150 285)])
-      (draw-simple-text canvas text x 17 font label))
+      (draw-simple-text! canvas text x 17 font label))
     (for ([paint (list plain hsla-paint blue-paint)] [x '(15 150 285)])
-      (draw-image canvas color-image x 28 #:paint paint))
+      (draw-image! canvas color-image x 28 #:paint paint))
     (for ([text '("sRGB -> linear" "linear -> sRGB")] [x '(80 220)])
-      (draw-simple-text canvas text x 103 font label))
-    (draw-image canvas gray-image 80 114 #:paint linear-paint)
-    (draw-image canvas gray-image 220 114 #:paint srgb-paint)))
+      (draw-simple-text! canvas text x 103 font label))
+    (draw-image! canvas gray-image 80 114 #:paint linear-paint)
+    (draw-image! canvas gray-image 220 114 #:paint srgb-paint)))
 ]
 
 @reference-figure["color-filter-channel-curves.png"
@@ -306,8 +306,8 @@ gamut conversion.
             [plain (make-paint #:color "#326DE6")]
             [filtered (make-paint #:color "#326DE6" #:color-filter filter)]
             [surface (make-surface 180 80 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 18 18 60 44 8 8 plain)
-  (draw-rounded-rect (surface-canvas surface) 102 18 60 44 8 8 filtered))
+  (draw-rounded-rect! (surface-canvas surface) 18 18 60 44 8 8 plain)
+  (draw-rounded-rect! (surface-canvas surface) 102 18 60 44 8 8 filtered))
 ]
 @reference-figure["blend-color-filter.png"
                   "An unfiltered blue rounded rectangle beside the lighter result of screening orange into the same input color."]
@@ -318,7 +318,7 @@ gamut conversion.
             [filter (make-compose-color-filter outer inner)]
             [paint (make-paint #:color "#EFA02B" #:color-filter filter)]
             [surface (make-surface 180 80 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 35 18 110 44 8 8 paint))
+  (draw-rounded-rect! (surface-canvas surface) 35 18 110 44 8 8 paint))
 ]
 @reference-figure["compose-color-filter.png"
                   "A rounded rectangle colored by a two-stage composition of color filters."]
@@ -329,7 +329,7 @@ gamut conversion.
             [filter (make-lerp-color-filter 0.5 red-filter blue-filter)]
             [paint (make-paint #:color 'white #:color-filter filter)]
             [surface (make-surface 180 80 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 35 16 110 48 10 10 paint))
+  (draw-rounded-rect! (surface-canvas surface) 35 16 110 48 10 10 paint))
 ]
 @reference-figure["lerp-color-filter.png"
                   "A purple rounded rectangle produced by interpolating halfway between constant red and blue color filters."]
@@ -339,7 +339,7 @@ gamut conversion.
             [filter (make-luma-color-filter)]
             [paint (make-paint #:shader shader #:color-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-rect (surface-canvas surface) 0 0 180 90 paint))
+  (draw-rect! (surface-canvas surface) 0 0 180 90 paint))
 ]
 @reference-figure["luma-color-filter.png"
                   "A colored gradient converted into black coverage whose opacity follows luminance."]
@@ -349,7 +349,7 @@ gamut conversion.
             [filter (make-high-contrast-color-filter #:contrast 0.8)]
             [paint (make-paint #:shader shader #:color-filter filter)]
             [surface (make-surface 180 80)])
-  (draw-rect (surface-canvas surface) 0 0 180 80 paint))
+  (draw-rect! (surface-canvas surface) 0 0 180 80 paint))
 ]
 @reference-figure["high-contrast-color-filter.png"
                   "A black-to-white gradient with strong contrast enhancement around its middle tones."]
@@ -360,8 +360,8 @@ gamut conversion.
             [plain (make-paint #:color "#326DE6")]
             [filtered (make-paint #:color "#326DE6" #:color-filter filter)]
             [surface (make-surface 180 80 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 18 18 60 44 8 8 plain)
-  (draw-rounded-rect (surface-canvas surface) 102 18 60 44 8 8 filtered))
+  (draw-rounded-rect! (surface-canvas surface) 18 18 60 44 8 8 plain)
+  (draw-rounded-rect! (surface-canvas surface) 102 18 60 44 8 8 filtered))
 ]
 @reference-figure["table-color-filter.png"
                   "A blue rounded rectangle beside a brighter result produced by a channel lookup table."]

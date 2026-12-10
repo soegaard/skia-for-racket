@@ -34,7 +34,7 @@
   (with-skia ([image (bitmap->image bitmap #:mask #f)]
               [surface (make-surface 40 20 #:background 'white)]
               [paint (make-paint #:antialias? #f)])
-    (draw-image (surface-canvas surface) image 10 5 #:paint paint)
+    (draw-image! (surface-canvas surface) image 10 5 #:paint paint)
     (unless (is-a? (image->bitmap image) draw:bitmap%)
       (error 'racket-draw-example "image export did not make a bitmap")))
 

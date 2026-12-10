@@ -15,7 +15,7 @@ The public operations return new regions rather than mutating their inputs.
             [hole (make-region '((40 30 60 40)))]
             [frame (region-difference outer hole)]
             [paint (make-paint #:color 'blue)])
-  (draw-region canvas frame paint)
+  (draw-region! canvas frame paint)
   (for ([rectangle (in-region-rectangles frame)])
     (displayln rectangle)))
 ```
@@ -50,7 +50,7 @@ the path to integer cells; it does not preserve smooth curve geometry or
 antialiased coverage. `region->path` returns an independent ordinary path for
 the region boundary, including holes. Empty regions produce empty paths.
 
-`draw-region` follows the canvas transform and paint. For a **fill-style**
+`draw-region!` follows the canvas transform and paint. For a **fill-style**
 paint it submits the region as one boundary path instead of Skia's internal
 rectangle decomposition. This is fill-equivalent and prevents browser SVG
 renderers from exposing hairline seams between touching region rectangles.
@@ -70,7 +70,7 @@ portably, convert to a boundary path instead:
   (with-canvas-state canvas
     (canvas-translate! canvas 20 30)
     (canvas-clip-path! canvas boundary)
-    (draw-color canvas 'blue)))
+    (draw-color! canvas 'blue)))
 ```
 
 ## Triangle meshes
@@ -85,7 +85,7 @@ programmable SkMesh API and does not introduce a GPU context.
               '((10 10) (250 10) (130 100))
               #:colors '(red green blue))]
             [paint (make-paint #:color 'white)])
-  (draw-vertices canvas mesh paint))
+  (draw-vertices! canvas mesh paint))
 ```
 
 Modes are `triangles`, `triangle-strip`, and `triangle-fan`. The API accepts
@@ -107,7 +107,7 @@ drawing does not. Colors, texture coordinates, and indices return `#f` if absent
 
 ### Two separate blend operations
 
-`draw-vertices` accepts `#:blend-mode`, defaulting to `modulate`. It combines
+`draw-vertices!` accepts `#:blend-mode`, defaulting to `modulate`. It combines
 **the paint shader (or opaque paint color) as source** with **interpolated vertex
 colors as destination**. It is ignored when vertex colors are absent. The
 paint's own blend mode then controls compositing with the canvas backdrop.
@@ -116,13 +116,13 @@ use `dst` to select vertex colors. Paint alpha still applies.
 
 Skia ignores mask filters, path effects, and the paint's antialiasing flag for
 vertices and patches. Geometry edges are not promised to look like antialiased
-`draw-path` strokes. Other paint effects are conservatively included in audits,
+`draw-path!` strokes. Other paint effects are conservatively included in audits,
 even when a particular native primitive may ignore them.
 
 ## Nine-patch and image lattices
 
 ```racket
-(draw-image-nine canvas image '(8 8 48 24) 20 30 280 90
+(draw-image-nine! canvas image '(8 8 48 24) 20 30 280 90
                  #:sampling 'linear)
 
 (define grid
@@ -131,7 +131,7 @@ even when a particular native primitive may ignore them.
                    default transparent default
                    fixed-color default default)
     #:colors '(white white orange white white white blue white white)))
-(draw-image-lattice canvas image grid 20 150 280 90)
+(draw-image-lattice! canvas image grid 20 150 280 90)
 ```
 
 The nine-patch center is an integer `(x y width height)` inside the image.
@@ -167,7 +167,7 @@ iterator still advances both arrays.
 ## Atlas sprites
 
 ```racket
-(draw-atlas canvas atlas
+(draw-atlas! canvas atlas
   (list (make-atlas-transform 50 60 #:rotation 20 #:scale 1.5 #:anchor '(16 16))
         (make-atlas-transform 130 60 #:rotation -10 #:anchor '(16 16)))
   '((0 0 32 32) (32 0 32 32))
@@ -209,9 +209,9 @@ use point indices:
 ```
 
 Corners are top-left, top-right, bottom-right, bottom-left by convention.
-`draw-patch` tessellates the interpolated surface through Skia; it does not draw
+`draw-patch!` tessellates the interpolated surface through Skia; it does not draw
 only the boundary. Its `#:blend-mode` has the same source/destination meaning
-as `draw-vertices`. Inputs are snapshotted and the value has no native lifetime.
+as `draw-vertices!`. Inputs are snapshotted and the value has no native lifetime.
 Self-intersecting boundaries are not rejected or repaired by this API.
 
 ## PDF/SVG audit policy
@@ -226,7 +226,7 @@ Self-intersecting boundaries are not rejected or repaired by this API.
 These are conservative policies, not an exhaustive declaration of which
 individual primitives a given serializer can happen to emit. In particular,
 mesh/patch output is not claimed to be editable path geometry. Use
-`draw-rasterized` for bounded groups and include the required backdrop inside
+`draw-rasterized!` for bounded groups and include the required backdrop inside
 that group. All calls contribute to recorded-picture provenance before audits.
 No automatic fallback, pixel-perfect equivalence, or GPU behavior is promised.
 

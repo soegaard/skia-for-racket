@@ -1,6 +1,6 @@
 # Portable drawing
 
-`portable-drawing.rkt`, also re-exported by `main.rkt`, offers explicit geometry and image decomposition for document output. It does not replace or change `draw-point`, `draw-points`, `draw-image-nine`, `draw-image-lattice`, or `draw-atlas`.
+`portable-drawing.rkt`, also re-exported by `main.rkt`, offers explicit geometry and image decomposition for document output. It does not replace or change `draw-point!`, `draw-points!`, `draw-image-nine!`, `draw-image-lattice!`, or `draw-atlas!`.
 
 The portable calls emit ordinary geometry, image, and affine-transform operations **before recording**. Consequently a live picture and a bounded output group retain the lowered operations. The exporter does not need to recognize a native batch operation or parse custom annotations out of generated SVG.
 
@@ -9,7 +9,7 @@ Portable does **not** mean vector-only or pixel-identical. Marker shapes are vec
 ## Marker geometry
 
 ```racket
-(draw-markers canvas points size paint #:shape 'circle)
+(draw-markers! canvas points size paint #:shape 'circle)
 ```
 
 `points` is a list or vector of two-coordinate lists/vectors. `size` is a positive finite diameter (circle) or side length (square), in local canvas units. `#:shape` is `'circle` (default) or `'square`.
@@ -22,8 +22,8 @@ The entire coordinate batch is checked and copied before painting. Each marker i
 (with-skia ([fill (make-paint #:color 'blue)]
             [outline (make-paint #:color 'orange
                                  #:style 'stroke #:stroke-width 2)])
-  (draw-markers canvas '((20 20) (50 20) (80 20)) 12 fill)
-  (draw-markers canvas '((20 50) (50 50) (80 50)) 16 outline
+  (draw-markers! canvas '((20 20) (50 20) (80 20)) 12 fill)
+  (draw-markers! canvas '((20 50) (50 50) (80 50)) 16 outline
                 #:shape 'square))
 ```
 
@@ -66,9 +66,9 @@ A lattice uses the existing strict-interior division rule. Spans alternate fixed
 ## Portable nine-patch and lattice drawing
 
 ```racket
-(draw-image-nine/portable canvas image center x y width height
+(draw-image-nine/portable! canvas image center x y width height
                          #:sampling 'linear #:alpha 255)
-(draw-image-lattice/portable canvas image lattice x y width height
+(draw-image-lattice/portable! canvas image lattice x y width height
                             #:sampling 'linear #:alpha 255)
 ```
 
@@ -85,7 +85,7 @@ The SVG contains crop-sized raster images with document-space placement, not one
 ## Portable untinted atlas drawing
 
 ```racket
-(draw-atlas/portable canvas image transforms source-rectangles
+(draw-atlas/portable! canvas image transforms source-rectangles
                      #:sampling 'linear #:alpha 255)
 ```
 
@@ -94,7 +94,7 @@ The SVG contains crop-sized raster images with document-space placement, not one
 Each sprite uses its own affine transform and an integer source crop. An anchor is relative to the crop's top-left corner, not the source atlas origin. Translation, rotation, scale and alpha are preserved as separate placement/drawing operations. The canvas matrix and clip are restored after each sprite. Repeated crops share their resource within the call.
 
 ```racket
-(draw-atlas/portable
+(draw-atlas/portable!
  canvas atlas
  (list (make-atlas-transform 40 50 #:scale 2 #:anchor '(12 12))
        (make-atlas-transform 120 50 #:scale 2 #:rotation 25
@@ -103,16 +103,16 @@ Each sprite uses its own affine transform and an integer source crop. An anchor 
  #:alpha 220)
 ```
 
-There is no `#:colors`, custom blend mode, arbitrary paint, or cull hint. The unchanged native `draw-atlas` remains the option for tinted batches, native batch-performance behavior, fractional source regions, or attached effects. Portable per-sprite edges need not match native triangle rasterization byte-for-byte.
+There is no `#:colors`, custom blend mode, arbitrary paint, or cull hint. The unchanged native `draw-atlas!` remains the option for tinted batches, native batch-performance behavior, fractional source regions, or attached effects. Portable per-sprite edges need not match native triangle rasterization byte-for-byte.
 
 ## Output groups, pictures, and audit results
 
-The portable calls are useful directly or inside `draw-output-group`:
+The portable calls are useful directly or inside `draw-output-group!`:
 
 ```racket
-(draw-output-group canvas 20 30 300 170
+(draw-output-group! canvas 20 30 300 170
   (lambda (local)
-    (draw-image-nine/portable local image '(6 5 17 12) 0 0 300 170)))
+    (draw-image-nine/portable! local image '(6 5 17 12) 0 0 300 170)))
 ```
 
 A plain marker group can remain `vector-only`. A portable image group can stay **native-compatible**, but its audit still contains `image / embedded-raster`, so it is not vector-only. No `point-sprites`, `image-grid`, or `image-atlas` capability is silently upgraded. The existing native APIs and conservative classifications are untouched.

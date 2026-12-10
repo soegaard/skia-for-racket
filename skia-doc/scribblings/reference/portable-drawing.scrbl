@@ -26,7 +26,7 @@ see @secref["skia-image-grid-plans"].
 
 @section{Marker Geometry}
 
-@defproc[(draw-markers [canvas canvas?]
+@defproc[(draw-markers! [canvas canvas?]
           [points (or/c list? vector?)]
           [size (and/c real? (>/c 0))]
           [paint paint?]
@@ -39,7 +39,7 @@ input order rather than being combined into one path.
 
 Use this function for point markers in SVG output. It draws ordinary shapes,
 avoiding the version-specific Skia SVG limitation described under
-@racket[draw-point]. Attached paint effects still have their own backend
+@racket[draw-point!]. Attached paint effects still have their own backend
 restrictions.
 
 The complete batch, including computed marker bounds, is validated before drawing.
@@ -49,9 +49,9 @@ Empty input still requires a live canvas and paint.
 (with-skia ([surface (make-surface 180 90 #:background 'white)]
             [blue (make-paint #:color "#326DE6")]
             [orange (make-paint #:color "#EFA02B")])
-  (draw-markers (surface-canvas surface)
+  (draw-markers! (surface-canvas surface)
                 '((25 25) (55 45) (85 25)) 18 blue #:shape 'circle)
-  (draw-markers (surface-canvas surface)
+  (draw-markers! (surface-canvas surface)
                 '((115 25) (145 45) (165 25)) 16 orange #:shape 'square))
 ]
 
@@ -61,12 +61,12 @@ Empty input still requires a live canvas and paint.
 
 @section{Portable Atlas Drawing}
 
-Use @racket[draw-atlas/portable] to draw atlas sprites as separate transformed
-image rectangles. For the native batch operation, see @racket[draw-atlas].
+Use @racket[draw-atlas/portable!] to draw atlas sprites as separate transformed
+image rectangles. For the native batch operation, see @racket[draw-atlas!].
 Sampling, opacity, and shared image restrictions are described in
 @secref["skia-portable-image-grids"].
 
-@defproc[(draw-atlas/portable [canvas canvas?]
+@defproc[(draw-atlas/portable! [canvas canvas?]
           [image image?]
           [transforms (or/c list? vector?)]
           [sources (or/c list? vector?)]
@@ -74,7 +74,7 @@ Sampling, opacity, and shared image restrictions are described in
           [#:alpha alpha byte? 255])
           void?]{
 Draws matching @tech{atlas transforms} and source rectangles as separate transformed
-image rectangles. Unlike @racket[draw-atlas], every source rectangle must have
+image rectangles. Unlike @racket[draw-atlas!], every source rectangle must have
 integer coordinates and dimensions. The rectangles must be nonempty and inside
 the image. This prevents silent rounding of fractional atlas selections.
 
@@ -87,7 +87,7 @@ An empty batch still validates its canvas, image, and options.
 (with-skia ([tile (make-surface 2 2 #:background 'red)]
             [image (surface-snapshot tile)]
             [target (make-surface 12 6)])
-  (draw-atlas/portable
+  (draw-atlas/portable!
    (surface-canvas target) image
    (list (make-atlas-transform 1 1) (make-atlas-transform 7 1 #:scale 2))
    '((0 0 2 2) (0 0 2 2))))
@@ -108,7 +108,7 @@ pixels visible; it is not part of the atlas image.
   (define canvas (surface-canvas surface))
   (with-skia ([source (make-surface 18 18 #:background "#326DE6")])
     (with-skia ([image (surface-snapshot source)])
-      (draw-atlas/portable canvas image
+      (draw-atlas/portable! canvas image
                            (list (make-atlas-transform 25 20 #:scale 2.5)
                                  (make-atlas-transform 95 20 #:scale 2.5)
                                  (make-atlas-transform 165 20 #:scale 2.5))

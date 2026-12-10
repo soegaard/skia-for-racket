@@ -61,11 +61,11 @@ and @secref["skia-float-colors"] for floating-point channel values.
             [green-paint (make-paint #:color 'green)]
             [blue-paint (make-paint #:color "#326DE6")]
             [purple-paint (make-paint #:color 'purple)])
-  (draw-rect (surface-canvas surface) 10 10 34 50 red-paint)
-  (draw-rect (surface-canvas surface) 49 10 34 50 orange-paint)
-  (draw-rect (surface-canvas surface) 88 10 34 50 green-paint)
-  (draw-rect (surface-canvas surface) 127 10 34 50 blue-paint)
-  (draw-rect (surface-canvas surface) 166 10 34 50 purple-paint))
+  (draw-rect! (surface-canvas surface) 10 10 34 50 red-paint)
+  (draw-rect! (surface-canvas surface) 49 10 34 50 orange-paint)
+  (draw-rect! (surface-canvas surface) 88 10 34 50 green-paint)
+  (draw-rect! (surface-canvas surface) 127 10 34 50 blue-paint)
+  (draw-rect! (surface-canvas surface) 166 10 34 50 purple-paint))
 ]
 
 @reference-figure["color-swatches.png"

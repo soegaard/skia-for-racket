@@ -22,7 +22,7 @@
          "HarfBuzz did not use the explicit managed filename")
   (with-skia ([surface (make-surface 7 5 #:background (rgb 7 11 17))]
               [paint (make-paint #:color (rgb 231 53 79))])
-    (draw-rect (surface-canvas surface) 1 1 3 2 paint)
+    (draw-rect! (surface-canvas surface) 1 1 3 2 paint)
     (check (equal? (surface-pixel surface 2 1) (rgb 231 53 79)) "asymmetric interior pixel")
     (check (equal? (surface-pixel surface 0 4) (rgb 7 11 17)) "asymmetric background pixel")
     (with-skia ([image (image-from-bytes (surface->png-bytes surface))])

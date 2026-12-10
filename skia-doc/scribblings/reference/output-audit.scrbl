@@ -37,7 +37,7 @@ policies and output-group policies serve different purposes:
    classified as vector. These policies do not repair the drawing or
    automatically rasterize it.}
  @item{@bold{Output-group policies} choose how one group's recorded drawing is
-   represented. With @racket[draw-output-group], @racket['prefer-vector]
+   represented. With @racket[draw-output-group!], @racket['prefer-vector]
    prefers vector output, @racket['require-vector] requires it, and
    @racket['raster] requests an image. See @secref["skia-output-groups"] for the
    restrictions on each choice.}]
@@ -116,7 +116,7 @@ code.
   (list @racket['native-expansion] "Native expansion or rasterization may occur.")
   (list @racket['needs-raster]
         @elem{Render the affected content into an image explicitly, for example with
-              @racket[draw-rasterized]; do not rely on automatic rasterization.})
+              @racket[draw-rasterized!]; do not rely on automatic rasterization.})
   (list @racket['viewer-dependent] "Appearance depends on the document viewer or its fonts.")
   (list @racket['rasterized] "Content is rendered into an explicit raster representation.")
   (list @racket['discarded] "Document features such as interactivity are lost.")
@@ -197,7 +197,7 @@ does not truncate or replace the destination. Callback side effects are not undo
   (make-output-page 20 20
     (lambda (canvas)
       (with-skia ([ink (make-paint #:color 'blue)])
-        (draw-circle canvas 10 10 6 ink)))))
+        (draw-circle! canvas 10 10 6 ink)))))
 (define-values (document report)
   (output->bytes/audit page 'svg #:policy 'vector-only))
 (list (positive? (bytes-length document))

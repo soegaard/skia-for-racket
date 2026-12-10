@@ -23,7 +23,7 @@ entire current transform; it is not relative to page content.
 ```racket
 (with-canvas-state canvas
   (canvas-concat! canvas m)
-  (draw-path canvas path paint))
+  (draw-path! canvas path paint))
 ```
 
 `make-matrix` takes six optional positional coefficients in this order:
@@ -117,8 +117,8 @@ of total Racket heap use. Iteration has a fixed four-point native scratch buffer
 (with-skia ([rebuilt (make-path (path->commands original)
                                #:fill-rule (path-fill-rule original))]
             [shifted (path-transform original (matrix-translate 50 0))])
-  (draw-path canvas rebuilt paint)
-  (draw-path canvas shifted paint))
+  (draw-path! canvas rebuilt paint)
+  (draw-path! canvas shifted paint))
 ```
 
 `path->commands` always uses raw iteration and returns absolute commands accepted
@@ -139,7 +139,7 @@ probe compares filled shapes, for which the two geometries agree.
 (when frame
   (with-canvas-state canvas
     (canvas-concat! canvas frame)
-    (draw-path canvas arrow paint)))
+    (draw-path! canvas arrow paint)))
 ```
 
 `#:mode` is `'position+tangent` by default, or `'position` / `'tangent`.
@@ -159,7 +159,7 @@ Chaining this operation composes with existing shader-local transforms according
 to Skia's native semantics; it does not destructively edit the original shader.
 
 The pinned SVG serializer does **not** reliably serialize shader-local matrices.
-Use `draw-rasterized` for that group when exporting to SVG. This release's shader
+Use `draw-rasterized!` for that group when exporting to SVG. This release's shader
 panel does exactly that. Canvas affine transforms and transformed paths remain
 ordinary vector operations in SVG and PDF. General perspective/3D transforms,
 SVG shader-local repair, advanced filter families, and GPU contexts are not part

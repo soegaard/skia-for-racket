@@ -10,7 +10,7 @@
 Use a rounded-rectangle value when corners need different radii, or when the
 same rounded boundary will be used for drawing, clipping, and path
 construction. For a single drawing operation with the same radii at every
-corner, use the coordinate-based form of @racket[draw-rounded-rect] without
+corner, use the coordinate-based form of @racket[draw-rounded-rect!] without
 creating a separate value. For path construction with shared corner radii,
 @racket[path-add-rounded-rect!] also accepts coordinates directly.
 
@@ -21,16 +21,16 @@ to adjust the bounds and radii when needed. The stored radii need not fit the bo
 
 Corners are ordered top-left, top-right, bottom-right, bottom-left. The two
 components at each corner
-are its horizontal and vertical radii. Use @racket[draw-rounded-rect] to draw a value,
+are its horizontal and vertical radii. Use @racket[draw-rounded-rect!] to draw a value,
 @racket[canvas-clip-rounded-rect!] to clip with one, or @racket[path-add-rounded-rect!]
 to convert its boundary to path commands.
 
 @section{Drawing}
 
-@defproc*[([(draw-rounded-rect [canvas canvas?]
+@defproc*[([(draw-rounded-rect! [canvas canvas?]
                               [shape rounded-rect?]
                               [paint paint?]) void?]
-           [(draw-rounded-rect [canvas canvas?] [x real?] [y real?]
+           [(draw-rounded-rect! [canvas canvas?] [x real?] [y real?]
                                [width (and/c real? (>=/c 0))]
                                [height (and/c real? (>=/c 0))]
                                [radius-x (and/c real? (>=/c 0))]
@@ -58,7 +58,7 @@ with a zero radius component becomes square.
   (define shape
     (make-rounded-rect 20 15 120 60
                        #:radii '((24 24) (8 8) (24 8) (8 24))))
-  (draw-rounded-rect (surface-canvas surface) shape paint))
+  (draw-rounded-rect! (surface-canvas surface) shape paint))
 ]
 
 @reference-figure["rounded-rect.png"
@@ -186,7 +186,7 @@ records the radii that Skia can represent within the bounds.
             [paint (make-paint #:color "#326DE6")])
   (define normalized
     (rounded-rect-normalize (make-rounded-rect 25 20 130 60 #:radii 80)))
-  (draw-rounded-rect (surface-canvas surface) normalized paint))
+  (draw-rounded-rect! (surface-canvas surface) normalized paint))
 ]
 @reference-figure["rounded-rect-normalized.png"
                   "A blue rounded rectangle after oversized corner radii have been normalized to fit its bounds."]
@@ -231,7 +231,7 @@ otherwise, the function raises an exception.
 (with-skia ([surface (make-surface 180 100 #:background 'white)]
             [paint (make-paint #:color "#326DE6")])
   (define shape (make-nine-patch-rounded-rect 20 15 140 70 30 10 16 28))
-  (draw-rounded-rect (surface-canvas surface) shape paint))
+  (draw-rounded-rect! (surface-canvas surface) shape paint))
 ]
 @reference-figure["rounded-rect-nine-patch.png"
                   "A blue rounded rectangle whose four corner radii come from independent left, top, right, and bottom components."]
@@ -277,12 +277,12 @@ not create a stroked outline.
   (define inset (rounded-rect-inset original 12 8))
   (define outset (rounded-rect-outset original 12 8))
   (define canvas (surface-canvas surface))
-  (draw-rounded-rect canvas outset outset-paint)
-  (draw-rounded-rect canvas original original-paint)
-  (draw-rounded-rect canvas inset inset-paint)
-  (draw-simple-text canvas "orange: outset (12, 8)" 54 22 font label)
-  (draw-simple-text canvas "dark: original" 88 137 font label)
-  (draw-simple-text canvas "blue: inset (12, 8)" 72 153 font label)
+  (draw-rounded-rect! canvas outset outset-paint)
+  (draw-rounded-rect! canvas original original-paint)
+  (draw-rounded-rect! canvas inset inset-paint)
+  (draw-simple-text! canvas "orange: outset (12, 8)" 54 22 font label)
+  (draw-simple-text! canvas "dark: original" 88 137 font label)
+  (draw-simple-text! canvas "blue: inset (12, 8)" 72 153 font label)
   surface)
 ]
 @reference-figure["rounded-rect-inset-outset.png"

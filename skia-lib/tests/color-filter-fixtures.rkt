@@ -63,7 +63,7 @@
 (define (filter-pixel cf color)
   (with-skia ([s (make-surface 3 3)]
               [p (make-paint #:color color #:color-filter cf #:antialias? #f)])
-    (draw-rect (surface-canvas s) 0 0 3 3 p)
+    (draw-rect! (surface-canvas s) 0 0 3 3 p)
     (surface-pixel s 1 1)))
 ;; These constructors are shared by the combined visual registry and doctor.
 ;; No native objects are allocated when this module is required.

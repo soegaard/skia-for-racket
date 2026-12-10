@@ -20,7 +20,7 @@
          output-page-width output-page-height output-page-unit
          output-page-margins output-page-background output-page-clip?
          output-page-size-in-points output-page-content-size
-         draw-output-page output-page->image output->bytes save-output)
+         draw-output-page! output-page->image output->bytes save-output)
 
 ;;;
 ;;; Page Values, Units, and Content Geometry
@@ -117,11 +117,11 @@
   (define scale (* (/ dpi 72) (output-unit-factor who (output-page-unit page))))
   (raster-output-scale who scale))
 
-; draw-output-page : canvas? output-page? [#:text-mode (or/c 'native 'outline)] [#:raster-dpi
+; draw-output-page! : canvas? output-page? [#:text-mode (or/c 'native 'outline)] [#:raster-dpi
 ;   (real-in 1 9600)] -> void?
 ;   Draws the page on a canvas whose current coordinate unit is treated as a point.
-(define (draw-output-page c page #:text-mode [mode 'native] #:raster-dpi [dpi 144])
-  (define who 'draw-output-page)
+(define (draw-output-page! c page #:text-mode [mode 'native] #:raster-dpi [dpi 144])
+  (define who 'draw-output-page!)
   (check-page who page)
   (output-text-mode who mode)
   (pdf-raster-dpi who dpi)
@@ -135,7 +135,7 @@
     ;; that the caller previously drew outside this page's rectangle.
     (when (output-page-background page)
       (with-skia ([paint (make-paint #:color (output-page-background page))])
-        (draw-rect c 0 0 (output-page-width page) (output-page-height page) paint)))
+        (draw-rect! c 0 0 (output-page-width page) (output-page-height page) paint)))
     (canvas-translate! c (car m) (cadr m))
     (when (output-page-clip? page) (canvas-clip-rect! c 0 0 cw ch))
     (parameterize ([current-text-output-mode mode]
@@ -162,7 +162,7 @@
     (define c (surface-canvas surface))
     ;; Preserve logical dimensions when the enclosing raster has rounded sizes.
     (canvas-scale! c (/ pw w) (/ ph h))
-    (draw-output-page c page #:text-mode mode #:raster-dpi dpi)
+    (draw-output-page! c page #:text-mode mode #:raster-dpi dpi)
     (surface-snapshot surface)))
 
 ;;;
@@ -217,7 +217,7 @@
           (parameterize ([audit-page-index index])
             (call-with-pdf-page
              doc w h
-             (lambda (c) (draw-output-page c page #:text-mode effective-mode #:raster-dpi dpi))))))
+             (lambda (c) (draw-output-page! c page #:text-mode effective-mode #:raster-dpi dpi))))))
       #:title title #:subject description #:raster-dpi dpi #:encoding-quality q #:pdfa? pdfa?)]
     [else
      (define id (or prefix "skia"))
@@ -226,7 +226,7 @@
      (svg-with-point-size
       who
       (call-with-svg-bytes
-       w h (lambda (c) (draw-output-page c page #:text-mode effective-mode #:raster-dpi dpi))
+       w h (lambda (c) (draw-output-page! c page #:text-mode effective-mode #:raster-dpi dpi))
        #:title title #:description description #:id-prefix id)
       w h)]))
 

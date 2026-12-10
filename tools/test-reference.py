@@ -30,7 +30,7 @@ PROCEDURES = {
     'rgba': (16, []), 'rgb': (8, []), 'color->rgba': (2, []),
     **{name: (2, []) for name in ('rgba-red', 'rgba-green', 'rgba-blue', 'rgba-alpha')},
     'skia-close!': (2, []), 'call-with-skia-resource': (4, []),
-    'surface-canvas': (2, []), 'color->argb': (2, []), 'draw-rect': (64, []),
+    'surface-canvas': (2, []), 'color->argb': (2, []), 'draw-rect!': (64, []),
     'make-surface': (4, ['background', 'color-space', 'surface-properties']),
     'make-paint': (1, ['antialias?', 'blend-mode', 'cap', 'color', 'color-filter',
                        'image-filter', 'join', 'mask-filter', 'miter-limit', 'path-effect',
@@ -67,8 +67,8 @@ for names, arity in (
      'paint-set-shader! paint-set-path-effect! paint-set-color-filter! '
      'paint-set-mask-filter! paint-set-image-filter! paint-set-dither!', 4),
     ('make-color-shader', 2), ('make-blend-shader', 8), ('shader-with-local-matrix', 4),
-    ('draw-paint', 4), ('draw-line draw-oval', 64), ('draw-rounded-rect', 264),
-    ('draw-circle', 32), ('draw-path', 8),
+    ('draw-paint!', 4), ('draw-line! draw-oval!', 64), ('draw-rounded-rect!', 264),
+    ('draw-circle!', 32), ('draw-path!', 8),
     ('skia-path? path-copy path-fill-rule path-reset! path-close! path-point-count '
      'path-points path-last-point path-bounds path-tight-bounds path-convex? '
      'path->svg-path path->commands path-segment? path-segment-verb path-segment-points '
@@ -105,7 +105,7 @@ PROCEDURES.update({
     'make-sweep-gradient-shader': (8, ['end-angle', 'matrix', 'positions', 'start-angle', 'tile-mode']),
     'make-two-point-conical-gradient-shader': (128, ['matrix', 'positions', 'tile-mode']),
     'make-image-shader': (2, ['matrix', 'sampling', 'tile-x', 'tile-y']),
-    'draw-polygon': (8, ['closed?']),
+    'draw-polygon!': (8, ['closed?']),
     'make-path': (3, ['fill-rule']),
     'path-add-rect!': (32, ['direction']),
     'path-add-rounded-rect!': (132, ['direction', 'start-index']),
@@ -122,9 +122,9 @@ PROCEDURES.update({
     'path-measure-matrix': (4, ['mode']),
     'rgba-bytes->image': (8, ['color-space', 'premultiplied?']),
     'image->rgba-bytes': (2, ['color-space', 'premultiplied?']),
-    'draw-image': (16, ['paint', 'sampling']),
-    'draw-image-rect': (64, ['paint', 'sampling']),
-    'draw-image-subrect': (1024, ['paint', 'sampling']),
+    'draw-image!': (16, ['paint', 'sampling']),
+    'draw-image-rect!': (64, ['paint', 'sampling']),
+    'draw-image-subrect!': (1024, ['paint', 'sampling']),
     'surface->png-bytes': (2, PNG_OPTIONS),
     'image->png-bytes': (2, PNG_OPTIONS),
     'image->jpeg-bytes': (2, ['alpha', 'color-space', 'downsample', 'icc-description',
@@ -372,7 +372,7 @@ class Fixtures(unittest.TestCase):
 
     def test_duplicate_definition(self):
         path = source_path(self.root, checks.REFERENCE) / 'drawing.scrbl'
-        path.write_text(path.read_text() + '\n@defproc[(draw-rect) void?]{Duplicate.}\n')
+        path.write_text(path.read_text() + '\n@defproc[(draw-rect!) void?]{Duplicate.}\n')
         with self.assertRaises(checks.CheckError):
             self.check()
 
@@ -589,7 +589,7 @@ class HtmlTests(unittest.TestCase):
         self.site = Path(self.temporary.name)
         self.reference = self.site / 'skia-reference'
         self.reference.mkdir()
-        self.names = ('make-surface', 'surface-canvas', 'make-paint', 'draw-rect',
+        self.names = ('make-surface', 'surface-canvas', 'make-paint', 'draw-rect!',
                       'save-png', 'with-skia', 'color?', 'color->argb')
         self.targets = [dict(name=name, relative_path='entry.html', anchor='def-' + name)
                         for name in self.names]
@@ -856,7 +856,8 @@ class BuildPlanTests(unittest.TestCase):
         self.assertIn('skia-doc/scribblings/reference/reference.scrbl', steps['reference'])
         for row in self.source['tutorial_links']:
             command = steps[row['directory']]
-            self.assertIn('skia/' + row['manual'], command)
+            self.assertIn('skia-doc/' + row['manual'], command)
+            self.assertNotIn('skia/' + row['manual'], command)
             self.assertIn('--info-out', command)
             self.assertIn('++info-in', command)
         self.assertEqual(len(report['tutorial_manuals_rendered']), 3)
@@ -1005,7 +1006,7 @@ class EditorialRevisionTests(unittest.TestCase):
 
     def test_rounded_rectangle_summary_links_to_both_calling_forms(self):
         definitions, _ = checks.document_definitions(ROOT)
-        matches = [spec for spec in definitions if spec['name'] == 'draw-rounded-rect']
+        matches = [spec for spec in definitions if spec['name'] == 'draw-rounded-rect!']
         self.assertEqual(len(matches), 1)
         spec = matches[0]
         self.assertEqual(spec['chapter'], 'scribblings/reference/rounded-rectangles.scrbl')
@@ -1013,8 +1014,8 @@ class EditorialRevisionTests(unittest.TestCase):
         self.assertEqual(spec['arity_mask'], '264')
         self.assertEqual([len(case) for case in spec['cases']], [3, 8])
         text = (source_path(ROOT, checks.REFERENCE) / 'drawing.scrbl').read_text()
-        self.assertIn('(draw-rounded-rect canvas x y width height radius-x radius-y paint)', text)
-        self.assertIn('@racketblock0[\n(draw-rounded-rect', text)
+        self.assertIn('(draw-rounded-rect! canvas x y width height radius-x radius-y paint)', text)
+        self.assertIn('@racketblock0[\n(draw-rounded-rect!', text)
         self.assertIn('@secref["skia-rounded-rectangles"]', text)
 
     def test_rounded_rectangle_path_summary_links_to_both_calling_forms(self):
@@ -1628,8 +1629,8 @@ class R2ProseTests(unittest.TestCase):
     def test_image_sampling_defaults_differ(self):
         definitions, _ = checks.document_definitions(ROOT)
         names = {spec['name']: spec for spec in definitions}
-        for name, arity in (('draw-image', '16'), ('draw-image-rect', '64'),
-                            ('draw-image-subrect', '1024')):
+        for name, arity in (('draw-image!', '16'), ('draw-image-rect!', '64'),
+                            ('draw-image-subrect!', '1024')):
             self.assertEqual(names[name]['arity_mask'], arity)
         text = self.text('images.scrbl')
         self.assertIn("'nearest]", text)
@@ -2436,7 +2437,7 @@ class R3aEditorialCleanupTests(unittest.TestCase):
         self.assertIn('Automatic alignment uses the direction HarfBuzz resolved', prose)
 
     def test_rtl_example_uses_the_bounds_origin_plus_width(self):
-        entry = self.entry('shaping', 'draw-shaped-run')
+        entry = self.entry('shaping', 'draw-shaped-run!')
         generator = (ROOT / 'tools/render-reference-images.rkt').read_text()
         generator = generator.split('"rtl-shaping.png"', 1)[1].split("#:background 'white", 1)[0]
         for source in (entry, generator):
@@ -2553,7 +2554,7 @@ class R3BlobSemanticsTests(unittest.TestCase):
         for name in ('make-positioned-text-blob', 'text-blob-builder-finish!', 'shaped-run->text-blob/on-path'):
             self.assertEqual(self.header(name)[1], ['or/c', 'text-blob?', '#f'])
         self.assertEqual(self.header('positioned-glyphs->path')[1], 'skia-path?')
-        self.assertEqual(self.header('draw-shaped-run/on-path')[1], 'void?')
+        self.assertEqual(self.header('draw-shaped-run/on-path!')[1], 'void?')
 
     def test_glyph_append_keywords_preserve_defaults_and_precise_metadata_domains(self):
         names = ('text-blob-builder-add-run!', 'text-blob-builder-add-horizontal-run!',
@@ -2647,7 +2648,7 @@ class R3BlobSemanticsTests(unittest.TestCase):
         self.assertIn('empty run returns @racket[#f], but still validates', prose)
 
     def test_direct_path_drawing_has_no_metadata_keyword_and_validates_empty_input(self):
-        fields = {f[0]: f for f in self.header('draw-shaped-run/on-path')[0][1:]}
+        fields = {f[0]: f for f in self.header('draw-shaped-run/on-path!')[0][1:]}
         self.assertNotIn('#:text', fields)
         self.assertNotIn('#:text', {f[0]: f for f in
                                    self.header('shaped-run->text-blob/on-path')[0][1:]})
@@ -2981,7 +2982,7 @@ class R3dColorSemanticsTests(unittest.TestCase):
     def test_real_inventory_pins_are_not_replaced_by_test_snapshots(self):
         manifest = json.loads((source_path(ROOT, checks.MANIFEST)).read_text())
         self.assertEqual({row['file']: row['git_blob'] for row in manifest['snapshots']}, {
-            'api/public-api-headless.json': '4bf4408665bde6f86e1e41cb51f730d323da9a44',
+            'api/public-api-headless.json': '281a111edce5b04e656dd2594e6bafcf4aa7455d',
             'api/public-api-gui.json': '06d5fe8408b28508e90cd4ca8b8c3cc91f6feaf8'})
 
     def test_standard_space_definitions_preserve_the_legacy_section_target(self):
@@ -3377,7 +3378,7 @@ class R3eOutputSourceTests(unittest.TestCase):
                        'GPU-surface target is rejected', 'The canvas cannot be used after the callback ends',
                        'failed callback does not draw the final snapshot'):
             self.assertIn(phrase, text)
-        field = next(f for f in self.header('draw-rasterized')[0][1:] if f[0] == '#:scale')
+        field = next(f for f in self.header('draw-rasterized!')[0][1:] if f[0] == '#:scale')
         self.assertEqual(field[-1], ['current-raster-output-scale'])
 
     def test_annotation_names_are_document_scoped_and_checked_when_invisible(self):
@@ -4048,7 +4049,7 @@ class R3gaGeometryTests(unittest.TestCase):
                                  ['or/c', '#f', ['and/c', ['vectorof', 'rgba?'], 'immutable?']])
 
     def test_polygon_inputs_and_segment_extraction_have_simpler_call_boundaries(self):
-        fields = {field[0]: field[1] for field in self.header('draw-polygon')[0][1:]}
+        fields = {field[0]: field[1] for field in self.header('draw-polygon!')[0][1:]}
         self.assertEqual(fields['points'], ['or/c', 'list?', 'vector?'])
         self.assertEqual(self.by_name['path-measure-segment']['allowed_keywords'], [])
         self.assertEqual(self.by_name['region-reverse-difference']['arity_mask'], '4')
@@ -4067,8 +4068,8 @@ class R3gaGeometryTests(unittest.TestCase):
         self.assertIn('must have\ninteger coordinates', portable)
         self.assertIn('Colors require explicit cell types', text)
         self.assertEqual(self.header('image-grid-cell-color')[1], ['or/c', 'rgba?', '#f'])
-        self.assertNotIn('#:paint', str(self.header('draw-atlas/portable')[0]))
-        self.assertNotIn('#:blend-mode', str(self.header('draw-atlas/portable')[0]))
+        self.assertNotIn('#:paint', str(self.header('draw-atlas/portable!')[0]))
+        self.assertNotIn('#:blend-mode', str(self.header('draw-atlas/portable!')[0]))
 
     def test_drawable_generation_is_not_an_editing_or_callback_api(self):
         text = self.text('drawables.scrbl')
@@ -4129,7 +4130,7 @@ class R3gaGeometryTests(unittest.TestCase):
             section = text[start:end]
             self.assertEqual(section.count(declaration), 1)
             self.assertLess(section.index(declaration), section.index('@defproc'))
-        grid_names = ('draw-image-nine/portable', 'draw-image-lattice/portable',
+        grid_names = ('draw-image-nine/portable!', 'draw-image-lattice/portable!',
                       'image-nine-plan', 'image-lattice-plan', 'image-grid-plan->jsexpr',
                       'image-grid-cell?', 'image-grid-cell-row', 'image-grid-cell-column',
                       'image-grid-cell-kind', 'image-grid-cell-source',
@@ -4137,7 +4138,7 @@ class R3gaGeometryTests(unittest.TestCase):
         for name in grid_names:
             self.assertEqual(self.by_name[name]['chapter'],
                              'scribblings/reference/structured-drawing.scrbl')
-        for name in ('draw-markers', 'draw-atlas/portable'):
+        for name in ('draw-markers!', 'draw-atlas/portable!'):
             self.assertEqual(self.by_name[name]['chapter'],
                              'scribblings/reference/portable-drawing.scrbl')
         portable = self.text('portable-drawing.scrbl')
@@ -4177,7 +4178,7 @@ class R3gaGeometryTests(unittest.TestCase):
     def test_new_scope_keeps_actual_pinned_inventory_hashes(self):
         expected = {row['file']: row['git_blob'] for row in self.manifest['snapshots']}
         self.assertEqual(expected, {
-            'api/public-api-headless.json': '4bf4408665bde6f86e1e41cb51f730d323da9a44',
+            'api/public-api-headless.json': '281a111edce5b04e656dd2594e6bafcf4aa7455d',
             'api/public-api-gui.json': '06d5fe8408b28508e90cd4ca8b8c3cc91f6feaf8'})
 
 
@@ -4385,7 +4386,7 @@ class R3gbRasterTests(unittest.TestCase):
                        'resources whose compatibility is unknown', 'without calling the drawing callback again',
                        'device-coordinate region clips'):
             self.assertIn(phrase, text)
-        field = next(x for x in self.header('draw-output-group')[0][1:]
+        field = next(x for x in self.header('draw-output-group!')[0][1:]
                      if x[0] == '#:raster-executor')
         self.assertEqual(field[-1], '#f')
 
@@ -5422,8 +5423,8 @@ class R4cInteropTests(unittest.TestCase):
     def test_gpu_image_introduction_separates_drawing_from_cpu_operations(self):
         text = self.text('gpu-images')
         self.assertIn('ordinary canvas image-drawing', text)
-        self.assertIn('@racket[draw-image]', text)
-        self.assertIn('@racket[draw-image-rect]', text)
+        self.assertIn('@racket[draw-image!]', text)
+        self.assertIn('@racket[draw-image-rect!]', text)
         self.assertIn('CPU-only image operations require an explicit transfer', text)
         self.assertNotIn('Draw it with the ordinary image operations', text)
 
@@ -5657,7 +5658,7 @@ class R4dPresentationTests(unittest.TestCase):
 
     def test_gpu_output_connects_executor_to_output_group_and_callback_contract(self):
         text = ' '.join(self.text('gpu-output').split())
-        for phrase in ('Pass the executor to @racket[draw-output-group]',
+        for phrase in ('Pass the executor to @racket[draw-output-group!]',
                        '@racket[#:raster-executor] argument',
                        "used only when the group's @tech{output policy} selects rasterization",
                        'Calls @racket[proc] with a scoped @tech{raster executor} and returns its values'):
@@ -5856,7 +5857,7 @@ class R4eDcIntegrationTests(unittest.TestCase):
                        'explicitly audited bounded raster group',
                        'require-vector', 'invisible no-op'):
             self.assertIn(phrase, text)
-        self.assertEqual(self.header('draw-dc-raster-group')[1], 'void?')
+        self.assertEqual(self.header('draw-dc-raster-group!')[1], 'void?')
         self.assertEqual(self.header('call-with-output-dc')[1], ['and/c', 'hash?', 'immutable?'])
 
     def test_bitmap_smooth_style_contract_matches_the_bitmap_bridge(self):

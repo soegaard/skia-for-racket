@@ -25,7 +25,7 @@
          text-blob-run-count text-blob-runs text-blob-run-font text-blob-intercepts
          text-run-info? text-run-info-positioning text-run-info-glyphs
          text-run-info-positions text-run-info-transforms text-run-info-utf8 text-run-info-clusters
-         positioned-glyphs->path shaped-run->text-blob/on-path draw-shaped-run/on-path)
+         positioned-glyphs->path shaped-run->text-blob/on-path draw-shaped-run/on-path!)
 
 
 ;;;
@@ -476,18 +476,18 @@
            #:text text #:clusters (and text (shaped-run-clusters run)))
           (text-blob-builder-finish! builder))))))
 
-; draw-shaped-run/on-path : canvas? shaped-run? skia-path? paint? [#:start-offset real?]
+; draw-shaped-run/on-path! : canvas? shaped-run? skia-path? paint? [#:start-offset real?]
 ;   [#:normal-offset real?] [#:contour exact-nonnegative-integer?] [#:force-closed? boolean?] ->
 ;   void?
 ;   Places and draws the run using the same contour and offset rules as
 ;   shaped-run->text-blob/on-path.
-(define (draw-shaped-run/on-path canvas run path paint
+(define (draw-shaped-run/on-path! canvas run path paint
                                   #:start-offset [start 0] #:normal-offset [normal 0]
                                   #:contour [contour 0] #:force-closed? [closed? #f])
-  (call-on-canvas 'draw-shaped-run/on-path canvas (list (paint-h 'draw-shaped-run/on-path paint))
+  (call-on-canvas 'draw-shaped-run/on-path! canvas (list (paint-h 'draw-shaped-run/on-path! paint))
                   (lambda ignored (void)))
   (define blob (shaped-run->text-blob/on-path run path #:start-offset start #:normal-offset normal
                                             #:contour contour #:force-closed? closed?))
   (when blob
-    (call-with-skia-resource blob (lambda (b) (draw-text-blob canvas b 0 0 paint))))
+    (call-with-skia-resource blob (lambda (b) (draw-text-blob! canvas b 0 0 paint))))
   (void))

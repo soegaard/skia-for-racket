@@ -14,7 +14,7 @@
 
 (require racket/runtime-path
          scribble/eval
-         (except-in skia draw-points)
+         (except-in skia draw-points!)
          (prefix-in draw: racket/draw)
          (prefix-in pict: pict)
          "scene.rkt")
@@ -75,7 +75,7 @@
       (draw-guides canvas initial-control-points))
     (draw-curve canvas initial-control-points)
     (when (eq? stage 'guides)
-      (draw-points canvas initial-control-points #f))
+      (draw-points! canvas initial-control-points #f))
     (surface-picture surface scale)))
 
 ;; This is a geometric diagram, not a second rendering implementation. The
@@ -95,11 +95,11 @@
     (define x 105)
     (define y 103)
     (canvas-clear! canvas editor-background)
-    (draw-circle canvas x y (* enlargement hit-radius) radius-paint)
-    (draw-circle canvas x y (* enlargement marker-radius) marker-paint)
-    (draw-simple-text canvas "P1" 184 76 font ink)
-    (draw-simple-text canvas (format "~a-unit hit radius" hit-radius) 184 108 font ink)
-    (draw-simple-text canvas (format "~a-unit marker radius" marker-radius) 184 142 font ink)
+    (draw-circle! canvas x y (* enlargement hit-radius) radius-paint)
+    (draw-circle! canvas x y (* enlargement marker-radius) marker-paint)
+    (draw-simple-text! canvas "P1" 184 76 font ink)
+    (draw-simple-text! canvas (format "~a-unit hit radius" hit-radius) 184 108 font ink)
+    (draw-simple-text! canvas (format "~a-unit marker radius" marker-radius) 184 142 font ink)
     (surface-picture surface scale)))
 
 ; surface-picture : surface? real? -> pict?

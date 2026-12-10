@@ -47,7 +47,7 @@
 (define (source-pict)
   (with-skia ([paint (make-paint #:color 'red #:antialias? #f)]
               [picture (call-with-picture 101 71
-                         (lambda (canvas) (draw-rect canvas 0 0 101 71 paint)))])
+                         (lambda (canvas) (draw-rect! canvas 0 0 101 71 paint)))])
     (picture->pict picture #:bounds #(0 0 101/2 71/3) #:raster-scale 3/2)))
 
 
@@ -119,7 +119,7 @@
    (test-case "picture bounds use actual ceiling ratios while logical size is invariant"
      (with-skia ([paint (make-paint #:color 'red #:antialias? #f)]
                  [picture (call-with-picture 101 71
-                            (lambda (canvas) (draw-rect canvas 0 0 101 71 paint)))])
+                            (lambda (canvas) (draw-rect! canvas 0 0 101 71 paint)))])
        (check-false (pict-convertible? picture))
        (for ([scale '(1 3/2 2)])
          (define rendered (picture->pict picture #:bounds #(0 0 101/2 71/3) #:raster-scale scale))
@@ -132,7 +132,7 @@
    (test-case "picture bounds translate and clip the requested viewport"
      (with-skia ([paint (make-paint #:color 'red #:antialias? #f)]
                  [picture (call-with-picture 20 20
-                            (lambda (canvas) (draw-rect canvas 10 5 8 10 paint)))])
+                            (lambda (canvas) (draw-rect! canvas 10 5 8 10 paint)))])
        (define rendered (picture->pict picture #:bounds #(10 5 8 10) #:raster-scale 2))
        (check-equal? (list (pict:pict-width rendered) (pict:pict-height rendered)) '(8 10))
        (check-equal? (argb-at rendered 0 0) (bytes 255 255 0 0))))

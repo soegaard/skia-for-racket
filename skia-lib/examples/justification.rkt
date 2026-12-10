@@ -44,22 +44,22 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 12)]
               [text (make-paint #:color ink)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ; guides : canvas? real? real? real? real? -> void?
 ;   Draws layout guides so the text placement can be compared visually.
 (define (guides c x y h width)
   (with-skia ([p (make-paint #:color guide-color #:style 'stroke #:stroke-width 1)])
-    (draw-line c x y x (+ y h) p)
-    (draw-line c (+ x width) y (+ x width) (+ y h) p)))
+    (draw-line! c x y x (+ y h) p)
+    (draw-line! c (+ x width) y (+ x width) (+ y h) p)))
 
 ; small-label : canvas? string? real? real? -> void?
 ;   Draws a compact explanatory label at the supplied baseline.
 (define (small-label c text x y)
   (with-skia ([f (make-font #:size 12)] [p (make-paint #:color ink)])
-    (draw-simple-text c text x y f p)))
+    (draw-simple-text! c text x y f p)))
 
 ;;;
 ;;; Justification Comparisons
@@ -93,26 +93,26 @@
       (layout-text sh
                    "Racket makes positioned text useful for compact mathematical graphics."
                    #:width width #:align 'justify))
-    (draw-text-layout c j1 50 90 blue)
+    (draw-text-layout! c j1 50 90 blue)
     (small-label c "final line remains start-aligned" 50 250)
 
     (guides c 375 78 145 width)
     (define j2
       (layout-text sh "alpha beta gamma" #:width width #:align 'justify-all))
-    (draw-text-layout c j2 375 90 orange)
+    (draw-text-layout! c j2 375 90 orange)
     (small-label c "single/final line fills the measure" 375 250)
 
     (guides c 700 78 155 width)
     (for ([align '(start center end)] [dy '(95 140 185)])
       (define l (layout-text sh "alpha beta" #:width width #:align align))
-      (draw-text-layout c l 700 dy teal)
+      (draw-text-layout! c l 700 dy teal)
       (small-label c (symbol->string align) 700 (+ dy 30)))
 
     (guides c 50 413 145 width)
     (define j4
       (layout-mixed-text sh fm "שלום עולם טקסט ארוך יותר לבדיקה"
                          #:width width #:align 'justify #:direction 'rtl))
-    (draw-mixed-text-layout c j4 50 425 blue)
+    (draw-mixed-text-layout! c j4 50 425 blue)
     (small-label c "spaces expand in RTL visual flow" 50 585)
 
     (guides c 375 413 145 width)
@@ -120,7 +120,7 @@
       (layout-mixed-text sh fm
                          "Racket שלום world مرحبا 123 mixed paragraph text"
                          #:width width #:align 'justify))
-    (draw-mixed-text-layout c j5 375 425 orange)
+    (draw-mixed-text-layout! c j5 375 425 orange)
     (small-label c "bidi runs keep shaping; spaces absorb slack" 375 585)
 
     (guides c 700 413 145 width)
@@ -131,8 +131,8 @@
     (define j6b
       (layout-text sh (string-append "no" nbsp "break")
                    #:width width #:align 'justify-all))
-    (draw-text-layout c j6a 700 425 teal)
-    (draw-text-layout c j6b 700 480 teal)
+    (draw-text-layout! c j6a 700 425 teal)
+    (draw-text-layout! c j6b 700 480 teal)
     (small-label c "only U+0020 expands; NBSP stays fixed" 700 585)
 
     (save-png surface out #:exists 'replace)))

@@ -105,7 +105,7 @@ image, and a transform that places that rectangle on the canvas.
 @racketblock[
 (define placement
   (make-atlas-transform 140 76 #:scale 2 #:anchor '(24 24)))
-(draw-atlas canvas atlas
+(draw-atlas! canvas atlas
             (list placement)
             (list (sprite-source 2))
             #:sampling 'linear)
@@ -179,7 +179,7 @@ the same API, so this ownership rule does not imply hardware acceleration.
 The drawing function builds parallel lists of transforms and source rectangles:
 
 @racketblock[
-(draw-atlas canvas atlas
+(draw-atlas! canvas atlas
             (map ball-transform sprites)
             (map (lambda (sprite) (sprite-source (ball-cell sprite))) sprites)
             #:sampling 'linear)
@@ -252,8 +252,8 @@ callback rearms the timer. Pause stops it and Resume resets the time reference.
 Resizing and exposure redraw the current model without advancing it.
 
 @verbatim{
-CPU: CPU atlas -> draw-atlas on a CPU surface -> bitmap -> window
-GPU: CPU atlas -> one upload -> draw-atlas on GPU frames -> presentation
+CPU: CPU atlas -> draw-atlas! on a CPU surface -> bitmap -> window
+GPU: CPU atlas -> one upload -> draw-atlas! on GPU frames -> presentation
 }
 
 The GPU route performs no per-frame PNG encoding, bitmap bridge, or explicit

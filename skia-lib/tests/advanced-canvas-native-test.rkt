@@ -21,7 +21,7 @@
 ; rectangle : canvas? real? real? real? real? color -> void?
 ;   Draws an unantialiased filled rectangle for exact interior-pixel checks.
 (define (rectangle c x y w h color)
-  (with-skia ([p (make-paint #:color color #:antialias? #f)]) (draw-rect c x y w h p)))
+  (with-skia ([p (make-paint #:color color #:antialias? #f)]) (draw-rect! c x y w h p)))
 
 ; scene : canvas? -> void?
 ;   Draws distinct small red and blue shapes for specialized-canvas comparisons.
@@ -145,7 +145,7 @@
      (with-skia ([p (call-with-picture 16 12 (lambda (c) (set! calls (add1 calls)) (scene c)))]
                  [d (picture->drawable p)] [s (make-surface 16 12)])
        (skia-close! p)
-       (for ([i (in-range 3)]) (draw-drawable (surface-canvas s) d))
+       (for ([i (in-range 3)]) (draw-drawable! (surface-canvas s) d))
        (check-equal? calls 1) (check-equal? (surface-pixel s 2 3) (rgb 255 0 0))))
    (test-case "drawable capture accepts logical extents without a raster budget"
      (for ([size '(0 10.5 40000)])
@@ -160,13 +160,13 @@
    (test-case "retained and immediate drawable drawing agree"
      (with-skia
        ([d (call-with-drawable 16 12 scene)] [a (make-surface 16 12)] [b (make-surface 16 12)])
-       (draw-drawable (surface-canvas a) d)
-       (draw-drawable (surface-canvas b) d #:mode 'immediate)
+       (draw-drawable! (surface-canvas a) d)
+       (draw-drawable! (surface-canvas b) d #:mode 'immediate)
        (check-equal? (surface->rgba-bytes a) (surface->rgba-bytes b))))
    (test-case "drawable snapshot remains usable after drawable close"
      (with-skia
        ([d (call-with-drawable 16 12 scene)] [p (drawable->picture d)] [s (make-surface 16 12)])
-       (skia-close! d) (draw-picture (surface-canvas s) p)
+       (skia-close! d) (draw-picture! (surface-canvas s) p)
        (check-equal? (surface-pixel s 9 2) (rgb 0 0 255))))
    (test-case "drawable metadata is detached and generation invalidation is explicit"
      (with-skia ([d (call-with-drawable 16 12 scene)])
@@ -178,14 +178,14 @@
        (skia-close! d) (check-equal? (vector-length bounds) 4)))
    (test-case "recorded pictures retain drawn drawable dependencies"
      (with-skia ([d (call-with-drawable 16 12 scene)]
-                 [p (call-with-picture 16 12 (lambda (c) (draw-drawable c d)))]
+                 [p (call-with-picture 16 12 (lambda (c) (draw-drawable! c d)))]
                  [s (make-surface 16 12)])
-       (skia-close! d) (draw-picture (surface-canvas s) p)
+       (skia-close! d) (draw-picture! (surface-canvas s) p)
        (check-equal? (surface-pixel s 2 3) (rgb 255 0 0))))
    (test-case "plain drawable stays vector-auditable in PDF and SVG"
      (with-skia ([d (call-with-drawable 16 12 scene)])
        (for ([kind '(pdf svg)])
-         (define page (make-output-page 16 12 (lambda (c) (draw-drawable c d))))
+         (define page (make-output-page 16 12 (lambda (c) (draw-drawable! c d))))
          (define-values (bytes report) (output->bytes/audit page kind #:policy 'vector-only))
          (check-true (> (bytes-length bytes) 50))
          (check-true (output-audit-report-vector-only? report)))))
@@ -202,7 +202,7 @@
                    [p (drawable->picture d)])
          (skia-close! d) (skia-close! filter)
          (for ([kind '(pdf svg)])
-           (define page (make-output-page 8 8 (lambda (c) (draw-picture c p))))
+           (define page (make-output-page 8 8 (lambda (c) (draw-picture! c p))))
            (check-exn exn:fail:output-audit?
              (lambda () (output->bytes/audit page kind #:policy 'error)))))))
    (test-case "NoDraw canvas is scoped and identifies nonrendering execution"

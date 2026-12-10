@@ -57,17 +57,17 @@
 (define (label c text x y size [color ink])
   (with-skia ([f (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [p (make-paint #:color color)])
-    (draw-simple-text c text x y f p)))
+    (draw-simple-text! c text x y f p)))
 
 ; stamp : canvas? -> void?
 ;   Draws the stamp comparison in the current canvas coordinate system.
 (define (stamp c)
   (with-skia ([p (make-paint #:color blue)] [q (make-paint #:color orange)]
               [stroke (make-paint #:color teal #:style 'stroke #:stroke-width 5)])
-    (draw-rounded-rect c 30 24 105 62 13 13 p)
-    (draw-circle c 139 83 23 q)
-    (draw-line c 42 39 112 71 stroke)
-    (draw-line c 67 30 86 82 stroke)))
+    (draw-rounded-rect! c 30 24 105 62 13 13 p)
+    (draw-circle! c 139 83 23 q)
+    (draw-line! c 42 39 112 71 stroke)
+    (draw-line! c 67 30 86 82 stroke)))
 
 ; source-filter : any/c any/c -> image-filter?
 ;   Creates an image-filter source with the selected color and bounds.
@@ -77,7 +77,7 @@
 ; paint-filter : canvas? any/c -> void?
 ;   Draws the paint filter comparison in the current canvas coordinate system.
 (define (paint-filter c f)
-  (with-skia ([p (make-paint #:image-filter f)]) (draw-paint c p)))
+  (with-skia ([p (make-paint #:image-filter f)]) (draw-paint! c p)))
 
 ; render-case : canvas? any/c -> void?
 ;   Draws the render case comparison in the current canvas coordinate system.
@@ -123,8 +123,8 @@
       [(image)
        (with-skia ([s (make-surface 104 64)] [p (make-paint #:color teal)] [q (make-paint #:color
          orange)])
-         (draw-rounded-rect (surface-canvas s) 2 2 100 60 8 8 p)
-         (for ([x '(24 52 80)]) (draw-circle (surface-canvas s) x 32 10 q))
+         (draw-rounded-rect! (surface-canvas s) 2 2 100 60 8 8 p)
+         (for ([x '(24 52 80)]) (draw-circle! (surface-canvas s) x 32 10 q))
          (with-skia ([im (surface-snapshot s)]
                      [f (make-image-source-filter im #:destination '(12 10 184 108))])
            (paint-filter c f)))]
@@ -158,18 +158,18 @@
   ;; Background and border stay vector. The group's filter inputs do not include
   ;; this checkerboard: all examples composite their output with source-over.
   (with-skia ([a (make-paint #:color "#f2f4f7")] [b (make-paint #:color "#e4e9ef")])
-    (draw-rect c x top PW PH a)
+    (draw-rect! c x top PW PH a)
     (for* ([row (in-range 8)] [col (in-range 13)] #:when (odd? (+ row col)))
-      (draw-rect c (+ x (* col 16)) (+ top (* row 16)) 16 16 b)))
+      (draw-rect! c (+ x (* col 16)) (+ top (* row 16)) 16 16 b)))
   (define (draw pc) (render-case pc key))
   (if (eq? (current-probe-backend) 'svg)
-      (draw-rasterized c x top PW PH draw)
+      (draw-rasterized! c x top PW PH draw)
       (with-canvas-state c
         (canvas-translate! c x top)
         (canvas-clip-rect! c 0 0 PW PH)
         (draw c)))
   (with-skia ([p (make-paint #:color "#bdcad7" #:style 'stroke #:stroke-width 0.5)])
-    (draw-rect c x top PW PH p))
+    (draw-rect! c x top PW PH p))
   (label c note x (+ top PH 17) 8.4))
 
 ; make-probe : string? string? list? -> output-page?
@@ -178,7 +178,7 @@
   (make-output-page
    720 560
    (lambda (c)
-     (with-skia ([p (make-paint #:color teal)]) (draw-rect c 0 0 34 2 p))
+     (with-skia ([p (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 p))
      (label c title 0 31 23)
      (label c subtitle 0 54 10)
      (for ([spec (in-list cases)] [i (in-naturals)])

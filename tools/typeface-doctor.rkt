@@ -60,8 +60,8 @@
                (lambda (c)
                  (set! count (add1 count))
                  (with-skia ([marker (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-                   (draw-rect c 2 2 4 4 marker))
-                 (draw-simple-text c fixture-text 16 72 font ink)
+                   (draw-rect! c 2 2 4 4 marker))
+                 (draw-simple-text! c fixture-text 16 72 font ink)
                  (canvas-annotate-url! c 2 2 4 4
                    (string-append "https://example.invalid/typeface/" id)))
                #:background 'white))

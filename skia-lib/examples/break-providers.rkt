@@ -44,23 +44,23 @@
               [stroke (make-paint #:color frame-color #:style 'stroke #:stroke-width 2)]
               [font (make-font #:size 12)]
               [text (make-paint #:color ink)])
-    (draw-rounded-rect c x y w h 16 16 fill)
-    (draw-rounded-rect c x y w h 16 16 stroke)
-    (draw-simple-text c title (+ x 18) (+ y 30) font text)))
+    (draw-rounded-rect! c x y w h 16 16 fill)
+    (draw-rounded-rect! c x y w h 16 16 stroke)
+    (draw-simple-text! c title (+ x 18) (+ y 30) font text)))
 
 ; small-label : canvas? string? real? real? -> void?
 ;   Draws a compact explanatory label at the supplied baseline.
 (define (small-label c text x y)
   (with-skia ([font (make-font #:size 12)]
               [paint (make-paint #:color ink)])
-    (draw-simple-text c text x y font paint)))
+    (draw-simple-text! c text x y font paint)))
 
 ; guides : canvas? real? real? real? real? -> void?
 ;   Draws layout guides so the text placement can be compared visually.
 (define (guides c x y w h)
   (with-skia ([p (make-paint #:color guide-color #:style 'stroke #:stroke-width 1)])
-    (draw-line c x y x (+ y h) p)
-    (draw-line c (+ x w) y (+ x w) (+ y h) p)))
+    (draw-line! c x y x (+ y h) p)
+    (draw-line! c (+ x w) y (+ x w) (+ y h) p)))
 
 ;;;
 ;;; Custom Break Providers
@@ -117,25 +117,25 @@
 
     (define a
       (layout-mixed-text sh fm thai-text #:width 220 #:language "th"))
-    (draw-mixed-text-layout c a 50 90 blue)
+    (draw-mixed-text-layout! c a 50 90 blue)
     (small-label c "no built-in dictionary segmentation" 50 250)
 
     (define b
       (layout-mixed-text sh fm thai-text #:width 220 #:language "th"
                          #:break-provider thai-provider))
-    (draw-mixed-text-layout c b 375 90 orange)
+    (draw-mixed-text-layout! c b 375 90 orange)
     (small-label c "provider supplies Thai word boundaries" 375 250)
 
     (define c1
       (layout-text sh "alphabeta" #:width 105
                    #:break-provider hyphen-provider))
-    (draw-text-layout c c1 700 90 teal)
+    (draw-text-layout! c c1 700 90 teal)
     (small-label c "hyphen appears only at selected break" 700 250)
 
     (define d
       (layout-text sh "alphabeta" #:width 230
                    #:break-provider hyphen-provider))
-    (draw-text-layout c d 50 425 blue)
+    (draw-text-layout! c d 50 425 blue)
     (small-label c "unused opportunity does not alter text" 50 585)
 
     (define e
@@ -143,7 +143,7 @@
                    #:break-provider
                    (lambda (paragraph language)
                      (list (make-layout-break-opportunity 8 "-")))))
-    (draw-text-layout c e 375 425 orange)
+    (draw-text-layout! c e 375 425 orange)
     (small-label c "provider supplements normal UAX #14" 375 585)
 
     (define mixed "Racketשלוםworld")
@@ -151,7 +151,7 @@
       (layout-mixed-text sh fm mixed #:width 150
                          #:break-provider
                          (lambda (paragraph language) '(6 10))))
-    (draw-mixed-text-layout c f 700 425 teal)
+    (draw-mixed-text-layout! c f 700 425 teal)
     (small-label c "paragraph bidi resolution is preserved" 700 585)
 
     (save-png surface out #:exists 'replace)))

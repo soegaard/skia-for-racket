@@ -31,15 +31,15 @@
               [title (make-font #:size 24)]
               [detail (make-font #:size 13)])
     (for ([x (in-range 18 scene-width 40)])
-      (draw-line canvas x 78 x (- scene-height 18) grid))
+      (draw-line! canvas x 78 x (- scene-height 18) grid))
     (for ([y (in-range 78 scene-height 40)])
-      (draw-line canvas 18 y (- scene-width 18) y grid))
-    (draw-rect canvas 18 78 (- scene-width 36) (- scene-height 96) line)
-    (draw-simple-text canvas "BOUNCING SPRITES" 24 35 title ink)
-    (draw-simple-text canvas "One atlas. Changing placements. No ball-to-ball collisions."
+      (draw-line! canvas 18 y (- scene-width 18) y grid))
+    (draw-rect! canvas 18 78 (- scene-width 36) (- scene-height 96) line)
+    (draw-simple-text! canvas "BOUNCING SPRITES" 24 35 title ink)
+    (draw-simple-text! canvas "One atlas. Changing placements. No ball-to-ball collisions."
                       25 59 detail subtle)
     ;; A source rectangle is selected independently for every placement.
-    (draw-atlas canvas atlas
+    (draw-atlas! canvas atlas
                 (map ball-transform sprites)
                 (map (lambda (sprite) (sprite-source (ball-cell sprite))) sprites)
                 #:sampling 'linear)))

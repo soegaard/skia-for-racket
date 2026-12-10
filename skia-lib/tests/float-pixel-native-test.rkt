@@ -39,7 +39,7 @@
 ; image-page : image? -> output-page?
 ;   Places a fixture image at the origin of a white comparison page.
 (define (image-page im)
-  (make-output-page 64 32 (lambda (c) (draw-image c im 0 0)) #:background 'white))
+  (make-output-page 64 32 (lambda (c) (draw-image! c im 0 0)) #:background 'white))
 
 ;;;
 ;;; Regression Suite
@@ -62,7 +62,7 @@
              (check-true (color-filter? queried)))
            (skia-close! identity)
            (skia-close! composed)
-           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint c paint)))
+           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint! c paint)))
            (near (sample b) '(-0.25 1.5 0.5 1) 0.00001)))))
    (test-case "equal float positions make a hard transition"
      (with-float-buffer 'rgba-f32
@@ -72,7 +72,7 @@
                              (list (make-color4f 1 0 0) (make-color4f 0 0 1))
                              #:positions '(0.5 0.5) #:color-space 'srgb)]
                      [paint (make-paint #:shader shader)])
-           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint c paint)))
+           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint! c paint)))
            (near (sample b 16 0) '(1 0 0 1))
            (near (sample b 48 0) '(0 0 1 1)))) #:width 64 #:height 1))
    (test-case "both float formats allocate initialized transparent storage"
@@ -190,7 +190,7 @@
          (call-with-raster-buffer-canvas b
            (lambda (c)
              (canvas-clear! c 'white)
-             (draw-color4f c (make-color4f 0.125 0.375 0.625 0.5) #:blend-mode 'src)))
+             (draw-color4f! c (make-color4f 0.125 0.375 0.625 0.5) #:blend-mode 'src)))
          (near (sample b) '(0.0625 0.1875 0.3125 0.5) 0.0001))))
    (test-case "paint Color4f keeps extended sRGB instead of packed bytes"
      (with-skia ([p (make-paint/color4f (make-color4f -0.25 1.5 0.5009765625) #:color-space 'srgb)])
@@ -203,7 +203,7 @@
        (lambda (b)
          (with-skia
            ([p (make-paint/color4f (make-color4f 0.5009765625 0.25 0.75) #:color-space 'srgb)])
-           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint c p)))
+           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint! c p)))
            (near (sample b) '(0.5009765625 0.25 0.75 1) 0.00001)))))
    (test-case "all five float shader factories produce native pixels"
      (for ([f (in-vector float-pixel-formats)])
@@ -222,14 +222,14 @@
                  [paint (make-paint #:shader shader)])
        (with-float-buffer 'rgba-f32
          (lambda (b)
-           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint c paint)))
+           (call-with-raster-buffer-canvas b (lambda (c) (draw-paint! c paint)))
            (check-true (> (- (vector-ref (sample b 56) 0) (vector-ref (sample b 8) 0)) 0.001)))
          #:width 64 #:height 32)))
    (test-case "paint clone retains precision provenance and reset clears only its own state"
      (with-skia
        ([p (make-paint/color4f (make-color4f 0.5 0.25 0.75) #:color-space 'srgb)] [q (paint-copy p)])
        (paint-reset! p)
-       (define page (make-output-page 8 8 (lambda (c) (draw-rect c 0 0 8 8 q))))
+       (define page (make-output-page 8 8 (lambda (c) (draw-rect! c 0 0 8 8 q))))
        (check-exn exn:fail:output-audit? (lambda () (output->bytes/audit page 'pdf #:policy 'error)))
        (paint-set-color! q 'red)
        (define-values (_bytes report) (output->bytes/audit page 'pdf #:policy 'vector-only))
@@ -257,7 +257,7 @@
              (lambda () (output->bytes/audit (image-page sub) 'pdf #:policy 'error)))
            (check-exn exn:fail:output-audit?
              (lambda ()
-               (output->bytes/audit (make-output-page 4 4 (lambda (c) (draw-paint c p))) 'pdf
+               (output->bytes/audit (make-output-page 4 4 (lambda (c) (draw-paint! c p))) 'pdf
                  #:policy 'error)))))))
    (test-case "float surface snapshots preserve format and document precision tracking"
      (with-skia ([s (make-surface-from-info (float-fixture-info 'rgba-f32 4 2))])
@@ -346,7 +346,7 @@
        (with-skia ([shader (factory)] [paint (make-paint #:shader shader)])
          (with-float-buffer 'rgba-f32
            (lambda (b)
-             (call-with-raster-buffer-canvas b (lambda (c) (draw-paint c paint)))
+             (call-with-raster-buffer-canvas b (lambda (c) (draw-paint! c paint)))
              (define a (sample b 8 8)) (define z (sample b 56 8))
              (check-true (> (abs (- (vector-ref a 0) (vector-ref z 0))) 0.1))
              (check-= (vector-ref a 1) 0.5 0.002)

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — drawing procedure names
+
+- Rename all 40 public `draw-...` procedures with a trailing `!` to make
+  mutation of the destination explicit. Append `!` to existing call sites and
+  imports, including variants such as `draw-atlas/portable!` and
+  `draw-shaped-run/on-path!`.
+- This is a breaking rename without compatibility aliases. It includes
+  `draw-shaped-text!` and `draw-output-group!`, whose result values are unchanged.
+  File-writing procedures, parameters, `call-with-...` procedures, and Racket
+  Draw methods such as `(send dc draw-line ...)` retain their names.
+- Update examples, tutorials, Reference entries, API inventories, and tests
+  together; drawing behavior and argument contracts are unchanged.
+
 ## Unreleased — explicit Pict and Racket Draw snapshots
 
 - Add opt-in `skia/racket-draw`: detached bitmap, color, and vector-path
@@ -726,7 +739,7 @@ Includes focused acceptance and central regression integration.
 ## 0.30.0 — canvas primitives and scoped layers
 
 - Added point sets, arcs, pure immutable four-corner rounded-rectangle
-  specifications, rounded frames and clips, and clip-aware draw-color.
+  specifications, rounded frames and clips, and clip-aware draw-color!.
 - Normalized rounded clips are rebuilt as ordinary paths so unequal corners
   survive SVG serialization and recorded-picture replay.
 - Added detached local/device clip bounds, empty/rect predicates, and
@@ -876,7 +889,7 @@ Includes focused acceptance and central regression integration.
   completes the XML before stream detachment; closed canvas aliases stay invalid.
 - Added fractional dimensions/viewBox, escaped UTF-8 title/description, and
   deterministic resource-ID canonicalization with a caller-selected prefix.
-- Added backend-independent `shaped-run->path` and `draw-rasterized` helpers:
+- Added backend-independent `shaped-run->path` and `draw-rasterized!` helpers:
   explicit glyph geometry or local pixel groups, not hidden whole-page fallback.
 - Documented the pinned C shim's missing SVG flags, native glyph/text mapping,
   unsupported shader/filter/clip/blend cases, and lack of font embedding.
@@ -995,7 +1008,7 @@ Includes focused acceptance and central regression integration.
 
 ## 0.12.0 — mixed-script and bidirectional text layout
 
-- Added `layout-mixed-text` / `draw-mixed-text-layout` with multiple shaped runs per visual line.
+- Added `layout-mixed-text` / `draw-mixed-text-layout!` with multiple shaped runs per visual line.
 - Added ordinary Unicode bidi resolution for paragraph direction, weak/neutral types, paired brackets, implicit levels, and visual run reordering.
 - Added HarfBuzz Unicode-script classification and script-aware run segmentation.
 - Added grapheme-preserving font fallback through `font-manager-match-character`, with fallback family/style metadata retained in pure layout runs.
@@ -1006,7 +1019,7 @@ Includes focused acceptance and central regression integration.
 
 - Added pure `text-layout?` and `text-layout-line?` values above shaped runs.
 - Added `layout-text` with explicit newlines, greedy Unicode-whitespace wrapping, start/center/end/left/right alignment, horizontal LTR/RTL direction, and configurable line height.
-- Added `draw-text-layout` using font-metric-derived baselines.
+- Added `draw-text-layout!` using font-metric-derived baselines.
 - Added `examples/layout.rkt`, doctor coverage, and layout tests.
 - No new native symbols or ABI structs are required by this stage.
 
@@ -1019,14 +1032,14 @@ Includes focused acceptance and central regression integration.
 - Added lazy loading of pinned HarfBuzzSharp 8.3.1.2 / HarfBuzz 8.3.1.
 - Added owned `shaper?` resources that snapshot an Skia font/typeface for deterministic shaping and later TextBlob rendering.
 - Added immutable `shaped-run?` values with glyph IDs, UTF-8 clusters, explicit glyph positions, and x/y advances.
-- Added `shape-text`, OpenType feature strings, direction/script/language overrides, `shaped-run->text-blob`, `draw-shaped-run`, and `draw-shaped-text`.
+- Added `shape-text`, OpenType feature strings, direction/script/language overrides, `shaped-run->text-blob`, `draw-shaped-run!`, and `draw-shaped-text!`.
 - Added `tools/install-harfbuzz.sh` and `tools/audit-harfbuzz-symbols.sh`.
 - Added `examples/shaping.rkt`, doctor coverage, ABI checks, and shaping tests.
 
 ## 0.9.0 — font managers and positioned text blobs
 
 - Added owned `font-manager?` resources, default/fresh manager constructors, family enumeration, family-style matching, and character fallback with BCP-47 language hints.
-- Added immutable `text-blob?` resources built from explicit glyph IDs and positions, blob bounds/unique IDs, and `draw-text-blob`.
+- Added immutable `text-blob?` resources built from explicit glyph IDs and positions, blob bounds/unique IDs, and `draw-text-blob!`.
 - Added the native `sk_textblob_builder_runbuffer_t` layout mirror and host-C layout assertions.
 - Added `examples/text-blobs.rkt`, doctor coverage, and font-manager/text-blob tests.
 
@@ -1053,7 +1066,7 @@ Includes focused acceptance and central regression integration.
 - Added immutable `picture?` resources with `picture-width` and `picture-height`.
 - Added `picture-recorder?` resources plus `make-picture-recorder`, `picture-recorder-begin-recording!`, and `picture-recorder-finish-recording!`.
 - Added `call-with-picture` convenience recording.
-- Added `draw-picture` replay and `picture->image` rasterization.
+- Added `draw-picture!` replay and `picture->image` rasterization.
 - Added `examples/pictures.rkt`, doctor coverage, and picture tests.
 
 # Changelog

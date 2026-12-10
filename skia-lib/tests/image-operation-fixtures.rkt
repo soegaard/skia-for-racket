@@ -102,7 +102,7 @@
     [(raw)
      (with-skia ([source (make-operation-source)] [shader (make-raw-image-shader source)]
                  [paint (make-paint #:shader shader #:antialias? #f)] [surface (make-surface 16 12)])
-       (draw-rect (surface-canvas surface) 0 0 16 12 paint)
+       (draw-rect! (surface-canvas surface) 0 0 16 12 paint)
        (values (surface-snapshot surface) '#(0 0)
                (hasheq 'conversion "explicit-raw-shader-rasterization") #f))]
     [else (raise-argument-error 'make-operation-scene-image "symbol in operation-scenes" scene)]))

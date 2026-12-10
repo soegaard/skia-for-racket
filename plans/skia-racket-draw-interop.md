@@ -169,7 +169,7 @@ transparent. Include the nominal rectangle and scale in failure diagnostics.
 
 A Skia image retains only output pixel dimensions, not `b`, DPI, or `Lw`/`Lh`.
 For a 20-by-10 Draw bitmap at backing scale 2, the default result is 40-by-20
-pixels. Use `draw-image-rect` with the original logical dimensions when that
+pixels. Use `draw-image-rect!` with the original logical dimensions when that
 layout size matters. The existing `image->bitmap` creates a backing-scale-1
 bitmap, so the default round trip is not a backing-metadata round trip.
 

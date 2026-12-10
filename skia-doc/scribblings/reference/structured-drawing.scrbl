@@ -36,7 +36,7 @@ byte sizes are bounded by
 Use a triangle mesh for artwork defined by vertices, especially when colors
 should interpolate between vertices or a @tech{shader} should follow custom texture
 coordinates. Construct it with @racket[make-vertices] and draw it with
-@racket[draw-vertices]. For a flat-colored outline that needs filling or
+@racket[draw-vertices!]. For a flat-colored outline that needs filling or
 stroking, a @tech{path} is usually simpler.
 
 A @deftech{vertices resource} owns a native immutable mesh and Racket copies
@@ -77,7 +77,7 @@ is not treated as omitted.
             [paint (make-paint #:color 'white #:antialias? #f)]
             [mesh (make-vertices 'triangles '((2 2) (22 2) (2 22))
                                  #:colors '(red green blue))])
-  (draw-vertices (surface-canvas surface) mesh paint)
+  (draw-vertices! (surface-canvas surface) mesh paint)
   (vertices-count mesh))
 ]
 
@@ -128,7 +128,7 @@ The result is an immutable vector of unsigned 16-bit integers.
 Returns the number of positions, not the number of indices or triangles.
 }
 
-@defproc[(draw-vertices [canvas canvas?]
+@defproc[(draw-vertices! [canvas canvas?]
           [mesh vertices?]
           [paint paint?]
           [#:blend-mode blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in 'dst-in
@@ -147,7 +147,7 @@ and texture-coordinate data are stored in the mesh, not the canvas wrapper.
 
 Use a cubic patch to draw a four-sided curved region with interpolated corner
 colors or to map a shader across it. Create the boundary and corner data with
-@racket[make-cubic-patch], then draw it with @racket[draw-patch].
+@racket[make-cubic-patch], then draw it with @racket[draw-patch!].
 
 A @deftech{cubic patch} is an immutable Racket structure specifying a Coons patch. Its
 boundary has four cubic curves, with corners at point indices 0, 3, 6, and 9.
@@ -187,7 +187,7 @@ Returns the immutable vector of four @racket[rgba] corner colors, or @racket[#f]
 Returns the immutable four-point shader-coordinate vector, or @racket[#f] when omitted.
 }
 
-@defproc[(draw-patch [canvas canvas?]
+@defproc[(draw-patch! [canvas canvas?]
           [patch cubic-patch?]
           [paint paint?]
           [#:blend-mode blend-mode (or/c 'clear 'src 'dst 'src-over 'dst-over 'src-in 'dst-in
@@ -210,7 +210,7 @@ selected by the paint.
    #:colors '(red blue green yellow)))
 (with-skia ([surface (make-surface 180 120 #:background 'white)]
             [paint (make-paint #:color 'white)])
-  (draw-patch (surface-canvas surface) patch paint))
+  (draw-patch! (surface-canvas surface) patch paint))
 ]
 
 @reference-figure["cubic-patch.png"
@@ -220,10 +220,10 @@ selected by the paint.
 @section{Nine-Patch and Lattice Images}
 
 Use nine-patch or lattice drawing to resize an image while preserving borders
-when space permits, as with a resizable panel. @racket[draw-image-nine] accepts
+when space permits, as with a resizable panel. @racket[draw-image-nine!] accepts
 a single center rectangle. For additional divisions or per-cell styles,
 create a specification with @racket[make-image-lattice] and pass it to
-@racket[draw-image-lattice].
+@racket[draw-image-lattice!].
 
 An @deftech{image lattice} is an immutable Racket structure specifying integer image
 divisions and optional cell styles. Image bounds use coordinates, width, and height.
@@ -284,7 +284,7 @@ when its cell type does not use the color.
          #:colors '(white "#326DE6" white
                     "#10988E" transparent "#EFA02B"
                     white "#E94F37" white)))
-      (draw-image-lattice canvas image lattice 15 10 170 100 #:sampling 'nearest))))
+      (draw-image-lattice! canvas image lattice 15 10 170 100 #:sampling 'nearest))))
 ]
 @reference-figure["lattice-fixed-color-stage10.png"
                   "A lattice combines sampled cells, four fixed-color cells, and a transparent center cell."]
@@ -318,7 +318,7 @@ Returns the immutable vector of @racket[rgba] colors, or @racket[#f] when omitte
 Its entries correspond to every grid cell, not only fixed-color cells.
 }
 
-@defproc[(draw-image-nine [canvas canvas?]
+@defproc[(draw-image-nine! [canvas canvas?]
           [image image?]
           [center (or/c (list/c exact-integer? exact-integer? exact-integer? exact-integer?)
                  (vector/c exact-integer? exact-integer? exact-integer? exact-integer?))]
@@ -333,16 +333,16 @@ Draws the image as a nine-patch grid. The nonempty integer center rectangle
 must lie wholly inside the image. Its edges delimit the stretchable center
 spans; destination coordinates use current local canvas coordinates. The
 optional paint modifies native image drawing. To draw the grid as separate
-image rectangles, use @racket[draw-image-nine/portable].
+image rectangles, use @racket[draw-image-nine/portable!].
 
 @racketblock[
 (with-skia ([source (make-surface 30 30 #:background "#F4D35E")]
             [blue (make-paint #:color "#326DE6")])
-  (draw-rect (surface-canvas source) 0 0 30 8 blue)
-  (draw-rect (surface-canvas source) 0 22 30 8 blue)
+  (draw-rect! (surface-canvas source) 0 0 30 8 blue)
+  (draw-rect! (surface-canvas source) 0 22 30 8 blue)
   (with-skia ([image (surface-snapshot source)]
               [target (make-surface 180 110 #:background 'white)])
-    (draw-image-nine (surface-canvas target) image
+    (draw-image-nine! (surface-canvas target) image
                      '(8 8 14 14) 15 10 150 90)))
 ]
 
@@ -350,7 +350,7 @@ image rectangles, use @racket[draw-image-nine/portable].
                   "A stretched nine-patch image whose blue top and bottom borders stay narrow while the yellow center expands."]
 }
 
-@defproc[(draw-image-lattice [canvas canvas?]
+@defproc[(draw-image-lattice! [canvas canvas?]
           [image image?]
           [lattice image-lattice?]
           [x real?]
@@ -363,7 +363,7 @@ image rectangles, use @racket[draw-image-nine/portable].
 Draws the selected lattice inside the local destination rectangle. Source
 bounds must be nonempty and inside the image, and all divisions must be strictly
 interior to those bounds. The optional paint applies to native image drawing.
-To draw the grid as separate image rectangles, use @racket[draw-image-lattice/portable].
+To draw the grid as separate image rectangles, use @racket[draw-image-lattice/portable!].
 
 
 @racketblock[
@@ -371,13 +371,13 @@ To draw the grid as separate image rectangles, use @racket[draw-image-lattice/po
   (define canvas (surface-canvas surface))
   (with-skia ([source (make-surface 30 30 #:background "#F4D35E")]
               [blue (make-paint #:color "#326DE6")])
-    (draw-rect (surface-canvas source) 0 0 30 7 blue)
-    (draw-rect (surface-canvas source) 0 23 30 7 blue)
-    (draw-rect (surface-canvas source) 0 0 7 30 blue)
-    (draw-rect (surface-canvas source) 23 0 7 30 blue)
+    (draw-rect! (surface-canvas source) 0 0 30 7 blue)
+    (draw-rect! (surface-canvas source) 0 23 30 7 blue)
+    (draw-rect! (surface-canvas source) 0 0 7 30 blue)
+    (draw-rect! (surface-canvas source) 23 0 7 30 blue)
     (with-skia ([image (surface-snapshot source)])
       (define lattice (make-image-lattice '(7 23) '(7 23)))
-      (draw-image-lattice canvas image lattice 15 10 170 100 #:sampling 'nearest))))
+      (draw-image-lattice! canvas image lattice 15 10 170 100 #:sampling 'nearest))))
 ]
 @reference-figure["lattice-native-stage10.png"
                   "A native image lattice stretches a yellow center while preserving narrow blue border cells."]
@@ -387,7 +387,7 @@ To draw the grid as separate image rectangles, use @racket[draw-image-lattice/po
 
 @(declare-exporting skia skia/portable-drawing #:use-sources (skia/portable-drawing))
 
-Use @racket[draw-image-nine/portable] or @racket[draw-image-lattice/portable] to
+Use @racket[draw-image-nine/portable!] or @racket[draw-image-lattice/portable!] to
 draw the grids described above as separate image rectangles. These functions
 calculate the cell layout for you; you do not need to construct a @tech{grid plan}.
 Use these @tech{portable drawing} helpers when the document writer does not
@@ -395,7 +395,7 @@ support the native grid operation. When drawing to a recording, each cell is
 recorded as a separate rectangle operation. Images remain raster images;
 the output restrictions described under @secref["skia-portable-drawing"] still apply.
 
-The image-grid functions below and @racket[draw-atlas/portable] accept
+The image-grid functions below and @racket[draw-atlas/portable!] accept
 @tech[#:key "nearest sampling"]{nearest} or @tech{linear sampling} and a byte alpha
 multiplier. They do not accept an arbitrary paint, per-sprite tint colors, or
 blend mode. They draw source-over, in input or cell order. Repeated source
@@ -403,7 +403,7 @@ rectangles share temporary subset images during one call; those temporaries
 are released before return, including on failure. The original image remains
 caller-owned.
 
-@defproc[(draw-image-nine/portable [canvas canvas?]
+@defproc[(draw-image-nine/portable! [canvas canvas?]
           [image image?]
           [center (or/c (list/c exact-integer? exact-integer? exact-integer? exact-integer?)
                  (vector/c exact-integer? exact-integer? exact-integer? exact-integer?))]
@@ -426,16 +426,16 @@ The alpha multiplier applies to each cell.
   (define canvas (surface-canvas surface))
   (with-skia ([source (make-surface 30 30 #:background "#326DE6")]
               [orange (make-paint #:color "#EFA02B")])
-    (draw-circle (surface-canvas source) 15 15 8 orange)
+    (draw-circle! (surface-canvas source) 15 15 8 orange)
     (with-skia ([image (surface-snapshot source)])
-      (draw-image-nine/portable canvas image '(8 8 14 14) 15 10 170 100
+      (draw-image-nine/portable! canvas image '(8 8 14 14) 15 10 170 100
                                 #:sampling 'nearest #:alpha 128))))
 ]
 @reference-figure["portable-nine-alpha-stage10.png"
                   "A portable nine-patch is drawn at half alpha, revealing the white background through the image."]
 }
 
-@defproc[(draw-image-lattice/portable [canvas canvas?]
+@defproc[(draw-image-lattice/portable! [canvas canvas?]
           [image image?]
           [lattice image-lattice?]
           [x real?]
@@ -456,11 +456,11 @@ using nearest byte rounding. The lattice's full-grid validation occurs before dr
   (define canvas (surface-canvas surface))
   (with-skia ([source (make-surface 30 30 #:background "#E8EEF9")]
               [blue (make-paint #:color "#326DE6")])
-    (draw-rect (surface-canvas source) 0 0 10 30 blue)
-    (draw-rect (surface-canvas source) 20 0 10 30 blue)
+    (draw-rect! (surface-canvas source) 0 0 10 30 blue)
+    (draw-rect! (surface-canvas source) 20 0 10 30 blue)
     (with-skia ([image (surface-snapshot source)])
       (define lattice (make-image-lattice '(10 20) '(10 20)))
-      (draw-image-lattice/portable canvas image lattice 15 10 170 100 #:sampling 'nearest))))
+      (draw-image-lattice/portable! canvas image lattice 15 10 170 100 #:sampling 'nearest))))
 ]
 @reference-figure["portable-lattice-stage10.png"
                   "A portable lattice stretches the center spans while drawing each cell as ordinary rectangles."]
@@ -489,9 +489,9 @@ and division information, without needing an image or canvas. They do not draw
 anything or load Skia.
 
 If you only want to draw the resized image, use
-@racket[draw-image-nine/portable] or @racket[draw-image-lattice/portable]; they
+@racket[draw-image-nine/portable!] or @racket[draw-image-lattice/portable!]; they
 compute their plans for you. If all parts of the image should scale together,
-use the simpler @racket[draw-image-rect] instead.
+use the simpler @racket[draw-image-rect!] instead.
 
 A plan is a list of cell structures, recognized by @racket[image-grid-cell?], in
 row-major order: left to right within each row, from top to bottom. Each cell
@@ -587,7 +587,7 @@ become lists, and fixed colors become packed ARGB integers. Missing colors use
 
 @section{Transformed Image Batches}
 
-Use @racket[draw-atlas] when many sprites come from rectangular areas of one
+Use @racket[draw-atlas!] when many sprites come from rectangular areas of one
 image, such as a sprite sheet. Supply one source rectangle and one
 @tech{atlas transform} per sprite to place, rotate, and scale them in a single
 batch. For one image or one source rectangle, the ordinary image-drawing
@@ -596,7 +596,7 @@ functions are simpler.
 Each @tech{atlas transform} maps a sprite's local source origin, not its absolute
 location in the atlas image.
 
-@defproc[(draw-atlas [canvas canvas?]
+@defproc[(draw-atlas! [canvas canvas?]
           [image image?]
           [transforms (or/c list? vector?)]
           [sources (or/c list? vector?)]
@@ -620,16 +620,16 @@ They combine with source samples using
 A supplied cull rectangle is a local native rejection hint, not a clip. The
 budget accounts for the native expansion to six vertices per sprite. An empty
 batch draws nothing but still validates the canvas, image, paint, and options.
-To draw the atlas as separate image rectangles, use @racket[draw-atlas/portable],
+To draw the atlas as separate image rectangles, use @racket[draw-atlas/portable!],
 which accepts a more restricted set of inputs.
 
 @racketblock[
 (with-skia ([source (make-surface 32 16 #:background 'red)]
             [blue (make-paint #:color "#326DE6")])
-  (draw-rect (surface-canvas source) 16 0 16 16 blue)
+  (draw-rect! (surface-canvas source) 16 0 16 16 blue)
   (with-skia ([image (surface-snapshot source)]
               [target (make-surface 180 90 #:background 'white)])
-    (draw-atlas
+    (draw-atlas!
      (surface-canvas target) image
      (list (make-atlas-transform 20 20 #:scale 2)
            (make-atlas-transform 90 15 #:scale 3)
@@ -647,7 +647,7 @@ which accepts a more restricted set of inputs.
   (define canvas (surface-canvas surface))
   (with-skia ([source (make-surface 20 20 #:background 'white)])
     (with-skia ([image (surface-snapshot source)])
-      (draw-atlas canvas image
+      (draw-atlas! canvas image
                   (list (make-atlas-transform 20 20 #:scale 2.5)
                         (make-atlas-transform 90 20 #:scale 2.5)
                         (make-atlas-transform 160 20 #:scale 2.5))

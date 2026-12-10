@@ -90,9 +90,9 @@
       (image-proc
         (lambda (im) (with-skia
                        ([sh (make-image-shader im)] [p (make-paint #:shader sh)]
-                         [pic (call-with-picture 8 8 (lambda (c) (draw-rect c 0 0 8 8 p)))]
+                         [pic (call-with-picture 8 8 (lambda (c) (draw-rect! c 0 0 8 8 p)))]
                          [s (make-gpu-surface context 8 8)]) (gpu-free-resources! context)
-                       (draw-picture (surface-canvas s) pic)
+                       (draw-picture! (surface-canvas s) pic)
                        (check-equal? (gpu-surface->rgba-bytes s) image-test-pixels)))))
     (test-case "free ledger declares implicit submission not completion"
       (using (lambda () (define b (box '()))

@@ -197,9 +197,9 @@ def audit_info(report, name):
     events = report.get("events", [])
     require(events and all(e.get("status") in ("vector", "rasterized", "embedded-raster")
                            for e in events), "unhandled output feature")
-    decisions = [e for e in events if e.get("operation") == "draw-output-group"]
+    decisions = [e for e in events if e.get("operation") == "draw-output-group!"]
     require(len(decisions) == (12 if pdf else 4), "wrong group decision count")
-    rasters = [e for e in events if e.get("operation") == "draw-rasterized"
+    rasters = [e for e in events if e.get("operation") == "draw-rasterized!"
                and e.get("feature") == "raster-group"]
     require(len(rasters) == count, "wrong actual raster-boundary count")
     for e in rasters:
@@ -340,10 +340,10 @@ def fixture_report(name):
     for page_name in names:
         for label in FILTERS[page_name]:
             control = label == "control"
-            events.append({"operation": "draw-output-group", "status": "vector" if control else "rasterized",
+            events.append({"operation": "draw-output-group!", "status": "vector" if control else "rasterized",
                            "details": {"label": label, "strategy": "native" if control else "raster"}})
             if not control:
-                events += [{"operation": "draw-rasterized", "feature": "raster-group", "status": "rasterized",
+                events += [{"operation": "draw-rasterized!", "feature": "raster-group", "status": "rasterized",
                             "details": {"pixel_width": 600, "pixel_height": 192}},
                            {"feature": "color-filter", "status": "rasterized", "scope": ["raster-group-1"]}]
     return {"backend": "pdf" if pdf else "svg", "mode": "export", "blocking": False,
@@ -398,7 +398,7 @@ class Checks(unittest.TestCase):
     def test_audits(self):
         for name in (*NAMES, "pdf"): audit_info(fixture_report(name), name)
     def test_missing_raster_boundary(self):
-        r = fixture_report("curves"); r["events"] = [e for e in r["events"] if e.get("operation") != "draw-rasterized"]
+        r = fixture_report("curves"); r["events"] = [e for e in r["events"] if e.get("operation") != "draw-rasterized!"]
         with self.assertRaises(ValueError): audit_info(r, "curves")
     def test_filter_scope(self):
         r = fixture_report("curves")

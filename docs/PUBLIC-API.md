@@ -136,12 +136,12 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 | canvas-local-clip-bounds | stable | 0 | procedure | 1 | none | none |
 | canvas-quick-reject? | stable | 0 | procedure | 5 | none | none |
 | canvas-save-layer! | stable | 0 | procedure | 1 | none | #:bounds, #:paint |
-| draw-arc | stable | 0 | procedure | 8 | none | #:use-center? |
-| draw-color | stable | 0 | procedure | 2 | none | #:blend-mode |
-| draw-double-rounded-rect | stable | 0 | procedure | 4 | none | none |
-| draw-point | stable | 0 | procedure | 4 | none | none |
-| draw-points | stable | 0 | procedure | 3 | none | #:mode |
-| draw-rounded-rect | stable | 0 | procedure | 3, 8 | none | none |
+| draw-arc! | stable | 0 | procedure | 8 | none | #:use-center? |
+| draw-color! | stable | 0 | procedure | 2 | none | #:blend-mode |
+| draw-double-rounded-rect! | stable | 0 | procedure | 4 | none | none |
+| draw-point! | stable | 0 | procedure | 4 | none | none |
+| draw-points! | stable | 0 | procedure | 3 | none | #:mode |
+| draw-rounded-rect! | stable | 0 | procedure | 3, 8 | none | none |
 | make-rounded-rect | stable | 0 | procedure | 4 | none | #:radii |
 | rounded-rect-bounds | stable | 0 | procedure | 1 | none | none |
 | rounded-rect-radii | stable | 0 | procedure | 1 | none | none |
@@ -289,7 +289,7 @@ Experimental optional execution/integration API; existing backend, owner-thread 
 | dc-annotate-url! | experimental | 0 | procedure | 6 | none | none |
 | dc-define-destination! | experimental | 0 | procedure | 4 | none | none |
 | dc-link-destination! | experimental | 0 | procedure | 6 | none | none |
-| draw-dc-raster-group | experimental | 0 | procedure | 6 | none | #:label, #:scale |
+| draw-dc-raster-group! | experimental | 0 | procedure | 6 | none | #:label, #:scale |
 | make-dc-output-page | experimental | 0 | procedure | 3 | none | #:background, #:margins, #:on-report, #:policy, #:smoothing, #:unit |
 | output-dc-capabilities | experimental | 0 | procedure | 0 | none | none |
 | skia-output-dc? | experimental | 0 | procedure | 1 | none | none |
@@ -317,7 +317,7 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 | Export | Stability | Phase / space | Kind | Positional arguments | Required keywords | Accepted keywords |
 |---|---|---|---|---|---|---|
 | call-with-drawable | stable | 0 | procedure | 3 | none | none |
-| draw-drawable | stable | 0 | procedure | 2 | none | #:matrix, #:mode |
+| draw-drawable! | stable | 0 | procedure | 2 | none | #:matrix, #:mode |
 | drawable->picture | stable | 0 | procedure | 1 | none | none |
 | drawable-approximate-bytes-used | stable | 0 | procedure | 1 | none | none |
 | drawable-bounds | stable | 0 | procedure | 1 | none | none |
@@ -360,7 +360,7 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 | Export | Stability | Phase / space | Kind | Positional arguments | Required keywords | Accepted keywords |
 |---|---|---|---|---|---|---|
 | canvas-clear-color4f! | stable | 0 | procedure | 2 | none | none |
-| draw-color4f | stable | 0 | procedure | 2 | none | #:blend-mode |
+| draw-color4f! | stable | 0 | procedure | 2 | none | #:blend-mode |
 | make-color4f-shader | stable | 0 | procedure | 1 | #:color-space | #:color-space |
 | make-linear-gradient-color4f-shader | stable | 0 | procedure | 5 | #:color-space | #:color-space, #:matrix, #:positions, #:tile-mode |
 | make-paint/color4f | stable | 0 | procedure | 1 | #:color-space | #:antialias?, #:color-space, #:stroke-width, #:style |
@@ -403,12 +403,12 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 | cubic-patch-points | stable | 0 | procedure | 1 | none | none |
 | cubic-patch-texture-coordinates | stable | 0 | procedure | 1 | none | none |
 | cubic-patch? | stable | 0 | procedure | 1 | none | none |
-| draw-atlas | stable | 0 | procedure | 4 | none | #:blend-mode, #:colors, #:cull, #:paint, #:sampling |
-| draw-image-lattice | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
-| draw-image-nine | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
-| draw-patch | stable | 0 | procedure | 3 | none | #:blend-mode |
-| draw-region | stable | 0 | procedure | 3 | none | none |
-| draw-vertices | stable | 0 | procedure | 3 | none | #:blend-mode |
+| draw-atlas! | stable | 0 | procedure | 4 | none | #:blend-mode, #:colors, #:cull, #:paint, #:sampling |
+| draw-image-lattice! | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
+| draw-image-nine! | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
+| draw-patch! | stable | 0 | procedure | 3 | none | #:blend-mode |
+| draw-region! | stable | 0 | procedure | 3 | none | none |
+| draw-vertices! | stable | 0 | procedure | 3 | none | #:blend-mode |
 | image-lattice-bounds | stable | 0 | procedure | 1 | none | none |
 | image-lattice-cell-types | stable | 0 | procedure | 1 | none | none |
 | image-lattice-colors | stable | 0 | procedure | 1 | none | none |
@@ -943,45 +943,45 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 | default-font-manager | stable | 0 | procedure | 0 | none | none |
 | descriptor->color-space | stable | 0 | procedure | 1 | none | none |
 | destination-id | stable | 0 | procedure | 1 | none | none |
-| draw-arc | stable | 0 | procedure | 8 | none | #:use-center? |
-| draw-atlas | stable | 0 | procedure | 4 | none | #:blend-mode, #:colors, #:cull, #:paint, #:sampling |
-| draw-atlas/portable | stable | 0 | procedure | 4 | none | #:alpha, #:sampling |
-| draw-circle | stable | 0 | procedure | 5 | none | none |
-| draw-color | stable | 0 | procedure | 2 | none | #:blend-mode |
-| draw-color4f | stable | 0 | procedure | 2 | none | #:blend-mode |
-| draw-double-rounded-rect | stable | 0 | procedure | 4 | none | none |
-| draw-drawable | stable | 0 | procedure | 2 | none | #:matrix, #:mode |
-| draw-image | stable | 0 | procedure | 4 | none | #:paint, #:sampling |
-| draw-image-lattice | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
-| draw-image-lattice/portable | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
-| draw-image-nine | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
-| draw-image-nine/portable | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
-| draw-image-rect | stable | 0 | procedure | 6 | none | #:paint, #:sampling |
-| draw-image-subrect | stable | 0 | procedure | 10 | none | #:paint, #:sampling |
-| draw-line | stable | 0 | procedure | 6 | none | none |
-| draw-markers | stable | 0 | procedure | 4 | none | #:shape |
-| draw-mixed-text-layout | stable | 0 | procedure | 5 | none | none |
-| draw-output-group | stable | 0 | procedure | 6 | none | #:color-space, #:label, #:padding, #:policy, #:raster-executor, #:scale |
-| draw-output-page | stable | 0 | procedure | 2 | none | #:raster-dpi, #:text-mode |
-| draw-oval | stable | 0 | procedure | 6 | none | none |
-| draw-paint | stable | 0 | procedure | 2 | none | none |
-| draw-patch | stable | 0 | procedure | 3 | none | #:blend-mode |
-| draw-path | stable | 0 | procedure | 3 | none | none |
-| draw-picture | stable | 0 | procedure | 2 | none | #:height, #:width, #:x, #:y |
-| draw-point | stable | 0 | procedure | 4 | none | none |
-| draw-points | stable | 0 | procedure | 3 | none | #:mode |
-| draw-polygon | stable | 0 | procedure | 3 | none | #:closed? |
-| draw-rasterized | stable | 0 | procedure | 6 | none | #:color-space, #:padding, #:scale |
-| draw-rect | stable | 0 | procedure | 6 | none | none |
-| draw-region | stable | 0 | procedure | 3 | none | none |
-| draw-rounded-rect | stable | 0 | procedure | 3, 8 | none | none |
-| draw-shaped-run | stable | 0 | procedure | 5 | none | none |
-| draw-shaped-run/on-path | stable | 0 | procedure | 4 | none | #:contour, #:force-closed?, #:normal-offset, #:start-offset |
-| draw-shaped-text | stable | 0 | procedure | 6 | none | #:direction, #:features, #:language, #:script |
-| draw-simple-text | stable | 0 | procedure | 6 | none | none |
-| draw-text-blob | stable | 0 | procedure | 5 | none | none |
-| draw-text-layout | stable | 0 | procedure | 5 | none | none |
-| draw-vertices | stable | 0 | procedure | 3 | none | #:blend-mode |
+| draw-arc! | stable | 0 | procedure | 8 | none | #:use-center? |
+| draw-atlas! | stable | 0 | procedure | 4 | none | #:blend-mode, #:colors, #:cull, #:paint, #:sampling |
+| draw-atlas/portable! | stable | 0 | procedure | 4 | none | #:alpha, #:sampling |
+| draw-circle! | stable | 0 | procedure | 5 | none | none |
+| draw-color! | stable | 0 | procedure | 2 | none | #:blend-mode |
+| draw-color4f! | stable | 0 | procedure | 2 | none | #:blend-mode |
+| draw-double-rounded-rect! | stable | 0 | procedure | 4 | none | none |
+| draw-drawable! | stable | 0 | procedure | 2 | none | #:matrix, #:mode |
+| draw-image! | stable | 0 | procedure | 4 | none | #:paint, #:sampling |
+| draw-image-lattice! | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
+| draw-image-lattice/portable! | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
+| draw-image-nine! | stable | 0 | procedure | 7 | none | #:paint, #:sampling |
+| draw-image-nine/portable! | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
+| draw-image-rect! | stable | 0 | procedure | 6 | none | #:paint, #:sampling |
+| draw-image-subrect! | stable | 0 | procedure | 10 | none | #:paint, #:sampling |
+| draw-line! | stable | 0 | procedure | 6 | none | none |
+| draw-markers! | stable | 0 | procedure | 4 | none | #:shape |
+| draw-mixed-text-layout! | stable | 0 | procedure | 5 | none | none |
+| draw-output-group! | stable | 0 | procedure | 6 | none | #:color-space, #:label, #:padding, #:policy, #:raster-executor, #:scale |
+| draw-output-page! | stable | 0 | procedure | 2 | none | #:raster-dpi, #:text-mode |
+| draw-oval! | stable | 0 | procedure | 6 | none | none |
+| draw-paint! | stable | 0 | procedure | 2 | none | none |
+| draw-patch! | stable | 0 | procedure | 3 | none | #:blend-mode |
+| draw-path! | stable | 0 | procedure | 3 | none | none |
+| draw-picture! | stable | 0 | procedure | 2 | none | #:height, #:width, #:x, #:y |
+| draw-point! | stable | 0 | procedure | 4 | none | none |
+| draw-points! | stable | 0 | procedure | 3 | none | #:mode |
+| draw-polygon! | stable | 0 | procedure | 3 | none | #:closed? |
+| draw-rasterized! | stable | 0 | procedure | 6 | none | #:color-space, #:padding, #:scale |
+| draw-rect! | stable | 0 | procedure | 6 | none | none |
+| draw-region! | stable | 0 | procedure | 3 | none | none |
+| draw-rounded-rect! | stable | 0 | procedure | 3, 8 | none | none |
+| draw-shaped-run! | stable | 0 | procedure | 5 | none | none |
+| draw-shaped-run/on-path! | stable | 0 | procedure | 4 | none | #:contour, #:force-closed?, #:normal-offset, #:start-offset |
+| draw-shaped-text! | stable | 0 | procedure | 6 | none | #:direction, #:features, #:language, #:script |
+| draw-simple-text! | stable | 0 | procedure | 6 | none | none |
+| draw-text-blob! | stable | 0 | procedure | 5 | none | none |
+| draw-text-layout! | stable | 0 | procedure | 5 | none | none |
+| draw-vertices! | stable | 0 | procedure | 3 | none | #:blend-mode |
 | drawable->picture | stable | 0 | procedure | 1 | none | none |
 | drawable-approximate-bytes-used | stable | 0 | procedure | 1 | none | none |
 | drawable-bounds | stable | 0 | procedure | 1 | none | none |
@@ -1992,7 +1992,7 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 
 | Export | Stability | Phase / space | Kind | Positional arguments | Required keywords | Accepted keywords |
 |---|---|---|---|---|---|---|
-| draw-output-group | stable | 0 | procedure | 6 | none | #:color-space, #:label, #:padding, #:policy, #:raster-executor, #:scale |
+| draw-output-group! | stable | 0 | procedure | 6 | none | #:color-space, #:label, #:padding, #:policy, #:raster-executor, #:scale |
 | exn:fail:output-group-report | stable | 0 | procedure | 1 | none | none |
 | exn:fail:output-group? | stable | 0 | procedure | 1 | none | none |
 | output-group-report->jsexpr | stable | 0 | procedure | 1 | none | none |
@@ -2048,7 +2048,7 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 
 | Export | Stability | Phase / space | Kind | Positional arguments | Required keywords | Accepted keywords |
 |---|---|---|---|---|---|---|
-| draw-output-page | stable | 0 | procedure | 2 | none | #:raster-dpi, #:text-mode |
+| draw-output-page! | stable | 0 | procedure | 2 | none | #:raster-dpi, #:text-mode |
 | make-output-page | stable | 0 | procedure | 3 | none | #:background, #:clip?, #:margins, #:unit |
 | output->bytes | stable | 0 | procedure | 2 | none | #:description, #:encoding-quality, #:id-prefix, #:pdfa?, #:raster-dpi, #:text-mode, #:title |
 | output-page->image | stable | 0 | procedure | 1 | none | #:color-space, #:dpi, #:text-mode |
@@ -2093,10 +2093,10 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 
 | Export | Stability | Phase / space | Kind | Positional arguments | Required keywords | Accepted keywords |
 |---|---|---|---|---|---|---|
-| draw-atlas/portable | stable | 0 | procedure | 4 | none | #:alpha, #:sampling |
-| draw-image-lattice/portable | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
-| draw-image-nine/portable | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
-| draw-markers | stable | 0 | procedure | 4 | none | #:shape |
+| draw-atlas/portable! | stable | 0 | procedure | 4 | none | #:alpha, #:sampling |
+| draw-image-lattice/portable! | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
+| draw-image-nine/portable! | stable | 0 | procedure | 7 | none | #:alpha, #:sampling |
+| draw-markers! | stable | 0 | procedure | 4 | none | #:shape |
 | image-grid-cell-color | stable | 0 | procedure | 1 | none | none |
 | image-grid-cell-column | stable | 0 | procedure | 1 | none | none |
 | image-grid-cell-destination | stable | 0 | procedure | 1 | none | none |
@@ -2327,7 +2327,7 @@ Stable export/call-boundary target for the 0.78 API. Feature-specific ownership,
 
 | Export | Stability | Phase / space | Kind | Positional arguments | Required keywords | Accepted keywords |
 |---|---|---|---|---|---|---|
-| draw-shaped-run/on-path | stable | 0 | procedure | 4 | none | #:contour, #:force-closed?, #:normal-offset, #:start-offset |
+| draw-shaped-run/on-path! | stable | 0 | procedure | 4 | none | #:contour, #:force-closed?, #:normal-offset, #:start-offset |
 | make-text-blob-builder | stable | 0 | procedure | 0 | none | none |
 | positioned-glyphs->path | stable | 0 | procedure | 3 | none | #:missing-outline |
 | shaped-run->text-blob/on-path | stable | 0 | procedure | 2 | none | #:contour, #:force-closed?, #:normal-offset, #:start-offset |

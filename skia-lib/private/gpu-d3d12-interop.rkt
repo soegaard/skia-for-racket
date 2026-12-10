@@ -205,7 +205,7 @@
                (error 'gpu-import-image "bridge is not a valid GPU image"))
              (with-skia ([target (make-gpu-surface context w h #:color-space space)]
                          [paint (make-paint #:blend-mode 'src #:antialias? #f)])
-               (draw-image (surface-canvas target) image 0 0 #:sampling 'nearest #:paint paint)
+               (draw-image! (surface-canvas target) image 0 0 #:sampling 'nearest #:paint paint)
                (set! out (gpu-surface-snapshot target)))
              (complete!)
              (record-gpu-io! (hasheq 'kind "external-image-copy" 'backend "direct3d"
@@ -248,9 +248,9 @@
                            [paint (make-paint #:shader shader #:blend-mode 'src #:antialias? #f)])
                  ;; call-with-canvas-state restored the complete identity matrix
                  ;; and full clip, including when the callback raised or escaped.
-                 ;; Use a shader-filled rectangle, not draw-image, to require a
+                 ;; Use a shader-filled rectangle, not draw-image!, to require a
                  ;; render pass rather than allow a texture-copy optimization.
-                 (draw-rect (surface-canvas borrowed-surface) 0 0 w h paint))
+                 (draw-rect! (surface-canvas borrowed-surface) 0 0 w h paint))
                (record-gpu-io! (hasheq 'kind "external-target-normalization" 'backend "direct3d"
                   'gpu_snapshot_copies 1 'gpu_copy_draws 1 'cpu_readback #f))]
               [else (void)])

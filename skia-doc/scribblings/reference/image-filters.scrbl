@@ -96,7 +96,7 @@ The input and crop follow @secref["skia-filter-rectangles"].
 (with-skia ([filter (make-blur-image-filter 6 6)]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 160 90 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 35 25 90 40 8 8 paint))
+  (draw-rounded-rect! (surface-canvas surface) 35 25 90 40 8 8 paint))
 ]
 
 @reference-figure["blur-image-filter.png"
@@ -107,7 +107,7 @@ The input and crop follow @secref["skia-filter-rectangles"].
 (with-skia ([surface (make-surface 200 100 #:background 'white)]
             [filter (make-blur-image-filter 12 2)]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)])
-  (draw-circle (surface-canvas surface) 100 50 26 paint))
+  (draw-circle! (surface-canvas surface) 100 50 26 paint))
 ]
 @reference-figure["blur-anisotropic-stage8.png"
                   "A blue circle blurred much more horizontally than vertically by unequal blur sigmas."]
@@ -140,7 +140,7 @@ Returns a colored, blurred shadow behind the original input.
                                             (rgba 0 0 0 140))]
             [paint (make-paint #:color "#EFA02B" #:image-filter filter)]
             [surface (make-surface 180 100 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 40 25 90 45 8 8 paint))
+  (draw-rounded-rect! (surface-canvas surface) 40 25 90 45 8 8 paint))
 ]
 
 @reference-figure["drop-shadow-filter.png"
@@ -165,7 +165,7 @@ Returns only the colored, blurred shadow, without the original input.
             [filter (make-drop-shadow-only-image-filter
                      12 10 5 5 (rgba 32 52 78 170))]
             [paint (make-paint #:color "#EFA02B" #:image-filter filter)])
-  (draw-rounded-rect (surface-canvas surface) 45 22 90 48 10 10 paint))
+  (draw-rounded-rect! (surface-canvas surface) 45 22 90 48 10 10 paint))
 ]
 @reference-figure["shadow-only-stage8.png"
                   "Only the soft dark shadow of a rounded rectangle is visible; the orange source itself is omitted."]
@@ -201,7 +201,7 @@ the output.
             [shift (make-offset-image-filter 45 20)]
             [filter (make-compose-image-filter shift blur)]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)])
-  (draw-circle (surface-canvas surface) 45 42 20 paint))
+  (draw-circle! (surface-canvas surface) 45 42 20 paint))
 ]
 @reference-figure["compose-filter-stage8.png"
                   "A blue circle is blurred and then translated down and to the right by a composed image-filter graph."]
@@ -232,7 +232,7 @@ to the offset result.
 (with-skia ([shift (make-offset-image-filter 10 0)]
             [paint (make-paint #:color 'red #:image-filter shift)]
             [surface (make-surface 30 10)])
-  (draw-rect (surface-canvas surface) 0 0 5 5 paint)
+  (draw-rect! (surface-canvas surface) 0 0 5 5 paint)
   (list (surface-pixel surface 2 2) (surface-pixel surface 12 2)))
 ]
 
@@ -255,7 +255,7 @@ again. The input list or vector is copied.
             [both (make-merge-image-filter (list #f shift))]
             [paint (make-paint #:color 'blue #:image-filter both)]
             [surface (make-surface 150 60 #:background 'white)])
-  (draw-rect (surface-canvas surface) 15 15 30 30 paint)
+  (draw-rect! (surface-canvas surface) 15 15 30 30 paint)
   (list (surface-pixel surface 25 25) (surface-pixel surface 80 25)))
 ]
 
@@ -326,8 +326,8 @@ neighborhood.
             [filter (make-dilate-image-filter 6 6)]
             [filtered (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-circle (surface-canvas surface) 50 45 18 plain)
-  (draw-circle (surface-canvas surface) 125 45 18 filtered))
+  (draw-circle! (surface-canvas surface) 50 45 18 plain)
+  (draw-circle! (surface-canvas surface) 125 45 18 filtered))
 ]
 
 @reference-figure["dilate-image-filter.png"
@@ -349,8 +349,8 @@ neighborhood.
             [filter (make-erode-image-filter 6 6)]
             [filtered (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-rect (surface-canvas surface) 25 20 50 50 plain)
-  (draw-rect (surface-canvas surface) 105 20 50 50 filtered))
+  (draw-rect! (surface-canvas surface) 25 20 50 50 plain)
+  (draw-rect! (surface-canvas surface) 105 20 50 50 filtered))
 ]
 
 @reference-figure["erode-image-filter.png"
@@ -416,7 +416,7 @@ matrix, the kernel combines neighboring samples rather than channels of one samp
               3 3 '(0 -1 0 -1 5 -1 0 -1 0))]
             [paint (make-paint #:color "#EFA02B" #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-circle (surface-canvas surface) 90 45 28 paint))
+  (draw-circle! (surface-canvas surface) 90 45 28 paint))
 ]
 
 @reference-figure["matrix-convolution.png"
@@ -430,7 +430,7 @@ matrix, the kernel combines neighboring samples rather than channels of one samp
               3 3 '(-2 -1 0 -1 1 1 0 1 2)
               #:bias 128)]
             [paint (make-paint #:color "#EFA02B" #:image-filter filter)])
-  (draw-rounded-rect (surface-canvas surface) 45 22 110 56 10 10 paint))
+  (draw-rounded-rect! (surface-canvas surface) 45 22 110 56 10 10 paint))
 ]
 @reference-figure["convolution-emboss-stage8.png"
                   "An orange rounded rectangle is converted into a light-and-dark embossed edge pattern by a convolution kernel."]
@@ -472,14 +472,14 @@ The shared input ownership rules in @secref["skia-image-filters"] apply.
 @racketblock[
 (with-skia ([source-surface (make-surface 40 40 #:background "#F4D35E")]
             [blue (make-paint #:color "#326DE6")])
-  (draw-circle (surface-canvas source-surface) 20 20 13 blue)
+  (draw-circle! (surface-canvas source-surface) 20 20 13 blue)
   (with-skia ([image (surface-snapshot source-surface)]
               [filter (make-image-source-filter
                        image #:destination '(20 10 180 80)
                        #:sampling 'nearest)]
               [paint (make-paint #:image-filter filter)]
               [surface (make-surface 220 100 #:background 'white)])
-    (draw-paint (surface-canvas surface) paint)))
+    (draw-paint! (surface-canvas surface) paint)))
 ]
 @reference-figure["image-source-filter-stage8.png"
                   "An image-source filter enlarges a small yellow tile with a blue circle into a wide destination rectangle."]
@@ -504,7 +504,7 @@ otherwise unbounded shader content.
   (with-skia ([shader (make-linear-gradient-shader 20 0 180 0 '(red blue))]
               [filter (make-shader-image-filter shader #:crop '(10 10 180 80))]
               [paint (make-paint #:color 'white #:image-filter filter)])
-    (draw-paint canvas paint))
+    (draw-paint! canvas paint))
 )
 ]
 @reference-figure["shader-source-filter-stage9.png"
@@ -546,11 +546,11 @@ It is nonnegative. The optional crop bounds the result.
             [orange (make-paint #:color "#E94F37")]
             [purple (make-paint #:color "#7D5BA6")])
   (define source-canvas (surface-canvas source-surface))
-  (for ([x '(20 40 60 80 100)]) (draw-line source-canvas x 0 x 80 grid))
-  (for ([y '(20 40 60)]) (draw-line source-canvas 0 y 120 y grid))
-  (draw-circle source-canvas 24 22 8 blue)
-  (draw-polygon source-canvas '((86 12) (110 25) (86 38)) orange)
-  (draw-rect source-canvas 14 54 32 14 purple)
+  (for ([x '(20 40 60 80 100)]) (draw-line! source-canvas x 0 x 80 grid))
+  (for ([y '(20 40 60)]) (draw-line! source-canvas 0 y 120 y grid))
+  (draw-circle! source-canvas 24 22 8 blue)
+  (draw-polygon! source-canvas '((86 12) (110 25) (86 38)) orange)
+  (draw-rect! source-canvas 14 54 32 14 purple)
   (define map-bytes (make-bytes (* 120 80 4)))
   (for* ([y (in-range 80)] [x (in-range 120)])
     (define index (* 4 (+ x (* y 120))))
@@ -573,24 +573,24 @@ It is nonnegative. The optional crop bounds the result.
               [font (make-font #:size 10)]
               [label (make-paint #:color "#20344E")]
               [lens (make-paint #:color "#EFA02B" #:style 'stroke #:stroke-width 2)])
-    (draw-paint (surface-canvas displaced-surface) displaced-paint)
-    (draw-image (surface-canvas magnified-surface) source-image 0 0)
-    (draw-image (surface-canvas magnified-surface) source-image 0 0 #:paint magnified-paint)
+    (draw-paint! (surface-canvas displaced-surface) displaced-paint)
+    (draw-image! (surface-canvas magnified-surface) source-image 0 0)
+    (draw-image! (surface-canvas magnified-surface) source-image 0 0 #:paint magnified-paint)
     (with-skia ([displaced-image (surface-snapshot displaced-surface)]
                 [magnified-image (surface-snapshot magnified-surface)])
       (define canvas (surface-canvas surface))
       (for ([text '("color source" "map: red=x, green=y" "displaced: red -> x, green -> y")]
             [x '(10 150 285)])
-        (draw-simple-text canvas text x 16 font label))
-      (draw-image canvas source-image 10 28)
-      (draw-image canvas map-image 150 28)
-      (draw-image canvas displaced-image 285 28)
-      (draw-simple-text canvas "lens on source" 35 127 font label)
-      (draw-simple-text canvas "2x magnifier; inset 6" 235 127 font label)
-      (draw-image canvas source-image 35 138)
-      (draw-rect canvas 49 148 52 52 lens)
-      (draw-image canvas magnified-image 235 138)
-      (draw-rect canvas 249 148 52 52 lens))))
+        (draw-simple-text! canvas text x 16 font label))
+      (draw-image! canvas source-image 10 28)
+      (draw-image! canvas map-image 150 28)
+      (draw-image! canvas displaced-image 285 28)
+      (draw-simple-text! canvas "lens on source" 35 127 font label)
+      (draw-simple-text! canvas "2x magnifier; inset 6" 235 127 font label)
+      (draw-image! canvas source-image 35 138)
+      (draw-rect! canvas 49 148 52 52 lens)
+      (draw-image! canvas magnified-image 235 138)
+      (draw-rect! canvas 249 148 52 52 lens))))
 ]
 
 @reference-figure["image-filter-displacement-magnifier.png"
@@ -719,7 +719,7 @@ The shared constraints are specified in @secref["skia-lighting-from-alpha"].
             [font (make-font #:size 10)]
             [label (make-paint #:color "#20344E")]
             [black (make-paint #:color 'black)])
-  (draw-rect (surface-canvas height-surface) 0 0 120 70 height-paint)
+  (draw-rect! (surface-canvas height-surface) 0 0 120 70 height-paint)
   (with-skia ([height-image (surface-snapshot height-surface)]
               [distant-diffuse (make-distant-lit-diffuse-image-filter '(1 -1 2) 'white
                                                                        #:surface-scale 6 #:coefficient 1.2)]
@@ -742,18 +742,18 @@ The shared constraints are specified in @secref["skia-lighting-from-alpha"].
     (for ([name '("diffuse distant" "diffuse point" "diffuse spot"
                  "specular distant" "specular point" "specular spot")]
           [x '(20 155 290 20 155 290)] [y '(20 20 20 125 125 125)])
-      (draw-simple-text canvas name x y font label))
+      (draw-simple-text! canvas name x y font label))
     (for ([filter (list distant-diffuse point-diffuse spot-diffuse
                         distant-specular point-specular spot-specular)]
           [x '(20 155 290 20 155 290)] [y '(32 32 32 137 137 137)])
       (with-skia ([paint (make-paint #:shader height-shader #:image-filter filter)]
                   [pane (make-surface 120 70 #:background 'black)])
-        (draw-rect (surface-canvas pane) 0 0 120 70 paint)
+        (draw-rect! (surface-canvas pane) 0 0 120 70 paint)
         (with-skia ([image (surface-snapshot pane)])
-          (draw-image canvas image x y))))
-    (draw-simple-text canvas "source alpha height field" 20 235 font label)
-    (draw-rect canvas 20 242 70 30 black)
-    (draw-image-rect canvas height-image 20 242 70 30 #:sampling 'linear)))
+          (draw-image! canvas image x y))))
+    (draw-simple-text! canvas "source alpha height field" 20 235 font label)
+    (draw-rect! canvas 20 242 70 30 black)
+    (draw-image-rect! canvas height-image 20 242 70 30 #:sampling 'linear)))
 ]
 
 @reference-figure["image-filter-lighting-grid.png"
@@ -815,9 +815,9 @@ common image-filter output-region rules.
                 (with-skia ([blue (make-paint #:color "#326DE6")]
                             [orange (make-paint #:color "#E94F37")]
                             [purple (make-paint #:color "#7D5BA6")])
-                  (draw-rounded-rect pc 5 5 80 55 9 9 blue)
-                  (draw-polygon pc '((20 58) (104 58) (86 17)) orange)
-                  (draw-circle pc 98 18 13 purple))))]
+                  (draw-rounded-rect! pc 5 5 80 55 9 9 blue)
+                  (draw-polygon! pc '((20 58) (104 58) (86 17)) orange)
+                  (draw-circle! pc 98 18 13 purple))))]
             [target-filter (make-picture-image-filter picture #:target '(30 15 55 40))]
             [crop-filter (make-picture-image-filter picture
                                                     #:target '(15 8 85 58)
@@ -831,27 +831,27 @@ common image-filter output-region rules.
             [crop-bound (make-paint #:color "#7D5BA6" #:style 'stroke #:stroke-width 2)])
   (define canvas (surface-canvas surface))
   ;; Preview it once, then show that the two filters work after the picture is closed.
-  (draw-picture canvas picture #:x 12 #:y 30)
+  (draw-picture! canvas picture #:x 12 #:y 30)
   (skia-close! picture)
   (define (render-filter paint)
     (with-skia ([page (make-surface 120 75 #:background 'white)])
-      (draw-paint (surface-canvas page) paint)
+      (draw-paint! (surface-canvas page) paint)
       (surface-snapshot page)))
   (with-skia ([target-image (render-filter target-paint)]
               [crop-image (render-filter crop-paint)])
-    (draw-simple-text canvas "recorded picture: native cull" 12 17 font label)
-    (draw-simple-text canvas "target: select, don't scale" 150 17 font label)
-    (draw-simple-text canvas "target intersect crop" 290 17 font label)
-    (draw-image canvas target-image 150 30)
-    (draw-image canvas crop-image 290 30)
-    (for ([x '(12 150 290)]) (draw-rect canvas x 30 120 75 bound))
-    (draw-rect canvas 42 45 55 40 target-bound)
-    (draw-rect canvas 180 45 55 40 target-bound)
-    (draw-rect canvas 305 38 85 58 target-bound)
-    (draw-rect canvas 345 38 38 58 crop-bound)
-    (draw-simple-text canvas "orange=target; purple=crop" 12 125 font label)
-    (draw-simple-text canvas "recording stays 1:1" 150 125 font label)
-    (draw-simple-text canvas "only overlap is output" 290 125 font label)))
+    (draw-simple-text! canvas "recorded picture: native cull" 12 17 font label)
+    (draw-simple-text! canvas "target: select, don't scale" 150 17 font label)
+    (draw-simple-text! canvas "target intersect crop" 290 17 font label)
+    (draw-image! canvas target-image 150 30)
+    (draw-image! canvas crop-image 290 30)
+    (for ([x '(12 150 290)]) (draw-rect! canvas x 30 120 75 bound))
+    (draw-rect! canvas 42 45 55 40 target-bound)
+    (draw-rect! canvas 180 45 55 40 target-bound)
+    (draw-rect! canvas 305 38 85 58 target-bound)
+    (draw-rect! canvas 345 38 38 58 crop-bound)
+    (draw-simple-text! canvas "orange=target; purple=crop" 12 125 font label)
+    (draw-simple-text! canvas "recording stays 1:1" 150 125 font label)
+    (draw-simple-text! canvas "only overlap is output" 290 125 font label)))
 surface
 ]
 @reference-figure["picture-image-filter-target-crop.png"
@@ -866,7 +866,7 @@ These examples show several graph nodes that transform, combine, or replace an i
 (with-skia ([filter (make-offset-image-filter 55 20)]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-rect (surface-canvas surface) 20 15 45 35 paint))
+  (draw-rect! (surface-canvas surface) 20 15 45 35 paint))
 ]
 @reference-figure["offset-image-filter.png"
                   "A blue rectangle shifted down and right by an offset image filter."]
@@ -876,7 +876,7 @@ These examples show several graph nodes that transform, combine, or replace an i
             [filter (make-blend-image-filter 'src-over #f shift)]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 20 25 50 40 8 8 paint))
+  (draw-rounded-rect! (surface-canvas surface) 20 25 50 40 8 8 paint))
 ]
 @reference-figure["blend-image-filter.png"
                   "A blue rounded rectangle combined with a translated copy by an image-filter blend node."]
@@ -886,7 +886,7 @@ These examples show several graph nodes that transform, combine, or replace an i
             [filter (make-arithmetic-image-filter 0 0.5 0.5 0 #f shift)]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-circle (surface-canvas surface) 45 45 25 paint))
+  (draw-circle! (surface-canvas surface) 45 45 25 paint))
 ]
 @reference-figure["arithmetic-image-filter.png"
                   "A blue circle and translated copy combined by an arithmetic image filter with equal source weights."]
@@ -895,7 +895,7 @@ These examples show several graph nodes that transform, combine, or replace an i
 (with-skia ([filter (make-crop-image-filter '(65 20 60 50))]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-rounded-rect (surface-canvas surface) 25 10 120 70 10 10 paint))
+  (draw-rounded-rect! (surface-canvas surface) 25 10 120 70 10 10 paint))
 ]
 @reference-figure["crop-image-filter.png"
                   "Only the central rectangular portion of a larger blue rounded rectangle remains after cropping."]
@@ -907,7 +907,7 @@ These examples show several graph nodes that transform, combine, or replace an i
             [filter (make-color-filter-image-filter color-filter)]
             [paint (make-paint #:color 'blue #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-circle (surface-canvas surface) 90 45 26 paint))
+  (draw-circle! (surface-canvas surface) 90 45 26 paint))
 ]
 @reference-figure["color-filter-image-filter.png"
                   "A circle whose blue dynamic source has been converted to red by a color-filter image-filter node."]
@@ -918,7 +918,7 @@ These examples show several graph nodes that transform, combine, or replace an i
                                      (matrix-rotate-degrees 22)))]
             [paint (make-paint #:color "#326DE6" #:image-filter filter)]
             [surface (make-surface 190 110 #:background 'white)])
-  (draw-rect (surface-canvas surface) 20 35 60 35 paint))
+  (draw-rect! (surface-canvas surface) 20 35 60 35 paint))
 ]
 @reference-figure["matrix-transform-image-filter.png"
                   "A blue rectangle translated and rotated by a matrix-transform image filter."]
@@ -928,7 +928,7 @@ These examples show several graph nodes that transform, combine, or replace an i
             [filter (make-shader-image-filter shader #:crop '(20 15 140 60))]
             [paint (make-paint #:color 'white #:image-filter filter)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-rect (surface-canvas surface) 0 0 180 90 paint))
+  (draw-rect! (surface-canvas surface) 0 0 180 90 paint))
 ]
 @reference-figure["shader-image-filter.png"
                   "A bounded red-yellow-blue gradient produced by a shader image-filter source."]
@@ -936,14 +936,14 @@ These examples show several graph nodes that transform, combine, or replace an i
 @racketblock[
 (with-skia ([source-surface (make-surface 40 30 #:background "#F4D35E")]
             [blue (make-paint #:color "#326DE6")])
-  (draw-circle (surface-canvas source-surface) 12 15 9 blue)
+  (draw-circle! (surface-canvas source-surface) 12 15 9 blue)
   (with-skia ([image (surface-snapshot source-surface)]
               [source (make-image-source-filter image)]
               [filter (make-tile-image-filter '(0 0 40 30) '(0 0 180 90)
                                               #:input source)]
               [paint (make-paint #:color 'white #:image-filter filter)]
               [surface (make-surface 180 90 #:background 'white)])
-    (draw-rect (surface-canvas surface) 0 0 180 90 paint)))
+    (draw-rect! (surface-canvas surface) 0 0 180 90 paint)))
 ]
 @reference-figure["tile-image-filter.png"
                   "A small yellow-and-blue image repeated as tiles across a larger destination rectangle."]

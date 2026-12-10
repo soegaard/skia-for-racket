@@ -69,8 +69,8 @@ specified in @secref["skia-blend-modes"].
             [fill (make-paint #:color "#326DE6")]
             [outline (make-paint #:color 'black #:style 'stroke #:stroke-width 3)])
   (define canvas (surface-canvas surface))
-  (draw-rounded-rect canvas 15 15 60 50 8 8 fill)
-  (draw-rounded-rect canvas 105 15 60 50 8 8 outline))
+  (draw-rounded-rect! canvas 15 15 60 50 8 8 fill)
+  (draw-rounded-rect! canvas 105 15 60 50 8 8 outline))
 ]
 
 The first paint fills geometry; the second draws its outline.
@@ -87,8 +87,8 @@ function accepts the paint.
   (define canvas (surface-canvas surface))
   (with-skia ([orange (make-paint #:color "#EFA02B")]
               [blue (make-paint #:color (rgba 50 109 230 145))])
-    (draw-circle canvas 78 50 34 orange)
-    (draw-circle canvas 120 50 34 blue))
+    (draw-circle! canvas 78 50 34 orange)
+    (draw-circle! canvas 120 50 34 blue))
 )
 ]
 @reference-figure["paint-alpha-stage9.png"
@@ -369,7 +369,7 @@ its output.
 @defproc[(paint-set-style! [paint paint?]
                           [style (or/c 'fill 'stroke 'stroke-and-fill)]) void?]{
 Selects filling, stroking, or both for geometry that uses the paint's style.
-Some primitives, such as @racket[draw-line], always use stroke behavior.
+Some primitives, such as @racket[draw-line!], always use stroke behavior.
 }
 
 @defproc[(paint-set-stroke-width! [paint paint?]
@@ -384,9 +384,9 @@ it does not disable stroking. The width must be nonnegative.
   (define canvas (surface-canvas surface))
   (with-skia ([paint (make-paint #:color "#326DE6" #:style 'stroke
                                  #:stroke-width 0 #:antialias? #t)])
-    (draw-line canvas 15 20 185 20 paint)
-    (draw-line canvas 15 45 185 55 paint)
-    (draw-line canvas 15 75 185 60 paint))
+    (draw-line! canvas 15 20 185 20 paint)
+    (draw-line! canvas 15 45 185 55 paint)
+    (draw-line! canvas 15 75 185 60 paint))
 )
 ]
 @reference-figure["paint-hairline-stage9.png"
@@ -407,9 +407,9 @@ does not guarantee that every destination or operation implements antialiasing.
               [smooth (make-paint #:color "#326DE6" #:style 'stroke
                                   #:stroke-width 7 #:antialias? #t)]
               [separator (make-paint #:color "#BCC5CF" #:style 'stroke #:stroke-width 1)])
-    (draw-line canvas 18 82 94 18 hard)
-    (draw-line canvas 128 82 204 18 smooth)
-    (draw-line canvas 110 8 110 92 separator))
+    (draw-line! canvas 18 82 94 18 hard)
+    (draw-line! canvas 128 82 204 18 smooth)
+    (draw-line! canvas 110 8 110 92 separator))
 )
 ]
 @reference-figure["paint-antialias-stage9.png"
@@ -570,15 +570,15 @@ result. The source path and paint are unchanged.
   (call-with-skia-resource outline
     (lambda (outline)
       (define canvas (surface-canvas surface))
-      (draw-simple-text canvas "original stroke" 10 18 font label)
+      (draw-simple-text! canvas "original stroke" 10 18 font label)
       (with-canvas-state canvas
         (canvas-translate! canvas 10 15)
-        (draw-path canvas path paint))
-      (draw-simple-text canvas "returned fill path" 10 68 font label)
+        (draw-path! canvas path paint))
+      (draw-simple-text! canvas "returned fill path" 10 68 font label)
       (with-canvas-state canvas
         (canvas-translate! canvas 10 65)
-        (draw-path canvas outline fill)
-        (draw-path canvas outline boundary))
+        (draw-path! canvas outline fill)
+        (draw-path! canvas outline boundary))
       (and fillable? (path-contains? outline 50 20)))))
 ]
 
@@ -598,7 +598,7 @@ The following examples show settings whose effect is easiest to recognize in ren
   (for ([cap '(butt round square)] [y '(20 50 80)])
     (with-skia ([paint (make-paint #:color "#326DE6" #:style 'stroke
                                    #:stroke-width 18 #:cap cap)])
-      (draw-line (surface-canvas surface) 35 y 145 y paint))))
+      (draw-line! (surface-canvas surface) 35 y 145 y paint))))
 ]
 @reference-figure["paint-caps.png"
                   "Three thick blue horizontal strokes showing butt, round, and square caps."]
@@ -608,7 +608,7 @@ The following examples show settings whose effect is easiest to recognize in ren
   (for ([join '(miter round bevel)] [x '(10 80 150)])
     (with-skia ([paint (make-paint #:color "#326DE6" #:style 'stroke
                                    #:stroke-width 12 #:join join)])
-      (draw-polygon (surface-canvas surface)
+      (draw-polygon! (surface-canvas surface)
                     (list (list (+ x 5) 80) (list (+ x 30) 20) (list (+ x 55) 80))
                     paint #:closed? #f))))
 ]
@@ -631,27 +631,27 @@ The following examples show settings whose effect is easiest to recognize in ren
   (paint-set-miter-limit! low-miter 1.2)
   (for ([paint (list high-miter low-miter)] [x '(20 230)]
         [caption '("miter limit 8" "miter limit 1.2 -> bevel")])
-    (draw-simple-text canvas caption x 17 font label)
-    (draw-polygon canvas (list (list (+ x 55) 115) (list (+ x 85) 42)
+    (draw-simple-text! canvas caption x 17 font label)
+    (draw-polygon! canvas (list (list (+ x 55) 115) (list (+ x 85) 42)
                                (list (+ x 115) 115)) paint #:closed? #f))
-  (draw-simple-text canvas "declared D: 55% azure; incoming S: 65% orange" 18 137 font label)
+  (draw-simple-text! canvas "declared D: 55% azure; incoming S: 65% orange" 18 137 font label)
   (define (draw-checker x)
     (for* ([row (in-range 3)] [column (in-range 6)])
-      (draw-rect canvas (+ x (* 20 column)) (+ 150 (* 20 row)) 20 20
+      (draw-rect! canvas (+ x (* 20 column)) (+ 150 (* 20 row)) 20 20
                  (if (even? (+ row column)) checker-light checker-dark))))
   (define (blend-pane mode)
     (with-skia ([pane (make-surface 110 58)]
                 [destination (make-paint #:color (rgba 23 105 224 140))]
                 [source (make-paint #:color (rgba 239 79 55 166) #:blend-mode mode)])
-      (draw-rounded-rect (surface-canvas pane) 6 6 82 44 8 8 destination)
-      (draw-circle (surface-canvas pane) 72 29 22 source)
+      (draw-rounded-rect! (surface-canvas pane) 6 6 82 44 8 8 destination)
+      (draw-circle! (surface-canvas pane) 72 29 22 source)
       (surface-snapshot pane)))
   (for ([mode '(src-over modulate multiply)] [x '(18 155 292)])
-    (draw-simple-text canvas (symbol->string mode) x 225 font label)
+    (draw-simple-text! canvas (symbol->string mode) x 225 font label)
     (draw-checker x)
     (with-skia ([result (blend-pane mode)])
-      (draw-image canvas result x 150))
-    (draw-rect canvas x 150 110 58 outline)))
+      (draw-image! canvas result x 150))
+    (draw-rect! canvas x 150 110 58 outline)))
 surface
 ]
 @reference-figure["paint-miter-and-translucent-blends.png"
@@ -669,7 +669,7 @@ caps, joins, and the multiply and screen modes with opaque source colors.
   (for ([width '(2 8 18)] [y '(20 50 80)])
     (with-skia ([paint (make-paint #:color "#326DE6" #:style 'stroke
                                    #:stroke-width width #:cap 'round)])
-      (draw-line (surface-canvas surface) 20 y 160 y paint))))
+      (draw-line! (surface-canvas surface) 20 y 160 y paint))))
 ]
 @reference-figure["paint-stroke-widths.png"
                   "Three blue horizontal strokes with increasingly large stroke widths."]
@@ -678,8 +678,8 @@ caps, joins, and the multiply and screen modes with opaque source colors.
 (with-skia ([surface (make-surface 180 100 #:background 'white)]
             [background (make-paint #:color "#326DE6")]
             [source (make-paint #:color "#EFA02B" #:blend-mode 'multiply)])
-  (draw-rect (surface-canvas surface) 25 20 95 60 background)
-  (draw-circle (surface-canvas surface) 115 50 36 source))
+  (draw-rect! (surface-canvas surface) 25 20 95 60 background)
+  (draw-circle! (surface-canvas surface) 115 50 36 source))
 ]
 @reference-figure["blend-multiply.png"
                   "An orange circle overlaps a blue rectangle using multiply blending, darkening the overlap."]
@@ -688,8 +688,8 @@ caps, joins, and the multiply and screen modes with opaque source colors.
 (with-skia ([surface (make-surface 180 100 #:background 'white)]
             [background (make-paint #:color "#326DE6")]
             [source (make-paint #:color "#EFA02B" #:blend-mode 'screen)])
-  (draw-rect (surface-canvas surface) 25 20 95 60 background)
-  (draw-circle (surface-canvas surface) 115 50 36 source))
+  (draw-rect! (surface-canvas surface) 25 20 95 60 background)
+  (draw-circle! (surface-canvas surface) 115 50 36 source))
 ]
 @reference-figure["blend-screen.png"
                   "An orange circle overlaps a blue rectangle using screen blending, lightening the overlap."]
@@ -699,8 +699,8 @@ caps, joins, and the multiply and screen modes with opaque source colors.
             [under (make-paint #:color "#EFA02B")]
             [paint (make-paint #:color (rgba 50 109 230 190)
                                #:style 'stroke-and-fill #:stroke-width 10)])
-  (draw-circle (surface-canvas surface) 90 50 34 under)
-  (draw-rounded-rect (surface-canvas surface) 45 22 90 56 14 14 paint))
+  (draw-circle! (surface-canvas surface) 90 50 34 under)
+  (draw-rounded-rect! (surface-canvas surface) 45 22 90 56 14 14 paint))
 ]
 @reference-figure["paint-stroke-and-fill.png"
                   "A translucent blue rounded rectangle is both filled and stroked over an orange circle."]

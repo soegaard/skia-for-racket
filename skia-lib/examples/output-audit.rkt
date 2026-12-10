@@ -37,12 +37,12 @@
 ;   Draws a text label at the supplied baseline in local canvas coordinates.
 (define (label c text x y [size 12])
   (with-skia ([f (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
-              [p (make-paint #:color ink)]) (draw-simple-text c text x y f p)))
+              [p (make-paint #:color ink)]) (draw-simple-text! c text x y f p)))
 
 ; heading : canvas? string? string? -> void?
 ;   Draws the page heading and its explanatory subtitle.
 (define (heading c title subtitle)
-  (with-skia ([p (make-paint #:color teal)]) (draw-rect c 0 0 34 2 p))
+  (with-skia ([p (make-paint #:color teal)]) (draw-rect! c 0 0 34 2 p))
   (label c title 0 33 24) (label c subtitle 0 57 11))
 
 ; footer : canvas? -> void?
@@ -56,8 +56,8 @@
   (with-skia ([gradient (make-linear-gradient-shader 0 0 300 0 (list blue teal orange))]
               [p (make-paint #:shader gradient)] [stroke (make-paint #:color ink #:style 'stroke
                 #:stroke-width 2)])
-    (draw-rounded-rect c 0 5 300 155 12 12 p)
-    (draw-circle c 70 82 32 stroke)))
+    (draw-rounded-rect! c 0 5 300 155 12 12 p)
+    (draw-circle! c 70 82 32 stroke)))
 
 ; sksl : string?
 ;   Contains the SkSL source compiled by the runtime-effect example.
@@ -72,15 +72,15 @@
 (define (wave-panel c)
   (with-skia ([e (make-runtime-effect sksl)]
               [s (runtime-effect->shader e #:uniforms (hash 'phase .5))]
-              [p (make-paint #:shader s)]) (draw-rect c 0 0 300 170 p)))
+              [p (make-paint #:shader s)]) (draw-rect! c 0 0 300 170 p)))
 
 ; shadow-panel : canvas? -> void?
 ;   Draws the shadow panel comparison in the current canvas coordinate system.
 (define (shadow-panel c)
   (with-skia ([f (make-drop-shadow-image-filter 5 5 3 3 (rgba 0 0 0 110))]
               [p (make-paint #:color blue #:image-filter f)] [q (make-paint #:color orange)])
-    (draw-rounded-rect c 14 16 228 112 14 14 p)
-    (draw-circle c 245 118 37 q)))
+    (draw-rounded-rect! c 14 16 228 112 14 14 p)
+    (draw-circle! c 245 118 37 q)))
 
 ; translated : canvas? real? real? procedure? -> any/c
 ;   Runs a drawing callback at a translated origin and restores canvas state afterward.
@@ -99,7 +99,7 @@
   (label c "01  Native geometry and a linear gradient" 0 89)
   (label c "02  An explicitly rasterized runtime shader" 352 89)
   (with-output-label "native-vector" (translated c 0 112 plain-panel))
-  (with-output-label "runtime-fallback" (draw-rasterized c 352 112 300 170 wave-panel #:scale 2))
+  (with-output-label "runtime-fallback" (draw-rasterized! c 352 112 300 170 wave-panel #:scale 2))
   (label c "Vector operations remain vector-only in the report." 0 322)
   (label c "The runtime panel is reported as a bounded 600 x 340 image." 0 350)
   (label c "No automatic rasterization or visual-equivalence claim is made by the auditor." 0 392 11)
@@ -114,10 +114,10 @@
   (label c "02  The same filtered drawing, explicit group" 352 89)
   (with-output-label "backend-filter"
     (if (eq? (canvas-annotation-backend c) 'svg)
-        (draw-rasterized c 0 112 300 170 shadow-panel #:scale 2 #:padding 6)
+        (draw-rasterized! c 0 112 300 170 shadow-panel #:scale 2 #:padding 6)
         (translated c 0 112 shadow-panel)))
   (with-output-label "explicit-filter"
-    (draw-rasterized c 352 112 300 170 shadow-panel #:scale 2 #:padding 6))
+    (draw-rasterized! c 352 112 300 170 shadow-panel #:scale 2 #:padding 6))
   (label c "PDF: native-expansion. SVG: explicit rasterization, then embedded image." 0 322 11)
   (label c "Padding is part of the report: each explicit panel is 624 x 364 pixels." 0 350 11)
   (label c "The audit reports conservative backend policy; inspect the exported files too." 0 392 11)
@@ -132,7 +132,7 @@
     (label c "01  Recorded runtime content in a raster group" 0 89)
     (label c "02  A normal vector panel and an outer link" 352 89)
     (with-output-label "recorded-fallback"
-      (draw-rasterized c 0 112 300 170 (lambda (rc) (draw-picture rc picture)) #:scale 2))
+      (draw-rasterized! c 0 112 300 170 (lambda (rc) (draw-picture! rc picture)) #:scale 2))
     (with-output-label "vector-and-link"
       (translated c 352 112 plain-panel)
       (canvas-annotate-url! c 352 112 300 170 "https://docs.racket-lang.org/"))

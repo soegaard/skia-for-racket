@@ -69,13 +69,13 @@ large images in a loop.
 
 @section{Draw at the Natural Size}
 
-The @racket[draw-image] function places an image at its natural size.
+The @racket[draw-image!] function places an image at its natural size.
 
 @images-racketblock+eval[
 (define (draw-natural-size canvas)
   (define image (image-from-file
     (tutorial-fixture "mountains.jpg")))
-  (draw-image canvas image 80 40))
+  (draw-image! canvas image 80 40))
 ]
 
 @(tutorial-figure
@@ -89,7 +89,7 @@ still 360 pixels wide and 240 pixels high.
 
 @section{Choose a Destination Size}
 
-The @racket[draw-image-rect] function maps the complete source image to a
+The @racket[draw-image-rect!] function maps the complete source image to a
 destination rectangle.
 
 The following example puts the portrait image into a wide rectangle:
@@ -98,7 +98,7 @@ The following example puts the portrait image into a wide rectangle:
 (define (draw-stretched-image canvas)
   (define image (image-from-file
     (tutorial-fixture "flower.png")))
-  (draw-image-rect canvas image
+  (draw-image-rect! canvas image
                    70 55 380 180
                    #:sampling 'linear))
 ]
@@ -124,7 +124,7 @@ A small helper can preserve the aspect ratio:
   (define draw-height (* scale (image-height image)))
   (define draw-x (+ x (/ (- width draw-width) 2)))
   (define draw-y (+ y (/ (- height draw-height) 2)))
-  (draw-image-rect canvas
+  (draw-image-rect! canvas
                    image
                    draw-x draw-y
                    draw-width draw-height
@@ -165,15 +165,15 @@ The difference is easy to see with the 24 by 24 pixel-art image:
     (tutorial-fixture "pixel-art.png")))
   (define font (make-font #:size 18))
   (define text (make-paint #:color "#26333D"))
-  (draw-image-rect canvas image
+  (draw-image-rect! canvas image
                    35 45 220 220
                    #:sampling 'nearest)
-  (draw-image-rect canvas image
+  (draw-image-rect! canvas image
                    285 45 220 220
                    #:sampling 'linear)
-  (draw-simple-text canvas "'nearest"
+  (draw-simple-text! canvas "'nearest"
                     105 292 font text)
-  (draw-simple-text canvas "'linear"
+  (draw-simple-text! canvas "'linear"
                     360 292 font text))
 ]
 
@@ -186,8 +186,8 @@ The difference is easy to see with the 24 by 24 pixel-art image:
 (images-render-pict 540 320 draw-sampling-demo)
 ))
 
-The default sampling mode for @racket[draw-image-rect] is @racket['linear].
-The default for @racket[draw-image] is @racket['nearest].
+The default sampling mode for @racket[draw-image-rect!] is @racket['linear].
+The default for @racket[draw-image!] is @racket['nearest].
 
 @section{Crop an Image}
 
@@ -239,13 +239,13 @@ contains a card, one fitted image, and a label.
     #:stroke-width 2))
   (define text (make-paint #:color text-color))
   (define font (make-font #:size 16))
-  (draw-rounded-rect canvas x y 260 250 14 14 card)
-  (draw-rounded-rect canvas x y 260 250 14 14 frame)
+  (draw-rounded-rect! canvas x y 260 250 14 14 card)
+  (draw-rounded-rect! canvas x y 260 250 14 14 frame)
   (draw-image-fit canvas image
                   (+ x 15) (+ y 15)
                   230 185
                   #:sampling sampling)
-  (draw-simple-text canvas label
+  (draw-simple-text! canvas label
                     (+ x 16) (+ y 229)
                     font text))
 ]

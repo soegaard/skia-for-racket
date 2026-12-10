@@ -91,6 +91,6 @@
         (check-false (path-contains? exclusive 110 100)))))
   (test-case "drawing the cutout leaves the center transparent"
     (with-skia ([surface (make-surface 320 320)] [paint (make-paint #:color "#23796F")])
-      (draw-path (surface-canvas surface) (hash-ref parts 'badge) paint)
+      (draw-path! (surface-canvas surface) (hash-ref parts 'badge) paint)
       (define pixels (surface->rgba-bytes surface))
       (check-equal? (bytes-ref pixels (+ (* 4 (+ 160 (* 320 160))) 3)) 0))))

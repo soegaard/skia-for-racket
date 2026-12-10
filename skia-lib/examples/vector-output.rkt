@@ -41,13 +41,13 @@
 (define (label c text x y size [color ink])
   (with-skia ([f (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)] [p
     (make-paint #:color color)])
-    (draw-simple-text c text x y f p)))
+    (draw-simple-text! c text x y f p)))
 
 ; line : canvas? real? real? real? real? real? [any/c] -> void?
 ;   Draws the line comparison in the current canvas coordinate system.
 (define (line c x1 y1 x2 y2 width [color ink])
   (with-skia ([p (make-paint #:color color #:style 'stroke #:stroke-width width)])
-    (draw-line c x1 y1 x2 y2 p)))
+    (draw-line! c x1 y1 x2 y2 p)))
 
 ;;;
 ;;; Coordinates and Units
@@ -74,7 +74,7 @@
      (label c "02  A vector gradient, with the same coordinates and clipping" 0 63 3.5)
      (with-skia ([sh (make-linear-gradient-shader 5 0 185 0 (list blue teal orange))]
                  [p (make-paint #:shader sh)])
-       (draw-rounded-rect c 5 69 180 23 4 4 p))
+       (draw-rounded-rect! c 5 69 180 23 4 4 p))
      (label c "The page has 10 mm margins; content starts at the inner top-left corner." 0 104 3)
      (label c "Print at actual size to check the ruler. Browser zoom/CSS may resize the preview." 0
        111 3)
@@ -98,10 +98,10 @@
      (label c "Same drawing API" 0 108 21)
      (with-skia ([f (make-font #:size 22)] [sh (make-shaper f)] [p (make-paint #:color ink)])
        (label c "02  HarfBuzz shaping" 0 140 10)
-       (draw-shaped-text c sh "office affinity AV" 0 170 p)
+       (draw-shaped-text! c sh "office affinity AV" 0 170 p)
        (label c "03  Paragraph layout" 0 204 10)
        (with-skia ([small (make-font #:size 15)] [ps (make-shaper small)])
-         (draw-text-layout c
+         (draw-text-layout! c
            (layout-text ps
              "The paragraph is authored once. The export mode changes text representation, not the layout API."
                         #:width 310)
@@ -114,7 +114,7 @@
        ;; The private outline snapshot must not inherit this later mutation.
        (font-set-size! f 80)
        (skia-close! f)
-       (draw-text-blob c blob 352 126 p))
+       (draw-text-blob! c blob 352 126 p))
      (label c "Original font resized and closed." 345 151 10)
      (label c "05  Record during page authoring" 345 196 10)
      (with-skia ([pic
@@ -122,9 +122,9 @@
                    170 65
                    (lambda (pc)
                      (with-skia ([p (make-paint #:color orange)])
-                       (draw-rounded-rect pc 0 0 150 56 9 9 p))
+                       (draw-rounded-rect! pc 0 0 150 56 9 9 p))
                      (label pc "RECORDED" 15 36 20)))])
-       (draw-picture c pic #:x 347 #:y 215))
+       (draw-picture! c pic #:x 347 #:y 215))
      (label c "Already-recorded native text cannot be rewritten by a later export policy." 0 321 10)
      (label c "RACKET / SKIA   |   VECTOR OUTPUT REFINEMENT" 0 348 9))
    #:margins 24 #:background 'white))
@@ -145,24 +145,24 @@
      (label c "01  Shadow with 4 mm padding" 2 31 3.1)
      (label c "02  Asymmetric padding" 96 31 3.1)
      (with-skia ([cs (make-srgb-color-space)])
-       (draw-rasterized
+       (draw-rasterized!
         c 6 38 60 42
         (lambda (rc)
           (with-skia ([shadow (make-drop-shadow-image-filter 2 2 2 2 (rgba 0 0 0 110))]
                       [p (make-paint #:color blue #:image-filter shadow)])
-            (draw-rounded-rect rc 0 0 52 31 4 4 p)))
+            (draw-rounded-rect! rc 0 0 52 31 4 4 p)))
         #:padding 4 #:color-space cs)
-       (draw-rasterized
+       (draw-rasterized!
         c 98 38 50 42
         (lambda (rc)
           (with-skia ([sh (make-radial-gradient-shader 25 21 20 (list orange teal blue))]
                       [p (make-paint #:shader sh)])
-            (draw-circle rc 25 21 20 p)))
+            (draw-circle! rc 25 21 20 p)))
         #:padding '(2 5 6 3) #:color-space cs))
      (label c "The SVG embeds 386 x 284 and 329 x 284 pixel PNGs at the requested 144 DPI." 0 89 2.8)
      (with-skia ([dash (make-dash-path-effect '(3 2))]
                  [p (make-paint #:color ink #:style 'stroke #:stroke-width 0.6 #:path-effect dash)])
-       (draw-line c 2 97 158 97 p))
+       (draw-line! c 2 97 158 97 p))
      (label c "RACKET / SKIA   |   VECTOR OUTPUT REFINEMENT" 0 108 2.7))
    #:unit 'mm #:margins 8 #:background 'white))
 

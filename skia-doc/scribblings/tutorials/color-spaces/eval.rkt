@@ -73,7 +73,7 @@
               [wrong-tag (rgba-bytes->image 1 1 (image->rgba-bytes source) #:color-space srgb)])
     (define (one image)
       (render-pict 172 100
-                   (lambda (canvas) (draw-image-rect canvas image 0 0 172 100 #:sampling 'nearest))
+                   (lambda (canvas) (draw-image-rect! canvas image 0 0 172 100 #:sampling 'nearest))
                    #:color-space srgb))
     (define (panel title space image)
       (define value (bytes-ref (image->rgba-bytes image) 0))
@@ -98,11 +98,11 @@
                        [y '(20 132)]
                        [label '("Equal encoded steps" "Equal linear-light steps")])
                    (define midpoint (bytes-ref (image->rgba-bytes image) (* 4 128)))
-                   (draw-image-rect canvas image 0 y 560 42 #:sampling 'nearest)
-                   (draw-line canvas x (- y 9) x y tick)
-                   (draw-line canvas x (+ y 42) x (+ y 51) tick)
-                   (draw-simple-text canvas label 0 (+ y 66) font ink)
-                   (draw-simple-text canvas (format "Input 128 -> sRGB output ~a" midpoint)
+                   (draw-image-rect! canvas image 0 y 560 42 #:sampling 'nearest)
+                   (draw-line! canvas x (- y 9) x y tick)
+                   (draw-line! canvas x (+ y 42) x (+ y 51) tick)
+                   (draw-simple-text! canvas label 0 (+ y 66) font ink)
+                   (draw-simple-text! canvas (format "Input 128 -> sRGB output ~a" midpoint)
                                      284 (+ y 66) font ink)))
                #:color-space srgb))
 

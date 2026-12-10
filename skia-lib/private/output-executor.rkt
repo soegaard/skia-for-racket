@@ -73,18 +73,18 @@
 ;   Obtains a checked raster plan and requires a positive context generation and renderer for GPU
 ;   plans.
 (define (prepare-output-raster executor picture)
-  (check-output-raster-executor! 'draw-output-group executor)
+  (check-output-raster-executor! 'draw-output-group! executor)
   (define plan
     (if (eq? executor 'cpu) cpu-output-raster-plan
         ((output-raster-executor-prepare executor) picture)))
   (unless (and (output-raster-plan? plan)
                (or (eq? (output-raster-plan-backend plan) 'raster)
                    (gpu-backend? (output-raster-plan-backend plan))))
-    (error 'draw-output-group "invalid private raster execution plan"))
+    (error 'draw-output-group! "invalid private raster execution plan"))
   (unless (eq? (output-raster-plan-backend plan) 'raster)
     (unless (exact-positive-integer? (output-raster-plan-generation plan))
-      (error 'draw-output-group "GPU executor has no context generation"))
-    (accepts! 'draw-output-group (output-raster-plan-render plan) 5))
+      (error 'draw-output-group! "GPU executor has no context generation"))
+    (accepts! 'draw-output-group! (output-raster-plan-render plan) 5))
   plan)
 
 ; output-execution-details : any/c symbol? symbol? [#:plan (or/c #f output-raster-plan?)] [#:target

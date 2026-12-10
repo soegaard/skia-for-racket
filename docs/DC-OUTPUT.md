@@ -134,7 +134,7 @@ Use `output-page->image` for an explicit page preview. For a pixel-dependent
 subgroup, use:
 
 ```racket
-(draw-dc-raster-group dc x y width height
+(draw-dc-raster-group! dc x y width height
   (lambda (local-dc)
     ;; Put all required source/backdrop pixels INSIDE this group.
     (send local-dc set-pen "black" 1 'transparent)

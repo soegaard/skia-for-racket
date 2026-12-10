@@ -29,7 +29,7 @@
       (error 'doctor "region difference/half-open containment failed"))
     (define snapshot (in-region-rectangles hole)) (skia-close! hole)
     (unless (pair? (for/list ([b snapshot]) b)) (error 'doctor "region snapshot failed"))
-    (draw-vertices (surface-canvas s) v p)
+    (draw-vertices! (surface-canvas s) v p)
     (unless (equal? (surface-pixel s 4 4) (rgb 255 0 0))
       (error 'doctor "native colored triangle failed")))
   ;; Discriminator cells at indices 1, 2 and 6 catch int32/uint8 enum-stride bugs.
@@ -41,7 +41,7 @@
                   '(default transparent fixed-color default transparent default fixed-color default
                      default)
                   #:colors '(white white blue white white white yellow white white)))
-    (draw-image-lattice (surface-canvas s) im lat 0 0 60 60 #:sampling 'nearest)
+    (draw-image-lattice! (surface-canvas s) im lat 0 0 60 60 #:sampling 'nearest)
     (unless (and (= (rgba-alpha (surface-pixel s 30 2)) 0)
                  (equal? (surface-pixel s 58 2) (rgb 0 0 255))
                  (equal? (surface-pixel s 2 58) (rgb 255 255 0)))

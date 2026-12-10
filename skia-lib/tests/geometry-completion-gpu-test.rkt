@@ -171,7 +171,7 @@
                   (with-skia ([surface (make-gpu-surface other 8 8)])
                     (define ledger (box '()))
                     (parameterize ([current-gpu-io-ledger ledger])
-                      (draw-rect (surface-canvas surface) 0 0 8 8 held))
+                      (draw-rect! (surface-canvas surface) 0 0 8 8 held))
                     (set! reset-drawing-reads (reads ledger))
                     (check-equal? reset-drawing-reads 0)
                     (define data (parameterize ([current-gpu-io-ledger ledger])

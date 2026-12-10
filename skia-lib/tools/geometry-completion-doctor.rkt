@@ -43,8 +43,8 @@
            (make-output-page 96 72
              (lambda (c)
                (with-skia ([marker (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-                 (draw-rect c 2 2 4 4 marker))
-               (set! group (draw-output-group c 8 16 64 48
+                 (draw-rect! c 2 2 4 4 marker))
+               (set! group (draw-output-group! c 8 16 64 48
                  (lambda (gc) (set! count (add1 count)) (draw-geometry-scene name gc))
                  #:policy 'require-vector #:label id))
                (canvas-annotate-url! c 2 2 4 4

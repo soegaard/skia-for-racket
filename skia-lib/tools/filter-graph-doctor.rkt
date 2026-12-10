@@ -30,7 +30,7 @@
               [s (make-surface 32 20)]
               [p (make-paint #:color 'blue #:antialias? #f #:image-filter filter)])
     (skia-close! shifted)
-    (draw-rect (surface-canvas s) 4 4 8 8 p)
+    (draw-rect! (surface-canvas s) 4 4 8 8 p)
     (unless (and (equal? (surface-pixel s 5 6) (rgb 0 0 255))
                  (equal? (surface-pixel s 16 6) (rgb 0 0 255))
                  (zero? (rgba-alpha (surface-pixel s 24 6))))
@@ -38,7 +38,7 @@
   (with-skia ([s (make-surface 20 20)]
               [f (make-matrix-convolution-image-filter 3 3 '(0 0 0 0 1 0 0 0 0))]
               [p (make-paint #:color 'red #:antialias? #f #:image-filter f)])
-    (draw-rect (surface-canvas s) 4 4 8 8 p)
+    (draw-rect! (surface-canvas s) 4 4 8 8 p)
     (unless (equal? (surface-pixel s 8 8) (rgb 255 0 0))
       (error 'doctor "convolution layout regression")))
   (printf "Advanced filters passed: merge/source slots, closed-child retention, crop, convolution; isize=8 ipoint=8 point3=12\n"))

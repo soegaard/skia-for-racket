@@ -46,19 +46,19 @@
 (define (label c text x y [size 11] [color ink])
   (with-skia ([f (make-font #:size size #:linear-metrics? #t #:subpixel? #t #:hinting 'none)]
               [p (make-paint #:color color)])
-    (draw-simple-text c text x y f p)))
+    (draw-simple-text! c text x y f p)))
 
 ; line : canvas? real? real? real? real? [any/c] [real?] -> void?
 ;   Draws the line comparison in the current canvas coordinate system.
 (define (line c x0 y0 x1 y1 [color teal] [width 2])
   (with-skia ([p (make-paint #:color color #:stroke-width width)])
-    (draw-line c x0 y0 x1 y1 p)))
+    (draw-line! c x0 y0 x1 y1 p)))
 
 ; button : canvas? real? real? real? real? string? [any/c] [real?] -> void?
 ;   Draws the button comparison in the current canvas coordinate system.
 (define (button c x y w h text [color blue] [size 16])
   (with-skia ([p (make-paint #:color color)])
-    (draw-rounded-rect c x y w h 8 8 p))
+    (draw-rounded-rect! c x y w h 8 8 p))
   (label c text (+ x 12) (+ y (/ h 2) (* size 0.35)) size 'white))
 
 ; page : procedure? string? string? any/c -> output-page?
@@ -136,7 +136,7 @@
        (label c "PDF: named destination. SVG: linked SVG file." 0 240 10)
        (label c "The runner creates this HTML file alongside the probes." 336 240 10)
        (canvas-define-destination! c "overview-note" 0 285)
-       (with-skia ([p (make-paint #:color pale)]) (draw-rounded-rect c 0 280 648 103 8 8 p))
+       (with-skia ([p (make-paint #:color pale)]) (draw-rounded-rect! c 0 280 648 103 8 8 p))
        (label c "This is the same-page destination." 15 305 16)
        (label c "Annotations are invisible. The button artwork is ordinary canvas drawing." 15 330 11)
        (label c "SVG fragments select predefined views; PDF links navigate to named points." 15 352
@@ -168,8 +168,8 @@
                      (lambda (pc)
                        (button pc 0 0 150 52 "Recorded URL" blue 14)
                        (canvas-annotate-url! pc 0 0 150 52 docs-uri)))])
-         (draw-picture c pic #:x 10 #:y 272)
-         (draw-picture c pic #:x 210 #:y 260 #:width 225 #:height 78))
+         (draw-picture! c pic #:x 10 #:y 272)
+         (draw-picture! c pic #:x 210 #:y 260 #:width 225 #:height 78))
        (button c 484 278 164 48 "Back to page 1" teal 14)
        (cross-link c 484 278 164 48 "overview" "links")
        (label c
@@ -194,7 +194,7 @@
        (button c 336 176 312 36 "Back to this page's top" teal 14)
        (canvas-link-destination! c 336 176 312 36 "details")
        (canvas-define-destination! c "α-section" 0 242)
-       (with-skia ([p (make-paint #:color pale)]) (draw-rounded-rect c 0 235 648 142 8 8 p))
+       (with-skia ([p (make-paint #:color pale)]) (draw-rounded-rect! c 0 235 648 142 8 8 p))
        (label c "Named point destination" 15 264 17)
        (label c "Destination names become deterministic ASCII IDs, without losing distinctions." 15
          290 11)

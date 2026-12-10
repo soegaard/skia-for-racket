@@ -15,7 +15,7 @@ it. Import `(require skia)` or `(require skia/pictures)`.
              (call-with-picture 240 140
                (lambda (canvas)
                  (with-skia ([paint (make-paint #:color 'blue)])
-                   (draw-rounded-rect canvas 10 10 220 120 16 16 paint))))])
+                   (draw-rounded-rect! canvas 10 10 220 120 16 16 paint))))])
   (save-picture original "drawing.skp" #:exists 'replace)
   (with-skia ([loaded (picture-from-file "drawing.skp" #:trusted? #t)]
               [image (picture->image loaded 480 280)])
@@ -82,14 +82,14 @@ fresh process can reuse the same numeric ID for unrelated content.
 are the caller's promise about where the recording can draw; native recording or
 replay is allowed to discard work outside that promise. Explicitly clip drawing
 when clipping is required. Nonzero cull origins remain part of the original
-coordinate system. Neither loading nor `draw-picture` recenters them.
+coordinate system. Neither loading nor `draw-picture!` recenters them.
 
 The existing `picture-width` / `picture-height` are nominal placement extents.
 For live recordings they remain the extents supplied to the Racket recording
 API. SKP stores the native cull rectangle, not these separate Racket fields.
 Consequently, loaded pictures default to the native cull rectangle's width and
 height. Empty pictures can have zero native/nominal extent; they can be replayed
-without resizing but cannot be scaled by `draw-picture` or `picture->image`.
+without resizing but cannot be scaled by `draw-picture!` or `picture->image`.
 
 Supply both nominal dimensions when the cache must retain a different placement
 extent, especially after R-tree construction tightens the native cull:
@@ -174,7 +174,7 @@ embed that image, accepting the loss of interactivity and vector/text semantics.
 That is a change of representation, not recovered provenance.
 
 A live `picture-shader` is conservatively `needs-raster` for PDF/SVG; use
-`draw-rasterized` around its destination drawing. Within that group it becomes
+`draw-rasterized!` around its destination drawing. Within that group it becomes
 `rasterized`. A shader carrying recorded annotations gets the separate
 `picture-shader-annotation` / `discarded` finding, which rasterization does not
 resolve. Loaded-picture shaders also retain `deserialized-picture` / `unknown`.

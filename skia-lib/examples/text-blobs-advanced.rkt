@@ -27,8 +27,8 @@
         (make-output-page 400 250
           (lambda (c)
             (with-skia ([paint (make-paint #:color 'black)])
-              (draw-text-blob c blob 0 0 paint)
-              (draw-text-blob c curved 0 0 paint))) #:background 'white))
+              (draw-text-blob! c blob 0 0 paint)
+              (draw-text-blob! c curved 0 0 paint))) #:background 'white))
       (call-with-output-file "output/text-blobs-advanced.svg"
         (lambda (out) (write-bytes (output->bytes page 'svg #:text-mode 'outline) out)) #:exists
           'truncate/replace)

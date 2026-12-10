@@ -157,7 +157,7 @@ For the same two orders shown as local canvas coordinates and calls, see
     (canvas-concat! canvas
                     (matrix-compose (matrix-translate 90 60)
                                     (matrix-rotate-degrees 25)))
-    (draw-rect canvas -45 -20 90 40 paint)))
+    (draw-rect! canvas -45 -20 90 40 paint)))
 ]
 
 @reference-figure["affine-transform.png"
@@ -221,28 +221,28 @@ within the accepted range.
   (define translation (matrix-translate 28 12))
   (define scaling (matrix-scale 1.4))
   (define (composition-panel x transform title)
-    (draw-simple-text canvas title x 17 font label)
+    (draw-simple-text! canvas title x 17 font label)
     (with-canvas-state canvas
       (canvas-translate! canvas x 35)
       (for ([n '(0 20 40 60 80)])
-        (draw-line canvas n 0 n 80 grid)
-        (draw-line canvas 0 n 80 n grid))
-      (draw-path canvas shape ghost)
+        (draw-line! canvas n 0 n 80 grid)
+        (draw-line! canvas 0 n 80 n grid))
+      (draw-path! canvas shape ghost)
       (canvas-concat! canvas transform)
-      (draw-path canvas shape ink)))
+      (draw-path! canvas shape ink)))
   (composition-panel 18 (matrix-compose translation scaling) "T × S: S acts first")
   (composition-panel 215 (matrix-compose scaling translation) "S × T: T acts first")
-  (draw-simple-text canvas "gray = same local L; blue = composed result" 18 130 font label)
+  (draw-simple-text! canvas "gray = same local L; blue = composed result" 18 130 font label)
   (define bound-transform
     (matrix-compose (matrix-translate 210 195) (matrix-rotate-degrees 28)))
   (define-values (left top width height)
     (vector->values (matrix-map-rect bound-transform -45 -22 90 44)))
-  (draw-simple-text canvas "matrix-map-rect returns an axis-aligned box" 90 145 font label)
+  (draw-simple-text! canvas "matrix-map-rect returns an axis-aligned box" 90 145 font label)
   (with-canvas-state canvas
     (canvas-concat! canvas bound-transform)
-    (draw-rect canvas -45 -22 90 44 ink))
-  (draw-rect canvas left top width height box)
-  (draw-simple-text canvas "red = mapped bounds, not an oriented rectangle" 85 250 font label)
+    (draw-rect! canvas -45 -22 90 44 ink))
+  (draw-rect! canvas left top width height box)
+  (draw-simple-text! canvas "red = mapped bounds, not an oriented rectangle" 85 250 font label)
   surface)
 ]
 @reference-figure["matrix-composition-and-bounds.png"

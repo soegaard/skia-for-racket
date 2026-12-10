@@ -35,7 +35,7 @@
 ; draw : any/c [symbol? procedure? symbol?] -> any
 ;   Routes a synthetic drawing through the canvas audit scope and selected native-operation tag.
 (define (draw p [backend 'svg] [thunk void] [op 'sk_canvas_draw_rect])
-  (audit-on-canvas 'draw-rect 'owner backend (fake 'surface) (if p (list p) '())
+  (audit-on-canvas 'draw-rect! 'owner backend (fake 'surface) (if p (list p) '())
     (lambda () (audit-native-call op '() thunk))))
 
 ; capture : procedure? [symbol? symbol? boolean?] -> output-audit-report?
@@ -198,13 +198,13 @@
    (test-case "recorded risks survive until picture replay"
      (define rec (fake 'picture-recorder 'make-picture-recorder))
      (define p (fake 'paint 'make-paint)) (attach! p (fake 'shader 'runtime-effect->shader))
-     (audit-on-canvas 'draw-rect 'rec 'recording rec (list p)
+     (audit-on-canvas 'draw-rect! 'rec 'recording rec (list p)
        (lambda () (audit-native-call 'sk_canvas_draw_rect '() void)))
      (define pic
        (audit-use (list rec) (list (box 'rec))
          (lambda () (fake 'picture 'picture-recorder-finish-recording!))))
      (define r (capture
-                 (lambda () (audit-on-canvas 'draw-picture 'out 'svg (fake 'svg-document) (list pic)
+                 (lambda () (audit-on-canvas 'draw-picture! 'out 'svg (fake 'svg-document) (list pic)
                               (lambda () (audit-native-call 'sk_canvas_draw_picture '() void))))))
      (check-true (has-feature? r 'runtime-shader)))
    (test-case "recorder reuse resets its feature summary"

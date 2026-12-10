@@ -28,7 +28,7 @@ RGBA-domain `make-color-matrix-filter` is unchanged. Neither is a canvas matrix.
     0 0 0 1 0))
 (with-skia ([cf (make-hsla-matrix-filter hue-third)]
             [paint (make-paint #:color 'red #:color-filter cf)])
-  (draw-rect canvas 10 10 80 40 paint))
+  (draw-rect! canvas 10 10 80 40 paint))
 ```
 
 This shifts opaque red to green in the ordinary raster test. Input vectors are
@@ -175,16 +175,16 @@ allocation or native shader compilation.
 All additions retain the existing `color-filter` classification: native
 expansion in PDF and explicit-fallback requirement in SVG. This pass does not
 claim exact native vector serialization for any filter, including identity
-settings. `draw-output-group` with `'prefer-vector` selects a bounded raster
+settings. `draw-output-group!` with `'prefer-vector` selects a bounded raster
 representation for these effects on both document formats.
 
 ```racket
-(draw-output-group
+(draw-output-group!
  canvas 20 30 240 100
  (lambda (local)
    (with-skia ([cf (make-high-contrast-color-filter #:contrast 0.25)]
                [p (make-paint #:color 'blue #:color-filter cf)])
-     (draw-rounded-rect local 0 0 240 100 12 12 p)))
+     (draw-rounded-rect! local 0 0 240 100 12 12 p)))
  #:scale 2
  #:label "contrast panel")
 ```

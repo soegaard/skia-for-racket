@@ -52,7 +52,7 @@
      (both (lambda (a b)
        (with-skia ([im (source-image a)])
          (under b (lambda () (with-skia ([s (make-gpu-surface b 8 8)])
-           (check-exn exn:fail? (lambda () (draw-image (surface-canvas s) im 0 0))))))))))
+           (check-exn exn:fail? (lambda () (draw-image! (surface-canvas s) im 0 0))))))))))
    (test-case "retained shader and paint cannot cross backends"
      (both (lambda (a b)
        (with-skia
@@ -61,15 +61,15 @@
          (under a (lambda () (gpu-drain-releases! a)))
          (check-eq? (skia-resource-gpu-context paint) a)
          (under b (lambda () (with-skia ([s (make-gpu-surface b 8 8)])
-           (check-exn exn:fail? (lambda () (draw-paint (surface-canvas s) paint))))))))))
+           (check-exn exn:fail? (lambda () (draw-paint! (surface-canvas s) paint))))))))))
    (test-case "recorded images retain backend affinity after source closure"
      (both (lambda (a b)
        (with-skia ([pic (under a (lambda () (with-skia ([im (source-image a)])
-                           (call-with-picture 8 8 (lambda (c) (draw-image c im 0 0))))))])
+                           (call-with-picture 8 8 (lambda (c) (draw-image! c im 0 0))))))])
          (under a (lambda () (gpu-drain-releases! a)))
          (check-eq? (skia-resource-gpu-context pic) a)
          (under b (lambda () (with-skia ([s (make-gpu-surface b 8 8)])
-           (check-exn exn:fail? (lambda () (draw-picture (surface-canvas s) pic))))))))))
+           (check-exn exn:fail? (lambda () (draw-picture! (surface-canvas s) pic))))))))))
    (test-case "GPU subset creation rejects the other backend activation"
      (both (lambda (a b) (with-skia ([im (source-image a)])
        (under b (lambda () (check-exn exn:fail? (lambda () (gpu-image-subset im 0 0 2 2)))))))))

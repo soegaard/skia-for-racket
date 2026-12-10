@@ -67,9 +67,9 @@
       (define page
         (make-output-page advanced-width advanced-height
           (lambda (c)
-            (if (eq? mode 'vector) (draw-drawable c d) (draw-image c im 0 0 #:sampling 'nearest))
+            (if (eq? mode 'vector) (draw-drawable! c d) (draw-image! c im 0 0 #:sampling 'nearest))
             (with-skia ([marker (make-paint #:color (rgb 0 255 0) #:antialias? #f)])
-              (draw-rect c 2 2 4 4 marker))
+              (draw-rect! c 2 2 4 4 marker))
             (canvas-annotate-url! c 2 2 4 4 advanced-url)) #:background 'white))
       (define-values (data audit)
         (output->bytes/audit page kind #:policy (if (eq? mode 'vector) 'vector-only 'error)))

@@ -50,7 +50,7 @@ alternating bands.
             [paint (make-paint #:color 'blue #:style 'stroke
                                #:stroke-width 3 #:path-effect dash)])
   (skia-close! dash)
-  (draw-line (surface-canvas surface) 10 15 90 15 paint))
+  (draw-line! (surface-canvas surface) 10 15 90 15 paint))
 ]
 
 @reference-figure["dashed-line.png"
@@ -67,8 +67,8 @@ Closing the caller's dash wrapper does not remove the paint's attached effect.
                             #:stroke-width 5 #:path-effect a)]
             [pb (make-paint #:color "#E94F37" #:style 'stroke
                             #:stroke-width 5 #:path-effect b)])
-  (draw-line (surface-canvas surface) 15 30 185 30 pa)
-  (draw-line (surface-canvas surface) 15 62 185 62 pb))
+  (draw-line! (surface-canvas surface) 15 30 185 30 pa)
+  (draw-line! (surface-canvas surface) 15 62 185 62 pb))
 ]
 @reference-figure["dash-phase-stage8.png"
                   "Two equal dash patterns start at different phases, shifting the red row relative to the blue row."]
@@ -87,7 +87,7 @@ rejection raises an exception.
                                #:stroke-width 5
                                #:path-effect effect)]
             [surface (make-surface 160 90 #:background 'white)])
-  (draw-polygon (surface-canvas surface)
+  (draw-polygon! (surface-canvas surface)
                 '((15 70) (55 20) (95 70) (145 20))
                 paint
                 #:closed? #f))
@@ -114,7 +114,7 @@ backend, but does not promise identical geometry across Skia versions.
                                #:stroke-width 4
                                #:path-effect effect)]
             [surface (make-surface 180 90 #:background 'white)])
-  (draw-line (surface-canvas surface) 15 45 165 45 paint))
+  (draw-line! (surface-canvas surface) 15 45 165 45 paint))
 ]
 
 @reference-figure["discrete-path-effect.png"
@@ -146,7 +146,7 @@ rules. Attaching it to a paint has the same effect as clearing the path effect;
                                #:path-effect effect)]
             [surface (make-surface 160 110 #:background 'white)])
   (path-add-circle! path 80 55 38)
-  (draw-path (surface-canvas surface) path paint))
+  (draw-path! (surface-canvas surface) path paint))
 ]
 
 @reference-figure["trim-path-effect.png"
@@ -161,7 +161,7 @@ rules. Attaching it to a paint has the same effect as clearing the path effect;
                                #:stroke-width 7 #:cap 'round
                                #:path-effect effect)])
   (path-add-circle! path 80 55 38)
-  (draw-path (surface-canvas surface) path paint))
+  (draw-path! (surface-canvas surface) path paint))
 ]
 @reference-figure["trim-inverted-stage8.png"
                   "An inverted trim removes the middle portion of a thick blue circular stroke and keeps the complementary arcs."]
@@ -182,7 +182,7 @@ Swapping the arguments can change the result. The shared resource rules in
             [effect (make-compose-path-effect dash corner)]
             [paint (make-paint #:color "#326DE6" #:style 'stroke
                                #:stroke-width 5 #:path-effect effect)])
-  (draw-polygon (surface-canvas surface)
+  (draw-polygon! (surface-canvas surface)
                 '((15 80) (65 20) (115 80) (195 25))
                 paint #:closed? #f))
 ]
@@ -206,7 +206,7 @@ another independently closeable identity effect.
             [effect (make-sum-path-effect wide fine)]
             [paint (make-paint #:color "#326DE6" #:style 'stroke
                                #:stroke-width 5 #:path-effect effect)])
-  (draw-line (surface-canvas surface) 15 50 195 50 paint))
+  (draw-line! (surface-canvas surface) 15 50 195 50 paint))
 ]
 @reference-figure["sum-path-effects-stage8.png"
                   "A summed path effect overlays two blue dash patterns with different rhythms along one line."]
@@ -241,7 +241,7 @@ does not change the effect.
                                #:stroke-width 2
                                #:path-effect effect)]
             [surface (make-surface 190 90 #:background 'white)])
-  (draw-path (surface-canvas surface) line paint))
+  (draw-path! (surface-canvas surface) line paint))
 ]
 
 @reference-figure["stamp-path-effect.png"
@@ -255,7 +255,7 @@ does not change the effect.
             [effect (make-1d-path-effect stamp 20 0 #:style 'morph)]
             [paint (make-paint #:color "#326DE6" #:style 'stroke
                                #:stroke-width 2 #:path-effect effect)])
-  (draw-path (surface-canvas surface) guide paint))
+  (draw-path! (surface-canvas surface) guide paint))
 ]
 @reference-figure["stamp-morph-stage8.png"
                   "Repeated triangular stamps bend to follow a cubic curve when the one-dimensional path effect uses morph mode."]
@@ -288,12 +288,12 @@ limit. Later mutation or closure of the stamp does not change the effect.
             [label (make-paint #:color "#20344E")]
             [boundary (make-paint #:color "#20344E" #:style 'stroke #:stroke-width 1)])
   (define canvas (surface-canvas surface))
-  (draw-simple-text canvas "parallel-line lattice" 20 20 font label)
-  (draw-simple-text canvas "asymmetric stamp lattice" 165 20 font label)
-  (draw-rect canvas 20 35 115 95 line-paint)
-  (draw-rect canvas 165 35 115 95 stamp-paint)
-  (draw-rect canvas 20 35 115 95 boundary)
-  (draw-rect canvas 165 35 115 95 boundary))
+  (draw-simple-text! canvas "parallel-line lattice" 20 20 font label)
+  (draw-simple-text! canvas "asymmetric stamp lattice" 165 20 font label)
+  (draw-rect! canvas 20 35 115 95 line-paint)
+  (draw-rect! canvas 165 35 115 95 stamp-paint)
+  (draw-rect! canvas 20 35 115 95 boundary)
+  (draw-rect! canvas 165 35 115 95 boundary))
 ]
 
 @reference-figure["path-effect-2d-lattices.png"
@@ -331,7 +331,7 @@ For that operation use @racket[make-blur-image-filter].
 (with-skia ([mask (make-blur-mask-filter 8)]
             [paint (make-paint #:color "#326DE6" #:mask-filter mask)]
             [surface (make-surface 160 90 #:background 'white)])
-  (draw-circle (surface-canvas surface) 80 45 24 paint))
+  (draw-circle! (surface-canvas surface) 80 45 24 paint))
 ]
 
 @reference-figure["blur-mask-filter.png"
@@ -344,7 +344,7 @@ For that operation use @racket[make-blur-image-filter].
         [x '(35 92 149 206)])
     (with-skia ([mask (make-blur-mask-filter 7 #:style style)]
                 [paint (make-paint #:color "#326DE6" #:mask-filter mask)])
-      (draw-circle (surface-canvas surface) x 55 20 paint))))
+      (draw-circle! (surface-canvas surface) x 55 20 paint))))
 ]
 @reference-figure["blur-mask-styles-stage8.png"
                   "Four blue circles compare normal, solid, outer, and inner blur-mask styles from left to right."]
@@ -374,8 +374,8 @@ coverage, not an image's RGB transfer function or color-space tag.
               [dark (make-gamma-mask-filter 2.0)]
               [p1 (make-paint #:color "#326DE6" #:mask-filter light)]
               [p2 (make-paint #:color "#326DE6" #:mask-filter dark)])
-    (draw-circle canvas 65 50 34 p1)
-    (draw-circle canvas 155 50 34 p2))
+    (draw-circle! canvas 65 50 34 p1)
+    (draw-circle! canvas 155 50 34 p2))
 )
 ]
 @reference-figure["gamma-mask-stage9.png"
@@ -414,10 +414,10 @@ invalidate the filter. A shader that depends on a GPU context preserves that dep
   (define canvas (surface-canvas surface))
   (for ([text '("original" "table threshold" "clip 80..180" "shader alpha")]
         [x '(20 114 216 326)])
-    (draw-simple-text canvas text x 18 font label))
+    (draw-simple-text! canvas text x 18 font label))
   (for ([paint (list plain table-paint clip-paint shader-paint)]
         [x '(55.5 155.5 255.5 355.5)])
-    (draw-circle canvas x 72.5 27.25 paint)))
+    (draw-circle! canvas x 72.5 27.25 paint)))
 ]
 
 @reference-figure["mask-filter-coverage.png"
