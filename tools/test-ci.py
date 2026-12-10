@@ -568,6 +568,11 @@ class Orchestration(unittest.TestCase):
         native = next(i for i, a in enumerate(c) if 'install-native' in a[1])
         pure = next(i for i, a in enumerate(c) if '--pure' in a)
         self.assertLess(pure, native)
+        fingerprints = next(i for i, a in enumerate(c)
+                            if 'test' in a and Path(a[-1]).name == 'gpu-performance-options.rkt')
+        self.assertLess(fingerprints, native)
+        self.assertIn('addon', c[fingerprints][-1])
+        self.assertIn('absent-skia', envs[fingerprints]['RACKET_SKIA_LIBRARY'])
     def test_candidate_failure_blocks_success(self):
         _, _, r, e, _ = self.simulate(fail='native-abi-lab.py')
         self.assertIsNotNone(e)

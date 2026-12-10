@@ -79,12 +79,15 @@ def main() -> int:
                    'tools/gpu-performance-options.rkt','tools/ci-identity.rkt','tools/ci-import-smoke.rkt','tools/ci-package-smoke.rkt']
         # The suites below load no GUI. GUI-native suites and their doctors are
         # intentionally absent, rather than relying on a DISPLAY being present.
-        modules += [str(p.relative_to(ROOT)) for p in sorted((source_path(ROOT, 'tests')).glob('*.rkt'))
+        modules += [p.relative_to(ROOT).as_posix() for p in sorted((source_path(ROOT, 'tests')).glob('*.rkt'))
                     if p.name not in ('gpu-presenter-native-test.rkt','gpu-cross-backend-native-test.rkt')]
-        modules += [str(p.relative_to(ROOT)) for p in sorted((source_path(ROOT, 'private')).glob('gpu-egl*.rkt'))]
-        modules += [str(p.relative_to(ROOT)) for p in sorted((source_path(ROOT, 'private')).glob('gpu-gl*.rkt'))]
+        modules += [p.relative_to(ROOT).as_posix() for p in sorted((source_path(ROOT, 'private')).glob('gpu-egl*.rkt'))]
+        modules += [p.relative_to(ROOT).as_posix() for p in sorted((source_path(ROOT, 'private')).glob('gpu-gl*.rkt'))]
         modules += ['private/gpu-driver-egl.rkt','private/gpu-interop-guard.rkt']
-        run([racket,'-l','raco','--','make',*dict.fromkeys(modules)])
+        # Literal inventory names and discovered package paths must resolve to
+        # the same installed source before deduplication.
+        modules = dict.fromkeys(source_path(ROOT, m).relative_to(ROOT).as_posix() for m in modules)
+        run([racket,'-l','raco','--','make',*modules])
         run([racket,'-e','(require "skia-lib/main.rkt") (skia-check!) (harfbuzz-check!)'])
         run(['bash','tools/audit-symbols.sh']);run(['bash','tools/audit-harfbuzz-symbols.sh'])
         for name in ('doctor','portable-drawing-doctor','color-filter-doctor','raster-buffer-doctor'):
