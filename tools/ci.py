@@ -413,6 +413,8 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
             require(imports.get('status') == 'passed' and imports.get('gui_instantiated') is False,
                     'import-only smoke did not establish GUI-free imports')
             runner.run([racket, installed / 'run-tests.rkt', '--pure'], cwd=away, env=import_env)
+            runner.run([*raco, 'test', workspace / 'tools/gpu-performance-options.rkt'],
+                       cwd=away, env=import_env)
             report['checks']['imports_and_pure_without_natives'] = True
             for command in install_commands(installed, racket, identity['os'], staged / 'inputs'):
                 runner.run(command, cwd=away)

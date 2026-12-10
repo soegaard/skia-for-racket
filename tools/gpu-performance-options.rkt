@@ -25,6 +25,7 @@
 ; source-root : path?
 ;   Locates .. relative to this module, independent of the invoking directory.
 (define-runtime-path source-root "..")
+(define-runtime-path library-root "../skia-lib")
 
 ; clear-performance-results! : string? -> void?
 ;   Removes only prior inspection, review, and sample files associated with the selected output
@@ -33,8 +34,8 @@
   (for ([suffix '(".inspection.json" ".review.html" ".samples.csv")])
     (define p (string->path (string-append prefix suffix)))
     (when (file-exists? p) (delete-file p))))
-;; Keep these as repository-relative names, but assemble the extension so the
-;; static local-require checker does not mistake data paths for module requires.
+;; Keep the logical names used in existing receipts, but assemble the extension
+;; so the static local-require checker does not mistake data paths for requires.
 
 ; rkt-source : string? -> string?
 ;   Adds the Racket source suffix to an inventory path.
@@ -56,7 +57,30 @@
   ;; File bytes only, including in headless mode: never import a GUI module.
   ;; SHA1 here is a reproducibility fingerprint, not a security attestation.
   (for/list ([p (in-list source-paths)])
-    (hasheq 'path p 'sha1 (call-with-input-file (build-path source-root p) sha1))))
+    (define root (if (regexp-match? #rx"^tools/" p) source-root library-root))
+    (hasheq 'path p 'sha1 (call-with-input-file (build-path root p) sha1))))
+
+(module+ test
+  (require rackunit)
+  (test-case "fingerprints read split packages independently of the working directory"
+    (define fingerprints
+      (parameterize ([current-directory (find-system-path 'temp-dir)])
+        (performance-source-fingerprints)))
+    (define expected
+      '(("examples/gpu-scenes" . "skia-lib/examples/gpu-scenes")
+        ("examples/gpu-presentation-scene" . "skia-lib/examples/gpu-presentation-scene")
+        ("private/gpu-performance-util" . "skia-lib/private/gpu-performance-util")
+        ("private/gpu-cache" . "skia-lib/private/gpu-cache")
+        ("tools/gpu-performance-options" . "tools/gpu-performance-options")
+        ("tools/gpu-performance-work" . "tools/gpu-performance-work")
+        ("tools/gpu-performance-doctor" . "tools/gpu-performance-doctor")
+        ("tools/gpu-redraw-doctor" . "tools/gpu-redraw-doctor")))
+    (check-equal? (map (lambda (entry) (hash-ref entry 'path)) fingerprints)
+                  (map (lambda (entry) (rkt-source (car entry))) expected))
+    (for ([fingerprint (in-list fingerprints)] [entry (in-list expected)])
+      (check-equal? (hash-ref fingerprint 'sha1)
+                    (call-with-input-file
+                     (build-path source-root (rkt-source (cdr entry))) sha1)))))
 
 ;;;
 ;;; Benchmark Command-Line Options

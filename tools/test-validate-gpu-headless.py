@@ -20,12 +20,16 @@ RACKET='/selected Racket/bin/racket'
 class Checks(unittest.TestCase):
     def simulate(self, *, mode='required', failure=None, initial='passed', later='passed',
                  platform='surfaceless', surface='surfaceless', index='0', hardware=False,
-                 system='linux', inspector_only=False, directory_only=False):
+                 system='linux', inspector_only=False, directory_only=False, split=False):
         before=Path.cwd()
         with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp);(source_path(root, 'tests')).mkdir();(source_path(root, 'private')).mkdir()
+            root=Path(temp)
+            if split:
+                (root/'skia-lib').mkdir()
+                (root/'skia-lib/info.rkt').write_text('#lang info\n')
+            (source_path(root, 'tests')).mkdir();(source_path(root, 'private')).mkdir()
             for name in ('gpu-egl-native-test','gpu-gl-interop-native-test','gpu-egl-pure-test',
-                         'gpu-presenter-native-test','gpu-cross-backend-native-test'):
+                         'gpu-presenter-native-test','gpu-cross-backend-native-test','gpu-output-fixtures'):
                 (source_path(root, 'tests')/f'{name}.rkt').write_text('#lang racket/base\n')
             (source_path(root, 'private/gpu-egl-system.rkt')).write_text('#lang racket/base\n')
             calls=[]; environments=[]
@@ -82,6 +86,26 @@ class Checks(unittest.TestCase):
             if '--prefix' in a:
                 for flag,val in (('--egl-platform','device'),('--egl-surface','pbuffer'),('--egl-device-index','2')):self.assertEqual(a[a.index(flag)+1],val)
         self.assertEqual(r['egl_device_index'],2)
+    def test_split_package_compile_inputs_exist_and_are_unique(self):
+        checkout=Path(__file__).resolve().parents[1]
+        for surface in ('pbuffer','surfaceless'):
+            with self.subTest(surface=surface):
+                rc,calls,_,_=self.simulate(split=True,surface=surface)
+                self.assertEqual(rc,0)
+                command,=[a for a in calls if 'raco' in a]
+                modules=command[command.index('make')+1:]
+                self.assertEqual(len(modules),len(set(modules)))
+                for module in modules:
+                    self.assertTrue((checkout/module).is_file(),module)
+                for module in ('main.rkt','gpu-egl.rkt','examples/gpu-scenes.rkt',
+                               'tests/gpu-egl-native-test.rkt','tests/gpu-output-fixtures.rkt',
+                               'private/gpu-egl-system.rkt','private/gpu-driver-egl.rkt',
+                               'tools/doctor.rkt','tools/ci-import-smoke.rkt'):
+                    self.assertIn('skia-lib/'+module,modules)
+                    self.assertNotIn(module,modules)
+                self.assertIn('tools/gpu-performance-options.rkt',modules)
+                for name in ('gpu-presenter-native-test','gpu-cross-backend-native-test'):
+                    self.assertNotIn(f'skia-lib/tests/{name}.rkt',modules)
     def test_hardware_flag_reaches_each_native_probe(self):
         _,calls,_,_=self.simulate(hardware=True)
         for a in calls:

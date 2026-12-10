@@ -1,5 +1,21 @@
 # 0.78b — Review rationale and maintenance
 
+## December 11 GPU validation path repair
+
+CI at `399b2622` exposed two maintenance-tool paths left over from the package
+split. Resolve the EGL compile inventory through the shared repository-layout
+helper, then deduplicate the resolved paths. Read benchmark fingerprints from
+`skia-lib` for examples/private sources and from the maintenance workspace for
+tools, preserving the logical names in existing performance receipts.
+
+The headless orchestration regression now covers both EGL surfaces with the
+split layout and checks that every compile input exists. A native-free Racket
+test checks all eight fingerprints from an unrelated working directory; the
+common installed-package CI sequence runs it before native installation.
+Review the changed tool/test fingerprints together. Native pins, API contracts,
+GPU requirements, stress sizes, capability decisions, and publication policy
+are unchanged. Local checks do not replace the four required GPU CI lanes.
+
 ## December 10 drawing-name revision
 
 The maintainer requested a consistent trailing `!` for procedures that mutate
