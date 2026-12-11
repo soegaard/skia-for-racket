@@ -2,10 +2,12 @@
 from __future__ import annotations
 from repository_layout import source_path, library_root, documentation_root
 import hashlib
+import io
 import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import zipfile
+from catalog_asset_evidence import verify_native_git_package
 from catalog_execution import PKG_BUILD_PROFILE, RUNTIME_ENVIRONMENTS, verify_drdr_child
 from repository_layout import SOURCE_PACKAGES
 from native_packages import ROOT, DISTRIBUTED_TARGETS, TARGETS, read_json, validate_distribution_lock
@@ -187,6 +189,10 @@ def verify(root, directory, *, commit, attempt):
                  hashlib.sha1(data).hexdigest() == receipt['sha1'] and
                  archive.read(name + '.CHECKSUM') == receipt['sha1'].encode('ascii'), 'catalog archive checksum differs')
             need(receipt['lock_sha256'] == digest and receipt['source_commit_observed'] == commit, 'catalog asset provenance differs')
+            package = name.removesuffix('.zip')
+            need(receipt.get('package') == package, 'native catalog package name differs')
+            with zipfile.ZipFile(io.BytesIO(data)) as package_archive:
+                verify_native_git_package(root, package, package_archive)
             artifacts[name] = receipt['sha256']
         need(len(artifacts) == len(DISTRIBUTED_TARGETS), 'incomplete native set')
         source = member_json(archive, 'source-packages.json')
@@ -213,5 +219,6 @@ def verify(root, directory, *, commit, attempt):
     expected = {(target, version) for target in ('aarch64-macosx', 'x86_64-macosx', 'win32\\x86_64',
                                                  'x86_64-linux', 'x86_64-linux-natipkg') for version in ('8.18', '9.3')}
     need(targets == expected, 'catalog platform/version qualification is incomplete: ' + repr(sorted(expected - targets)))
-    return dict(catalog_candidate_validated=True, native_lock_sha256=digest, catalog_source_sha256=source_sha,
+    return dict(catalog_candidate_validated=True, native_git_packages_verified=True,
+                native_lock_sha256=digest, catalog_source_sha256=source_sha,
                 catalog_artifacts=artifacts, catalog_lanes_verified=len(targets))

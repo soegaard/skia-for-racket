@@ -10,3 +10,7 @@
 *.otf binary
 *.woff* binary
 *.skp binary
+skia-native-*/skia-native-1/*.dylib binary
+skia-native-*/skia-native-1/*.so binary
+skia-native-*/skia-native-1/*.dll binary
+skia-native-*/licenses/** -text

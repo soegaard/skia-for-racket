@@ -1,5 +1,21 @@
 # 0.78b — Review rationale and maintenance
 
+## December 11 single repository for catalog packages
+
+The maintainer chose one Git repository for the three source packages and the
+three native packages. Copy the 115 prepared package files unchanged and use
+Git attributes that preserve the native binaries and notices. All six catalog
+sources now use a subdirectory of `skia-for-racket` and the same commit.
+
+Keep the three explicitly named native roots out of the source archives.
+Catalog staging and the final release verifier compare the tracked native
+directories with the package archive member lists and bytes. Catalog metadata
+is evaluated in fresh directories so it cannot load checkout bytecode from a
+different Racket version. The Git install check verifies the installed commit
+for the three source packages and the selected native package. Refresh the
+reviewed tooling and documentation hashes for this layout. A fresh release
+workflow must qualify the resulting commit.
+
 ## December 11 GPU validation path repair
 
 CI at `399b2622` and `bea4e7f5` exposed maintenance-tool paths left over from

@@ -1,26 +1,23 @@
 # Git catalog publication runbook — 0.79
 
-The candidate uses three source packages and three native packages. The runtime
-still provides the `skia` collection and its existing public API. The source
-split needs fresh qualification; the successful unsplit baseline is commit
-`7693d907`, Release candidate run `45096827302`, attempt 2 (November 23, 2026).
-No catalog registration or native repository publication has been performed.
+All six catalog packages are sibling directories in `soegaard/skia-for-racket`.
+Release candidate [run 48684388734](https://github.com/soegaard/skia-for-racket/actions/runs/48684388734)
+passed for `f5b5e86a`, before the prepared native packages were added to the
+repository. Run the release gate on the commit that contains all six directories.
 
 | Package | Version | Proposed ordinary catalog source |
 | --- | --- | --- |
 | `skia` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia` |
 | `skia-lib` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib` |
 | `skia-doc` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc` |
-| `skia-native-macos-1` | 1.0 | `https://github.com/soegaard/skia-libs.git?path=skia-native-macos-1` |
-| `skia-native-x86_64-linux-1` | 1.0 | `https://github.com/soegaard/skia-libs.git?path=skia-native-x86_64-linux-1` |
-| `skia-native-win32-x86_64-1` | 1.0 | `https://github.com/soegaard/skia-libs.git?path=skia-native-win32-x86_64-1` |
+| `skia-native-macos-1` | 1.0 | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-macos-1` |
+| `skia-native-x86_64-linux-1` | 1.0 | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-x86_64-linux-1` |
+| `skia-native-win32-x86_64-1` | 1.0 | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-win32-x86_64-1` |
 
-Use the repositories' ordinary default branches. Record the two resolved Git
-commits and each package path when validating/submitting. A Git catalog checksum
-is the resolved commit; ZIP SHA-1 sidecars and SHA-256 receipts describe archive
-candidates only. No GitHub Release, ZIP host, archive branch, or new version pin
-is required. Publishing either repository or catalog entries needs separate
-maintainer authorization.
+Use the repository's default branch. Record its resolved Git commit and each
+package path when validating and submitting. All six Git catalog checksums are
+that commit. ZIP SHA-1 sidecars and SHA-256 receipts identify the archives used
+in the release workflow.
 
 ## Package ownership
 
@@ -48,11 +45,10 @@ Linux glibc x86-64 (ordinary and real natipkg), on released Racket CS 8.18/9.3.
 
 ## Local preparation and validation
 
-The prepared native repository tree is
-`output/catalog/windows-native-package/skia-libs/`. It contains the three package
-subdirectories, actual native files, metadata and notices. It has no ZIP wrapper,
-LFS pointer, or public remote. The per-file comparison and metadata deltas are
-recorded beside it. Never flatten a native generation into a shared namespace.
+The three `skia-native-*` package directories contain the prepared libraries,
+metadata and notices. Repository attributes preserve library and notice bytes
+on Windows and Unix. CI excludes these three directories from the source
+archive and continues to reject binaries elsewhere in that archive.
 
 Use a new output directory for every staging/validation run:
 
@@ -63,8 +59,11 @@ python3 tools/stage-native-catalog.py \
   --snapshot
 ```
 
-A clean committed checkout is required for candidate evidence. `--allow-dirty`
-labels local implementation experiments and does not certify a committed release.
+A clean committed checkout is required for candidate evidence. Stage the three
+native directories in Git before using `--allow-dirty` for local checks. The
+stager rebuilds the native archives from the locked inputs and compares the
+complete member list and bytes with each tracked native package. The final
+release gate repeats the comparison against the archived evidence.
 `--base-catalog /absolute/staged/catalog` can reuse an already staged dependency
 closure. Assembly is offline with a cache; dependency acquisition is a separate
 phase. All six candidate ZIPs are restored byte-for-byte after catalog staging.
@@ -124,20 +123,17 @@ The optional cache is separately removed with
 processes. Ordinary package removal owns the managed Windows payload.
 See [Windows validation and evidence](WINDOWS-NATIVE-PACKAGE.md).
 
-## Authorized external phase, later
+## Git and catalog submission
 
-1. Review/commit this split and run the full existing manual gate on that exact
-   commit. Keep the old run as baseline, not evidence for the split.
-2. After explicit authorization, create/publish the prepared `skia-libs` Git tree
-   and publish the source commit on the intended default branch. No release/tag
-   or ZIP host is needed. Record both public repository HEAD commits.
-3. Run `tools/prepare-git-catalog.py --help` for the disposable actual Git-fetch
-   check. Its six catalog sources use the table above and the resolved commits;
-   exercise dependency installation, setup, core/docs tests and removal before
-   public registration. Directory/ZIP tests do not prove anonymous Git fetching.
-4. Confirm catalog account/contact, name availability and the two repository
-   commits. Register the three native packages, `skia-lib`, `skia-doc`, then `skia`
-   using the ordinary Git sources. This is a separate publication action.
+1. Run the full manual gate on the exact commit that will be the catalog source.
+2. With the maintainer's approval, advance public `main` to the qualified commit.
+3. Use `tools/prepare-git-catalog.py --execute --commit <commit>` with a released
+   `--runtime`, a staged standard `--base-catalog`, and a fresh `--work` directory.
+   It checks public Git fetching, library-only and full installation, native
+   loading, documentation setup, tests, and removal in disposable Racket scopes.
+4. Confirm the catalog account, contact, name availability and qualified commit.
+   With publication approval, register the three native packages, `skia-lib`,
+   `skia-doc`, then `skia` using the Git URLs above.
 5. Check the public catalog's actual build/test results and documentation links.
 
 The approved upstream licensing basis is retained. The remaining decisions are

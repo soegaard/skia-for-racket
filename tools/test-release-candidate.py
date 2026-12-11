@@ -555,6 +555,14 @@ class SourcePackaging(unittest.TestCase):
     def test_native_file_excluded(self):
         write(self.root,'native.dll','synthetic');subprocess.run(['git','add','native.dll'],cwd=self.root,check=True)
         with self.assertRaises(ValueError):self.build('a.zip')
+    def test_approved_native_package_root_is_outside_source_archive(self):
+        package = 'skia-native-win32-x86_64-1'
+        write(self.root, package + '/skia-native-1/libSkiaSharp.dll', 'synthetic')
+        write(self.root, package + '/info.rkt', '#lang info\n')
+        subprocess.run(['git', 'add', package], cwd=self.root, check=True)
+        self.assertEqual(self.build('a.zip')['files'], 1)
+        with zipfile.ZipFile(self.root / 'a.zip') as archive:
+            self.assertEqual(archive.namelist(), ['main.rkt'])
     def test_font_and_bytecode_leaks_excluded(self):
         for suffix in ('TTF','otf','ttc','zo','DLL'):
             with self.subTest(suffix=suffix):

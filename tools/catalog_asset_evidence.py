@@ -3,17 +3,36 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import zipfile
 
-from repository_layout import SOURCE_PACKAGES
+from repository_layout import NATIVE_PACKAGES, SOURCE_PACKAGES
 from native_packages import (MAX_ARCHIVE, MAX_METADATA, TARGETS, DISTRIBUTED_TARGETS, bounded_member,
                              json_bytes, need, read_json, unique, zip_index)
 
 
 def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def verify_native_git_package(root: Path, package: str, archive: zipfile.ZipFile) -> None:
+    """Verify the actual Git package against a qualified native archive."""
+    need(package in NATIVE_PACKAGES, 'unknown native Git package: ' + package)
+    directory = root / package
+    need(directory.is_dir() and not directory.is_symlink(), 'missing/unsafe native Git package: ' + package)
+    names = subprocess.check_output(['git', 'ls-files', '--cached', '-z', '--', package], cwd=root)
+    prefix = package + '/'
+    files = {name.removeprefix(prefix) for name in names.decode('utf-8').split('\0') if name}
+    entries = zip_index(archive)
+    need(files == set(entries), f'{package} native Git package member set differs: '
+         f'missing {sorted(set(entries) - files)}, extra {sorted(files - set(entries))}')
+    for member in sorted(entries):
+        file = directory.joinpath(*PurePosixPath(member).parts)
+        need(file.is_file() and not file.is_symlink() and file.stat().st_size == entries[member].file_size
+             and file.read_bytes() == bounded_member(archive, entries, member),
+             f'native Git package bytes differ: {package}/{member}')
 
 
 def archive_identity(path: Path) -> dict:

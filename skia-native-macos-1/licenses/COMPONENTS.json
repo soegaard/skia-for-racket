@@ -1,0 +1,281 @@
+[
+  {
+    "applicability": "Build scripts select native GL/Metal/D3D, not ANGLE; legacy combined notice retained",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "BSD-3-Clause",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "ANGLE"
+  },
+  {
+    "applicability": "DNG decoder source dependencies; piex enabled; DNG explicit on Windows and enabled by other native defaults",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "LicenseRef-Adobe-DNG-SDK",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "DNG SDK",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Separate HarfBuzzSharp library; Skia embedded HarfBuzz disabled",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "MIT-Modern-Variant",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "HarfBuzz",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Explicit skia_use_icu=false in all three platform build recipes",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "ICU",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "ICU"
+  },
+  {
+    "applicability": "GPU shader/Vulkan headers under native defaults; retain original notice",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "MIT",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "SPIR-V Headers",
+    "recipe_platforms": [
+      "linux",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Official release disables development SPIR-V validation; tool/test notice retained conservatively",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "Apache-2.0",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "SPIR-V Tools",
+    "recipe_platforms": []
+  },
+  {
+    "applicability": "Named etc1 target is tool/test-only; original notice retained conservatively",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "BSD-3-Clause",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "etc1",
+    "recipe_platforms": []
+  },
+  {
+    "applicability": "Linux bundled font/XML route; conservative original notice retained on macOS/Windows",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "MIT",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "expat",
+    "recipe_platforms": [
+      "linux"
+    ]
+  },
+  {
+    "applicability": "Bundled Linux typeface engine; other native platforms use OS font engines",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "FTL",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "freetype",
+    "recipe_platforms": [
+      "linux"
+    ]
+  },
+  {
+    "applicability": "Current pinned GIF/LZW implementation is Wuffs; legacy Mozilla GIF notice retained",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "gif"
+  },
+  {
+    "applicability": "Skia tool/viewer dependency, not SkiaSharp/skottie library target",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "MIT",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "imgui"
+  },
+  {
+    "applicability": "Legacy tools notice; current skottie uses Skia skjson",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "MIT",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "jsoncpp"
+  },
+  {
+    "applicability": "Bundled JPEG decoder/encoder in library target",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "IJG AND BSD-3-Clause AND Zlib",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "libjpeg-turbo",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Skia tool/debug server dependency, not SkiaSharp/skottie library target",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "LGPL-2.1-or-later OR eCos-2.0",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "libmicrohttpd"
+  },
+  {
+    "applicability": "Bundled PNG decoder/encoder in library target",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "libpng-2.0",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "libpng",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Bundled WebP decoder/encoder in library target",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "BSD-3-Clause",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "libwebp",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Explicit piex enable flag and DNG source dependency",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "Apache-2.0",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "piex",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Legacy tool/windowing notice, not the selected library targets",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "Zlib",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "sdl"
+  },
+  {
+    "applicability": "Explicit skia_use_sfntly=false in all platform build recipes",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "license_id": "Apache-2.0",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "sfntly"
+  },
+  {
+    "applicability": "SkiaSharp library directly depends on Skia and skottie; includes skcms",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "BSD-3-Clause",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "skia",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Bundled library codec dependency",
+    "basis": "verbatim combined upstream notice; may include build-tool-only components",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "Zlib",
+    "license_review": "see licenses and component review; do not infer incorporation from notice inclusion",
+    "name": "zlib",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "GIF/LZW library decoder source and pinned binary decoder strings",
+    "basis": "Pinned Skia BUILD.gn GIF/LZW dependency and image-decoder strings in all three binaries",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "Apache-2.0",
+    "name": "Wuffs",
+    "notice": "wuffs",
+    "recipe_platforms": [
+      "linux",
+      "macos",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Native Vulkan defaults enable VMA; conservative notice retained for exact-build uncertainty",
+    "basis": "Pinned Linux/Windows build enables Vulkan; retain conservative notices",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "MIT",
+    "name": "VulkanMemoryAllocator",
+    "notice": "vma",
+    "recipe_platforms": [
+      "linux",
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Native Windows Direct3D recipe; conservative notice retained",
+    "basis": "Pinned Windows build enables D3D12",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "MIT",
+    "name": "D3D12MemoryAllocator",
+    "notice": "d3d12allocator",
+    "recipe_platforms": [
+      "win32"
+    ]
+  },
+  {
+    "applicability": "Tool/test and optional shader-translation dependencies; conservative notice retained without asserting runtime incorporation",
+    "basis": "Pinned Skia GPU shader dependencies",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "Apache-2.0",
+    "name": "SPIRV-Cross",
+    "notice": "spirv-cross",
+    "recipe_platforms": []
+  },
+  {
+    "applicability": "Static libstdc++/libgcc flags; Debian GCC 8.3 and Clang 13 compiler strings; runtime archive/eligible-compilation attestation pending",
+    "basis": "Linux build recipe uses -static-libstdc++ and -static-libgcc; exact compiler build provenance needs upstream/maintainer sign-off",
+    "evidence": "component-build-evidence.json and REDISTRIBUTION-REVIEW.md; recipes are not exact NuGet link maps",
+    "license_id": "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "name": "GCC runtime",
+    "notice": "gcc-runtime",
+    "recipe_platforms": [
+      "linux"
+    ],
+    "review_gap": "NuGet has no exact compiler/runtime build attestation; maintainer redistribution review must confirm upstream runtime exception obligations"
+  },
+  {
+    "applicability": "Embedded Windows CRT; exact producing toolchain and downstream redistribution terms pending",
+    "basis": "Skia release /MT; HarfBuzz release MultiThreaded/v142; pinned PEs have no ordinary VC CRT or delayed DLL imports",
+    "license_id": "LicenseRef-Microsoft-Visual-Cpp-Runtime",
+    "name": "Microsoft Visual C++ runtime",
+    "recipe_platforms": [
+      "win32"
+    ],
+    "review_gap": "Obtain applicable upstream runtime/SDK terms and redistribution basis; absence of a VC DLL requirement is not redistribution approval"
+  }
+]

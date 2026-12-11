@@ -2,6 +2,10 @@
 
 Date: November 23, 2026.
 
+The December 11 decision puts all six package directories in `skia-for-racket`.
+Use the [publication runbook](../docs/PACKAGE-PUBLICATION.md) for the current
+layout, catalog URLs and submission steps. This plan records the November design.
+
 Status: planning only. No repository creation, push, release upload, catalog
 registration, package installation, or runtime change is performed by this plan.
 

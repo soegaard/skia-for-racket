@@ -1,0 +1,32 @@
+{
+  "files": {
+    "harfbuzz": {
+      "archive_sha256": "117b14db26273a911dce8ae92a3112bb40400ece9ac4d8a43e9cf8efe97fb6db",
+      "asset_version": "8.3.1.2",
+      "filename": "libHarfBuzzSharp.dll",
+      "sha256": "9b9b8b3de63088f3cf67fc87207f98f663e6e9b2f33a68158507e864a9eba6a6",
+      "size": 1804848
+    },
+    "skia": {
+      "archive_sha256": "c923e49fc4ab4a13aa862842df7109e0726df5d7ac0c8482e20008e054018b65",
+      "asset_version": "3.119.1",
+      "filename": "libSkiaSharp.dll",
+      "sha256": "de22ab3e7b83644614efb55da18ef0965c3976ba4df99017f1025fbdb1893ff1",
+      "size": 11391008
+    }
+  },
+  "generation": 1,
+  "local_experiment": false,
+  "lock_sha256": "cedb98b95669892df28fb83273f724dfaa333f79af1df834279fa4a4516bc250",
+  "package": "skia-native-win32-x86_64-1",
+  "package_version": "1.0",
+  "redistribution_review": "approved",
+  "schema": 1,
+  "support_dependencies": [],
+  "target": "win32",
+  "transformations": [],
+  "upstream_versions": {
+    "harfbuzz": "8.3.1.2",
+    "skia": "3.119.1"
+  }
+}

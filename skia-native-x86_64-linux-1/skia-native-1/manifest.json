@@ -1,0 +1,47 @@
+{
+  "files": {
+    "harfbuzz": {
+      "archive_sha256": "ac853418f917cd44062996ed56194306f7712081020893bf61d8c42525966d5f",
+      "asset_version": "8.3.1.2",
+      "filename": "libHarfBuzzSharp.so",
+      "sha256": "c952458933ea7f1ce66ade61fa32e708df7dfb2ab8bae77ed5ec06f49223a75c",
+      "size": 2471408
+    },
+    "skia": {
+      "archive_sha256": "4d363a6f114f936ec964a79f8af6fe37f9347930064e5983472851bd9e068e67",
+      "asset_version": "3.119.1",
+      "filename": "libSkiaSharp.so",
+      "sha256": "60d85e06fe74c61db577c2a58311b1567d2b9cba137510d22795bffdc7766e8a",
+      "size": 9030712
+    }
+  },
+  "generation": 1,
+  "local_experiment": false,
+  "lock_sha256": "cedb98b95669892df28fb83273f724dfaa333f79af1df834279fa4a4516bc250",
+  "package": "skia-native-x86_64-linux-1",
+  "package_version": "1.0",
+  "redistribution_review": "approved",
+  "schema": 1,
+  "support_configuration": {
+    "filename": "fontconfig/fonts.conf.in",
+    "license": "MIT",
+    "sha256": "8237ac365b3021126d0fa0f7a25c551c4b19b44b6387f281dcd9114d31b813c5",
+    "size": 966
+  },
+  "support_dependencies": [
+    {
+      "name": "draw-x86_64-linux-natipkg-3",
+      "platform": "\"x86_64-linux-natipkg\""
+    },
+    {
+      "name": "draw-ttf-x86_64-linux-natipkg",
+      "platform": "\"x86_64-linux-natipkg\""
+    }
+  ],
+  "target": "linux",
+  "transformations": [],
+  "upstream_versions": {
+    "harfbuzz": "8.3.1.2",
+    "skia": "3.119.1"
+  }
+}

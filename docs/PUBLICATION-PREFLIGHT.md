@@ -1,4 +1,4 @@
-# Publication preflight — revised Git package split
+# Publication preflight — Git package catalog
 
 Nothing in this implementation authorizes a push, new public repository, tag,
 release upload, catalog registration, or account/repository-setting change.
@@ -7,14 +7,11 @@ The maintainer has accepted redistribution of the unmodified
 The pinned native pair is unchanged. The November 23 request adds a managed
 Windows native package; the explicit NuGet installer remains a developer tool.
 
-The successful baseline is `7693d907` / Release candidate run `45096827302`,
-attempt 2, November 23, 2026. It qualified the old unsplit package. The new
-`skia` / `skia-lib` / `skia-doc` boundaries require fresh evidence.
-
-The six proposed sources, native tree, local checks and subsequent public
-Git-fetch procedure are in [the publication runbook](PACKAGE-PUBLICATION.md).
-There is no ZIP-host, GitHub Release or archive-branch decision to make.
-No separate font package is proposed.
+The six package directories now live in `skia-for-racket`. Release candidate
+[run 48684388734](https://github.com/soegaard/skia-for-racket/actions/runs/48684388734)
+qualified `f5b5e86a` before the native directories moved into the repository.
+The six Git URLs and the public fetch procedure are in
+[the publication runbook](PACKAGE-PUBLICATION.md).
 
 Before a full manual gate, review the implementation and its explicit workflow/
 release-scope review, commit it, and run the Release candidate workflow at that
@@ -24,8 +21,7 @@ old-layout evidence or substitute source-only checks.
 
 After that validated candidate is ready, the maintainer still needs to:
 
-- Authorize publication of the prepared `skia-libs` repository and source layout
-  on their intended default branches, then confirm their public commit IDs.
+- Advance public `main` in `skia-for-racket` to that qualified commit.
 - Complete the prepared fresh anonymous Git-source installation check. Local
   copied-directory and rebuilt-archive installation are different evidence.
 - Confirm the catalog account/contact and current availability of all six

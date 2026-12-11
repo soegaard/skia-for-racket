@@ -8,6 +8,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -800,6 +801,44 @@ class RuntimeAcquisition(unittest.TestCase):
         request = urllib.request.Request('https://primary.example/runtime.sh')
         with self.assertRaisesRegex(ValueError, 'insecure runtime redirect'):
             module.HTTPSOnly().redirect_request(request, None, 302, 'Moved', {}, 'http://mirror.example/runtime.sh')
+
+
+class NativeGitPackage(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.package = n.TARGETS['win32']['package']
+        self.directory = self.root / self.package
+        self.archive = self.root / 'qualified.zip'
+        members = {'info.rkt': b'#lang info\n', 'licenses/NOTICE.txt': b'original notice\r\n',
+                   'skia-native-1/libSkiaSharp.dll': b'original native bytes'}
+        n.write_zip(self.archive, members)
+        for name, data in members.items():
+            path = self.directory / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        subprocess.run(['git', 'add', '--', self.package], cwd=self.root, check=True)
+
+    def verify(self):
+        with zipfile.ZipFile(self.archive) as archive:
+            asset_evidence.verify_native_git_package(self.root, self.package, archive)
+
+    def test_exact_native_git_package_is_accepted(self):
+        self.verify()
+
+    def test_line_ending_conversion_in_notice_is_rejected(self):
+        (self.directory / 'licenses/NOTICE.txt').write_bytes(b'original notice\n')
+        with self.assertRaisesRegex(ValueError, 'bytes differ: .*licenses/NOTICE.txt'):
+            self.verify()
+
+    def test_extra_tracked_binary_is_rejected(self):
+        path = self.directory / 'skia-native-1/unreviewed.dll'
+        path.write_bytes(b'other binary')
+        subprocess.run(['git', 'add', '--', str(path.relative_to(self.root))], cwd=self.root, check=True)
+        with self.assertRaisesRegex(ValueError, 'member set differs: .*unreviewed.dll'):
+            self.verify()
 
 
 class ReceiptOnlyAssets(unittest.TestCase):

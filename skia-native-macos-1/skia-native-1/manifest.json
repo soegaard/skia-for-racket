@@ -1,0 +1,32 @@
+{
+  "files": {
+    "harfbuzz": {
+      "archive_sha256": "306a73e811f7b37540c54e90da11ebc07a6cfa7f68766a6776c5a2ce00180664",
+      "asset_version": "8.3.1.2",
+      "filename": "libHarfBuzzSharp.dylib",
+      "sha256": "dfaf1adb2772c788bec97f82b282c4e75ba92dfe3a1ffe0cb5449e4158f2c528",
+      "size": 2922800
+    },
+    "skia": {
+      "archive_sha256": "d1024670ef753162d2790a44e19367fca515a0745cacf7836ca925c42541d34a",
+      "asset_version": "3.119.1",
+      "filename": "libSkiaSharp.dylib",
+      "sha256": "47afd8ebe1f9612916d32ff71140ac4531f2154aa75973c8e9ef047e7ed7a64e",
+      "size": 15383440
+    }
+  },
+  "generation": 1,
+  "local_experiment": false,
+  "lock_sha256": "cedb98b95669892df28fb83273f724dfaa333f79af1df834279fa4a4516bc250",
+  "package": "skia-native-macos-1",
+  "package_version": "1.0",
+  "redistribution_review": "approved",
+  "schema": 1,
+  "support_dependencies": [],
+  "target": "macos",
+  "transformations": [],
+  "upstream_versions": {
+    "harfbuzz": "8.3.1.2",
+    "skia": "3.119.1"
+  }
+}

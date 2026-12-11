@@ -1,5 +1,10 @@
 # Revised Git package layout — local validation record
 
+This is the November validation record. In December, the six package
+directories moved into one `skia-for-racket` repository. The
+[publication runbook](PACKAGE-PUBLICATION.md) gives the current catalog URLs
+and release procedure.
+
 Current Windows amendment: [the managed Windows native package](WINDOWS-NATIVE-PACKAGE.md)
 adds a sixth catalog entry after `c8cf88a0`. The five-entry results below remain
 historical; they do not qualify the new Windows managed route or its changed lock.
@@ -226,25 +231,9 @@ runner. The full manual Release candidate workflow must run again on a clean
 real commit, retaining every existing feature/API/docs and platform gate.
 No new platform is advertised.
 
-`tools/prepare-git-catalog.py` defaults to printing the five proposed sources
-without networking. After separately authorized repository publication,
-`--execute` verifies both anonymous public HEAD commits and performs fresh Git
-dependency installs, setup, core/docs tests, copying and removal. That phase has
-not run. Local directory, archive and Git-blob checks cannot prove public fetching.
+## Git sources for publication
 
-## Proposed catalog entries and remaining decisions
-
-| Package | Proposed ordinary default-branch source |
-| --- | --- |
-| `skia` | `https://github.com/soegaard/skia-for-racket.git?path=skia` |
-| `skia-lib` | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib` |
-| `skia-doc` | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc` |
-| `skia-native-macos-1` | `https://github.com/soegaard/skia-libs.git?path=skia-native-macos-1` |
-| `skia-native-x86_64-linux-1` | `https://github.com/soegaard/skia-libs.git?path=skia-native-x86_64-linux-1` |
-
-Both eventual public Git commits remain to be resolved after authorization;
-archive SHA-1 sidecars are not Git checksums. Confirm the catalog account/contact
-and current name availability before registration. Publishing the prepared
-native repository/source layout and registering the five entries each need
-explicit authorization. No GitHub Release or ZIP-host decision is needed, and
-the approved upstream licensing basis is not reopened.
+This validation used staging catalogs. See the
+[publication runbook](PACKAGE-PUBLICATION.md) for all six current Git URLs and
+the public install rehearsal. `tools/prepare-git-catalog.py --execute` checks
+the shared public commit, fresh dependency installs, setup, tests, and removal.
