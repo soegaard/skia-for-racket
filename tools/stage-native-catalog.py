@@ -20,8 +20,9 @@ import sys
 import tempfile
 import zipfile
 
-from native_packages import ROOT, need, sha256, read_json, json_bytes, write_zip, zip_index, check_font_input
-from repository_layout import SOURCE_PACKAGES
+from native_packages import ROOT, need, sha256, read_json, json_bytes, write_zip, check_font_input
+from repository_layout import NATIVE_PACKAGES, SOURCE_PACKAGES
+from catalog_asset_evidence import verify_native_git_package
 from catalog_snapshot import inventory, stage_dependencies
 from catalog_execution import racket_command, runtime_child_environment, runtime_profile
 
@@ -100,26 +101,26 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
     module('build-native-packages').build(lock, cache, artifacts, local_candidate=True)
     source = source_archives(ROOT, artifacts, allow_dirty=allow_dirty)
     native = read_json(artifacts / 'native-artifacts.json')
-    metadata = output / 'metadata'
-    metadata.mkdir()
-    rows = [dict(name=r['package'], archive=str(artifacts / r['archive']),
-                 metadata_directory=str(source_path(ROOT, r['package'])), sha1=r['sha1']) for r in source['packages']]
-    for receipt in native['artifacts']:
+    rows = []
+    for receipt in source['packages'] + native['artifacts']:
         name = receipt['package']
-        folder = metadata / name
-        folder.mkdir()
         archive = artifacts / receipt['archive']
         need(sha256(archive.read_bytes()) == receipt['sha256'], 'candidate artifact digest differs')
         with zipfile.ZipFile(archive) as z:
-            zip_index(z)
-            (folder / 'info.rkt').write_bytes(z.read('info.rkt'))
-        rows.append(dict(name=name, archive=str(archive), metadata_directory=str(folder), sha1=receipt['sha1']))
+            if name in NATIVE_PACKAGES:
+                verify_native_git_package(ROOT, name, z)
+            # Evaluate the archive's metadata without compiled files from the checkout.
+            metadata = output / 'metadata' / name
+            metadata.mkdir(parents=True)
+            (metadata / 'info.rkt').write_bytes(z.read('info.rkt'))
+        rows.append(dict(name=name, archive=str(archive), metadata_directory=str(metadata), sha1=receipt['sha1']))
     request = output / 'catalog-request.json'
     request.write_bytes(json_bytes(rows))
     with (output / 'catalog-metadata.log').open('wb') as log:
         subprocess.run([*prefix, str(ROOT / 'tools/write-staging-catalog.rkt'), str(request), str(output / 'catalog')],
                        env=environment, stdout=log, stderr=subprocess.STDOUT, check=True)
     report = dict(schema=1, identity=identity, source=source, artifacts=native,
+                  native_git_packages_verified=True,
                   runtime_profile=runtime_profile(Path(racket)),
                   catalog=str(output / 'catalog'), lock_sha256=sha256(lock.read_bytes()),
                   catalog_candidate_validated=False, publication_performed=False)

@@ -2,8 +2,9 @@
 
 The maintainer requested `skia-native-win32-x86_64-1` after source-split commit
 `c8cf88a0`. This replaces the Windows direct-download exception for ordinary
-installation. The optional NuGet installer remains a developer tool. Nothing
-has been pushed, published, tagged or registered by this implementation.
+installation. The optional NuGet installer remains a developer tool. As of
+December 11, all three native package directories live in `skia-for-racket`.
+The preparation and validation records below describe the November work.
 
 ## Installation and contents
 
@@ -137,11 +138,10 @@ the static/API/reference/release contracts. Source-policy checks preserve
 | `skia` | `https://github.com/soegaard/skia-for-racket.git?path=skia` |
 | `skia-lib` | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib` |
 | `skia-doc` | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc` |
-| `skia-native-macos-1` | `https://github.com/soegaard/skia-libs.git?path=skia-native-macos-1` |
-| `skia-native-x86_64-linux-1` | `https://github.com/soegaard/skia-libs.git?path=skia-native-x86_64-linux-1` |
-| `skia-native-win32-x86_64-1` | `https://github.com/soegaard/skia-libs.git?path=skia-native-win32-x86_64-1` |
+| `skia-native-macos-1` | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-macos-1` |
+| `skia-native-x86_64-linux-1` | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-x86_64-linux-1` |
+| `skia-native-win32-x86_64-1` | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-win32-x86_64-1` |
 
-Confirm both public commits and the catalog account/contact/name availability
-before registration, following the publication runbook. Creating or publishing
-the native repository, pushing the source layout and registering entries each
-require separate authorization. No GitHub Release or ZIP host is required.
+Follow the [publication runbook](PACKAGE-PUBLICATION.md) to qualify the shared
+commit, verify a fresh Git install, and confirm the catalog account, contact and
+name availability before registration.

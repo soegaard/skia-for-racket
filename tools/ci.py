@@ -6,7 +6,7 @@ libraries are copied into the installed package. No package/compiled/native
 cache is restored. Successful workflow execution is evidence, not configuration.
 """
 from __future__ import annotations
-from repository_layout import source_path, library_root, documentation_root
+from repository_layout import NATIVE_PACKAGES, source_path, library_root, documentation_root
 import argparse
 import hashlib
 import json
@@ -119,6 +119,7 @@ def validate_identity(data: dict, row: dict) -> None:
 
 
 def source_paths(root: Path) -> list[str]:
+    """List tracked source paths outside the three native package roots."""
     raw = subprocess.check_output(['git', 'ls-files', '--cached', '-z'], cwd=root)
     names = []
     for name in raw.decode('utf-8').split('\0'):
@@ -128,6 +129,9 @@ def source_paths(root: Path) -> list[str]:
         require(not Path(name).is_absolute() and '\\' not in name and ':' not in name
                 and all(part not in ('', '.', '..') for part in Path(name).parts),
                 'unsafe Git source path: ' + repr(name))
+        parts = Path(name).parts
+        if len(parts) > 1 and parts[0] in NATIVE_PACKAGES:
+            continue
         require(path.is_file() and not path.is_symlink(), 'missing/unsafe Git source path: ' + name)
         names.append(name)
     require(names, 'empty Git source inventory')

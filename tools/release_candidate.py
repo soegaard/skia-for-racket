@@ -22,6 +22,7 @@ import zipfile
 from release_graph import (BASELINE, STAGE, WORKFLOW, POLICY, REPORT, GATE,
                            MAX_BYTES, build_policy, digest, generated_report,
                            json_data, json_text, need, relative)
+from repository_layout import NATIVE_PACKAGES
 MAX_ARTIFACT = 128 * 1024 * 1024
 MAX_TOTAL_ARTIFACTS = 1024 * 1024 * 1024
 MAX_UNCOMPRESSED = 256 * 1024 * 1024
@@ -88,14 +89,18 @@ def clean_source(root):
 
 def source_files(root):
     names = [name for name in git(root, 'ls-files', '--cached', '-z').decode().split('\0') if name]
-    need(names, 'source archive has no Git-tracked files')
+    source = []
     for name in names:
         parts = PurePosixPath(name).parts
         need(not PurePosixPath(name).is_absolute() and '\\' not in name and ':' not in name
              and all(part not in ('', '.', '..') for part in parts), 'unsafe source archive member')
+        if len(parts) > 1 and parts[0] in NATIVE_PACKAGES:
+            continue
         file = relative(root, name)
         need(file.is_file() and not file.is_symlink(), 'missing/unsafe source archive member: ' + name)
-    return sorted(names)
+        source.append(name)
+    need(source, 'source archive has no Git-tracked files')
+    return sorted(source)
 
 
 def verify_needs(value, policy):

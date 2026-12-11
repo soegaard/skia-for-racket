@@ -35,15 +35,17 @@ class Layout(unittest.TestCase):
         module = load('prepare-git-catalog')
         self.assertEqual(set(module.SOURCES), {'skia','skia-lib','skia-doc','skia-native-macos-1','skia-native-x86_64-linux-1','skia-native-win32-x86_64-1'})
         for name, url in module.SOURCES.items():
-            self.assertTrue(url.endswith('.git?path=' + name))
-            self.assertNotIn('#', url)
-            self.assertNotIn('releases/download', url)
+            self.assertEqual(url, 'https://github.com/soegaard/skia-for-racket.git?path=' + name)
 
-    def test_git_commit_checksums_are_not_archive_digests(self):
+    def test_git_catalog_rows_bind_all_six_directories_to_one_commit(self):
         module = load('prepare-git-catalog')
-        rows = module.rows('a'*40, 'b'*40, Path('/prepared/skia-libs'))
-        self.assertEqual([r['sha1'] for r in rows], ['a'*40]*3 + ['b'*40]*3)
-        self.assertTrue(all('archive' not in r for r in rows))
+        rows = module.rows('a'*40)
+        self.assertEqual(len(rows), 6)
+        for row in rows:
+            self.assertEqual(row['sha1'], 'a'*40)
+            self.assertEqual(Path(row['metadata_directory']), ROOT / row['name'])
+            self.assertTrue((Path(row['metadata_directory']) / 'info.rkt').is_file())
+            self.assertNotIn('archive', row)
         for value in ('a'*64, 'main', '../HEAD', ''):
             with self.assertRaises(ValueError): module.commit(value)
 

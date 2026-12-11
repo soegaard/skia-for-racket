@@ -162,6 +162,21 @@ class Packaging(unittest.TestCase):
     def test_native_binary_not_packaged(self):
         (self.root / 'leaked.dll').write_bytes(b'not executable'); git(self.root, 'add', 'leaked.dll')
         with self.assertRaises(ValueError): ci.make_source_archive(self.root, self.root.parent / 'source.zip')
+    def test_native_package_directories_do_not_change_source_archive(self):
+        before = self.root.parent / 'source-before.zip'
+        after = self.root.parent / 'source-after.zip'
+        expected = ci.make_source_archive(self.root, before)
+        for name, suffix in (('skia-native-macos-1', 'dylib'),
+                             ('skia-native-win32-x86_64-1', 'dll'),
+                             ('skia-native-x86_64-linux-1', 'so')):
+            package = self.root / name
+            native = package / 'skia-native-1'
+            native.mkdir(parents=True)
+            (native / ('libSkiaSharp.' + suffix)).write_bytes(b'synthetic payload')
+            (package / 'info.rkt').write_text('#lang info\n')
+            git(self.root, 'add', name)
+        self.assertEqual(ci.make_source_archive(self.root, after), expected)
+        self.assertEqual(after.read_bytes(), before.read_bytes())
     def test_font_and_bytecode_leaks_are_not_source(self):
         for suffix in ('TTF', 'otf', 'ttc', 'zo', 'DLL'):
             with self.subTest(suffix=suffix):

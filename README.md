@@ -14,7 +14,9 @@ no native-install script or runtime download is part of package setup.
 
 The native packages redistribute unmodified binaries from the
 [SkiaSharp project](https://github.com/mono/SkiaSharp), with the original licenses
-and third-party notices included.
+and third-party notices included. The three `skia-native-*` package directories
+live alongside `skia`, `skia-lib`, and `skia-doc` in this repository. Each catalog
+entry points to its own directory.
 
 Windows x86-64 uses `skia-native-win32-x86_64-1`, containing both pinned DLLs
 and upstream notices in the same Racket-managed `skia-native-1` generation
