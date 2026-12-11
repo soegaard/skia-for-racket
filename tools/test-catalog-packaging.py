@@ -248,6 +248,18 @@ class Evidence(unittest.TestCase):
 
 
 class Lock(unittest.TestCase):
+    def test_native_license_uses_binary_racket_conjunctions(self):
+        builder = tool('build-native-packages')
+        target = dict(n.TARGETS['linux'], id='linux')
+        lock = {'native_license': {
+            'linux': '(MIT AND BSD-3-Clause AND (GPL-3.0-or-later WITH GCC-exception-3.1))',
+        }}
+        metadata = builder.native_info(target, '1.0', reviewed=True, lock=lock)
+        self.assertIn(
+            b"(define license '(MIT AND (BSD-3-Clause AND "
+            b"(GPL-3.0-or-later WITH GCC-exception-3.1))))\n",
+            metadata)
+
     def test_build_evidence_and_review_text_are_bound_before_assembly(self):
         for key in ('component_build_evidence', 'redistribution_review_document'):
             lock = n.read_json(n.ROOT/'packaging/native-assets.json')

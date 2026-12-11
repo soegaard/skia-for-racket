@@ -10,6 +10,7 @@ from repository_layout import source_path, library_root, documentation_root
 
 import argparse
 from pathlib import Path
+import re
 import subprocess
 import zipfile
 
@@ -19,12 +20,28 @@ from native_packages import (ROOT, GENERATOR_VERSION, DISTRIBUTED_TARGETS, check
                              validate_distribution_lock, check_font_input)
 
 
+def racket_license_expression(expression):
+    """Render the lock's flat SPDX conjunctions as binary Racket forms."""
+    if not (expression.startswith('(') and expression.endswith(')')):
+        return expression
+    terms = expression[1:-1].split(' AND ')
+    # The lock combines SPDX identifiers and parenthesized WITH clauses.
+    term_pattern = r'[^()\s]+|\([^()\s]+ WITH [^()\s]+\)'
+    if len(terms) < 3 or not all(re.fullmatch(term_pattern, term) for term in terms):
+        return expression
+    result = terms[-1]
+    for term in reversed(terms[:-1]):
+        result = f'({term} AND {result})'
+    return result
+
+
 def native_info(target, version, *, reviewed, lock=None):
     # Preserve the entire directory and notices in every Racket package form.
     # Templates are generated text, never nested info.rkt modules in this repo.
     support = ''.join(f' ("{d["name"]}" #:platform {d["platform"]})'
                       for d in (lock or {}).get('support_dependencies', {}).get(target.get('id'), []))
-    license = (lock or {}).get('native_license', {}).get(target.get('id'), 'MIT')
+    expression = (lock or {}).get('native_license', {}).get(target.get('id'), 'MIT')
+    license = racket_license_expression(expression)
     return f'''#lang info
 (define collection "{target['package']}")
 (define version "{version}")

@@ -4,7 +4,7 @@
 (define pkg-desc "Pinned SkiaSharp and HarfBuzzSharp native libraries (generation 1)")
 (define pkg-authors '(soegaard))
 (define deps '(("base" #:version "8.18")))
-(define license '(MIT AND BSD-3-Clause AND Apache-2.0 AND MIT-Modern-Variant AND libpng-2.0 AND Zlib AND IJG AND LicenseRef-Adobe-DNG-SDK))
+(define license '(MIT AND (BSD-3-Clause AND (Apache-2.0 AND (MIT-Modern-Variant AND (libpng-2.0 AND (Zlib AND (IJG AND LicenseRef-Adobe-DNG-SDK))))))))
 (define install-platform #rx"^(aarch64|x86_64)-macosx$")
 (define copy-foreign-libs '("skia-native-1"))
 (define compile-omit-paths '("skia-native-1" "licenses"))
