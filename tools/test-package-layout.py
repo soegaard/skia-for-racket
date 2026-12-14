@@ -31,21 +31,31 @@ class Layout(unittest.TestCase):
         self.assertEqual(result['editable_assets'], 43)
         self.assertEqual(result['source_packages'], ['skia','skia-lib','skia-doc'])
 
-    def test_public_sources_are_six_default_branch_subdirectories(self):
+    def test_public_sources_and_catalog_checksums(self):
         module = load('prepare-git-catalog')
-        self.assertEqual(set(module.SOURCES), {'skia','skia-lib','skia-doc','skia-native-macos-1','skia-native-x86_64-linux-1','skia-native-win32-x86_64-1'})
-        for name, url in module.SOURCES.items():
-            self.assertEqual(url, 'https://github.com/soegaard/skia-for-racket.git?path=' + name)
-
-    def test_git_catalog_rows_bind_all_six_directories_to_one_commit(self):
-        module = load('prepare-git-catalog')
-        rows = module.rows('a'*40)
+        native = {'skia-native-macos-1': 'macos-1',
+                  'skia-native-x86_64-linux-1': 'linux-x86_64-1',
+                  'skia-native-win32-x86_64-1': 'windows-x86_64-1'}
+        expected = {name: 'https://github.com/soegaard/skia-libs.git#' + branch
+                    for name, branch in native.items()}
+        for name in ('skia', 'skia-lib', 'skia-doc'):
+            expected[name] = 'https://github.com/soegaard/skia-for-racket.git?path=' + name + '#main'
+        self.assertEqual(module.SOURCES, expected)
+        metadata = ROOT / 'output/fixture'
+        rows = module.rows('a'*40, metadata_root=metadata)
         self.assertEqual(len(rows), 6)
+        self.assertEqual(len({row['sha1'] for row in rows}), 4)
         for row in rows:
-            self.assertEqual(row['sha1'], 'a'*40)
-            self.assertEqual(Path(row['metadata_directory']), ROOT / row['name'])
-            self.assertTrue((Path(row['metadata_directory']) / 'info.rkt').is_file())
+            name = row['name']
+            self.assertEqual(row['source'], expected[name])
+            self.assertEqual(Path(row['metadata_directory']), metadata / name)
             self.assertNotIn('archive', row)
+            if name in native:
+                pin = module.native_git.PINS[name]
+                self.assertEqual(row['sha1'], module.commit(pin['commit']))
+                module.commit(pin['tree'])
+            else:
+                self.assertEqual(row['sha1'], 'a'*40)
         for value in ('a'*64, 'main', '../HEAD', ''):
             with self.assertRaises(ValueError): module.commit(value)
 

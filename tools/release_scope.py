@@ -243,7 +243,7 @@ def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -
         'tools/check-rebuilt-native-info.rkt',
         'tools/catalog-from-archives.py', 'tools/validate-catalog-package.py', 'tools/catalog-smoke.rkt',
         'tools/catalog_release.py', 'tools/catalog_snapshot.py', 'tools/catalog_execution.py',
-        'tools/catalog_asset_evidence.py', 'tools/collect-catalog-asset-evidence.py',
+        'tools/native_git.py', 'tools/catalog_asset_evidence.py', 'tools/collect-catalog-asset-evidence.py',
         'tools/run-catalog-ci.py', 'tools/prepare-natipkg-runtime.py',
         'tools/windows_native.py', 'tools/test-windows-native.py',
         'tools/install-windows-natives.rkt', 'tools/install-native-windows.py',
@@ -266,7 +266,7 @@ def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -
                   'tools/dc_validation.py', 'tools/validate-dc.py', 'tools/test-dc.py',
                   'tools/validate-skia-canvas.py', 'tools/test-validate-skia-canvas.py',
                   'docs/GIT-PACKAGE-VALIDATION.md', 'docs/WINDOWS-NATIVE-PACKAGE.md',
-                  'plans/skia-package-catalog-git-publication.md',
+                  'plans/skia-package-catalog-git-publication.md', 'plans/skia-native-history-cleanup.md',
                   'README.md', '.gitignore', '.gitattributes'})
     for package in ('skia', 'skia-lib', 'skia-doc'):
         for path in (root / package).rglob('*'):

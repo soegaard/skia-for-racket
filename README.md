@@ -1,6 +1,6 @@
 # Racket Skia — 0.79 candidate
 
-The catalog installation being prepared for supported macOS, Linux and Windows x86-64 is:
+Install from the Racket package catalog on a supported platform with
 
 ```sh
 raco pkg install --auto skia
@@ -14,20 +14,16 @@ no native-install script or runtime download is part of package setup.
 
 The native packages redistribute unmodified binaries from the
 [SkiaSharp project](https://github.com/mono/SkiaSharp), with the original licenses
-and third-party notices included. The three `skia-native-*` package directories
-live alongside `skia`, `skia-lib`, and `skia-doc` in this repository. Each catalog
-entry points to its own directory.
+and third-party notices included. Each native package lives at the
+root of its own branch in [skia-libs](https://github.com/soegaard/skia-libs).
+Racket selects the branch for your platform. This repository contains the
+three source packages and the tools for rebuilding and verifying the native packages.
 
 Windows x86-64 uses `skia-native-win32-x86_64-1`, containing both pinned DLLs
 and upstream notices in the same Racket-managed `skia-native-1` generation
 layout. The explicit NuGet installer remains available for developer checkouts.
 See the [Windows native package](docs/WINDOWS-NATIVE-PACKAGE.md) for validation
 status and the optional developer route.
-
-**These package names are unpublished candidates.** Use the disposable staging
-catalog in the [publication runbook](docs/PACKAGE-PUBLICATION.md) until the
-candidate is qualified and separately approved for publication. See the exact
-[local results and external gaps](docs/CATALOG-VALIDATION.md).
 
 Automatic targets are 64-bit Racket CS 8.18 or released 9.3 on macOS ARM64 and
 x86-64 and glibc Linux x86-64 (ordinary and real `natipkg`), plus Windows x86-64 on
@@ -1170,7 +1166,7 @@ matching APIs. Install a working fontconfig runtime and system fonts before the
 native probe. The installer targets glibc Linux, not Alpine/musl, Windows, or
 cross-compilation.
 This developer route does not qualify Linux ARM64 for automatic catalog
-installation. The catalog candidate targets x86-64 only; its natipkg dependency
+installation. The Linux catalog package targets x86-64 only. Its natipkg dependency
 route is described in the publication runbook.
 
 ### Testing without a native library
@@ -1231,9 +1227,9 @@ filename.
 
 ## Install as a Racket package
 
-After the candidate has been published with separate approval, supported platforms use
-`raco pkg install --auto skia`. For pre-publication testing, configure only a
-disposable environment with the exact staging catalog described in the runbook.
+Install `skia` for the library and documentation or `skia-lib` for the library
+alone. For testing a candidate in isolation, see the
+[publication runbook](docs/PACKAGE-PUBLICATION.md).
 The single public collection remains:
 
 ```sh

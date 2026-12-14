@@ -1,23 +1,23 @@
 # Git catalog publication runbook — 0.79
 
-All six catalog packages are sibling directories in `soegaard/skia-for-racket`.
-Release candidate [run 48684388734](https://github.com/soegaard/skia-for-racket/actions/runs/48684388734)
-passed for `f5b5e86a`, before the prepared native packages were added to the
-repository. Run the release gate on the commit that contains all six directories.
+The six entries are registered. The three source packages share a commit on
+`skia-for-racket/main`. Each native package occupies a separate branch root in
+`skia-libs`, so the source snapshot carries no platform libraries and the
+selected native snapshot contains just one platform.
 
-| Package | Version | Proposed ordinary catalog source |
+| Package | Version | Catalog source |
 | --- | --- | --- |
-| `skia` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia` |
-| `skia-lib` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib` |
-| `skia-doc` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc` |
-| `skia-native-macos-1` | 1.0 | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-macos-1` |
-| `skia-native-x86_64-linux-1` | 1.0 | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-x86_64-linux-1` |
-| `skia-native-win32-x86_64-1` | 1.0 | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-win32-x86_64-1` |
+| `skia` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia#main` |
+| `skia-lib` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib#main` |
+| `skia-doc` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc#main` |
+| `skia-native-macos-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#macos-1` |
+| `skia-native-x86_64-linux-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#linux-x86_64-1` |
+| `skia-native-win32-x86_64-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#windows-x86_64-1` |
 
-Use the repository's default branch. Record its resolved Git commit and each
-package path when validating and submitting. All six Git catalog checksums are
-that commit. ZIP SHA-1 sidecars and SHA-256 receipts identify the archives used
-in the release workflow.
+Each Git checksum is the resolved commit of the named branch. Omit the
+repository path for the native entries. Keep the explicit package names in the
+catalog because the repository name differs. ZIP checksums and SHA-256 receipts
+identify the separately built release artifacts.
 
 ## Package ownership
 
@@ -45,10 +45,11 @@ Linux glibc x86-64 (ordinary and real natipkg), on released Racket CS 8.18/9.3.
 
 ## Local preparation and validation
 
-The three `skia-native-*` package directories contain the prepared libraries,
-metadata and notices. Repository attributes preserve library and notice bytes
-on Windows and Unix. CI excludes these three directories from the source
-archive and continues to reject binaries elsewhere in that archive.
+Run `python3 tools/prepare-git-catalog.py` to print the URLs and native pins
+offline. Add `--check-native` to fetch the three public branches anonymously
+into a temporary bare repository and check each commit and root tree against
+[the reviewed pins](../tools/native_git.py). The catalog assets job performs
+this network check once. No sibling checkout is required.
 
 Use a new output directory for every staging/validation run:
 
@@ -59,11 +60,12 @@ python3 tools/stage-native-catalog.py \
   --snapshot
 ```
 
-A clean committed checkout is required for candidate evidence. Stage the three
-native directories in Git before using `--allow-dirty` for local checks. The
-stager rebuilds the native archives from the locked inputs and compares the
-complete member list and bytes with each tracked native package. The final
-release gate repeats the comparison against the archived evidence.
+Use a clean committed checkout for candidate evidence. For local checks only,
+`--allow-dirty` labels an uncommitted source tree. Staging rebuilds the native
+archives from locked inputs and reconstructs each Git tree from its member
+paths and exact bytes with ordinary file mode `100644`. This includes the
+licenses, notices, manifests and package metadata. The final gate repeats the
+tree comparison and checks the pins in all ten platform receipts.
 `--base-catalog /absolute/staged/catalog` can reuse an already staged dependency
 closure. Assembly is offline with a cache; dependency acquisition is a separate
 phase. All six candidate ZIPs are restored byte-for-byte after catalog staging.
@@ -123,22 +125,25 @@ The optional cache is separately removed with
 processes. Ordinary package removal owns the managed Windows payload.
 See [Windows validation and evidence](WINDOWS-NATIVE-PACKAGE.md).
 
-## Git and catalog submission
+## Updating a registered package
 
-1. Run the full manual gate on the exact commit that will be the catalog source.
-2. With the maintainer's approval, advance public `main` to the qualified commit.
-3. Use `tools/prepare-git-catalog.py --execute --commit <commit>` with a released
-   `--runtime`, a staged standard `--base-catalog`, and a fresh `--work` directory.
-   It checks public Git fetching, library-only and full installation, native
-   loading, documentation setup, tests, and removal in disposable Racket scopes.
-4. Confirm the catalog account, contact, name availability and qualified commit.
-   With publication approval, register the three native packages, `skia-lib`,
-   `skia-doc`, then `skia` using the Git URLs above.
-5. Check the public catalog's actual build/test results and documentation links.
-
-The approved upstream licensing basis is retained. The remaining decisions are
-execution/publication decisions in [the preflight](PUBLICATION-PREFLIGHT.md),
-not a new licensing investigation.
+1. For a source-only release, retain all three native pins. For a native change,
+   rebuild from reviewed inputs, compare every changed member and preserve
+   original line endings. Publish an approved native update only on its own
+   platform branch. Record its full commit and root tree in `tools/native_git.py`
+   and review the release ledger. Moving a registered branch affects users
+   at the next catalog refresh. Coordinate incompatible changes using a new
+   package generation before changing any dependency.
+2. Run the full manual gate on the exact source candidate. With maintainer
+   approval, advance public `main` to the qualified commit.
+3. Run `tools/prepare-git-catalog.py --execute --commit <source-commit>` with
+   a released `--runtime`, a staged standard `--base-catalog` and a new `--work`
+   directory. It checks all four branch heads, then tests library-only and full
+   installation, native loading, documentation setup, tests and removal.
+4. After the catalog refresh, compare all six sources and checksums, test
+   `raco pkg install --auto skia` in a fresh user scope, and check the package
+   server's build, tests and documentation links. See the
+   [preflight](PUBLICATION-PREFLIGHT.md).
 
 Racket CS 8.18 testing confirms that `raco pkg create --binary-lib` removes
 manual registrations, Scribble manual sources and generated documentation by

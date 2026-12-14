@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Prepare/check six ordinary public Git sources in disposable Racket scopes.
 
-Default: describe the proposed sources, with no network or installation.
---execute checks the public default branch and actually fetches all six package
-subdirectories from the same commit.
+Default: list the catalog URLs offline. --check-native verifies the three
+public native branches. --execute also installs the public source packages
+and the native package selected by Racket.
 This focused source-fetch proof does not replace the full Release candidate gate.
 """
 from __future__ import annotations
@@ -14,12 +14,15 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import native_git
 from native_packages import ROOT, need, json_bytes, sha256, read_json
 from catalog_execution import racket_command, runtime_child_environment
 from repository_layout import SOURCE_PACKAGES, NATIVE_PACKAGES
 
 REPOSITORY = 'https://github.com/soegaard/skia-for-racket.git'
-SOURCES = {name: REPOSITORY + '?path=' + name for name in SOURCE_PACKAGES + NATIVE_PACKAGES}
+SOURCES = {name: REPOSITORY + '?path=' + name + '#main' for name in SOURCE_PACKAGES}
+SOURCES.update({name: native_git.REPOSITORY + '#' + pin['branch']
+                for name, pin in native_git.PINS.items()})
 
 
 def commit(value):
@@ -27,19 +30,20 @@ def commit(value):
     return value
 
 
-def rows(candidate, *, metadata_root=ROOT):
+def rows(candidate, *, metadata_root):
     candidate = commit(candidate)
-    return [dict(name=name, source=url, sha1=candidate, metadata_directory=str(metadata_root / name))
+    return [dict(name=name, source=url, sha1=candidate if name in SOURCE_PACKAGES else native_git.PINS[name]['commit'],
+                 metadata_directory=str(metadata_root / name))
             for name, url in SOURCES.items()]
 
 
 def remote_head(url):
-    result = subprocess.run(['git', '-c', 'credential.helper=', 'ls-remote', '--exit-code', url, 'HEAD'],
+    result = subprocess.run(['git', '-c', 'credential.helper=', 'ls-remote', '--exit-code', url, 'refs/heads/main'],
                             capture_output=True, text=True, timeout=120, check=True,
                             env={**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GIT_CONFIG_NOSYSTEM': '1',
                                  'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_ASKPASS': ''})
     values = result.stdout.splitlines()
-    need(len(values) == 1 and values[0].endswith('\tHEAD'), 'ambiguous remote HEAD')
+    need(len(values) == 1 and values[0].endswith('\trefs/heads/main'), 'ambiguous remote main')
     return commit(values[0].split()[0])
 
 
@@ -51,14 +55,17 @@ def execute(args):
          'checkout differs from proposed Git commit')
     head = remote_head(REPOSITORY)
     need(head == args.commit,
-         'ordinary default-branch HEAD differs from the reviewed candidate')
+         'public main differs from the reviewed candidate')
+    native_metadata = native_git.fetch_metadata()
     work.mkdir(parents=True)
     request = work / 'catalog-request.json'
     catalog_rows = rows(head, metadata_root=work / 'metadata')
     for row in catalog_rows:
         metadata = Path(row['metadata_directory'])
         metadata.mkdir(parents=True)
-        (metadata / 'info.rkt').write_bytes((ROOT / row['name'] / 'info.rkt').read_bytes())
+        name = row['name']
+        info = (ROOT / name / 'info.rkt').read_bytes() if name in SOURCE_PACKAGES else native_metadata[name]
+        (metadata / 'info.rkt').write_bytes(info)
     request.write_bytes(json_bytes(catalog_rows))
     runtime = args.runtime.resolve()
     executable = runtime / ('Racket.exe' if os.name == 'nt' else 'bin/racket')
@@ -98,7 +105,9 @@ def execute(args):
           (write-json (for/hasheq ([(name info) (in-hash (installed-pkg-table))])
                         (values (string->symbol name) (pkg-info-checksum info)))))'''))
         git_packages = {name: installed[name] for name in SOURCES if name in installed}
-        need(git_packages == dict.fromkeys((*SOURCE_PACKAGES, *native_packages), head),
+        expected = {row['name']: row['sha1'] for row in catalog_rows
+                    if row['name'] in SOURCE_PACKAGES or row['name'] in native_packages}
+        need(git_packages == expected,
              'installed Skia packages differ from the qualified Git commit or platform selection')
         validator.report['installed_git_packages'] = git_packages
         validator.raco(full, 'skia-examples', 'shaping', validator.away / 'git shaping')
@@ -116,14 +125,20 @@ def execute(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--execute', action='store_true', help='fetch from the published default branch in a disposable install')
-    parser.add_argument('--commit', type=commit, help='qualified repository commit for all six packages')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--execute', action='store_true', help='test public Git sources in a disposable install')
+    modes.add_argument('--check-native', action='store_true', help='verify the public native branches without installing')
+    parser.add_argument('--commit', type=commit, help='qualified main commit for the three source packages')
     parser.add_argument('--runtime', type=Path)
     parser.add_argument('--base-catalog', type=Path, help='staged standard dependency catalog for this released Racket/platform')
     parser.add_argument('--work', type=Path)
     args = parser.parse_args()
     if not args.execute:
-        print(json_bytes(dict(sources=SOURCES, publication_performed=False, public_git_fetch_executed=False)).decode(), end='')
+        if args.check_native:
+            native_git.fetch_metadata()
+        print(json_bytes(dict(sources=SOURCES, native_git_pins=native_git.PINS,
+                              native_branches_verified=args.check_native, publication_performed=False,
+                              public_git_fetch_executed=args.check_native)).decode(), end='')
         return
     if not all((args.commit, args.runtime, args.base_catalog, args.work)):
         parser.error('--execute requires --commit, --runtime, --base-catalog and a new --work directory')

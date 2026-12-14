@@ -7,26 +7,17 @@ The maintainer has accepted redistribution of the unmodified
 The pinned native pair is unchanged. The November 23 request adds a managed
 Windows native package; the explicit NuGet installer remains a developer tool.
 
-The six package directories now live in `skia-for-racket`. Release candidate
-[run 48684388734](https://github.com/soegaard/skia-for-racket/actions/runs/48684388734)
-qualified `f5b5e86a` before the native directories moved into the repository.
-The six Git URLs and the public fetch procedure are in
-[the publication runbook](PACKAGE-PUBLICATION.md).
+All six packages are registered. The [publication runbook](PACKAGE-PUBLICATION.md)
+lists the source directories on `skia-for-racket/main` and the three native
+branch roots in `skia-libs`.
 
-Before a full manual gate, review the implementation and its explicit workflow/
-release-scope review, commit it, and run the Release candidate workflow at that
-exact commit. This validation workflow does not publish packages. Check its
-final same-attempt source/native receipts and ten catalog lanes; do not reuse
-old-layout evidence or substitute source-only checks.
-
-After that validated candidate is ready, the maintainer still needs to:
-
-- Advance public `main` in `skia-for-racket` to that qualified commit.
-- Complete the prepared fresh anonymous Git-source installation check. Local
-  copied-directory and rebuilt-archive installation are different evidence.
-- Confirm the catalog account/contact and current availability of all six
-  names, then explicitly authorize catalog registration using the six Git URLs.
-
-These are later external actions. This chat's implementation phase performs
-none of them. Existing catalog/repository name observations are historical;
-name availability must be checked again at registration time.
+1. Verify the three public pins with `python3 tools/prepare-git-catalog.py --check-native`.
+   Confirm the source repository tracks no platform package directories.
+2. Review the workflow and release-scope changes. Run the manual Release
+   candidate workflow on the committed source candidate and inspect the
+   same-attempt receipts and all ten catalog lanes.
+3. After the maintainer advances public `main`, test the Git sources in an
+   isolated install. Check the refreshed catalog, all six checksums and a clean
+   catalog installation. Source-only updates require no catalog edits.
+4. Treat any [source history cleanup](../plans/skia-native-history-cleanup.md)
+   as a separate decision after verifying the published source snapshot.

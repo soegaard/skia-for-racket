@@ -3443,23 +3443,28 @@
         },
         {
           "expected": "success",
-          "name": "Build and reproduce the exact unpublished data packages",
+          "name": "Check public skia-libs branches against reviewed commits and trees",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Keep one bounded candidate archive set",
+          "name": "Build and reproduce the exact unpublished data packages",
           "number": 6
         },
         {
-          "expected": "skipped",
-          "name": "Collect catalog asset receipts without payloads",
+          "expected": "success",
+          "name": "Keep one bounded candidate archive set",
           "number": 7
         },
         {
           "expected": "skipped",
-          "name": "Keep catalog asset receipts without payloads",
+          "name": "Collect catalog asset receipts without payloads",
           "number": 8
+        },
+        {
+          "expected": "skipped",
+          "name": "Keep catalog asset receipts without payloads",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/catalog-package.yml"
@@ -3985,7 +3990,7 @@
     ".github/workflows/acceptance.yml": "6f50a3c8d12e12d061b46ffe68f2e6c5ae8d825de0475359230c68cb642a723b",
     ".github/workflows/advanced-canvases.yml": "c2c884bf841f3f812a0c9808a43151db14819e336e46ba830598ee25c7558685",
     ".github/workflows/api-inventory.yml": "2a7d0f294f8acf5f692355ad5748c01eea96e0d109c7a000da89a590e0a2b16e",
-    ".github/workflows/catalog-package.yml": "ae7f304a88b6b671c56239692d0cd4edf42869a2a4460e4c6fc18a79561a12ac",
+    ".github/workflows/catalog-package.yml": "8db5eb411bda0f4d586b4418f57f4ba45f83e095193ab64b04bafdf72067990f",
     ".github/workflows/ci.yml": "d96f6c2542cb23dd6adcb3f4c970b8aaafcbc514e8ee1bea47f6db9250dfb0dc",
     ".github/workflows/codec-queries.yml": "fea0e7e9ee96d1083e9872a779ffc9dcf2c0896f534ee6621730eb8e6b353188",
     ".github/workflows/dc-output.yml": "e8db31697dfbe3d69fe3e26e677465227abd30e85e23612c76a77a850ae90e83",

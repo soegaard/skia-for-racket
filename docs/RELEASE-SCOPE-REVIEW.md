@@ -1,5 +1,20 @@
 # 0.78b — Review rationale and maintenance
 
+## December 14 native package branches
+
+The three source packages remain on `skia-for-racket/main`. Each platform
+package now has its own branch root in `skia-libs`. The pinned trees match all
+115 original files, including licenses and notices. The source archive checks
+reject the former native roots. The four approved fonts remain in `skia-doc`.
+
+The catalog assets job adds one required anonymous public branch check.
+The reviewed workflow hash and step positions change for this job only.
+The matrix still has 77 jobs and 84 artifacts. Every staging run reconstructs
+the native Git trees from bounded ZIP entries offline. The final gate checks
+the trees and all ten lanes' pins alongside existing SHA-256 receipts.
+The install rehearsal checks the source commit separately from the selected
+native commit. No platform, API, runtime dependency or release approval changes.
+
 ## December 14 CPU raster drawing
 
 Six existing geometry procedures can borrow ordinary CPU surfaces and paints

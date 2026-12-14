@@ -1,7 +1,7 @@
 # Revised Git package layout — local validation record
 
-This is the November validation record. In December, the six package
-directories moved into one `skia-for-racket` repository. The
+This is the November validation record. Native packages now use
+separate branch roots in `skia-libs`. The
 [publication runbook](PACKAGE-PUBLICATION.md) gives the current catalog URLs
 and release procedure.
 
@@ -236,4 +236,4 @@ No new platform is advertised.
 This validation used staging catalogs. See the
 [publication runbook](PACKAGE-PUBLICATION.md) for all six current Git URLs and
 the public install rehearsal. `tools/prepare-git-catalog.py --execute` checks
-the shared public commit, fresh dependency installs, setup, tests, and removal.
+the public source and native commits, fresh dependency installs, setup, tests and removal.

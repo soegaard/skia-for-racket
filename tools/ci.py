@@ -119,7 +119,7 @@ def validate_identity(data: dict, row: dict) -> None:
 
 
 def source_paths(root: Path) -> list[str]:
-    """List tracked source paths outside the three native package roots."""
+    """Reject reintroduction of native package roots in the source repository."""
     raw = subprocess.check_output(['git', 'ls-files', '--cached', '-z'], cwd=root)
     names = []
     for name in raw.decode('utf-8').split('\0'):
@@ -130,8 +130,7 @@ def source_paths(root: Path) -> list[str]:
                 and all(part not in ('', '.', '..') for part in Path(name).parts),
                 'unsafe Git source path: ' + repr(name))
         parts = Path(name).parts
-        if len(parts) > 1 and parts[0] in NATIVE_PACKAGES:
-            continue
+        require(parts[0] not in NATIVE_PACKAGES, 'native package belongs in skia-libs: ' + name)
         require(path.is_file() and not path.is_symlink(), 'missing/unsafe Git source path: ' + name)
         names.append(name)
     require(names, 'empty Git source inventory')

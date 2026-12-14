@@ -7,7 +7,7 @@ import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import zipfile
-from catalog_asset_evidence import verify_native_git_package
+from native_git import PINS, verify_native_git_package
 from catalog_execution import PKG_BUILD_PROFILE, RUNTIME_ENVIRONMENTS, verify_drdr_child
 from repository_layout import SOURCE_PACKAGES
 from native_packages import ROOT, DISTRIBUTED_TARGETS, TARGETS, read_json, validate_distribution_lock
@@ -55,6 +55,7 @@ def verify_lane(report, staging, *, source_sha256, artifacts, lock_sha256, commi
          'catalog evidence does not establish OS network denial')
     need(staging.get('lock_sha256') == lock_sha256 and staging.get('source', {}).get('sha256') == source_sha256,
          'catalog lane used a different lock/source archive')
+    need(staging.get('native_git_pins') == PINS, 'catalog lane used different native Git pins')
     need(staging.get('snapshot_candidates_preserved') is True, 'staging repacked the candidate archives')
     snapshot = staging.get('dependency_snapshot') or {}
     need(snapshot.get('packages') and snapshot.get('catalog_racket_datum') and
@@ -192,7 +193,7 @@ def verify(root, directory, *, commit, attempt):
             package = name.removesuffix('.zip')
             need(receipt.get('package') == package, 'native catalog package name differs')
             with zipfile.ZipFile(io.BytesIO(data)) as package_archive:
-                verify_native_git_package(root, package, package_archive)
+                verify_native_git_package(package, package_archive)
             artifacts[name] = receipt['sha256']
         need(len(artifacts) == len(DISTRIBUTED_TARGETS), 'incomplete native set')
         source = member_json(archive, 'source-packages.json')
@@ -219,6 +220,6 @@ def verify(root, directory, *, commit, attempt):
     expected = {(target, version) for target in ('aarch64-macosx', 'x86_64-macosx', 'win32\\x86_64',
                                                  'x86_64-linux', 'x86_64-linux-natipkg') for version in ('8.18', '9.3')}
     need(targets == expected, 'catalog platform/version qualification is incomplete: ' + repr(sorted(expected - targets)))
-    return dict(catalog_candidate_validated=True, native_git_packages_verified=True,
+    return dict(catalog_candidate_validated=True, native_git_pins=PINS,
                 native_lock_sha256=digest, catalog_source_sha256=source_sha,
                 catalog_artifacts=artifacts, catalog_lanes_verified=len(targets))

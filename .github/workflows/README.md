@@ -1,14 +1,9 @@
 # GitHub Actions workflows
 
-November 23 Git-layout amendment: the current source packages are `skia`,
-`skia-lib` and `skia-doc`, with three managed macOS/Linux/Windows x86-64 native packages. The explicit
-Windows NuGet installer remains a developer route. Fonts belong to `skia-doc`; there is no standalone font
-package. The old unsplit full gate passed at `7693d907` / run `45096827302`
-attempt 2. The split needs fresh CI and public Git-source checks. See
-[the current runbook](../../docs/PACKAGE-PUBLICATION.md) and
-[local validation](../../docs/GIT-PACKAGE-VALIDATION.md); earlier dated records below are
-historical. No publication is authorized by this implementation.
-
+The source packages are `skia`, `skia-lib` and `skia-doc`. The catalog assets
+job checks the public macOS, Linux and Windows branches of `skia-libs`.
+Each platform lane compares rebuilt packages with the pinned Git trees
+offline. See [the runbook](../../docs/PACKAGE-PUBLICATION.md).
 
 These YAML files connect repository checks in [tools/](../../tools/README.md)
 to GitHub runners and retained validation artifacts. Runner/platform requirements

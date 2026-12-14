@@ -22,7 +22,7 @@ import zipfile
 
 from native_packages import ROOT, need, sha256, read_json, json_bytes, write_zip, check_font_input
 from repository_layout import NATIVE_PACKAGES, SOURCE_PACKAGES
-from catalog_asset_evidence import verify_native_git_package
+from native_git import PINS, verify_native_git_package
 from catalog_snapshot import inventory, stage_dependencies
 from catalog_execution import racket_command, runtime_child_environment, runtime_profile
 
@@ -108,7 +108,7 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
         need(sha256(archive.read_bytes()) == receipt['sha256'], 'candidate artifact digest differs')
         with zipfile.ZipFile(archive) as z:
             if name in NATIVE_PACKAGES:
-                verify_native_git_package(ROOT, name, z)
+                verify_native_git_package(name, z)
             # Evaluate the archive's metadata without compiled files from the checkout.
             metadata = output / 'metadata' / name
             metadata.mkdir(parents=True)
@@ -120,7 +120,7 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
         subprocess.run([*prefix, str(ROOT / 'tools/write-staging-catalog.rkt'), str(request), str(output / 'catalog')],
                        env=environment, stdout=log, stderr=subprocess.STDOUT, check=True)
     report = dict(schema=1, identity=identity, source=source, artifacts=native,
-                  native_git_packages_verified=True,
+                  native_git_pins=PINS,
                   runtime_profile=runtime_profile(Path(racket)),
                   catalog=str(output / 'catalog'), lock_sha256=sha256(lock.read_bytes()),
                   catalog_candidate_validated=False, publication_performed=False)

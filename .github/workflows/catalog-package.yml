@@ -27,6 +27,8 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Check public skia-libs branches against reviewed commits and trees
+        run: python tools/prepare-git-catalog.py --check-native
       - name: Build and reproduce the exact unpublished data packages
         run: |
           python tools/test-native-packages.py

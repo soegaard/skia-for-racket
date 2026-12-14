@@ -22,6 +22,7 @@ import catalog_release as c
 import catalog_asset_evidence as asset_evidence
 import catalog_snapshot as snapshot
 import native_packages as n
+import native_git
 from catalog_execution import (PKG_BUILD_PROFILE, PROFILE_FILE, RUNTIME_ENVIRONMENTS,
                                preserved_package_files, racket_command,
                                relocatable_runtime, relocate_runtime_cache,
@@ -61,7 +62,7 @@ def fixtures():
         manuals=0, content_state='(binary-lib \"9.3\")', fonts_and_editable_assets_checked_separately=True)
     report.update(documentation_smoke=copy.deepcopy(doc), added_documentation_smoke=copy.deepcopy(doc),
                   rebuilt_documentation_smoke={form:copy.deepcopy(doc) for form in ('source','built','binary-lib')})
-    staging = dict(lock_sha256=SHA, snapshot_candidates_preserved=True, source=dict(sha256=SHA, source_worktree_clean=True, source_commit_observed=COMMIT),
+    staging = dict(lock_sha256=SHA, native_git_pins=copy.deepcopy(native_git.PINS), snapshot_candidates_preserved=True, source=dict(sha256=SHA, source_worktree_clean=True, source_commit_observed=COMMIT),
                    dependency_snapshot=dict(packages=[dict(package='base', sha256=SHA)], catalog_racket_datum='#hash()',
                                             catalog_sha256=hashlib.sha256(b'#hash()').hexdigest()),
                    identity=report['identity'], artifacts=dict(artifacts=[dict(archive='native.zip',sha256=SHA)]))
@@ -115,6 +116,11 @@ class Evidence(unittest.TestCase):
         return c.verify_lane(report, staging, source_sha256=SHA, artifacts={'native.zip':SHA}, lock_sha256=SHA, commit=COMMIT)
     def test_complete_selected_receipt(self):
         self.assertEqual(self.verify(*fixtures()), ('x86_64-linux','9.3'))
+    def test_stale_native_pin_is_rejected(self):
+        report, stage = fixtures()
+        stage['native_git_pins']['skia-native-macos-1']['commit'] = '0'*40
+        with self.assertRaisesRegex(ValueError, 'different native Git pins'):
+            self.verify(report, stage)
     def test_complete_windows_managed_receipt(self):
         self.assertEqual(self.verify(*windows_fixture()), ('win32\\x86_64', '9.3'))
     def test_windows_never_accepts_the_optional_installer_as_managed_qualification(self):
@@ -823,33 +829,52 @@ class NativeGitPackage(unittest.TestCase):
         self.package = n.TARGETS['win32']['package']
         self.directory = self.root / self.package
         self.archive = self.root / 'qualified.zip'
-        members = {'info.rkt': b'#lang info\n', 'licenses/NOTICE.txt': b'original notice\r\n',
-                   'skia-native-1/libSkiaSharp.dll': b'original native bytes'}
-        n.write_zip(self.archive, members)
-        for name, data in members.items():
+        self.members = {'info.rkt': b'#lang info\n', 'licenses/NOTICE.txt': b'original notice\r\n',
+                        'skia-native-1/libSkiaSharp.dll': b'original native bytes'}
+        for name, data in self.members.items():
             path = self.directory / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
-        subprocess.run(['git', 'add', '--', self.package], cwd=self.root, check=True)
+        def git(*args):
+            return native_git.git(self.directory, *args).decode().strip()
+        git('init', '-q', '-b', 'fixture')
+        git('-c', 'core.autocrlf=false', 'add', '-f', '.')
+        git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture')
+        self.pin = dict(branch='fixture', commit=git('rev-parse', 'HEAD'), tree=git('rev-parse', 'HEAD^{tree}'))
+        pins = patch.object(native_git, 'PINS', {self.package: self.pin})
+        pins.start()
+        self.addCleanup(pins.stop)
+        url = patch.object(native_git, 'REPOSITORY', self.directory.as_uri())
+        url.start()
+        self.addCleanup(url.stop)
 
     def verify(self):
+        n.write_zip(self.archive, self.members)
         with zipfile.ZipFile(self.archive) as archive:
-            asset_evidence.verify_native_git_package(self.root, self.package, archive)
+            native_git.verify_native_git_package(self.package, archive)
 
     def test_exact_native_git_package_is_accepted(self):
         self.verify()
+        self.assertEqual(native_git.fetch_metadata(), {self.package: self.members['info.rkt']})
+
+    def test_branch_drift_and_wrong_tree_are_rejected(self):
+        for key, message in [('commit', 'branch moved'), ('tree', 'tree differs')]:
+            with patch.dict(self.pin, {key: '0'*40}), self.assertRaisesRegex(ValueError, message):
+                native_git.fetch_metadata()
 
     def test_line_ending_conversion_in_notice_is_rejected(self):
-        (self.directory / 'licenses/NOTICE.txt').write_bytes(b'original notice\n')
-        with self.assertRaisesRegex(ValueError, 'bytes differ: .*licenses/NOTICE.txt'):
+        self.members['licenses/NOTICE.txt'] = b'original notice\n'
+        with self.assertRaisesRegex(ValueError, 'tree differs'):
             self.verify()
 
-    def test_extra_tracked_binary_is_rejected(self):
-        path = self.directory / 'skia-native-1/unreviewed.dll'
-        path.write_bytes(b'other binary')
-        subprocess.run(['git', 'add', '--', str(path.relative_to(self.root))], cwd=self.root, check=True)
-        with self.assertRaisesRegex(ValueError, 'member set differs: .*unreviewed.dll'):
+    def test_extra_binary_is_rejected(self):
+        self.members['skia-native-1/unreviewed.dll'] = b'other binary'
+        with self.assertRaisesRegex(ValueError, 'tree differs'):
+            self.verify()
+
+    def test_missing_metadata_is_rejected(self):
+        del self.members['info.rkt']
+        with self.assertRaisesRegex(ValueError, 'tree differs'):
             self.verify()
 
 

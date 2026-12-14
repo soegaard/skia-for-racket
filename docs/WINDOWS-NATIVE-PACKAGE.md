@@ -2,8 +2,8 @@
 
 The maintainer requested `skia-native-win32-x86_64-1` after source-split commit
 `c8cf88a0`. This replaces the Windows direct-download exception for ordinary
-installation. The optional NuGet installer remains a developer tool. As of
-December 11, all three native package directories live in `skia-for-racket`.
+installation. The optional NuGet installer remains a developer tool. The current
+Windows package lives at the root of `skia-libs` branch `windows-x86_64-1`.
 The preparation and validation records below describe the November work.
 
 ## Installation and contents
@@ -131,17 +131,8 @@ codes and logs; `metadata-commands.json` records both released-version probes,
 the static/API/reference/release contracts. Source-policy checks preserve
 `release_ready: false` and do not supply missing platform execution.
 
-## Proposed catalog sources
+## Current catalog source
 
-| Package | Proposed ordinary default-branch source |
-| --- | --- |
-| `skia` | `https://github.com/soegaard/skia-for-racket.git?path=skia` |
-| `skia-lib` | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib` |
-| `skia-doc` | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc` |
-| `skia-native-macos-1` | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-macos-1` |
-| `skia-native-x86_64-linux-1` | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-x86_64-linux-1` |
-| `skia-native-win32-x86_64-1` | `https://github.com/soegaard/skia-for-racket.git?path=skia-native-win32-x86_64-1` |
-
-Follow the [publication runbook](PACKAGE-PUBLICATION.md) to qualify the shared
-commit, verify a fresh Git install, and confirm the catalog account, contact and
-name availability before registration.
+`skia-native-win32-x86_64-1` uses `https://github.com/soegaard/skia-libs.git#windows-x86_64-1`.
+See the [publication runbook](PACKAGE-PUBLICATION.md) for all six sources and
+the procedure for checking installed Git commits.
