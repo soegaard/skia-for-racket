@@ -357,6 +357,11 @@
 ;;   floors: mutable stack of protected canvas save counts, innermost first. Scoped restoration
 ;;   cannot cross the current floor.
 
+;; Only make-surface opts into the ordinary raster path. Buffer-backed surfaces borrow
+;; storage and retain the general route even though they also report a raster backend.
+(struct plain-surface surface () #:reflection-name 'surface)
+;; Fields: inherits the surface fields without retaining a borrowed canvas pointer.
+
 ;; GPU handles use the domain's deferred-release allocator. The context wrapper
 ;; is retained while the surface is reachable. Native color-space references
 ;; are released with the surface handle, not with a public borrowed wrapper.
@@ -931,13 +936,42 @@
         [(svg-document? owner) (set-svg-document-floors! owner floors)]
         [else (error 'set-owner-floors! "unsupported owner")]))
 
+; checked-drawing-owner : symbol? canvas? (or/c list? #f) -> any/c
+;   Checks leases and target exclusivity before either route can borrow a pointer.
+(define (checked-drawing-owner who c form)
+  (define owner (canvas-owner who c form))
+  (check-unborrowed-target! who owner)
+  owner)
+
+; surface-drawing-pointer : symbol? cpointer? -> cpointer?
+;   Obtains the canvas for this borrow only.
+(define (surface-drawing-pointer who op)
+  (define ptr (sk_surface_get_canvas op))
+  (unless ptr (error who "native surface returned a null canvas"))
+  ptr)
+
+; call-on-paint-canvas : symbol? canvas? any/c procedure? list? [any/c] -> void?
+;   Dispatches one checked geometry draw. Only the general route builds a resource list.
+(define (call-on-paint-canvas who c paint draw form [path #f])
+  (define owner (checked-drawing-owner who c form))
+  (define drew?
+    (and (plain-surface? owner)
+         (try-raster-draw! who (surface-handle owner) path paint
+           (if path
+               (lambda (op xp pp) (draw (surface-drawing-pointer who op) xp pp))
+               (lambda (op pp) (draw (surface-drawing-pointer who op) pp))))))
+  (unless drew? (call-on-owner who owner (if path (list path paint) (list paint)) draw)))
+
 ; call-on-canvas : symbol? canvas? (listof (or/c owned? domain-resource?)) procedure?
 ;   [(or/c list? #f)] -> any
 ;   Scopes the destination and auxiliary resources, then supplies their checked native pointers to
 ;   the drawing operation.
 (define (call-on-canvas who c others proc [form #f])
-  (define owner (canvas-owner who c form))
-  (check-unborrowed-target! who owner)
+  (call-on-owner who (checked-drawing-owner who c form) others proc))
+
+; call-on-owner : symbol? any/c list? procedure? -> any
+;   Runs the general canvas protocol on an already validated owner.
+(define (call-on-owner who owner others proc)
   ;; m119 Overdraw's text implementation does not support every transformed
   ;; glyph run. Restrict the safe diagnostic surface to direct primitives;
   ;; pictures/drawables could otherwise hide such runs from this boundary.
@@ -954,10 +988,7 @@
      (define cp
        (cond
          [(specialized-canvas-owner? owner) op]
-         [(surface? owner)
-          (define ptr (sk_surface_get_canvas op))
-          (unless ptr (error who "native surface returned a null canvas"))
-          ptr]
+         [(surface? owner) (surface-drawing-pointer who op)]
          [(picture-recorder? owner)
           (unless (picture-recorder-recording? owner)
             (error who "picture recorder is not currently recording"))
@@ -1011,7 +1042,7 @@
 
 ;; Shared canvas state protection for the safe primitive/layer module.
 (module* canvas-primitive-internals #f
-  (provide call-on-canvas canvas-owner owner-floors set-owner-floors!
+  (provide call-on-canvas call-on-paint-canvas canvas-owner owner-floors set-owner-floors!
            paint-h path-h call-with-native-temporary))
 
 ;; Private bridge for the path/matrix module. This submodule is not re-exported
@@ -1999,7 +2030,7 @@
                  0 props))
               sk_surface_unref))))))
   (initialize-resource
-   (make-surface-record hnd w h '())
+   (plain-surface hnd w h '())
    (lambda (s) (canvas-clear! (surface-canvas s) argb))))
 
 ; surface-canvas : surface? -> canvas?
@@ -3217,11 +3248,12 @@
 ;   Draws a line segment from coordinates x0, y0 to coordinates x1, y1.
 (define (draw-line! c x0 y0 x1 y1 p)
   (define form '(draw-line! canvas x0 y0 x1 y1 paint))
-  (define coordinates
-    (for/list ([value (in-list (list x0 y0 x1 y1))] [name (in-list '(x0 y0 x1 y1))])
-      (scalar 'draw-line! value form name)))
-  (call-on-canvas 'draw-line! c (list (paint-h 'draw-line! p form))
-    (lambda (cp pp) (apply sk_canvas_draw_line cp (append coordinates (list pp)))) form))
+  (define ax (scalar 'draw-line! x0 form 'x0))
+  (define ay (scalar 'draw-line! y0 form 'y0))
+  (define bx (scalar 'draw-line! x1 form 'x1))
+  (define by (scalar 'draw-line! y1 form 'y1))
+  (call-on-paint-canvas 'draw-line! c (paint-h 'draw-line! p form)
+    (lambda (cp pp) (sk_canvas_draw_line cp ax ay bx by pp)) form))
 
 ; draw-rect! : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) paint? -> void?
 ;   Draws a rectangle on canvas with its upper-left corner at coordinates x and y, the given width
@@ -3229,7 +3261,7 @@
 (define (draw-rect! c x y w h p)
   (define form '(draw-rect! canvas x y width height paint))
   (define r (rect 'draw-rect! x y w h form))
-  (call-on-canvas 'draw-rect! c (list (paint-h 'draw-rect! p form))
+  (call-on-paint-canvas 'draw-rect! c (paint-h 'draw-rect! p form)
     (lambda (cp pp) (sk_canvas_draw_rect cp r pp)) form))
 
 ; draw-circle! : canvas? real? real? (and/c real? (>=/c 0)) paint? -> void?
@@ -3239,7 +3271,7 @@
   (define fx (scalar 'draw-circle! x form 'x))
   (define fy (scalar 'draw-circle! y form 'y))
   (define fr (nonnegative-scalar 'draw-circle! radius form 'radius))
-  (call-on-canvas 'draw-circle! c (list (paint-h 'draw-circle! p form))
+  (call-on-paint-canvas 'draw-circle! c (paint-h 'draw-circle! p form)
     (lambda (cp pp) (sk_canvas_draw_circle cp fx fy fr pp)) form))
 
 ; draw-oval! : canvas? real? real? (and/c real? (>=/c 0)) (and/c real? (>=/c 0)) paint? -> void?
@@ -3247,15 +3279,15 @@
 (define (draw-oval! c x y w h p)
   (define form '(draw-oval! canvas x y width height paint))
   (define r (rect 'draw-oval! x y w h form))
-  (call-on-canvas 'draw-oval! c (list (paint-h 'draw-oval! p form))
+  (call-on-paint-canvas 'draw-oval! c (paint-h 'draw-oval! p form)
     (lambda (cp pp) (sk_canvas_draw_oval cp r pp)) form))
 
 ; draw-path! : canvas? skia-path? paint? -> void?
 ;   Draws the contours of path using paint.
 (define (draw-path! c path p)
   (define form '(draw-path! canvas path paint))
-  (call-on-canvas 'draw-path! c (list (path-h 'draw-path! path form) (paint-h 'draw-path! p form))
-                 sk_canvas_draw_path form))
+  (define h (path-h 'draw-path! path form))
+  (call-on-paint-canvas 'draw-path! c (paint-h 'draw-path! p form) sk_canvas_draw_path form h))
 
 ; draw-polygon! : canvas? (or/c list? vector?) paint? [#:closed? boolean?] -> void?
 ;   Draws connected straight segments through points.

@@ -8,6 +8,7 @@ before treating a plan as the public API contract.
 | Document | Contents |
 | --- | --- |
 | [Gap-reduction roadmap](skia-for-racket-gap-reduction-roadmap.md) | Priorities and staged work for reducing gaps in the Skia wrapper. |
+| [CPU drawing performance](skia-cpu-drawing-performance.md) | Permanent CPU benchmarks, a checked raster fast path, regression tests and an implementation prompt. |
 | [Racket Draw interoperability](skia-racket-draw-interop.md) | Design and acceptance plan for explicit value conversion with `racket/draw`. |
 | [Pict bridge](skia-pict-bridge.md) | Design and acceptance plan for eager, independent pict snapshots. |
 | [Reference visual examples](skia-reference-visual-examples.md) | Implementation plan for rendering existing examples and filling visible API example gaps. |

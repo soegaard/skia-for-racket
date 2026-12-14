@@ -9,13 +9,26 @@
 
 (require racket/list racket/string
          "../output-policy.rkt" (submod "../output-policy.rkt" internals))
-(provide call-with-audit-layer-rec audit-specialized-scope! audit-inherit-image-precision!
+(provide raster-audit-idle? call-with-audit-layer-rec audit-specialized-scope!
+         audit-inherit-image-precision!
          audit-mark-float-pixels! audit-allocate audit-use audit-native-call audit-on-canvas
          audit-page-index audit-labels call-with-audit-collector
          call-with-audit-raster audit-raster-annotation!
          current-output-audit-event-limit call-with-audit-matrix
          audit-resource-features call-with-output-capture audit-output-group!
          call-with-audit-gpu-raster audit-output-group-execution!)
+
+; tracking? : parameter?
+;   Marks dependency collection and output tracing, including nested recording loss sinks.
+(define tracking? (make-parameter #f))
+
+; with-tracking : syntax
+;   Binds the marker together with each scope that can consume raster draw information.
+;; Capture may mask a collector but must
+;; never clear an enclosing recording sink. Keeping one marker avoids polling each
+;; individual parameter on every primitive.
+(define-syntax-rule (with-tracking ([key value] ...) body ...)
+  (parameterize ([tracking? #t] [key value] ...) body ...))
 
 ;;;
 ;;; Detached Resource Provenance
@@ -187,7 +200,7 @@
   (define initial-paint
     (for/first ([entry (in-list (uses))] #:when (eq? (handle-kind (car entry)) 'paint)) (car entry)))
   (define getter (hash-ref getter-slots who #f))
-  (define h (parameterize ([allocating a])
+  (define h (with-tracking ([allocating a])
               ;; Capture enclosing dependencies as well as uses inside create.
               (collect-dependencies! (map car (uses)))
               (thunk)))
@@ -272,7 +285,7 @@
   (define scope (gpu-raster-scope handle (current-thread) #t))
   (call-with-continuation-barrier
    (lambda ()
-     (parameterize ([gpu-raster-target scope])
+     (with-tracking ([gpu-raster-target scope])
        (dynamic-wind
          (lambda ()
            (unless (gpu-raster-scope-live? scope)
@@ -328,6 +341,11 @@
 ;   interpretation.
 (define raster-groups (make-parameter '()))
 
+; raster-audit-idle? : -> boolean?
+;   Checks the infrequent scopes together and the two common per-call scopes directly.
+(define (raster-audit-idle?)
+  (and (not (tracking?)) (not (canvas)) (null? (uses))))
+
 ; current-output-audit-event-limit : parameter?
 ;   Caps emitted events so oversized audits fail instead of returning an incomplete report as
 ;   complete.
@@ -358,7 +376,7 @@
   (define c (collector backend policy dry? (current-thread) pages '() 0 0))
   (call-with-continuation-barrier
    (lambda ()
-     (parameterize ([collecting c] [audit-page-index 1] [audit-labels '()] [raster-groups '()])
+     (with-tracking ([collecting c] [audit-page-index 1] [audit-labels '()] [raster-groups '()])
        (define result (thunk))
        (values result (output-audit-report backend pages (reverse (collector-events c))
                                           (if dry? 'preflight 'export)))))))
@@ -574,7 +592,7 @@
   (define losses (box '()))
   (define (run)
     (define result
-      (parameterize ([raster-loss-sinks
+      (with-tracking ([raster-loss-sinks
                       (if recording-handle
                           (cons losses (raster-loss-sinks)) (raster-loss-sinks))])
         (thunk)))
@@ -591,7 +609,7 @@
         (set-collector-next-group! c id)
         (emit! 'draw-rasterized! backend '(raster-group)
                (hash-set (hash-set details 'pixel_width width) 'pixel_height height))
-        (parameterize ([raster-groups (cons id (raster-groups))]) (run)))
+        (with-tracking ([raster-groups (cons id (raster-groups))]) (run)))
       (run)))
 
 ; audit-raster-annotation! : any/c any/c -> void?

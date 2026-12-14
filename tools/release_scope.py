@@ -227,6 +227,9 @@ def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -
         'tools/dc-output-requirements.txt',
         'tools/test-validation-regressions.py',
     })
+    names.update({'tools/cpu-drawing-bench.rkt', 'tools/cpu-drawing-work.rkt',
+                  'tools/inspect-cpu-drawing.py', 'tools/test-cpu-drawing-inspector.py',
+                  'docs/CPU-DRAWING-PERFORMANCE.md', 'plans/skia-cpu-drawing-performance.md'})
     # 0.79 packaging review: separate distribution inputs/evidence from the
     # historical capability and public-call-boundary baselines above.
     names.update({

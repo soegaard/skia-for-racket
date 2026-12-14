@@ -138,8 +138,8 @@
   (define form '(draw-point! canvas x y paint))
   (define fx (scalar who x form 'x))
   (define fy (scalar who y form 'y))
-  (call-on-canvas who c (list (paint-h who paint form))
-                  (lambda (cp pp) (sk_canvas_draw_point cp fx fy pp)) form))
+  (call-on-paint-canvas who c (paint-h who paint form)
+    (lambda (cp pp) (sk_canvas_draw_point cp fx fy pp)) form))
 
 ; draw-points! : canvas? (or/c list? vector?) paint? [#:mode (or/c 'points 'lines 'polygon)] -> void?
 ;   Draws a list or vector of two-coordinate point lists or vectors.

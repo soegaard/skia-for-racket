@@ -26,6 +26,7 @@ These files define compatibility boundaries, inventory evidence, release scope, 
 - [API.md](API.md): API reference.
 - [CI-REGRESSION-SCOPE.md](CI-REGRESSION-SCOPE.md): Global regression scope and feature acceptance.
 - [CI.md](CI.md): GitHub Actions CI.
+- [CPU drawing performance](CPU-DRAWING-PERFORMANCE.md) covers the raster fast path, benchmark protocol and measurements.
 - [GLOBAL-CACHES.md](GLOBAL-CACHES.md): Global caches and memory statistics — 0.77a.
 - [PACKAGE-PUBLICATION-AUDIT.md](PACKAGE-PUBLICATION-AUDIT.md): Catalog packaging Stage A findings, prototype results and unresolved gates.
 - [PACKAGE-PUBLICATION.md](PACKAGE-PUBLICATION.md): Local packaging reproduction and the publication runbook; no approved candidate yet.

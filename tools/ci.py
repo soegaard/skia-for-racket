@@ -56,7 +56,7 @@ PYTHON_CHECKS = (
     'test-font-queries.py',
     'test-typefaces.py',
     'test-effects.py', 'test-geometry-completion.py',
-    'test-api-inventory.py',
+    'test-api-inventory.py', 'test-cpu-drawing-inspector.py',
     'test-dc-closure.py',
     'test-gpu-frame-reuse.py',
     'test-render-canvas.py',
@@ -456,6 +456,13 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
                     runner.run([racket, source_path(workspace, 'tools/' + name + '.rkt')], cwd=away)
                 runner.run([racket, installed / 'run-tests.rkt'], cwd=away)
                 report['checks']['cpu_regressions'] = True
+                evidence = temporary / 'cpu-drawing.json'
+                runner.run([*raco, 'test', workspace / 'tools/cpu-drawing-bench.rkt'], cwd=away)
+                runner.run([racket, workspace / 'tools/cpu-drawing-bench.rkt',
+                            '--verify', '--json', evidence], cwd=away)
+                runner.run([sys.executable, workspace / 'tools/inspect-cpu-drawing.py',
+                            evidence], cwd=away)
+                report['checks']['cpu_drawing_verified'] = True
                 # Raster DC evidence is produced by the INSTALLED package and
                 # retained directly inside this job's artifact, even on failure.
                 runner.run([sys.executable, workspace / 'tools/validate-dc.py',

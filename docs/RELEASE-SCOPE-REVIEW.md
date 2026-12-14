@@ -1,5 +1,21 @@
 # 0.78b — Review rationale and maintenance
 
+## December 14 CPU raster drawing
+
+Six existing geometry procedures can borrow ordinary CPU surfaces and paints
+directly. The path variant also borrows its path. Review covered the scoped
+audit guards, thread and lease checks, GPU attachment transitions, unchanged
+native calls, general dispatch and regression tests. The CPU CI job verifies
+fixtures and reports without imposing timing limits. The benchmark and
+[measurement guide](CPU-DRAWING-PERFORMANCE.md) are maintenance inputs.
+No export, capability classification or backend requirement changes.
+
+The source review also accounts for two earlier changes since the previous
+ledger update. Commit `057f19ba` renders the existing license conjunctions as
+binary Racket forms and tests that rendering. Commit `8034dc2c` disambiguates
+reference tags and removes duplicate module and export declarations. These
+changes preserve native payloads and the public API.
+
 ## December 11 single repository for catalog packages
 
 The maintainer chose one Git repository for the three source packages and the

@@ -50,6 +50,7 @@
          "main.rkt"
          "tests/pure-test.rkt"
          "tests/lifetime-test.rkt"
+         "tests/cpu-drawing-pure-test.rkt"
          "tests/codec-pure-test.rkt"
          "tests/pdf-pure-test.rkt"
          "tests/svg-pure-test.rkt"
@@ -297,6 +298,14 @@
 (define-runtime-path global-cache-native-tests-file "tests/global-cache-native-test.rkt")
 
 ;;;
+;;; CPU Drawing Regression Suite
+;;;
+
+; cpu-drawing-native-tests-file : path?
+;   Defers native checks until the full suite is requested.
+(define-runtime-path cpu-drawing-native-tests-file "tests/cpu-drawing-native-test.rkt")
+
+;;;
 ;;; Command-Line Selection and Suite Execution
 ;;;
 
@@ -324,6 +333,7 @@
   ;   Accumulates failure counts from the pure suites before any optional native test run.
   (define failures
     (+
+     (run-tests cpu-drawing-pure-tests)
      (run-tests public-api-pure-tests)
      (run-tests convertible-pure-tests)
      (run-tests pict-pure-tests)
@@ -464,6 +474,7 @@
               (run-tests (dynamic-require annotation-native-tests-file 'annotation-native-tests))
               (run-tests (dynamic-require runtime-native-tests-file 'runtime-native-tests))
               (run-tests (dynamic-require output-audit-native-tests-file 'output-audit-native-tests))
+              (run-tests (dynamic-require cpu-drawing-native-tests-file 'cpu-drawing-native-tests))
               (run-tests (dynamic-require canvas-native-tests-file 'canvas-native-tests))
               (run-tests (dynamic-require geometry-native-tests-file 'geometry-native-tests))
               (run-tests (dynamic-require projective-native-tests-file 'projective-native-tests))

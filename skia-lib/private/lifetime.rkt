@@ -10,7 +10,7 @@
 (require "live-native-lease.rkt" ffi/unsafe ffi/unsafe/alloc ffi/unsafe/atomic
          racket/list racket/string "audit-trace.rkt" "gpu-domain.rkt" "gpu-native-scope.rkt")
 (provide owned? new-owned new-identity-path-effect-owned new-gpu-owned owned-closed? owned-close!
-         call-with-owned call-with-scoped-resource
+         try-raster-draw! call-with-owned call-with-scoped-resource
          owned-gpu-domain owned-gpu-context owned-clear-recording-affinity!
          call-with-owned-canvas lifetime-native-call)
 
@@ -276,13 +276,53 @@
     image->non-texture-image image->raster-image image-read-pixmap!
     image-scale-pixmap! image->raster-buffer image-apply-filter))
 
+; check-lease! : symbol? any/c -> void?
+;   Checks both pin states before resolving any participating native pointer.
+(define (check-lease! who h)
+  (check-live-pin! who h)
+  (check-live-fault! who h))
+
+; checked-owned-pointer : symbol? owned? -> any/c
+;   Checks thread and closure in the same order on both borrow paths.
+(define (checked-owned-pointer who h)
+  (check-thread who h)
+  (define p (owned-ptr h))
+  (unless p (error who "~a is closed" (owned-kind h)))
+  p)
+
+; cpu-cell? : any/c symbol? -> boolean?
+;   Checks current affinity under the atomic borrow, including mutable paint attachments.
+(define (cpu-cell? h kind)
+  (and (owned? h) (eq? (owned-kind h) kind) (not (owned-gpu h))))
+
+; try-raster-draw! : symbol? any/c any/c any/c procedure? -> boolean?
+;   Returns false only before borrowing. A draw result or exception can never trigger a retry.
+(define (try-raster-draw! who surface path paint proc)
+  ;; new-owned enters audit-allocate before binding allocating, and call-with-owned
+  ;; enters audit-use before invoking its client. The audit guard covers both scopes.
+  (and (not (destination)) (raster-audit-idle?)
+       (call-as-atomic
+        (lambda ()
+          (and (cpu-cell? surface 'surface) (cpu-cell? paint 'paint)
+               (or (not path) (cpu-cell? path 'path))
+               (begin
+                 (check-lease! who surface)
+                 (when path (check-lease! who path))
+                 (check-lease! who paint)
+                 (if path
+                     (proc (checked-owned-pointer who surface) (checked-owned-pointer who path)
+                           (checked-owned-pointer who paint))
+                     (proc (checked-owned-pointer who surface) (checked-owned-pointer who paint)))
+                 (void/reference-sink surface path paint)
+                 #t))))))
+
 ; call-with-owned : symbol? (listof (or/c owned? domain-resource?)) procedure? -> any
 ;   Checks lifetimes and affinity, then supplies native pointers in handle-list order for
 ;   synchronous use.
 (define (call-with-owned who handles proc)
   (call-as-atomic
    (lambda ()
-     (for ([h (in-list handles)]) (check-live-pin! who h) (check-live-fault! who h))
+     (for ([h (in-list handles)]) (check-lease! who h))
      (define combined (apply join who (map binding handles)))
      (when (and combined (memq who cpu-only-operations))
        (error who
@@ -292,11 +332,10 @@
          (cond
            [(domain-resource? h) (resource-pointer h)]
            [else
-            (check-thread who h)
-            (unless (owned-ptr h) (error who "~a is closed" (owned-kind h)))
-            (cond [(eq? (owned-ptr h) identity-path-effect) #f]
+            (define p (checked-owned-pointer who h))
+            (cond [(eq? p identity-path-effect) #f]
                   [(owned-gpu h) (resource-pointer (owned-gpu h))]
-                  [else (owned-ptr h)])])))
+                  [else p])])))
      (define a (allocating))
      (when a (collect! a handles))
      (parameterize ([uses (append (map cons handles pointers) (uses))])

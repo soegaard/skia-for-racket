@@ -588,6 +588,18 @@ class Orchestration(unittest.TestCase):
         self.assertLess(fingerprints, native)
         self.assertIn('addon', c[fingerprints][-1])
         self.assertIn('absent-skia', envs[fingerprints]['RACKET_SKIA_LIBRARY'])
+        bench = next(i for i, a in enumerate(c) if a[1].endswith('cpu-drawing-bench.rkt'))
+        inspect = next(i for i, a in enumerate(c) if a[1].endswith('inspect-cpu-drawing.py'))
+        self.assertLess(native, bench)
+        self.assertLess(bench, inspect)
+        self.assertIn('addon', c[bench][1])
+        self.assertIn('--verify', c[bench])
+        self.assertEqual(c[bench][-1], c[inspect][-1])
+        self.assertTrue(r['checks']['cpu_drawing_verified'])
+    def test_bad_cpu_drawing_evidence_blocks_success(self):
+        _, _, report, error, _ = self.simulate(fail='inspect-cpu-drawing.py')
+        self.assertIsNotNone(error)
+        self.assertNotIn('cpu_drawing_verified', report['checks'])
     def test_candidate_failure_blocks_success(self):
         _, _, r, e, _ = self.simulate(fail='native-abi-lab.py')
         self.assertIsNotNone(e)

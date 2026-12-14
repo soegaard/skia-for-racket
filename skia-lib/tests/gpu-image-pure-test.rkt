@@ -156,9 +156,16 @@
    (test-case "clearing the last GPU paint slot removes affinity"
      (fixture (lambda (d ctx log cpu image derive track)
                 (define p (cpu 'paint))
+                (define target (cpu 'surface))
+                (define (eligible?) (try-raster-draw! 'test target #f p void))
+                (check-true (eligible?))
                 (setter 'sk_paint_set_shader p (derive 'shader 'shader (list (image))))
                 (define before (domain-live-count d))
+                (check-false (eligible?))
+                (check-exn #rx"GPU-dependent"
+                  (lambda () (call-with-owned-canvas 'test target 'raster (list p) void)))
                 (setter 'sk_paint_set_shader p #f)
+                (check-true (eligible?))
                 (check-false (owned-gpu-domain p))
                 (check-equal? (domain-live-count d) (sub1 before)))))
    (test-case "clearing one of two GPU paint slots preserves the other"
