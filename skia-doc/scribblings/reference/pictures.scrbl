@@ -69,7 +69,7 @@ limits. A zero nominal dimension is allowed, but prevents scaled replay with
 In this example, the paint is closed before the picture is replayed.
 }
 
-@section{Playback and Inspection}
+@section[#:tag "skia-picture-playback"]{Playback and Inspection}
 
 @defproc[(draw-picture! [canvas canvas?] [picture picture?]
                       [#:x x real? 0] [#:y y real? 0]
@@ -354,7 +354,7 @@ recording and does not guarantee vector output.
                   "A picture shader mirrors an off-center orange circle across repeated blue tiles."]
 }
 
-@section{Additional Visual Examples}
+@section[#:tag "skia-picture-visual-examples"]{Additional Visual Examples}
 
 @racketblock[
 (with-skia ([picture

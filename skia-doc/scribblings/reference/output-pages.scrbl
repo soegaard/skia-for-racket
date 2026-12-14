@@ -363,7 +363,7 @@ region is no longer vector geometry or searchable text.
                   "A bounded blue rounded rectangle with blur captured through explicit rasterization."]
 }
 
-@section{Additional Visual Example}
+@section[#:tag "skia-output-page-visual-example"]{Additional Visual Example}
 
 @racketblock[
 (define page

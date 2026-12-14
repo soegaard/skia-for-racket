@@ -5,7 +5,7 @@
 
 @title[#:tag "skia-runtime-effects"]{Runtime Effects}
 
-@(declare-exporting skia)
+@(declare-exporting skia skia/runtime-effects #:use-sources (skia/runtime-effects))
 
 Use a runtime effect when the built-in gradients, filters, or blend modes
 cannot express the drawing effect you need. Write the color calculation in
@@ -26,7 +26,6 @@ Native rejection raises an exception. Compilation diagnostics use exceptions
 satisfying @racket[exn:fail:skia-sksl?].
 
 @defmodule[skia/runtime-effects #:no-declare]
-@(declare-exporting skia skia/runtime-effects #:use-sources (skia/runtime-effects))
 
 @local-table-of-contents[#:style 'immediate-only]
 

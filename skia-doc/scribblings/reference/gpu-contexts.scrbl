@@ -44,7 +44,7 @@ in @secref["skia-gpu-context-shutdown"].
 
 @local-table-of-contents[#:style 'immediate-only]
 
-@section{Construction}
+@section[#:tag "skia-gpu-context-construction"]{Construction}
 
 @defproc[(gpu-context? [v any/c]) boolean?]{
 Returns @racket[#t] for a GPU context wrapper, including one that has been

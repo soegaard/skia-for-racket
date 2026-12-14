@@ -26,7 +26,7 @@ remains open. Obtain a fresh canvas in each later activation. Close the surface
 with @racket[skia-close!] before closing its context. Closing the wrapper queues
 native release; it is not a pixel transfer or a completion fence.
 
-@section{Construction}
+@section[#:tag "skia-gpu-surface-construction"]{Construction}
 
 @defproc[(gpu-surface? [v any/c]) boolean?]{
 Returns whether @racket[v] is a GPU-surface wrapper. A closed GPU surface still

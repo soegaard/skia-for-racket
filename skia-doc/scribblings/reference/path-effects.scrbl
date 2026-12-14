@@ -304,7 +304,7 @@ the outlined input rectangles.
 
 @section[#:tag "skia-mask-filters"]{Mask Filters}
 
-@(declare-exporting skia)
+@(declare-exporting skia skia/effects #:use-sources (skia/effects))
 
 @defproc[(mask-filter? [v any/c]) boolean?]{
 Returns @racket[#t] for a mask-filter resource and @racket[#f] otherwise.
@@ -349,8 +349,6 @@ For that operation use @racket[make-blur-image-filter].
 @reference-figure["blur-mask-styles-stage8.png"
                   "Four blue circles compare normal, solid, outer, and inner blur-mask styles from left to right."]
 }
-
-@(declare-exporting skia skia/effects #:use-sources (skia/effects))
 
 @defproc[(make-table-mask-filter [table (or/c bytes? (listof byte?) (vectorof byte?))]) mask-filter?]{
 Returns a coverage remapping specified by exactly 256 byte values. Entry

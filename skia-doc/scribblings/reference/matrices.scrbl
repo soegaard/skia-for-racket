@@ -261,7 +261,6 @@ rectangle encloses the four transformed corners; it is not the rotated shape its
 @(atlas-eval '(require (only-in skia/geometry-primitives
                                make-atlas-transform atlas-transform-coefficients)))
 
-@defmodule[skia/geometry-primitives #:no-declare]
 @(declare-exporting skia skia/geometry-primitives #:use-sources (skia/geometry-primitives))
 
 An @deftech{atlas transform} is an immutable Racket structure representing uniform

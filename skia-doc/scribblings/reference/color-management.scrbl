@@ -392,7 +392,6 @@ The result is @racket['(#t #f #t)].
 
 @section[#:tag "skia-color-space-descriptors"]{Color-Space Descriptors}
 
-@defmodule[skia/image-info #:no-declare]
 @(declare-exporting skia skia/image-info #:use-sources (skia/image-info))
 
 Use a color-space descriptor to express color-space settings as a symbol or

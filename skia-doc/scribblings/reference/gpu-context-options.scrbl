@@ -33,7 +33,7 @@ take effect. The API does not report the effective settings.
 @racket[gpu-context-info] records the requested options, while
 @racket[gpu-cache-info] reports the active context's cache usage and limit.
 
-@section{Construction}
+@section[#:tag "skia-gpu-context-options-construction"]{Construction}
 
 @defproc[(gpu-context-options? [v any/c]) boolean?]{
 Returns @racket[#t] for a GPU context options value.

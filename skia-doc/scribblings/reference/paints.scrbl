@@ -21,7 +21,7 @@ and activation rules; see @secref["skia-resources"].
 
 @local-table-of-contents[#:style 'immediate-only]
 
-@section{Construction}
+@section[#:tag "skia-paint-construction"]{Construction}
 
 @defproc[(paint? [v any/c]) boolean?]{
 Returns @racket[#t] for a Skia paint and @racket[#f] otherwise. The result does
@@ -589,7 +589,7 @@ Both rows have the same capsule geometry. The returned path contains the stroke 
 not the paint's color, filters, shader, or blend settings.
 }
 
-@section{Additional Visual Examples}
+@section[#:tag "skia-paint-visual-examples"]{Additional Visual Examples}
 
 The following examples show settings whose effect is easiest to recognize in rendered geometry.
 

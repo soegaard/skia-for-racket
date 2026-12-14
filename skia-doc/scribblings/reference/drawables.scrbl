@@ -25,7 +25,7 @@ The drawable's drawing data remain valid after the source picture is closed.
 Conversion does not turn a raster image into vector geometry or discard the
 output restrictions of captured resources.
 
-@section{Construction}
+@section[#:tag "skia-drawable-construction"]{Construction}
 
 @defproc[(drawable? [v any/c])
           boolean?]{
@@ -79,7 +79,7 @@ with @racket[picture-recorder-begin-recording!] and convert it with
 The callback count is 1 despite two playbacks.
 }
 
-@section{Playback and Inspection}
+@section[#:tag "skia-drawable-playback"]{Playback and Inspection}
 
 @defproc[(draw-drawable! [canvas canvas?]
           [drawable drawable?]
@@ -179,7 +179,7 @@ rerun the authoring callback, or revive a closed resource. The next generation
 query can report a new identifier while the recorded drawing remains the same.
 }
 
-@section{Additional Visual Example}
+@section[#:tag "skia-drawable-visual-example"]{Additional Visual Example}
 
 @racketblock[
 (with-skia ([surface (make-surface 200 120 #:background 'white)]

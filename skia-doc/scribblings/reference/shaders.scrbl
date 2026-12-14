@@ -355,7 +355,7 @@ interface accepts nearest or linear, not cubic sampling. Raw sample interpretati
 representation; use an explicit bounded raster group for document output.
 }
 
-@section{Additional Visual Examples}
+@section[#:tag "skia-shader-visual-examples"]{Additional Visual Examples}
 
 These examples show shader coordinate transforms, procedural noise, filtering, and tiling.
 

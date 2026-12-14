@@ -858,7 +858,7 @@ surface
                   "An asymmetric blue, orange, and purple recorded picture is shown at left with its native cull outline. The middle panel retains only an orange target rectangle without scaling the recorded motifs. The right panel shows a larger orange target and a purple crop rectangle; only their overlap is rendered at the recording's original scale."]
 }
 
-@section{Additional Visual Examples}
+@section[#:tag "skia-image-filter-visual-examples"]{Additional Visual Examples}
 
 These examples show several graph nodes that transform, combine, or replace an image-filter input.
 
