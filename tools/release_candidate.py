@@ -338,7 +338,8 @@ def source_archive(root, destination):
 
 def approved_documentation_font(root, name):
     from native_packages import read_json, check_font_input
-    records = read_json(root / 'packaging/native-assets.json')['documentation_fonts']['files']
+    from catalog_fonts import font_roles
+    records, _ = font_roles(read_json(root / 'packaging/native-assets.json'))
     matches = [f for f in records if name == 'skia-doc/fonts/' + f['filename']]
     need(len(matches) == 1, 'unapproved font or font outside skia-doc')
     check_font_input(relative(root, name), matches[0])

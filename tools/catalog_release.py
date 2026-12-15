@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import zipfile
 from native_git import PINS, verify_native_git_package
+from catalog_fonts import font_roles, verify_shapes
 from catalog_execution import PKG_BUILD_PROFILE, RUNTIME_ENVIRONMENTS, verify_drdr_child
 from repository_layout import SOURCE_PACKAGES
 from native_packages import ROOT, DISTRIBUTED_TARGETS, TARGETS, read_json, validate_distribution_lock
@@ -140,14 +141,14 @@ def verify_lane(report, staging, *, source_sha256, artifacts, lock_sha256, commi
                  'natipkg support-library provenance is missing')
     need(set(report.get('rebuilt_documentation_smoke', {})) == {'source', 'built', 'binary-lib'},
          'rebuilt documentation proof missing')
-    expected_fonts = {r['filename']: r['sha256'] for r in
-                      (native_lock or read_json(ROOT / 'packaging/native-assets.json'))['documentation_fonts']['files']}
+    lock = native_lock or read_json(ROOT / 'packaging/native-assets.json')
+    _, fixture = font_roles(lock)
+    need(staging.get('ci_font') == dict(filename=fixture['filename'], sha256=fixture['sha256']),
+         'CI font staging receipt differs')
     docs = [report.get('documentation_smoke'), report.get('added_documentation_smoke')]
     docs += list(report['rebuilt_documentation_smoke'].values())
-    need(all(isinstance(d, dict) and d.get('status') == 'passed' and len(d.get('shapes', [])) == 4 and
-             {r.get('font'): r.get('font_sha256') for r in d['shapes']} == expected_fonts and
-             all(r['glyphs'] and all(g > 0 for g in r['glyphs']) and r['advance'] > 0 for r in d['shapes'])
-             for d in docs), 'documentation font coverage/provenance missing')
+    for doc in docs:
+        verify_shapes(doc, lock, require_ci=True)
     need(all(s.get('source_identity') is False and len(s.get('shapes', [])) == 1 and
              s['shapes'][0].get('font') == 'procedural-AV' and s['shapes'][0].get('glyphs') == [2, 3]
              and s.get('default_font_verified') is True for s in [s for g in groups for s in g]),

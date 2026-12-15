@@ -7,7 +7,7 @@ raco pkg install --auto skia
 ```
 
 The `skia` meta-package installs `skia-lib` (the existing `skia` collection) and
-`skia-doc` (manuals, tutorials and the four licensed Noto fonts). `skia-lib` can
+`skia-doc` (manuals, tutorials and three licensed Noto fonts). `skia-lib` can
 be installed on its own, without the documentation or its font assets. Both CPU
 rendering and HarfBuzz shaping use the declared platform native packages;
 no native-install script or runtime download is part of package setup.
@@ -1237,7 +1237,9 @@ The single public collection remains:
 ```
 
 The `skia` and `skia-lib` source packages contain no native libraries or fonts.
-`skia-doc` contains the four approved Noto files and their notices. The package
+`skia-doc` includes Noto Sans, Noto Sans Arabic and Noto Sans Hebrew with their
+notices. Only catalog CI stages the Japanese font for Han and kana tests.
+Installation and documentation builds require no font downloads. The package
 manager obtains the declared macOS/Linux/Windows native package during installation. Importing `skia` performs no native load or download. Keep a
 linked development source directory available while its package is installed.
 

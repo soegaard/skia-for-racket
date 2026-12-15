@@ -1,5 +1,15 @@
 # 0.78b — Review rationale and maintenance
 
+## December 15 documentation font distribution
+
+Only Noto Sans, Noto Sans Arabic and Noto Sans Hebrew ship with `skia-doc`.
+The original four input records remain frozen in the generation-1 native lock.
+The reviewed split in `tools/catalog_fonts.py` excludes the Japanese font from
+source archives and all rebuilt package forms. CI stages it separately before
+network denial. Its pinned digest, positive glyphs and advances are required
+alongside the three installed fonts in each catalog lane. The native package
+trees, platform selectors, public API and release matrix are unchanged.
+
 ## December 14 native package branches
 
 The three source packages remain on `skia-for-racket/main`. Each platform

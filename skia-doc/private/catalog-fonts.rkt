@@ -8,6 +8,6 @@
 (define (catalog-font-directory) fonts)
 (define (catalog-font-path filename)
   (unless (member filename '("NotoSans-Regular.ttf" "NotoSansArabic-Regular.ttf"
-                             "NotoSansHebrew-Regular.ttf" "NotoSansCJKjp-Regular.otf"))
+                             "NotoSansHebrew-Regular.ttf"))
     (raise-argument-error 'catalog-font-path "a declared catalog font filename" filename))
   (build-path (catalog-font-directory) filename))

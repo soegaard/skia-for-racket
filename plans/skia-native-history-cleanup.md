@@ -5,6 +5,17 @@ snapshot used for catalog installs. Rewriting history is a separate, optional
 step for smaller full clones. It changes published commit IDs and requires
 explicit maintainer approval. This plan performs no Git operations.
 
+## December 15 extension for the CI font
+
+The combined cleanup starts from the common parent `7693d907` because
+`c8cf88a0` first added `skia-doc/fonts/NotoSansCJKjp-Regular.otf`.
+Remove that path throughout the affected history. Preserve all three smaller
+font blobs, the native lock, original notices in the lock inventory and the
+native branch pins. The tip also changes documentation metadata and CI, so
+compare the filtered tip to the prepared three-font tree. Check that the
+removed font blob and all six native blobs are absent from a fresh clone.
+The [runbook](../docs/PACKAGE-PUBLICATION.md) records the current font policy.
+
 ## Scope observed on December 14, 2026
 
 The last unaffected commit is `f5b5e86a029208b6780d0e687785b753fdfbafc2`.
@@ -19,7 +30,7 @@ Only `main` and `codex/catalog-ci` and their remote-tracking refs contained
 that commit in the inspected checkout. The latter still pointed at `40301cf7`.
 The license fix at `057f19ba` also changed the generator. Preserve that work,
 the manual fixes at `8034dc2c`, the CPU improvements at `b8a296a5`, the
-migration commit and any subsequent work. Keep the four documentation fonts,
+migration commit and any subsequent work. Keep the three distributed documentation fonts,
 source locks, notices and platform selectors. Leave `skia-libs` untouched.
 
 ## First ship the smaller snapshot

@@ -4,8 +4,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
-from native_packages import ROOT, check_font_input, need, read_json
+from native_packages import ROOT, check_font_input, need, read_json, sha256
 from repository_layout import SOURCE_PACKAGES, NATIVE_PACKAGES
+from catalog_fonts import font_roles
 
 HELPERS = ('native_abi.py', 'native_packages.py', 'windows_native.py',
            'install-native-windows.py', 'install-native-windows.ps1', 'repository_layout.py')
@@ -29,7 +30,12 @@ def check(root=ROOT):
         need('("' + dependency + '" #:version "0.79")' in (meta / 'info.rkt').read_text(), 'missing meta dependency')
     need('(define collection "skia-doc")' in (doc / 'info.rkt').read_text(), 'documentation collection changed')
     need('("skia-lib" #:version "0.79")' in (doc / 'info.rkt').read_text(), 'docs do not depend on library')
-    fonts = {f['filename']: f for f in lock['documentation_fonts']['files']}
+    records, _ = font_roles(lock)
+    fonts = {f['filename']: f for f in records}
+    need(read_json(doc / 'fonts/manifest.json') == dict(schema=1, fonts=records,
+         lock_sha256=sha256((root / 'packaging/native-assets.json').read_bytes())), 'documentation font manifest drift')
+    need(read_json(doc / 'licenses/COPYRIGHTS.json') == {f['filename']: f['names'] for f in records},
+         'documentation font copyright drift')
     observed = set()
     for package in SOURCE_PACKAGES:
         for path in (root / package).rglob('*'):
@@ -42,8 +48,8 @@ def check(root=ROOT):
                      'font outside approved documentation payload')
                 check_font_input(path, fonts[path.name]); observed.add(path.name)
     need(observed == set(fonts), 'missing approved font')
-    for filename in ('noto-ofl.txt', 'cjk-ofl.txt', 'COPYRIGHTS.json'):
-        need((doc / 'licenses' / filename).is_file(), 'missing documentation notice')
+    need(sha256((doc / 'licenses/noto-ofl.txt').read_bytes()) == lock['supplemental_notices']['noto-ofl']['sha256'],
+         'documentation font notice drift')
     notice = (root / 'NOTICE.md').read_bytes()
     need(b'skia-doc' in notice and b'skia-fonts-1' not in notice, 'obsolete font-package attribution')
     for package in (lib, doc):

@@ -13,6 +13,7 @@ import tempfile
 import urllib.request
 
 from repository_layout import documentation_root
+from catalog_fonts import font_roles
 from native_packages import (ROOT, MAX_ARCHIVE, need, read_json, validate_observations,
                              check_locked_input, json_bytes, sha256,
                              validate_distribution_lock, check_font_input, MAX_FONT)
@@ -22,6 +23,17 @@ class HTTPSOnly(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         need(newurl.startswith('https://'), 'refusing insecure input redirect')
         return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def download(record, destination, limit):
+    opener = urllib.request.build_opener(HTTPSOnly())
+    with opener.open(record['url'], timeout=120) as response, destination.open('xb') as output:
+        need(response.geturl().startswith('https://'), 'insecure final input URL')
+        size = 0
+        while chunk := response.read(1024 * 1024):
+            size += len(chunk)
+            need(size <= min(limit, record['size']), 'input exceeds locked size')
+            output.write(chunk)
 
 
 def prepare(lock_path, cache, *, source=None, font_source=None):
@@ -40,16 +52,10 @@ def prepare(lock_path, cache, *, source=None, font_source=None):
                 check_locked_input(path, record)
                 destination.write_bytes(path.read_bytes())
             else:
-                opener = urllib.request.build_opener(HTTPSOnly())
-                with opener.open(record['url'], timeout=120) as response, destination.open('xb') as output:
-                    need(response.geturl().startswith('https://'), 'insecure final input URL')
-                    size = 0
-                    while chunk := response.read(1024 * 1024):
-                        size += len(chunk)
-                        need(size <= min(MAX_ARCHIVE, record['size']), 'native input exceeds locked size')
-                        output.write(chunk)
+                download(record, destination, MAX_ARCHIVE)
                 check_locked_input(destination, record)
-        for record in lock.get('documentation_fonts', {}).get('files', []):
+        fonts = font_roles(lock)[0] if 'documentation_fonts' in lock else []
+        for record in fonts:
             name = record['filename']
             destination = staging / name
             # These source assets belong to skia-doc. Candidate preparation
@@ -61,6 +67,23 @@ def prepare(lock_path, cache, *, source=None, font_source=None):
             archives={n: r['sha256'] for n, r in lock['archives'].items()},
             redistribution_approved=False, catalog_candidate_validated=False)))
         staging.rename(cache)
+
+
+def prepare_ci_font(lock_path, directory, *, source=None):
+    """Acquire the pinned Han/kana fixture only for offline catalog CI."""
+    lock = validate_distribution_lock(read_json(lock_path))
+    _, record = font_roles(lock)
+    name = record['filename']
+    directory.mkdir()
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        path = Path(tmp) / name
+        if source is not None:
+            path.write_bytes(check_font_input(source / name, record))
+        else:
+            download(record, path, MAX_FONT)
+            check_font_input(path, record)
+        path.rename(directory / name)
+    return dict(filename=name, sha256=record['sha256'])
 
 
 def main():

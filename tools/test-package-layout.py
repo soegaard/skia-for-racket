@@ -5,6 +5,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
+import zipfile
+import catalog_fonts
+import release_candidate
 import dc_validation
 from native_packages import ROOT, json_bytes, read_json
 
@@ -27,9 +31,41 @@ class Layout(unittest.TestCase):
 
     def test_actual_boundary_and_data_inventory(self):
         result = load('check-package-layout').check()
-        self.assertEqual(result['fonts'], 4)
+        self.assertEqual(result['fonts'], 3)
         self.assertEqual(result['editable_assets'], 43)
         self.assertEqual(result['source_packages'], ['skia','skia-lib','skia-doc'])
+
+    def test_docs_exclude_ci_font_even_though_it_is_pinned(self):
+        lock = read_json(ROOT / 'packaging/native-assets.json')
+        fonts, fixture = catalog_fonts.font_roles(lock)
+        self.assertEqual(len(fonts), 3)
+        self.assertEqual(fixture['filename'], 'NotoSansCJKjp-Regular.otf')
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / 'doc.zip'
+            with zipfile.ZipFile(archive, 'w') as package:
+                for f in fonts:
+                    member = 'fonts/' + f['filename']
+                    package.write(ROOT / 'skia-doc' / member, member)
+            with zipfile.ZipFile(archive) as package:
+                catalog_fonts.verify_doc_archive(package, lock)
+            with zipfile.ZipFile(archive, 'a') as package:
+                package.writestr('fonts/' + fixture['filename'], b'unexpected')
+            with zipfile.ZipFile(archive) as package, self.assertRaisesRegex(ValueError, 'inventory'):
+                catalog_fonts.verify_doc_archive(package, lock)
+        with self.assertRaisesRegex(ValueError, 'unapproved font'):
+            release_candidate.approved_documentation_font(ROOT, 'skia-doc/fonts/' + fixture['filename'])
+
+    def test_invalid_cached_fixture_fails_without_network(self):
+        prepare = load('prepare-native-packages')
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            (source / catalog_fonts.CI_FONT).write_bytes(b'truncated')
+            target = source / 'ci-fixtures'
+            with patch.object(prepare.urllib.request, 'build_opener') as opener:
+                with self.assertRaisesRegex(ValueError, 'wrong font input size'):
+                    prepare.prepare_ci_font(ROOT / 'packaging/native-assets.json', target, source=source)
+                opener.assert_not_called()
+            self.assertFalse(list(target.iterdir()))
 
     def test_public_sources_and_catalog_checksums(self):
         module = load('prepare-git-catalog')

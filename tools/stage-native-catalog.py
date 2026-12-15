@@ -23,6 +23,7 @@ import zipfile
 from native_packages import ROOT, need, sha256, read_json, json_bytes, write_zip, check_font_input
 from repository_layout import NATIVE_PACKAGES, SOURCE_PACKAGES
 from native_git import PINS, verify_native_git_package
+from catalog_fonts import font_roles
 from catalog_snapshot import inventory, stage_dependencies
 from catalog_execution import racket_command, runtime_child_environment, runtime_profile
 
@@ -42,7 +43,8 @@ def source_archive(root, destination, *, allow_dirty=False, package='skia'):
     if allow_dirty:
         args = ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', package]
     names = sorted(set(n for n in subprocess.check_output(args, cwd=root).decode().split('\0') if n))
-    fonts = {f['filename']: f for f in read_json(root / 'packaging/native-assets.json')['documentation_fonts']['files']}
+    records, _ = font_roles(read_json(root / 'packaging/native-assets.json'))
+    fonts = {f['filename']: f for f in records}
     members = {}
     for name in names:
         path = source_path(root, name)
@@ -62,7 +64,7 @@ def source_archive(root, destination, *, allow_dirty=False, package='skia'):
     need('info.rkt' in members and 'LICENSE' in members, 'incomplete source package: ' + package)
     if package == 'skia-doc':
         need({n for n in members if n.lower().endswith(('.ttf','.otf','.ttc'))} ==
-             {'fonts/' + f for f in fonts}, 'documentation must retain exactly four approved fonts')
+             {'fonts/' + f for f in fonts}, 'documentation must retain exactly three approved fonts')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     identity = write_zip(destination, members)
     return dict(**identity, package=package, archive=destination.name, source_worktree_clean=not dirty,
@@ -94,6 +96,7 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
     identity = json.loads(subprocess.check_output([*prefix, '-e',
         '(begin (require json) (write-json (hasheq \'version (version) \'os (symbol->string (system-type \'os)) \'target (path->string (system-library-subpath #f)) \'compile_target_machine (let ([m (current-compile-target-machine)]) (and m (symbol->string m))))))'], env=environment, text=True, encoding='utf-8'))
     need(identity['version'] in ('8.18', '9.3'), 'candidate qualification requires released Racket 8.18 or 9.3')
+    fixture_source = cache
     if cache is None:
         cache = output / 'inputs'
         module('prepare-native-packages').prepare(lock, cache)
@@ -126,6 +129,9 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
                   catalog_candidate_validated=False, publication_performed=False)
     (output / 'staging-receipt.json').write_bytes(json_bytes(report))
     if snapshot:
+        # This fixture is never part of a package, dependency snapshot or uploaded artifact.
+        report['ci_font'] = module('prepare-native-packages').prepare_ci_font(
+            lock, output / 'ci-fixtures', source=fixture_source)
         target = output / 'snapshot'
         report['dependency_staging'] = stage_dependencies(prefix, output, identity, output / 'catalog',
             base_catalog or ('https://download.racket-lang.org/releases/' + identity['version'] + '/catalog/'), environment)
@@ -154,8 +160,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--racket', default=os.environ.get('RACKET', 'racket'))
     p.add_argument('--output', required=True, type=Path)
-    p.add_argument('--cache', type=Path)
-    p.add_argument('--snapshot', action='store_true')
+    p.add_argument('--cache', type=Path, help='local locked inputs, including the CI font for --snapshot')
+    p.add_argument('--snapshot', action='store_true', help='stage catalog CI dependencies and the separate Han/kana fixture')
     p.add_argument('--base-catalog', help='already staged dependency catalog, or the selected official release catalog')
     p.add_argument('--allow-dirty', action='store_true')
     args = p.parse_args()

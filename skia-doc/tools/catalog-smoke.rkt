@@ -6,8 +6,8 @@
 (module+ main
   (define shapes
     (for/list ([filename '("NotoSans-Regular.ttf" "NotoSansArabic-Regular.ttf"
-                           "NotoSansHebrew-Regular.ttf" "NotoSansCJKjp-Regular.otf")]
-               [text '("AV" "مرحبا بالعالم" "שלום" "日本語中文ひらがな")])
+                           "NotoSansHebrew-Regular.ttf")]
+               [text '("AV" "مرحبا بالعالم" "שלום")])
       (with-skia ([face (typeface-from-file (catalog-font-path filename))]
                   [font (make-font face #:size 20)] [shaper (make-shaper font)])
         (check-true (for/and ([g (in-vector (font-text->glyphs font text))]) (positive? g)))

@@ -30,10 +30,12 @@ unpublished candidates; successful assembly does not approve publication:
   inspection; [test-native-packages.py](test-native-packages.py) checks rejection
   cases and reproducible archive/checksum behavior.
 - [build-native-packages.py](build-native-packages.py) assembles data-only
-  paired native and licensed font data packages offline, with exact Racket
+  paired native packages offline, with exact Racket
   SHA-1 companions and SHA-256 receipts. Release assembly refuses pending review.
 - [stage-native-catalog.py](stage-native-catalog.py) stages exact source/data
   archives and the full platform documentation dependency closure.
+  [catalog_fonts.py](catalog_fonts.py) distinguishes the three bundled fonts
+  from the CI-only Japanese font used by [catalog-cjk-smoke.rkt](catalog-cjk-smoke.rkt).
 - [validate-catalog-package.py](validate-catalog-package.py) performs isolated
   offline install/docs/DrDr/native/lifecycle/rebuilt-form checks;
   [run-catalog-ci.py](run-catalog-ci.py) supplies OS network denial on fresh CI runners.

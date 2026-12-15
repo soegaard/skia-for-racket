@@ -25,8 +25,9 @@ import time
 import tempfile
 import zipfile
 from repository_layout import SOURCE_PACKAGES
-from native_packages import ROOT, DISTRIBUTED_TARGETS, TARGETS, need, json_bytes, read_json, sha256, write_zip
+from native_packages import ROOT, DISTRIBUTED_TARGETS, TARGETS, need, json_bytes, read_json, sha256, write_zip, check_font_input
 from catalog_snapshot import inventory
+from catalog_fonts import font_roles, verify_doc_archive, verify_shapes
 from catalog_execution import (RUNTIME_ENVIRONMENTS, preserved_package_files,
                                racket_command, relocatable_runtime, relocate_runtime_cache,
                                runtime_child_environment, runtime_profile, runtime_root,
@@ -217,12 +218,12 @@ class Validator:
     def documentation_smoke(self, environment):
         report = json.loads(self.run(environment, '-l', 'skia-doc/tools/catalog-smoke'))
         lock = read_json(ROOT / 'packaging/native-assets.json')
-        expected = {r['filename']: r['sha256'] for r in lock['documentation_fonts']['files']}
-        need(report.get('status') == 'passed' and len(report.get('shapes', [])) == 4 and
-             {r['font']: r['font_sha256'] for r in report['shapes']} == expected,
-             'documentation multilingual coverage/provenance differs')
-        need(all(r['glyphs'] and all(g > 0 for g in r['glyphs']) and r['advance'] > 0
-                 for r in report['shapes']), 'documentation shaping produced missing/unpositioned glyphs')
+        if self.owned_stage:
+            _, fixture = font_roles(lock)
+            path = self.owned_stage / 'ci-fixtures' / fixture['filename']
+            check_font_input(path, fixture)
+            report['ci_cjk'] = json.loads(self.run(environment, ROOT / 'tools/catalog-cjk-smoke.rkt', path))
+        verify_shapes(report, lock, require_ci=self.owned_stage is not None)
         return report
 
     def documentation_navigation(self, environment, label):
@@ -633,8 +634,7 @@ class Validator:
                     need(not any(name.lower().endswith(('.ttf', '.otf', '.ttc')) for name in archive.namelist()), 'runtime bundled documentation fonts')
                     need('private/source-identity.json' not in archive.namelist(), 'rebuilt runtime requires generated identity')
                 with zipfile.ZipFile(artifacts / 'skia-doc.zip') as archive:
-                    for font in read_json(ROOT / 'packaging/native-assets.json')['documentation_fonts']['files']:
-                        need(sha256(archive.read('fonts/' + font['filename'])) == font['sha256'], form + ' dropped/changed documentation font')
+                    verify_doc_archive(archive, read_json(ROOT / 'packaging/native-assets.json'))
                     for name, digest in example_hashes.items():
                         need(name in archive.namelist() and sha256(archive.read(name)) == digest,
                              form + ' stripped/changed advertised editable example: ' + name)

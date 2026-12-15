@@ -29,7 +29,7 @@ at the repository root. Their source-path resolver keeps historical API module
 names distinct from their concrete `skia-lib/` paths.
 
 `skia-doc` depends on the library. It owns the 25 registered manuals, navigation,
-tutorial copier, all 43 advertised editable assets, four unchanged Noto files,
+tutorial copier, all 43 advertised editable assets, three unchanged Noto files,
 OFL/copyright notices, and multilingual/Scribble integration tests. There is no
 `skia-fonts-1` package or dependency. The library has no dependency on `skia-doc`.
 The command remains `raco skia-examples`; the direct module invocation is now
@@ -42,6 +42,29 @@ and third-party notices retained. The approved native pair remains SkiaSharp
 selectors, Linux HarfBuzz isolation, explicit overrides and ABI checks remain.
 Supported qualification targets are macOS ARM64/x86-64, Windows x86-64, and
 Linux glibc x86-64 (ordinary and real natipkg), on released Racket CS 8.18/9.3.
+
+## Documentation fonts and CI
+
+The [documentation manifest](../skia-doc/fonts/manifest.json) lists only the
+three distributed fonts for Latin, Arabic and Hebrew. The original generation-1
+lock still records all four upstream inputs. Each published native manifest
+contains the hash of that entire lock. Keep the lock and its historical
+redistribution review unchanged when adjusting documentation packaging.
+[The font policy](../tools/catalog_fonts.py) separates those inputs by use.
+
+Only catalog qualification with `--snapshot` stages `NotoSansCJKjp-Regular.otf`
+in `ci-fixtures/`, outside the candidate packages and dependency snapshot.
+Without a cache, preparation downloads the pinned upstream revision over HTTPS.
+With `--cache`, supply that exact file alongside the cached NuGets. Ordinary
+package assembly, installation, manual builds and package tests use no Japanese
+font file. The three documentation fonts are already in the source checkout.
+
+Before network denial, preparation checks the size, SHA-256, Git blob ID and
+font metadata. Each catalog lane exercises Han and kana against the installed
+library using [the CI probe](../tools/catalog-cjk-smoke.rkt), including each
+rebuilt form. The release gate requires separate shaping evidence for the
+three installed fonts and the external fixture. CI retains the fixture hash and
+shaping results without uploading the font.
 
 ## Local preparation and validation
 
@@ -56,7 +79,7 @@ Use a new output directory for every staging/validation run:
 ```sh
 python3 tools/stage-native-catalog.py \
   --racket /absolute/released-racket/bin/racket \
-  --cache /absolute/verified-inputs --output output/catalog/candidate-stage \
+  --output output/catalog/candidate-stage \
   --snapshot
 ```
 
@@ -147,7 +170,7 @@ See [Windows validation and evidence](WINDOWS-NATIVE-PACKAGE.md).
 
 Racket CS 8.18 testing confirms that `raco pkg create --binary-lib` removes
 manual registrations, Scribble manual sources and generated documentation by
-definition. The binary-library round trip must retain all four fonts, notices,
+definition. The binary-library round trip must retain all three fonts, notices,
 43 editable assets, the copier and core rendering/shaping. Full registered
 manual/navigation checks apply to source and built round trips. This follows
 Racket's package-strip semantics; metadata is not disguised to bypass them.

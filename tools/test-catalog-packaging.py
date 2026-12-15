@@ -23,6 +23,7 @@ import catalog_asset_evidence as asset_evidence
 import catalog_snapshot as snapshot
 import native_packages as n
 import native_git
+import catalog_fonts
 from catalog_execution import (PKG_BUILD_PROFILE, PROFILE_FILE, RUNTIME_ENVIRONMENTS,
                                preserved_package_files, racket_command,
                                relocatable_runtime, relocate_runtime_cache,
@@ -53,8 +54,9 @@ def fixtures():
                   identity=dict(version='9.3', target='x86_64-linux'), drdr_seconds=37.4,
                   network_denial=[dict(address=address,errno=101) for address in ('1.1.1.1','8.8.8.8')],
                   smoke=smokes, rebuilt_smoke={form:copy.deepcopy(smokes) for form in ('source','built','binary-lib')})
-    fonts = n.read_json(n.ROOT / 'packaging/native-assets.json')['documentation_fonts']['files']
-    doc = dict(status='passed', shapes=[dict(font=f['filename'], font_sha256=f['sha256'],
+    fonts, fixture = catalog_fonts.font_roles(n.read_json(n.ROOT / 'packaging/native-assets.json'))
+    doc = dict(status='passed', ci_cjk=dict(font_sha256=fixture['sha256'], glyphs=[8,9], advance=22),
+               shapes=[dict(font=f['filename'], font_sha256=f['sha256'],
                                            glyphs=[1,2], advance=20) for f in fonts])
     report['documentation_navigation'] = {k:dict(status='passed', tutorials=22, landing_checked=True)
                                           for k in ('source','rebuilt-source','rebuilt-built','rebuilt-binary-lib')}
@@ -62,7 +64,8 @@ def fixtures():
         manuals=0, content_state='(binary-lib \"9.3\")', fonts_and_editable_assets_checked_separately=True)
     report.update(documentation_smoke=copy.deepcopy(doc), added_documentation_smoke=copy.deepcopy(doc),
                   rebuilt_documentation_smoke={form:copy.deepcopy(doc) for form in ('source','built','binary-lib')})
-    staging = dict(lock_sha256=SHA, native_git_pins=copy.deepcopy(native_git.PINS), snapshot_candidates_preserved=True, source=dict(sha256=SHA, source_worktree_clean=True, source_commit_observed=COMMIT),
+    staging = dict(lock_sha256=SHA, ci_font=dict(filename=fixture['filename'], sha256=fixture['sha256']),
+                   native_git_pins=copy.deepcopy(native_git.PINS), snapshot_candidates_preserved=True, source=dict(sha256=SHA, source_worktree_clean=True, source_commit_observed=COMMIT),
                    dependency_snapshot=dict(packages=[dict(package='base', sha256=SHA)], catalog_racket_datum='#hash()',
                                             catalog_sha256=hashlib.sha256(b'#hash()').hexdigest()),
                    identity=report['identity'], artifacts=dict(artifacts=[dict(archive='native.zip',sha256=SHA)]))
@@ -116,6 +119,21 @@ class Evidence(unittest.TestCase):
         return c.verify_lane(report, staging, source_sha256=SHA, artifacts={'native.zip':SHA}, lock_sha256=SHA, commit=COMMIT)
     def test_complete_selected_receipt(self):
         self.assertEqual(self.verify(*fixtures()), ('x86_64-linux','9.3'))
+    def test_ci_font_is_required_separately_for_all_installations(self):
+        report, stage = fixtures()
+        docs = [report['documentation_smoke'], report['added_documentation_smoke'],
+                *report['rebuilt_documentation_smoke'].values()]
+        for doc in docs:
+            with patch.dict(doc, ci_cjk=None), self.assertRaisesRegex(ValueError, 'Han/kana'):
+                self.verify(report, stage)
+            with patch.dict(doc['ci_cjk'], glyphs=[0]), self.assertRaisesRegex(ValueError, 'glyphs'):
+                self.verify(report, stage)
+            with patch.dict(doc, shapes=doc['shapes'][:2]), self.assertRaisesRegex(ValueError, 'documentation font'):
+                self.verify(report, stage)
+        del stage['ci_font']
+        with self.assertRaisesRegex(ValueError, 'CI font staging'):
+            self.verify(report, stage)
+
     def test_stale_native_pin_is_rejected(self):
         report, stage = fixtures()
         stage['native_git_pins']['skia-native-macos-1']['commit'] = '0'*40

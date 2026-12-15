@@ -238,6 +238,7 @@ def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -
         'tools/native_packages.py', 'tools/build-native-packages.py', 'tools/prepare-native-packages.py',
         'tools/audit-native-inputs.py', 'tools/test-native-packages.py', 'tools/test-catalog-packaging.py',
         'tools/stage-native-catalog.py', 'tools/catalog-raco.rkt',
+        'tools/catalog_fonts.py', 'tools/catalog-cjk-smoke.rkt',
         'tools/write-staging-catalog.rkt', 'tools/standard-only-catalog.rkt',
         'tools/overlay-candidate-catalog.rkt',
         'tools/check-rebuilt-native-info.rkt',
