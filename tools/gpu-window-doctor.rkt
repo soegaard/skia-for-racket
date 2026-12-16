@@ -14,9 +14,9 @@
 ;; All GPU work runs on the creating Racket thread. Event callbacks never draw
 ;; with this domain and normal Racket DC drawing is never mixed into the GL DC.
 (require racket/class (only-in racket/draw gl-config%) racket/cmdline racket/path racket/list
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/gpu-racket-gl.rkt"
-         "../skia-lib/private/gpu-provider.rkt" "../skia-lib/private/gpu-window.rkt"
-         "../skia-lib/private/gpu-surface-native.rkt" "../skia-lib/private/gpu-io-trace.rkt"
+         skia skia/gpu "../skia-lib/gpu-racket-gl.rkt"
+         skia/private/gpu-provider "../skia-lib/private/gpu-window.rkt"
+         skia/private/gpu-surface-native skia/private/gpu-io-trace
          "../skia-lib/examples/gpu-scenes.rkt" "gpu-report.rkt")
 (provide gpu-window-doctor!)
 

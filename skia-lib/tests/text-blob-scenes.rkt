@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt" "typeface-fixtures.rkt")
+(require skia "typeface-fixtures.rkt")
 (provide text-blob-scene-names text-blob-scene-width text-blob-scene-height
          make-text-blob-scene draw-text-blob-scene)
 

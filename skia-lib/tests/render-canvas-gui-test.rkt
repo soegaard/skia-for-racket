@@ -15,7 +15,7 @@
 (require rackunit racket/class racket/list racket/cmdline racket/file json
          (prefix-in gui: racket/gui/base) (prefix-in rd: racket/draw)
          "../render-canvas.rkt" "../gpu-dc.rkt" "../gpu-gui.rkt" "../gpu-canvas.rkt"
-         "../private/render-canvas-policy.rkt" "../private/gpu-io-trace.rkt"
+         "../private/render-canvas-policy.rkt" skia/private/gpu-io-trace
          "gpu-dc-consumer-fixtures.rkt")
 (provide render-canvas-gui-tests render-canvas-gui-test-count)
 

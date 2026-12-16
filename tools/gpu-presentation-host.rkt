@@ -13,7 +13,7 @@
 ;;;
 ;; GUI initialization and synchronous handoff are explicit diagnostic operations.
 ;; Loading this helper does not itself initialize a display server.
-(require racket/async-channel racket/runtime-path "../skia-lib/private/gpu-provider.rkt")
+(require racket/async-channel racket/runtime-path skia/private/gpu-provider)
 (provide call-on-presentation-handler)
 
 ;;;

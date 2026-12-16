@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui ffi/unsafe racket/math "../main.rkt" "../private/types.rkt")
+(require rackunit rackunit/text-ui ffi/unsafe racket/math skia skia/private/types)
 (provide path-matrix-pure-tests)
 
 ;;;

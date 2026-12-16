@@ -11,7 +11,7 @@
 ;; The same draw callback can also be used in a render-canvas paint callback.
 
 (require racket/cmdline racket/file
-         (prefix-in sk: "../main.rkt") "../dc-output.rkt"
+         (prefix-in sk: skia) "../dc-output.rkt"
          "../tests/dc-output-fixtures.rkt")
 
 ;;;

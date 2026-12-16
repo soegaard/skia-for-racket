@@ -14,9 +14,9 @@
 
 ;; Explicit, headless-safe entry point. Native GPU code is loaded on first use,
 ;; never by importing this module or querying its declaration/predicate.
-(require racket/runtime-path "surface-properties.rkt" "private/gpu-format-util.rkt"
+(require racket/runtime-path skia/surface-properties skia/private/gpu-format-util
          "private/gpu-dc-scope.rkt"
-         (only-in "private/gpu-presenter.rkt" gpu-frame? gpu-frame-canvas))
+         (only-in skia/private/gpu-presenter gpu-frame? gpu-frame-canvas))
 (provide call-with-gpu-frame-dc call-with-gpu-surface-dc
          skia-gpu-dc? skia-gpu-dc-capabilities)
 

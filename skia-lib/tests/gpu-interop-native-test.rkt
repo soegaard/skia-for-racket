@@ -11,9 +11,9 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../main.rkt" "../gpu.rkt" "../gpu-interop.rkt"
-  "../unsafe/gpu-d3d12.rkt"
-         "d3d12-interop-fixture.rkt" "../private/gpu-d3d12-interop-system.rkt")
+(require rackunit racket/list skia skia/gpu skia/gpu-interop
+  skia/unsafe/gpu-d3d12
+         "d3d12-interop-fixture.rkt" skia/private/gpu-d3d12-interop-system)
 (provide make-gpu-interop-native-tests gpu-interop-native-test-count interop-pattern interop-red
          interop-handoff with-interop-fixture draw-interop-red)
 

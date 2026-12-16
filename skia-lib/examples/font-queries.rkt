@@ -10,7 +10,7 @@
 ;; Public-API example using the host's default font. No installed-font identity
 ;; or numerical metric is assumed here; acceptance uses procedural fixtures.
 
-(require "../main.rkt")
+(require skia)
 
 ;;;
 ;;; Command-Line Entry Point

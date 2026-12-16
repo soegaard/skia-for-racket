@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt")
+(require skia)
 (provide integer-fixture-info integer-fixture-samples fill-integer-fixture!
          draw-integer-fixture make-integer-fixture-image integer-fixture-width integer-fixture-height)
 

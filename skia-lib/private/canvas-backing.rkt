@@ -18,7 +18,7 @@
          (prefix-in rd: racket/draw)
          "../dc.rkt" "dc-support.rkt"
          (submod "dc-class.rkt" canvas)
-         (only-in "check.rkt" check-dimensions current-skia-byte-limit))
+         (only-in skia/private/check check-dimensions current-skia-byte-limit))
 (provide canvas-backing% rgba->argb!)
 
 ;;;

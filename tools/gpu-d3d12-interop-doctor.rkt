@@ -12,9 +12,9 @@
 ;;;
 
 (require racket/cmdline racket/file racket/path racket/list json rackunit/text-ui
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/gpu-interop.rkt" "../skia-lib/unsafe/gpu-d3d12.rkt"
+         skia skia/gpu skia/gpu-interop skia/unsafe/gpu-d3d12
          "../skia-lib/tests/gpu-interop-native-test.rkt" "../skia-lib/tests/d3d12-interop-fixture.rkt"
-         "../skia-lib/private/gpu-io-trace.rkt" "gpu-report.rkt")
+         skia/private/gpu-io-trace "gpu-report.rkt")
 (provide gpu-d3d12-interop-doctor! gpu-d3d12-interop-timeout-doctor!)
 
 ;;;

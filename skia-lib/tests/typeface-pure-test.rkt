@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui "../typefaces.rkt" "../private/typeface-util.rkt"
-         "../private/check.rkt" "typeface-fixtures.rkt")
+(require rackunit rackunit/text-ui skia/typefaces skia/private/typeface-util
+         skia/private/check "typeface-fixtures.rkt")
 (provide typeface-pure-tests)
 
 ;;;

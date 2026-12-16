@@ -16,7 +16,7 @@
 ;;;
 
 (require racket/list
-         (prefix-in sk: "../main.rkt") "../output-groups.rkt" "../annotations.rkt"
+         (prefix-in sk: skia) skia/output-groups skia/annotations
          "dc-output-capture.rkt" "dc-support.rkt" "dc-native-util.rkt"
          (submod "dc-render.rkt" canvas-internals)
          (submod "dc-text.rkt" canvas-internals))

@@ -17,7 +17,7 @@
 (require racket/class racket/future
          (prefix-in gui: racket/gui/base) (prefix-in rd: racket/draw)
          "gpu-gui.rkt" "gpu-dc.rkt"
-         (only-in "gpu.rkt" gpu-frame-info)
+         (only-in skia/gpu gpu-frame-info)
          "private/render-canvas-policy.rkt"
          (only-in "private/dc-support.rkt" dc-unsupported))
 (provide skia-canvas-on-gpu% skia-canvas-on-gpu? skia-window-on-gpu%)

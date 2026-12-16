@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt")
+(require skia)
 (provide make-portable-test-image)
 
 ;;;

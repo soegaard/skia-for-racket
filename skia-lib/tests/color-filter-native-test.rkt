@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list ffi/unsafe "../main.rkt"
-         "../private/color-filter-types.rkt" "color-filter-fixtures.rkt")
+(require rackunit racket/list ffi/unsafe skia
+         skia/private/color-filter-types "color-filter-fixtures.rkt")
 (provide color-filter-native-tests)
 
 ;;;

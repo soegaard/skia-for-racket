@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit "../main.rkt" "../private/surface-property-native.rkt"
-         (only-in (submod "../private/core.rkt" gpu-surface-internals) canvas-owner))
+(require rackunit skia skia/private/surface-property-native
+         (only-in (submod skia/private/core gpu-surface-internals) canvas-owner))
 (provide gpu-format-native-tests)
 
 ;;;

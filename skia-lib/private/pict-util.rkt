@@ -11,7 +11,7 @@
 ;; Pure geometry and allocation checks for skia/pict.  Keeping these separate
 ;; lets the public bridge validate options without loading Skia or GUI support.
 (require racket/vector
-         "check.rkt")
+         skia/private/check)
 
 (provide checked-backing-scale
          checked-image-pict-geometry

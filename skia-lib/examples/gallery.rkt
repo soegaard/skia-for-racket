@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline racket/math "../main.rkt")
+(require racket/cmdline racket/math skia)
 
 ;;;
 ;;; Vector Drawing Gallery

@@ -10,7 +10,7 @@
 ;; Public modules only. Run after installing the pinned Skia library.
 ;; The borrowed canvas is usable only while its owning surface remains live.
 
-(require "../../main.rkt")
+(require skia)
 
 ;;;
 ;;; Command-Line Entry Point

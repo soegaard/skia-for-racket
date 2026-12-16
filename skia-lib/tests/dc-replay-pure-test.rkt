@@ -14,7 +14,7 @@
 (require rackunit racket/class racket/list
          (prefix-in rd: racket/draw)
          "../private/dc-class.rkt" "../private/dc-support.rkt"
-         (only-in "../private/check.rkt" current-skia-byte-limit)
+         (only-in skia/private/check current-skia-byte-limit)
          "../examples/dc-replay.rkt" "dc-alpha-test.rkt")
 (provide dc-replay-pure-tests dc-replay-pure-test-count)
 

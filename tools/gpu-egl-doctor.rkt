@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require racket/cmdline racket/file racket/path rackunit/text-ui
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/gpu-egl.rkt"
+         skia skia/gpu skia/gpu-egl
          "../skia-lib/tests/gpu-egl-native-test.rkt" "gpu-report.rkt")
 (provide gpu-egl-doctor!)
 

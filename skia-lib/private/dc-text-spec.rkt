@@ -17,7 +17,7 @@
 
 (require racket/class racket/list racket/string
          (prefix-in rd: racket/draw) "dc-support.rkt" "dc-font-name.rkt"
-         (only-in "check.rkt" current-skia-byte-limit))
+         (only-in skia/private/check current-skia-byte-limit))
 (provide (struct-out dc-font-spec) (struct-out dc-text-spec)
          dc-font-description dc-text-description dc-font-request-width)
 

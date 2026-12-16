@@ -12,7 +12,7 @@
 ;;;
 
 ;; Collection imports, run with cwd outside the source and installed package.
-(require json "../main.rkt")
+(require json skia)
 
 ;;;
 ;;; Installed Package Rendering Check

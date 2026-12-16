@@ -18,9 +18,9 @@
 (require racket/class
          (prefix-in rd: racket/draw)
          "bitmap.rkt"
-         "color.rkt"
-         "private/check.rkt"
-         "private/core.rkt"
+         skia/color
+         skia/private/check
+         skia/private/core
          "private/racket-draw-bitmap.rkt"
          "private/racket-draw-path.rkt")
 

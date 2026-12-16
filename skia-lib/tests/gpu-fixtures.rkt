@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../private/gpu-provider.rkt" "../private/gpu-domain.rkt")
+(require skia/private/gpu-provider skia/private/gpu-domain)
 (provide current-mock make-mock call-with-mock mock-resource events event-count in-worker
   collect-until)
 

@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require ffi/unsafe "../unsafe/gpu-metal.rkt")
+(require ffi/unsafe skia/unsafe/gpu-metal)
 (provide load-metal-fixture! make-metal-fixture close-metal-fixture!
          metal-fixture-texture metal-fixture-producer metal-fixture-description
          metal-fixture-readback metal-fixture-unblock!)

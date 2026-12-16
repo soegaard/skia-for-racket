@@ -7,7 +7,7 @@
 ;; Builds retained shaped text and places it along a path.
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
-(require racket/file "../main.rkt")
+(require racket/file skia)
 
 ;;;
 ;;; Command-Line Entry Point

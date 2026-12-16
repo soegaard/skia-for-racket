@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../main.rkt")
+(require rackunit racket/list skia)
 (provide advanced-canvas-native-tests)
 
 ;;;

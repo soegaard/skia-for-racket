@@ -15,7 +15,7 @@
          (prefix-in rd: racket/draw)
          "../private/dc-support.rkt" "../private/dc-class.rkt"
          "../private/dc-text-spec.rkt" "../private/dc-bitmap.rkt"
-         (only-in "../private/check.rkt" current-skia-byte-limit))
+         (only-in skia/private/check current-skia-byte-limit))
 (provide dc-compat-pure-tests dc-compat-pure-test-count)
 
 ;;;

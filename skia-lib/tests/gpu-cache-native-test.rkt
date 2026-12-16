@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit json racket/list "../main.rkt" "../gpu.rkt" "gpu-fixtures.rkt"
-         "../private/gpu-io-trace.rkt" "gpu-image-native-test.rkt")
+(require rackunit json racket/list skia skia/gpu "gpu-fixtures.rkt"
+         skia/private/gpu-io-trace "gpu-image-native-test.rkt")
 (provide make-gpu-cache-native-tests gpu-cache-native-test-count)
 
 ;;;

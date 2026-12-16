@@ -9,7 +9,7 @@
 ;; context-activation callback.
 
 (require racket/class racket/draw
-         "private/gpu-provider.rkt" "private/gpu-gl-system.rkt")
+         skia/private/gpu-provider "private/gpu-gl-system.rkt")
 (provide make-racket-gl-provider)
 ;; This adapter borrows an existing Racket GL host. It owns neither its window
 ;; nor its event loop, and it does not swap buffers or draw through the host DC.

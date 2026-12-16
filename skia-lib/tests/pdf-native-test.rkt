@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/file racket/path
-         "../main.rkt")
+         skia)
 (provide pdf-native-tests)
 
 ;; Deliberately lightweight smoke checks, not a replacement for a PDF parser.

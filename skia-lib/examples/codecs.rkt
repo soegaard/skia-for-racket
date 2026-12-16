@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline "../main.rkt")
+(require racket/cmdline skia)
 
 ;;;
 ;;; Codec Comparison Gallery

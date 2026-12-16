@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/list racket/vector
-         "../main.rkt" "../typefaces.rkt" "typeface-fixtures.rkt")
+         skia skia/typefaces "typeface-fixtures.rkt")
 (provide typeface-native-tests)
 
 ;;;

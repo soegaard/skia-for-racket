@@ -18,7 +18,7 @@
          "dc-class.rkt" "dc-support.rkt" "dc-bitmap.rkt"
          (submod "dc-class.rkt" canvas)
          (only-in "dc-region-adapter.rkt" dc-region-query-info)
-         (only-in "check.rkt" current-skia-byte-limit))
+         (only-in skia/private/check current-skia-byte-limit))
 (provide capture-output-dc skia-output-dc? output-dc-capabilities
          current-output-dc-command-limit output-dc-size output-dc-procedure!
          output-dc-special! (struct-out output-dc-command))

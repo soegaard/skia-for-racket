@@ -11,9 +11,9 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit "../surface-properties.rkt" (submod "../surface-properties.rkt" internals)
-         "../image-info.rkt" "../private/check.rkt" "../private/gpu-format-util.rkt"
-         "../private/gpu-frame-target-cache.rkt")
+(require rackunit skia/surface-properties (submod skia/surface-properties internals)
+         skia/image-info skia/private/check skia/private/gpu-format-util
+         skia/private/gpu-frame-target-cache)
 (provide gpu-format-pure-tests)
 
 ;;;

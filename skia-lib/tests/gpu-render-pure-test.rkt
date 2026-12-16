@@ -14,9 +14,9 @@
 
 (require rackunit
          rackunit/text-ui
-         "../gpu.rkt"
-         (only-in "../main.rkt" current-skia-byte-limit)
-         "../private/gpu-render.rkt")
+         skia/gpu
+         (only-in skia current-skia-byte-limit)
+         skia/private/gpu-render)
 
 (provide gpu-render-pure-tests)
 

@@ -6,6 +6,7 @@
 (define pkg-authors '(soegaard))
 (define license 'MIT)
 (define deps '(("base" #:version "8.18")
+               ("skia-core-lib" #:version "0.79")
                ("skia-lib" #:version "0.79") ("skia-doc" #:version "0.79")))
 (define build-deps '())
 (define setup-collects '())

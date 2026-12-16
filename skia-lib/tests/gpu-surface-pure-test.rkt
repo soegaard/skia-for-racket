@@ -13,9 +13,9 @@
 ;;;
 (require rackunit racket/list
          "gpu-fixtures.rkt"
-         "../private/gpu-domain.rkt" "../private/gpu-context.rkt"
-         "../private/gpu-surface-util.rkt" "../private/lifetime.rkt"
-         "../private/core.rkt" (submod "../private/core.rkt" gpu-surface-internals))
+         skia/private/gpu-domain skia/private/gpu-context
+         skia/private/gpu-surface-util skia/private/lifetime
+         skia/private/core (submod skia/private/core gpu-surface-internals))
 (provide gpu-surface-pure-tests)
 
 ;;;

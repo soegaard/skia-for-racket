@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline racket/path "../main.rkt")
+(require racket/cmdline racket/path skia)
 
 ;;;
 ;;; Page Styling

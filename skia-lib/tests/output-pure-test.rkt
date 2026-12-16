@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/file
-         "../main.rkt" "../private/output-util.rkt" "../private/output-file.rkt")
+         skia skia/private/output-util skia/private/output-file)
 (provide output-pure-tests)
 
 

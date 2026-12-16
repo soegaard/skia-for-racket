@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt")
+(require skia)
 (provide identity-hsla hue-third-hsla saturation-zero-hsla lightness-invert-hsla
          identity-table inverse-table threshold-table filter-swatch-color
          make-probe-color-filter filter-pixel rgba-list)

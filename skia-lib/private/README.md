@@ -1,6 +1,9 @@
 # Private implementation modules
 
-This folder implements the public Racket modules in the `skia` collection root. Its modules are
+This folder implements the public Racket modules in the `skia` collection root. The
+`skia` collection is split across two packages: modules that do not depend on `racket/draw`,
+`racket/gui`, `pict`, or `plot` are in `skia-core-lib/private/`, and the adapters for those
+libraries are here. The module directory below describes both folders. Its modules are
 internal building blocks, not a second public API: application code should normally require
 `skia` or the documented public submodule instead of importing these files directly.
 

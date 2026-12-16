@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list ffi/unsafe "../main.rkt" "../private/types.rkt"
-  "../private/geometry-util.rkt")
+(require rackunit racket/list ffi/unsafe skia skia/private/types
+  skia/private/geometry-util)
 (provide geometry-pure-tests)
 
 ;;;

@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require (prefix-in sk: "../main.rkt") "dc-support.rkt")
+(require (prefix-in sk: skia) "dc-support.rkt")
 (provide native-color call-with-path set-matrix! install-clip!)
 
 ;;;

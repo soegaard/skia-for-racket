@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require racket/list "../main.rkt")
+(require racket/list skia)
 (provide effect-scene-names draw-effect-scene capture-effect-scene
          current-effects-renderer effect-pixel effect-width effect-height)
 

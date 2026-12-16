@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/port
-         "../private/stream-buffer.rkt" "../private/check.rkt")
+         skia/private/stream-buffer skia/private/check)
 (provide stream-pure-tests stream-pure-test-count)
 
 ;;;

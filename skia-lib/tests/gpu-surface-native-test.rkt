@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list
-         "../main.rkt" "../gpu.rkt" "../bitmap.rkt"
+         skia skia/gpu "../bitmap.rkt"
          "gpu-fixtures.rkt")
 (provide make-gpu-surface-native-tests)
 

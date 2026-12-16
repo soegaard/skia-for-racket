@@ -13,11 +13,11 @@
 ;;; Imports and Exports
 ;;;
 
-(require (prefix-in sk: "../main.rkt")
-         (only-in (submod "core.rkt" geometry-internals) path-h paint-h)
-         (only-in "lifetime.rkt" call-with-owned)
-         (only-in "native.rkt" sk_paint_get_fill_path)
-         (only-in "types.rkt" make-sk-matrix)
+(require (prefix-in sk: skia)
+         (only-in (submod skia/private/core geometry-internals) path-h paint-h)
+         (only-in skia/private/lifetime call-with-owned)
+         (only-in skia/private/native sk_paint_get_fill_path)
+         (only-in skia/private/types make-sk-matrix)
          "dc-support.rkt" "dc-native-util.rkt" "dc-style-render.rkt")
 (provide dc-path-ink-bounds)
 

@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 (require racket/cmdline racket/file racket/path rackunit/text-ui
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/gpu-gl-interop.rkt"
+         skia skia/gpu skia/gpu-gl-interop
          "../skia-lib/tests/gpu-gl-fixtures.rkt" "../skia-lib/tests/gpu-gl-interop-native-test.rkt"
-         "../skia-lib/private/gpu-gl-interop-native.rkt" "../skia-lib/private/gpu-io-trace.rkt"
+         skia/private/gpu-gl-interop-native skia/private/gpu-io-trace
          "gpu-test-host.rkt" "gpu-report.rkt")
 (provide gpu-interop-doctor!)
 

@@ -13,7 +13,7 @@
 
 ;; Test-only independent native producer/consumer. The runtime library never
 ;; imports this file or builds/loads this DLL.
-(require ffi/unsafe "../gpu.rkt" "../unsafe/gpu-d3d12.rkt")
+(require ffi/unsafe skia/gpu skia/unsafe/gpu-d3d12)
 (provide load-interop-fixture make-fixture fixture-texture fixture-fence close-fixture
          drop-fixture-texture fixture-description fixture-readback fixture-unsignaled
          fixture-release fixture-foreign fixture-foreign-live fixture-foreign-desc-calls)

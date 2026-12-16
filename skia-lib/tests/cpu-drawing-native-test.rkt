@@ -7,10 +7,10 @@
 ;; Compare the public drawing procedures on ordinary and general raster surfaces.
 ;; Probe the real private dispatcher without adding runtime instrumentation.
 
-(require rackunit "../main.rkt" "gpu-fixtures.rkt"
-         (only-in "../private/audit-trace.rkt" raster-audit-idle?
+(require rackunit skia "gpu-fixtures.rkt"
+         (only-in skia/private/audit-trace raster-audit-idle?
                   call-with-audit-collector call-with-output-capture)
-         (submod "../private/core.rkt" canvas-primitive-internals))
+         (submod skia/private/core canvas-primitive-internals))
 (provide cpu-drawing-native-tests)
 
 ; route : canvas? paint? -> list?

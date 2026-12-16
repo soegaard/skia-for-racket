@@ -47,7 +47,7 @@
 (require racket/cmdline
          racket/runtime-path
          rackunit/text-ui
-         "main.rkt"
+         skia
          "tests/pure-test.rkt"
          "tests/lifetime-test.rkt"
          "tests/cpu-drawing-pure-test.rkt"

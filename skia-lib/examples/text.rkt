@@ -12,7 +12,7 @@
 ;;;
 
 (require racket/cmdline
-         "../main.rkt")
+         skia)
 
 ;;;
 ;;; Text Specimen Rendering

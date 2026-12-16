@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list json
-         "../portable-drawing.rkt" "../geometry-primitives.rkt" "../color.rkt"
-         "../private/check.rkt" "../private/portable-util.rkt")
+         skia/portable-drawing skia/geometry-primitives skia/color
+         skia/private/check skia/private/portable-util)
 (provide portable-pure-tests)
 
 ;;;

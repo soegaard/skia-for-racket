@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/vector "../main.rkt" "../private/font-query-util.rkt")
+(require rackunit racket/list racket/vector skia skia/private/font-query-util)
 (provide font-query-pure-tests)
 
 ;;;

@@ -14,7 +14,7 @@
 
 (require rackunit rackunit/text-ui racket/class racket/list
          (prefix-in rd: racket/draw)
-         "../main.rkt" "../racket-draw.rkt")
+         skia "../racket-draw.rkt")
 
 (provide racket-draw-native-tests)
 

@@ -14,7 +14,7 @@
          "dc-class.rkt" "dc-support.rkt"
          (submod "dc-class.rkt" canvas)
          (only-in "dc-region-adapter.rkt" dc-region-query-info)
-         (only-in "check.rkt" check-dimensions))
+         (only-in skia/private/check check-dimensions))
 (provide skia-gpu-dc? skia-gpu-dc-capabilities gpu-dc-scope-active?
          checked-frame-size (struct-out dc-frame-size)
          scale-dc-renderer call-with-frame-dc/renderer)

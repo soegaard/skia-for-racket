@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit ffi/unsafe/atomic
-         "../main.rkt" "../gpu.rkt" "gpu-fixtures.rkt")
+         skia skia/gpu "gpu-fixtures.rkt")
 (provide make-gpu-metal-native-tests gpu-metal-native-test-count)
 
 ;;;

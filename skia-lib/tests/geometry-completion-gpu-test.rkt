@@ -13,8 +13,8 @@
 ;;;
 
 (require racket/cmdline racket/file racket/list json rackunit rackunit/text-ui
-         "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt"
-         "../private/gpu-io-trace.rkt" "geometry-completion-fixtures.rkt")
+         skia skia/gpu skia/gpu-egl
+         skia/private/gpu-io-trace "geometry-completion-fixtures.rkt")
 
 ;;;
 ;;; GPU Acceptance Run

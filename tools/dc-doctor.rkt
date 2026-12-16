@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require racket/class racket/cmdline racket/file racket/path json rackunit/text-ui
-         (prefix-in rd: racket/draw) (prefix-in sk: "../skia-lib/main.rkt") "../skia-lib/dc.rkt"
-         (only-in "../skia-lib/private/native.rkt" skia-native-version native-package-version)
+         (prefix-in rd: racket/draw) (prefix-in sk: skia) "../skia-lib/dc.rkt"
+         (only-in skia/private/native skia-native-version native-package-version)
          "../skia-lib/tests/dc-pure-test.rkt" "../skia-lib/tests/dc-native-test.rkt"
          "../skia-lib/examples/dc-primitives.rkt" "../skia-lib/examples/dc-compatibility.rkt"
          "../skia-lib/tests/dc-compat-pure-test.rkt" "../skia-lib/tests/dc-compat-native-test.rkt"

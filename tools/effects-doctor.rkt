@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require racket/cmdline racket/file racket/list json
-         "../skia-lib/main.rkt" "../skia-lib/tests/effects-fixtures.rkt")
+         skia "../skia-lib/tests/effects-fixtures.rkt")
 
 ;;;
 ;;; Diagnostic Operations

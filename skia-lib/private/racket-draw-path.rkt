@@ -18,11 +18,11 @@
 
 (require racket/class racket/list racket/match
          (prefix-in rd: racket/draw)
-         "check.rkt"
-         "core.rkt"
+         skia/private/check
+         skia/private/core
          "dc-geometry.rkt"
-         "path-matrix.rkt"
-         "../geometry.rkt")
+         skia/private/path-matrix
+         skia/geometry)
 
 (provide dc-path->skia-path/checked skia-path->dc-path/checked)
 

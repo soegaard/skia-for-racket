@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/vector ffi/unsafe "../main.rkt"
-         "../private/types.rkt" "../private/float-pixel-util.rkt" "../private/pixel-sample-util.rkt")
+(require rackunit racket/list racket/vector ffi/unsafe skia
+         skia/private/types skia/private/float-pixel-util skia/private/pixel-sample-util)
 (provide float-pixel-pure-tests)
 
 ;;;

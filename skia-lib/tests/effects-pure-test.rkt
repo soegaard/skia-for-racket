@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui ffi/unsafe
-         "../main.rkt" "../private/effects-util.rkt" "../private/color-filter-util.rkt" "../private/types.rkt")
+         skia skia/private/effects-util skia/private/color-filter-util skia/private/types)
 (provide effects-pure-tests)
 
 ;;;

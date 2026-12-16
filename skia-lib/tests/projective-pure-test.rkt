@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 
-(require rackunit rackunit/text-ui racket/list "../matrix.rkt" "../projective-matrix.rkt"
-         "../output-policy.rkt" "../private/audit-trace.rkt"
-         (submod "../private/audit-trace.rkt" testing))
+(require rackunit rackunit/text-ui racket/list skia/matrix skia/projective-matrix
+         skia/output-policy skia/private/audit-trace
+         (submod skia/private/audit-trace testing))
 (provide projective-pure-tests)
 
 ;;;

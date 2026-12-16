@@ -13,7 +13,7 @@
 ;;; Imports and Exports
 ;;;
 ;; Shared procedural scenes for raster, GPU and independently rendered documents.
-(require racket/list "../main.rkt" "typeface-fixtures.rkt")
+(require racket/list skia "typeface-fixtures.rkt")
 (provide font-query-scenes font-query-width font-query-height
          draw-font-query-scene check-font-query-pixels)
 

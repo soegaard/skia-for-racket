@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit "../main.rkt" "../private/output-group-util.rkt")
+(require rackunit skia skia/private/output-group-util)
 
 ;;;
 ;;; Fixtures and Assertions

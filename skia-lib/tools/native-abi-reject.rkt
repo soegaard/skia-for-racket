@@ -12,8 +12,8 @@
 ;;;
 
 (require json racket/cmdline
-         (only-in "../private/native.rkt" skia-check!)
-         (only-in "../private/native-abi.rkt"
+         (only-in skia/private/native skia-check!)
+         (only-in skia/private/native-abi
                   exn:fail:native-abi? exn:fail:native-abi-milestone
                   exn:fail:native-abi-increment))
 

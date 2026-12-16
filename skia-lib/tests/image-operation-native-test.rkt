@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list racket/vector ffi/unsafe
-         "../main.rkt" "image-operation-fixtures.rkt"
-         (submod "../raster-buffers.rkt" image-operation-internals))
+         skia "image-operation-fixtures.rkt"
+         (submod skia/raster-buffers image-operation-internals))
 (provide image-operation-native-tests)
 
 ;;;

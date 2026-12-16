@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt" "../private/picture-util.rkt")
+(require skia skia/private/picture-util)
 (provide picture-doctor!)
 
 ;;;

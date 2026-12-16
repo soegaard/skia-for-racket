@@ -13,7 +13,7 @@
 ;;;
 
 (require rackunit rackunit/text-ui racket/list
-         "../main.rkt" "runtime-fixtures.rkt")
+         skia "runtime-fixtures.rkt")
 (provide runtime-native-tests)
 
 

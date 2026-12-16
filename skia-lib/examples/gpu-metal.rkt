@@ -8,7 +8,7 @@
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
 (require racket/cmdline racket/file racket/path
-         "../main.rkt" "../gpu.rkt" "gpu-scenes.rkt")
+         skia skia/gpu "gpu-scenes.rkt")
 (provide render-metal-example)
 
 ; render-metal-example : path-string? [any/c] -> path?

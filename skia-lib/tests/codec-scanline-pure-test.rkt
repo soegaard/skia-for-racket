@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui "../main.rkt"
-         (only-in "../private/codec-scanline-util.rkt"
+(require rackunit rackunit/text-ui skia
+         (only-in skia/private/codec-scanline-util
                   scanline-options scanline-count scanline-index scanline-order-name
                   scanline-row scanline-batch-layout scanline-read-state raise-scanline-result))
 (provide codec-scanline-pure-tests codec-scanline-pure-test-count)

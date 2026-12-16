@@ -13,8 +13,8 @@
 ;;;
 (require racket/cmdline racket/file racket/path racket/runtime-path racket/list
          rackunit/text-ui
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/private/gpu-image-native.rkt"
-         "../skia-lib/private/gpu-surface-native.rkt" "../skia-lib/private/gpu-io-trace.rkt"
+         skia skia/gpu skia/private/gpu-image-native
+         skia/private/gpu-surface-native skia/private/gpu-io-trace
          "../skia-lib/examples/gpu-images.rkt" "../skia-lib/tests/gpu-image-native-test.rkt"
          "gpu-report.rkt" "gpu-test-host.rkt")
 (provide gpu-image-doctor!)

@@ -11,9 +11,9 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../private/gpu-egl-util.rkt" "../private/gpu-domain.rkt"
-         "../private/gpu-provider.rkt" "../private/gpu-interop-guard.rkt"
-         "../private/gpu-gl-interop-util.rkt")
+(require rackunit racket/list skia/private/gpu-egl-util skia/private/gpu-domain
+         skia/private/gpu-provider skia/private/gpu-interop-guard
+         skia/private/gpu-gl-interop-util)
 (provide gpu-egl-pure-tests)
 
 ;;;

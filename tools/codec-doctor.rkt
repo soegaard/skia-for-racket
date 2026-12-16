@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require ffi/unsafe "../skia-lib/main.rkt" "../skia-lib/private/types.rkt" "../skia-lib/tests/codec-fixtures.rkt")
+(require ffi/unsafe skia skia/private/types "../skia-lib/tests/codec-fixtures.rkt")
 (provide codec-doctor!)
 
 

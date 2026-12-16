@@ -12,11 +12,11 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui ffi/unsafe racket/list
-         "../gpu-diagnostics.rkt" (submod "../gpu-diagnostics.rkt" testing)
-         "../private/gpu-diagnostic-util.rkt" "../private/graphics-data.rkt"
-         "../private/gpu-gl-interface.rkt" (submod "../private/gpu-gl-interface.rkt" testing)
-         "../private/gpu-domain.rkt" "../private/gpu-context.rkt" "../private/gpu-provider.rkt"
-         (submod "../private/gpu-provider.rkt" host-internals))
+         skia/gpu-diagnostics (submod skia/gpu-diagnostics testing)
+         skia/private/gpu-diagnostic-util skia/private/graphics-data
+         skia/private/gpu-gl-interface (submod skia/private/gpu-gl-interface testing)
+         skia/private/gpu-domain skia/private/gpu-context skia/private/gpu-provider
+         (submod skia/private/gpu-provider host-internals))
 (provide gpu-diagnostics-pure-tests gpu-diagnostics-pure-test-count)
 
 ;;;

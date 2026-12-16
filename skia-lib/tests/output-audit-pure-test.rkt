@@ -11,9 +11,9 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit json "../output-policy.rkt"
-         (submod "../output-policy.rkt" internals)
-         "../private/audit-trace.rkt" (submod "../private/audit-trace.rkt" testing))
+(require rackunit json skia/output-policy
+         (submod skia/output-policy internals)
+         skia/private/audit-trace (submod skia/private/audit-trace testing))
 (provide output-audit-pure-tests)
 
 ;;;

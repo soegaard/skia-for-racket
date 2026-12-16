@@ -16,7 +16,7 @@
 ;; Explicit real-backend acceptance. No unavailable-backend skips or CPU fallback.
 (require rackunit rackunit/text-ui json racket/cmdline racket/list racket/runtime-path
          syntax/modread skia skia/gpu skia/gpu-diagnostics
-         "../skia-lib/private/gpu-io-trace.rkt")
+         skia/private/gpu-io-trace)
 
 ;;;
 ;;; Backend Selection and Evidence Counters

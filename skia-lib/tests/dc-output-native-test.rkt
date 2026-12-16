@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/class racket/list racket/file
-         (prefix-in rd: racket/draw) (prefix-in sk: "../main.rkt")
+         (prefix-in rd: racket/draw) (prefix-in sk: skia)
          "../dc-output.rkt" "../private/dc-support.rkt")
 (provide dc-output-native-tests dc-output-native-test-count)
 

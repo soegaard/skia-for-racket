@@ -7,7 +7,7 @@
 ;; Prints the active native ABI profile and resolved library information.
 ;; This diagnostic supplies release and compatibility checks with the actual loaded profile.
 
-(require json "../native-capabilities.rkt")
+(require json skia/native-capabilities)
 (module+ main
 
   ;;;

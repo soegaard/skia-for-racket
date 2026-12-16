@@ -19,8 +19,8 @@
          (prefix-in pict: pict)
          "private/bitmap-transfer.rkt"
          "private/bitmap-display.rkt"
-         "private/core.rkt"
-         (submod "private/core.rkt" pict-internals)
+         skia/private/core
+         (submod skia/private/core pict-internals)
          "private/pict-util.rkt")
 
 (provide image->pict surface->pict picture->pict)

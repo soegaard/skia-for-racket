@@ -7,7 +7,7 @@
 ;; Reports native cache and memory statistics without changing cache policy.
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
-(require "../main.rkt")
+(require skia)
 ;; Read-only example: no limit or cache policy is changed merely to inspect it.
 
 ; summary : hash?

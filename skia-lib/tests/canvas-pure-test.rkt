@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/string racket/vector "../main.rkt"
-         (only-in "../canvas-primitives.rkt" [draw-rounded-rect! primitive-draw-rounded-rect]))
+(require rackunit racket/list racket/string racket/vector skia
+         (only-in skia/canvas-primitives [draw-rounded-rect! primitive-draw-rounded-rect]))
 (provide canvas-pure-tests)
 
 ;;;

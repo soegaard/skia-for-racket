@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require ffi/unsafe "../main.rkt" "../private/types.rkt")
+(require ffi/unsafe skia skia/private/types)
 (provide color-output-doctor!)
 
 ;;;

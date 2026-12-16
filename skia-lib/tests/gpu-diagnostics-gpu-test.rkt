@@ -15,10 +15,10 @@
 ;; Required real selected-backend execution. No CPU or synthetic fallback.
 (require racket/cmdline racket/file racket/path racket/list json rackunit rackunit/text-ui
          ffi/unsafe
-         "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt" "../private/gpu-io-trace.rkt"
-         (only-in "../private/gpu-gl-interface.rkt" create-gl-interface/native)
-         (only-in "../private/gpu-native.rkt" gr_glinterface_unref)
-         (only-in "../private/live-port-runtime.rkt" in-port-service?))
+         skia skia/gpu skia/gpu-egl skia/private/gpu-io-trace
+         (only-in skia/private/gpu-gl-interface create-gl-interface/native)
+         (only-in skia/private/gpu-native gr_glinterface_unref)
+         (only-in skia/private/live-port-runtime in-port-service?))
 
 ;;;
 ;;; Fixtures and Assertions

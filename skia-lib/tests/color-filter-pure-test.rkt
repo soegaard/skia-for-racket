@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../color-filters.rkt" "../private/check.rkt"
-         "../private/color-filter-util.rkt")
+(require rackunit racket/list skia/color-filters skia/private/check
+         skia/private/color-filter-util)
 (provide color-filter-pure-tests)
 
 ;;;

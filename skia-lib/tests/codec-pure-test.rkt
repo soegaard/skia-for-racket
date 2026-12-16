@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit ffi/unsafe
-         "../main.rkt" "../private/types.rkt" "../private/codec-util.rkt"
+         skia skia/private/types skia/private/codec-util
          "codec-fixtures.rkt")
 (provide codec-pure-tests)
 

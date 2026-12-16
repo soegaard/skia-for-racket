@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit "../private/raster-buffer-util.rkt" "../private/check.rkt")
+(require rackunit skia/private/raster-buffer-util skia/private/check)
 (provide raster-buffer-pure-tests)
 
 ;;;

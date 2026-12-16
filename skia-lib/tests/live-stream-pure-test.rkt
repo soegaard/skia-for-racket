@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui racket/port "../private/live-port-util.rkt"
-  "../private/check.rkt" "../private/live-native-lease.rkt")
+(require rackunit rackunit/text-ui racket/port skia/private/live-port-util
+  skia/private/check skia/private/live-native-lease)
 (provide live-stream-pure-tests live-stream-pure-test-count)
 
 ;;;

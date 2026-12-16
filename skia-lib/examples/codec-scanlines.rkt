@@ -9,7 +9,7 @@
 
 ;; A public-API-only example. Real native JPEG input, three-row batches.
 
-(require "../main.rkt")
+(require skia)
 
 ; encoded : bytes?
 ;   Contains the JPEG input bytes used by the scanline decoder.

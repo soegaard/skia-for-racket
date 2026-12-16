@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt")
+(require skia)
 (provide float-fixture-info with-float-buffer float-scene-names draw-float-scene
          make-float-fixture-buffer make-float-fixture-image)
 

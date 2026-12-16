@@ -14,7 +14,7 @@
 
 ;; Required selected-backend execution. No mocks, automatic CPU fallback or skip.
 (require racket/cmdline racket/file racket/path racket/list json rackunit rackunit/text-ui
-         "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt" "../private/gpu-io-trace.rkt")
+         skia skia/gpu skia/gpu-egl skia/private/gpu-io-trace)
 
 ;;;
 ;;; Fixtures and Assertions

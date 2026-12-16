@@ -7,7 +7,7 @@
 ;; Loads platform GL libraries and resolves native entry points.
 ;; Supplies system-level procedure lookup for GL providers and interoperation.
 
-(require ffi/unsafe "gpu-provider.rkt" "gpu-diagnostics.rkt")
+(require ffi/unsafe skia/private/gpu-provider skia/private/gpu-diagnostics)
 (provide make-system-gl-tools)
 
 ; make-system-gl-tools : -> (values any/c any/c any/c)

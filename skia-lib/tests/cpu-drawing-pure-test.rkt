@@ -6,8 +6,8 @@
 
 ;; Exercise the real lifetime and audit guards with synthetic handles and no native library.
 
-(require rackunit "../private/lifetime.rkt" "../private/live-native-lease.rkt"
-         "../private/audit-trace.rkt" "gpu-fixtures.rkt")
+(require rackunit skia/private/lifetime skia/private/live-native-lease
+         skia/private/audit-trace "gpu-fixtures.rkt")
 (provide cpu-drawing-pure-tests)
 
 ; cell : symbol? -> owned?

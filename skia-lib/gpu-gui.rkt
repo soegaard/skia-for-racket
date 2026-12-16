@@ -15,9 +15,9 @@
 ;; Import explicitly: GUI entry point for the GPU widgets.
 (require racket/class racket/gui/base racket/runtime-path racket/future
          (only-in racket/draw gl-config%)
-         "gpu.rkt" "private/gpu-provider.rkt"
+         skia/gpu skia/private/gpu-provider
          "private/render-canvas-policy.rkt"
-         (submod "private/gpu-presenter.rkt" adapter-internals))
+         (submod skia/private/gpu-presenter adapter-internals))
 (provide gpu-canvas% gpu-window%)
 
 ;;;

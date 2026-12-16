@@ -7,7 +7,7 @@
 ;; Reads CPU image pixels for the Racket bitmap and pict bridges.
 ;; Keeps their display colors consistent without changing the raw pixel-reading APIs.
 
-(require "core.rkt" (submod "core.rkt" pict-internals))
+(require skia/private/core (submod skia/private/core pict-internals))
 (provide image->display-rgba-bytes)
 
 ; image->display-rgba-bytes : image? -> bytes?

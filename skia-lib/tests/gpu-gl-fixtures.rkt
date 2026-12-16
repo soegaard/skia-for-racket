@@ -13,9 +13,9 @@
 ;;; Imports and Exports
 ;;;
 
-(require ffi/unsafe racket/list "../gpu.rkt" "../gpu-gl-interop.rkt"
-         "../private/gpu-gl-queries.rkt" "../private/gpu-context.rkt"
-         (submod "../private/gpu-domain.rkt" gl-interop-internals))
+(require ffi/unsafe racket/list skia/gpu skia/gpu-gl-interop
+         skia/private/gpu-gl-queries skia/private/gpu-context
+         (submod skia/private/gpu-domain gl-interop-internals))
 (provide make-gl-fixture delete-gl-fixture! gl-fixture-pixels gl-fixture-fill!
          gl-fixture-alive? gl-pattern-bytes (struct-out gl-fixture))
 

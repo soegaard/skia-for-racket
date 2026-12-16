@@ -17,7 +17,7 @@
          (prefix-in rd: racket/draw)
          "../gpu-dc.rkt" "../private/dc-support.rkt" "../private/gpu-dc-scope.rkt"
          (only-in "../private/dc-region-adapter.rkt" dc-region-query-info)
-         (only-in "../private/check.rkt" current-skia-byte-limit))
+         (only-in skia/private/check current-skia-byte-limit))
 (provide gpu-dc-pure-tests gpu-dc-pure-test-count)
 
 ;;;

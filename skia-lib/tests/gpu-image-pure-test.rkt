@@ -13,9 +13,9 @@
 ;;;
 
 (require rackunit racket/list (only-in ffi/unsafe void/reference-sink)
-         "gpu-fixtures.rkt" "../private/lifetime.rkt" "../private/gpu-domain.rkt"
-         "../private/gpu-context.rkt" "../private/core.rkt" "../gpu.rkt"
-         (submod "../private/core.rkt" gpu-image-internals))
+         "gpu-fixtures.rkt" skia/private/lifetime skia/private/gpu-domain
+         skia/private/gpu-context skia/private/core skia/gpu
+         (submod skia/private/core gpu-image-internals))
 (provide gpu-image-pure-tests)
 
 ;;;

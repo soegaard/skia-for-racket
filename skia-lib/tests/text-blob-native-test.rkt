@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 
-(require rackunit racket/list racket/vector "../main.rkt" "typeface-fixtures.rkt"
-         "text-blob-fixtures.rkt" "../private/text-run-data.rkt"
-         (submod "../private/core.rkt" text-blob-internals))
+(require rackunit racket/list racket/vector skia "typeface-fixtures.rkt"
+         "text-blob-fixtures.rkt" skia/private/text-run-data
+         (submod skia/private/core text-blob-internals))
 (provide text-blob-native-tests)
 
 ;;;

@@ -19,7 +19,7 @@
          "../private/dc-class.rkt" "../private/dc-support.rkt"
          (submod "../private/dc-class.rkt" canvas)
          "../private/canvas-backing.rkt"
-         (only-in "../private/check.rkt" current-skia-byte-limit))
+         (only-in skia/private/check current-skia-byte-limit))
 (provide canvas-dc-pure-tests canvas-dc-pure-test-count)
 
 

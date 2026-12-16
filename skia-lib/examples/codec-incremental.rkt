@@ -10,7 +10,7 @@
 ;; Native incremental PNG, supplied a complete encoded chunk at a time. The
 ;; production API also accepts arbitrary fragments and handles framing itself.
 
-(require racket/list "../main.rkt" "../tests/codec-incremental-fixtures.rkt")
+(require racket/list skia "../tests/codec-incremental-fixtures.rkt")
 (with-skia ([decoder (make-codec-incremental #:limit (* 1024 1024))])
   (define parts (incremental-fixture-parts))
   (codec-incremental-feed! decoder (car parts))

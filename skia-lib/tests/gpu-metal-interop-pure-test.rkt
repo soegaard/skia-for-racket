@@ -11,10 +11,10 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../gpu-interop.rkt"
-         "../private/gpu-metal-interop-policy.rkt" "../private/gpu-metal-interop-session.rkt"
-         "../private/gpu-interop-cleanup.rkt"
-         (submod "../private/gpu-external.rkt" backend-internals))
+(require rackunit racket/list skia/gpu-interop
+         skia/private/gpu-metal-interop-policy skia/private/gpu-metal-interop-session
+         skia/private/gpu-interop-cleanup
+         (submod skia/private/gpu-external backend-internals))
 (provide gpu-metal-interop-pure-tests)
 
 ;;;

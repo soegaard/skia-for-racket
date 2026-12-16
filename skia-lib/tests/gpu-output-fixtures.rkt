@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt")
+(require skia)
 (provide output-probe-names output-probe-width output-probe-height output-probe-padding
          output-probe-scale output-document-width output-document-height
          draw-output-probe draw-output-document)

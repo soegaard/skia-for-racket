@@ -13,9 +13,9 @@
 ;;;
 ;; Mandatory when selected. No optional backend skip and no CPU fallback.
 (require racket/class racket/cmdline racket/file racket/list
-         (prefix-in sk: "../skia-lib/main.rkt") (prefix-in gpu: "../skia-lib/gpu.rkt")
-         "../skia-lib/gpu-egl.rkt" "../skia-lib/gpu-dc.rkt"
-         (submod "../skia-lib/private/gpu-presenter.rkt" adapter-internals)
+         (prefix-in sk: skia) (prefix-in gpu: skia/gpu)
+         skia/gpu-egl "../skia-lib/gpu-dc.rkt"
+         (submod skia/private/gpu-presenter adapter-internals)
          "../skia-lib/tests/gpu-dc-consumer-fixtures.rkt" "gpu-dc-consumer-common.rkt")
 
 ;;;

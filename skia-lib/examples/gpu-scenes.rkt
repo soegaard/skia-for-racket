@@ -14,7 +14,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/list "../main.rkt")
+(require racket/list skia)
 (provide gpu-scene-names gpu-scene-width gpu-scene-height draw-gpu-scene)
 
 ;;;

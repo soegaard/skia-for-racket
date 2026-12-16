@@ -13,8 +13,8 @@
 ;;;
 
 (require rackunit racket/list
-         "../main.rkt" "../gpu.rkt" "gpu-fixtures.rkt"
-         "../private/gpu-io-trace.rkt")
+         skia skia/gpu "gpu-fixtures.rkt"
+         skia/private/gpu-io-trace)
 (provide make-gpu-image-native-tests image-test-pixels gpu-image-native-test-count)
 
 

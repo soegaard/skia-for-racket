@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui racket/list "../main.rkt")
+(require rackunit rackunit/text-ui racket/list skia)
 (provide path-matrix-native-tests)
 
 ;;;

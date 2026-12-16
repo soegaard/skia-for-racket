@@ -14,7 +14,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/list "../main.rkt")
+(require racket/list skia)
 (provide image-workflow-names image-workflow-width image-workflow-height
          image-workflow-pixels make-image-workflow-source draw-image-workflow-source
          make-image-workflow-picture)

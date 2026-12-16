@@ -15,7 +15,7 @@
 ;;;
 
 (require racket/class racket/list (prefix-in rd: racket/draw)
-         (only-in "check.rkt" check-dimensions current-skia-byte-limit)
+         (only-in skia/private/check check-dimensions current-skia-byte-limit)
          "dc-support.rkt")
 (provide (struct-out dc-bitmap-data) dc-bitmap-snapshot dc-bitmap-source-rect)
 

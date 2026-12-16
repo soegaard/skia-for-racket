@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline "../main.rkt" "../tests/codec-fixtures.rkt")
+(require racket/cmdline skia "../tests/codec-fixtures.rkt")
 
 ;;;
 ;;; Animation Disposal and Orientation Gallery

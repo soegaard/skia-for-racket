@@ -11,13 +11,13 @@
 ;; frame exposes only the ordinary canvas, never a SkSurface/back-buffer COM
 ;; object that could be snapshotted or read back behind this state protocol.
 (require ffi/unsafe
-         "../gpu.rkt" "core.rkt" "types.rkt" "gpu-types.rkt"
-         "gpu-context.rkt" "gpu-domain.rkt" "gpu-driver-d3d12.rkt"
-         "gpu-dxgi-system.rkt" "gpu-dxgi-types.rkt" "gpu-dxgi-util.rkt"
-         "lifetime.rkt" "gpu-io-trace.rkt" "gpu-presentation-cleanup.rkt"
-         (prefix-in n: "gpu-native.rkt")
-         (submod "core.rkt" gpu-surface-internals)
-         (submod "gpu-presenter.rkt" adapter-internals))
+         skia/gpu skia/private/core skia/private/types skia/private/gpu-types
+         skia/private/gpu-context skia/private/gpu-domain skia/private/gpu-driver-d3d12
+         "gpu-dxgi-system.rkt" skia/private/gpu-dxgi-types "gpu-dxgi-util.rkt"
+         skia/private/lifetime skia/private/gpu-io-trace "gpu-presentation-cleanup.rkt"
+         (prefix-in n: skia/private/gpu-native)
+         (submod skia/private/core gpu-surface-internals)
+         (submod skia/private/gpu-presenter adapter-internals))
 (provide make-d3d12-presentation-adapter)
 ;; Explicit test-only capture: D3D12 CopyTextureRegion + READBACK heap, not a
 ;; Skia surface read. Never installed by the production GUI/presenter factory.

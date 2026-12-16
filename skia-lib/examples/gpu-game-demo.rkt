@@ -21,7 +21,7 @@
 
 (require racket/class racket/cmdline racket/flonum racket/math
          (only-in racket/gui/base frame% timer% queue-callback)
-         "../main.rkt" "../gpu.rkt" "../gpu-gui.rkt")
+         skia skia/gpu "../gpu-gui.rkt")
 
 ;;;
 ;;; Scene and Atlas Dimensions

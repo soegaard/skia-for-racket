@@ -14,7 +14,7 @@
 ;; Public-API numerical and native no-draw execution. Never substitute a mock
 ;; or count the presence of a source declaration as execution evidence.
 (require racket/list rackunit rackunit/text-ui ffi/unsafe
-         "../main.rkt" (only-in "../private/types.rkt" _sk-xyz))
+         skia (only-in skia/private/types _sk-xyz))
 (provide small-gap-native-tests small-gap-native-test-count)
 
 ;;;

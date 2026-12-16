@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui json ffi/unsafe
-         "../graphics.rkt" "../private/graphics-data.rkt"
-         (only-in "../private/check.rkt" current-skia-byte-limit)
-         (submod "../private/graphics-trace-native.rkt" test-support))
+         skia/graphics skia/private/graphics-data
+         (only-in skia/private/check current-skia-byte-limit)
+         (submod skia/private/graphics-trace-native test-support))
 (provide global-cache-pure-tests global-cache-pure-test-count)
 
 ;;;

@@ -13,8 +13,8 @@
 ;;;
 
 (require rackunit
-         "../main.rkt"
-         "../gpu.rkt")
+         skia
+         skia/gpu)
 
 (provide make-gpu-render-native-tests)
 

@@ -7,7 +7,7 @@
 ;; Checks whether native Metal support can be loaded.
 ;; Allows backend selection to test Metal without constructing a full rendering context.
 
-(require "gpu-driver-metal.rkt" "gpu-domain.rkt")
+(require skia/private/gpu-driver-metal skia/private/gpu-domain)
 (provide run-metal-construction-probe)
 ;; The legacy 0.38 diagnostic deliberately remains construction-only. Actual
 ;; Metal rendering is independently exercised by the 0.41 lifecycle/scene tests.

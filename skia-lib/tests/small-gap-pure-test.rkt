@@ -13,8 +13,8 @@
 ;;;
 ;; No native library is loaded: every public call here fails at its input gate.
 (require rackunit rackunit/text-ui
-         "../main.rkt"
-         (only-in "../private/color-output-util.rkt" color-sequence))
+         skia
+         (only-in skia/private/color-output-util color-sequence))
 (provide small-gap-pure-tests small-gap-pure-test-count)
 
 ;;;

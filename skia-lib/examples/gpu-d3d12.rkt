@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline racket/file racket/path json "../main.rkt" "../gpu.rkt")
+(require racket/cmdline racket/file racket/path json skia skia/gpu)
 
 ;;;
 ;;; Command-Line Entry Point

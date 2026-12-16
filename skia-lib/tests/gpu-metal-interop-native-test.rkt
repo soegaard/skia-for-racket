@@ -11,9 +11,9 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../main.rkt" "../gpu.rkt" "../gpu-interop.rkt"
-  "../unsafe/gpu-metal.rkt"
-         "metal-interop-fixture.rkt" "../private/gpu-metal-interop-policy.rkt")
+(require rackunit racket/list skia skia/gpu skia/gpu-interop
+  skia/unsafe/gpu-metal
+         "metal-interop-fixture.rkt" skia/private/gpu-metal-interop-policy)
 (provide make-gpu-metal-interop-native-tests gpu-metal-interop-native-test-count
          metal-pattern draw-metal-overlay metal-handoff with-metal-fixture)
 

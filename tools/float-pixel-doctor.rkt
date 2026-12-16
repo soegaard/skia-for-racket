@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require racket/cmdline racket/file racket/list json "../skia-lib/main.rkt"
+(require racket/cmdline racket/file racket/list json skia
   "../skia-lib/tests/float-pixel-fixtures.rkt")
 (provide generate-float-pixel-documents)
 

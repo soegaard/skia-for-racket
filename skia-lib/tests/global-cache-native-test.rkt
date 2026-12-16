@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui json "../main.rkt" "global-cache-support.rkt")
+(require rackunit rackunit/text-ui json skia "global-cache-support.rkt")
 (provide global-cache-native-tests global-cache-native-test-count)
 
 ;;;

@@ -13,9 +13,9 @@
 
 (require racket/list
          rackunit rackunit/text-ui ffi/unsafe
-         "../main.rkt" "../private/types.rkt" "../private/harfbuzz-types.rkt"
-         "../private/bidi.rkt" "../private/line-break.rkt"
-         "../private/unicode-conformance.rkt" "../private/joining.rkt")
+         skia skia/private/types skia/private/harfbuzz-types
+         skia/private/bidi skia/private/line-break
+         "../private/unicode-conformance.rkt" skia/private/joining)
 (provide pure-tests)
 
 

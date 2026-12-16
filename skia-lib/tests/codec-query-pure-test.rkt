@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui ffi/unsafe
-         "../codec-queries.rkt" "../private/codec-query-util.rkt"
-         "../private/check.rkt" "../private/types.rkt")
+         skia/codec-queries skia/private/codec-query-util
+         skia/private/check skia/private/types)
 (provide codec-query-pure-tests codec-query-pure-test-count)
 
 ;;;

@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require ffi/unsafe "../main.rkt" "../private/types.rkt" "../tests/codec-fixtures.rkt")
+(require ffi/unsafe skia skia/private/types "../tests/codec-fixtures.rkt")
 (provide codec-doctor!)
 
 

@@ -13,7 +13,7 @@
 ;;;
 
 (require rackunit rackunit/text-ui racket/file racket/list
-         "../main.rkt" "codec-scanline-fixtures.rkt" "codec-fixtures.rkt")
+         skia "codec-scanline-fixtures.rkt" "codec-fixtures.rkt")
 (provide codec-scanline-native-tests codec-scanline-native-test-count)
 
 ;;;

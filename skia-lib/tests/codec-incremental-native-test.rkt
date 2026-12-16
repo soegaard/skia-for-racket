@@ -13,9 +13,9 @@
 ;;;
 
 (require rackunit rackunit/text-ui racket/list
-         "../main.rkt" "codec-incremental-fixtures.rkt"
+         skia "codec-incremental-fixtures.rkt"
          (only-in "codec-scanline-fixtures.rkt" scanline-fixture-bmp)
-         (only-in "../private/codec-incremental-source.rkt" incremental-source-count))
+         (only-in skia/private/codec-incremental-source incremental-source-count))
 (provide codec-incremental-native-tests codec-incremental-native-test-count)
 
 ;;;

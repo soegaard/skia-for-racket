@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list json
-         "../private/output-executor.rkt" "../private/gpu-provider.rkt"
-         "../private/audit-trace.rkt" "../output-policy.rkt")
+         skia/private/output-executor skia/private/gpu-provider
+         skia/private/audit-trace skia/output-policy)
 (provide gpu-output-pure-tests)
 
 ;;;

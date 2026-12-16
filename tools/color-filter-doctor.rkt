@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require ffi/unsafe "../skia-lib/main.rkt" "../skia-lib/private/color-filter-types.rkt"
+(require ffi/unsafe skia skia/private/color-filter-types
          "../skia-lib/tests/color-filter-fixtures.rkt")
 (provide color-filter-doctor!)
 

@@ -17,12 +17,12 @@
 ;; or validate any native pointer supplied to an unsafe interop constructor.
 (require rackunit racket/list
          skia/gpu-interop
-         (submod "../skia-lib/private/gpu-external.rkt" backend-internals)
-         "../skia-lib/private/gpu-d3d12-interop-policy.rkt"
-         "../skia-lib/private/gpu-metal-interop-policy.rkt"
-         "../skia-lib/private/gpu-egl-util.rkt"
-         "../skia-lib/private/gpu-diagnostic-util.rkt"
-         "../skia-lib/private/gpu-gl-interop-util.rkt")
+         (submod skia/private/gpu-external backend-internals)
+         skia/private/gpu-d3d12-interop-policy
+         skia/private/gpu-metal-interop-policy
+         skia/private/gpu-egl-util
+         skia/private/gpu-diagnostic-util
+         skia/private/gpu-gl-interop-util)
 
 
 ;;;

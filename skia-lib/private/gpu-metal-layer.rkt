@@ -9,9 +9,9 @@
 
 ;; macOS GUI-only native adapter. Dynamically loaded by skia/gpu-gui, never by
 ;; CPU/offscreen imports. Raw objects remain private and creator-thread checked.
-(require ffi/unsafe "gpu-native-scope.rkt" "gpu-metal-handles.rkt" "gpu-provider.rkt"
+(require ffi/unsafe skia/private/gpu-native-scope skia/private/gpu-metal-handles skia/private/gpu-provider
          "gpu-presenter-timing.rkt" "gpu-cocoa-trace.rkt"
-         (submod "gpu-presenter.rkt" adapter-internals))
+         (submod skia/private/gpu-presenter adapter-internals))
 (provide make-metal-layer-host
          metal-layer-measure metal-layer-acquire! metal-layer-present! metal-layer-release!
          metal-layer-finish! metal-layer-close! metal-layer-info metal-drawable-texture

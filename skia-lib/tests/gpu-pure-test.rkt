@@ -13,10 +13,10 @@
 ;;;
 
 (require rackunit racket/list ffi/unsafe
-         "gpu-fixtures.rkt" "../gpu.rkt"
-         "../private/gpu-context.rkt" "../private/gpu-domain.rkt"
-         "../private/gpu-provider.rkt" "../private/gpu-types.rkt"
-         "../private/gpu-diagnostics.rkt" "../private/native-platform.rkt")
+         "gpu-fixtures.rkt" skia/gpu
+         skia/private/gpu-context skia/private/gpu-domain
+         skia/private/gpu-provider skia/private/gpu-types
+         skia/private/gpu-diagnostics skia/private/native-platform)
 (provide gpu-pure-tests)
 
 ;;;

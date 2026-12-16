@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/vector "../main.rkt"
-         "../private/integer-pixel-util.rkt")
+(require rackunit racket/list racket/vector skia
+         skia/private/integer-pixel-util)
 (provide integer-pixel-pure-tests)
 
 ;;;

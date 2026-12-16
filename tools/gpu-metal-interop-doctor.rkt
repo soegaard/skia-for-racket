@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 (require racket/cmdline racket/file racket/path racket/list rackunit/text-ui
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/gpu-interop.rkt" "../skia-lib/unsafe/gpu-metal.rkt"
-         "../skia-lib/private/gpu-io-trace.rkt" "../skia-lib/private/gpu-metal-interop-policy.rkt"
-         "../skia-lib/private/gpu-metal-interop-native.rkt"
+         skia skia/gpu skia/gpu-interop skia/unsafe/gpu-metal
+         skia/private/gpu-io-trace skia/private/gpu-metal-interop-policy
+         skia/private/gpu-metal-interop-native
          "../skia-lib/tests/metal-interop-fixture.rkt" "../skia-lib/tests/gpu-metal-interop-native-test.rkt"
          "gpu-report.rkt")
 (provide gpu-metal-interop-doctor!)

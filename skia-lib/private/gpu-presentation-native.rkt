@@ -9,8 +9,8 @@
 
 ;; Additional optional presentation ABI; resolving Metal symbols must not become
 ;; a requirement for CPU-only or OpenGL-only installations.
-(require ffi/unsafe racket/promise "gpu-native-scope.rkt" "gpu-provider.rkt"
-         (only-in "native.rkt" skia-native-library-handle))
+(require ffi/unsafe racket/promise skia/private/gpu-native-scope skia/private/gpu-provider
+         (only-in skia/private/native skia-native-library-handle))
 (provide presentation-native-check! presentation-native-inventory)
 
 ; library : promise?

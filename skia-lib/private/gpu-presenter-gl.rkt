@@ -7,9 +7,9 @@
 ;; Builds a presentation adapter for GL-backed window contexts.
 ;; Connects GL frame acquisition and swapping to the common presenter.
 
-(require racket/class "../gpu.rkt" "../gpu-racket-gl.rkt" "gpu-window.rkt"
-         "gpu-io-trace.rkt" "core.rkt" "gpu-provider.rkt"
-         (submod "gpu-presenter.rkt" adapter-internals))
+(require racket/class skia/gpu "../gpu-racket-gl.rkt" "gpu-window.rkt"
+         skia/private/gpu-io-trace skia/private/core skia/private/gpu-provider
+         (submod skia/private/gpu-presenter adapter-internals))
 (provide make-gl-presentation-adapter)
 ;; Called on the owning eventspace handler, before Ganesh has touched the host.
 

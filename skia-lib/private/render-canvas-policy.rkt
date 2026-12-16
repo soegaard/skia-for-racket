@@ -13,7 +13,7 @@
 ;;; Exports
 ;;;
 
-(require "gpu-selection.rkt" "gpu-dxgi-util.rkt")
+(require skia/private/gpu-selection "gpu-dxgi-util.rkt")
 (provide resolve-render-canvas-policy render-canvas-capabilities check-canvas-style)
 
 ;;;

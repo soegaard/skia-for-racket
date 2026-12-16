@@ -13,7 +13,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require "../skia-lib/private/gpu-backends.rkt" (only-in "../skia-lib/private/gpu-d3d12-util.rkt" d3d12-selection!))
+(require skia/private/gpu-backends (only-in skia/private/gpu-d3d12-util d3d12-selection!))
 (require racket/cmdline racket/runtime-path racket/file file/sha1
   "../skia-lib/private/gpu-performance-util.rkt")
 (provide read-performance-options clear-performance-results! performance-source-fingerprints)

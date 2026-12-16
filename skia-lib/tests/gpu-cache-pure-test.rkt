@@ -12,10 +12,10 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list json
-         "../private/gpu-cache.rkt" "../private/gpu-cache-util.rkt"
-         (submod "../private/gpu-cache.rkt" testing)
-         "../private/gpu-context.rkt" "../private/gpu-domain.rkt"
-         "../private/gpu-io-trace.rkt" "../private/gpu-interop-guard.rkt"
+         skia/private/gpu-cache skia/private/gpu-cache-util
+         (submod skia/private/gpu-cache testing)
+         skia/private/gpu-context skia/private/gpu-domain
+         skia/private/gpu-io-trace skia/private/gpu-interop-guard
          "gpu-fixtures.rkt")
 (provide gpu-cache-pure-tests)
 

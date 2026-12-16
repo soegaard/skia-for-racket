@@ -12,11 +12,11 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/list
-         "../private/geometry-completion-util.rkt" "../private/check.rkt"
-         "../private/types.rkt" "../matrix.rkt" "../output-policy.rkt"
-         (only-in "../main.rkt" path-add-rounded-rect! make-rounded-rect)
-         (only-in "../geometry.rkt" [path-add-rounded-rect! geometry-path-add-rounded-rect!])
-         (only-in (submod "../private/audit-trace.rkt" testing)
+         skia/private/geometry-completion-util skia/private/check
+         skia/private/types skia/matrix skia/output-policy
+         (only-in skia path-add-rounded-rect! make-rounded-rect)
+         (only-in skia/geometry [path-add-rounded-rect! geometry-path-add-rounded-rect!])
+         (only-in (submod skia/private/audit-trace testing)
                   uses put-slot! features after-native!))
 (provide geometry-completion-pure-tests)
 

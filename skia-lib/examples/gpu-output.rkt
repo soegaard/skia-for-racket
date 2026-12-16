@@ -14,7 +14,7 @@
 ;;;
 
 (require racket/cmdline racket/file racket/path
-         "../main.rkt" "../gpu.rkt" "../gpu-output.rkt" "../tools/gpu-test-host.rkt")
+         skia skia/gpu skia/gpu-output "../tools/gpu-test-host.rkt")
 
 ;;;
 ;;; Command-Line Entry Point

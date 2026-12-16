@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require rackunit racket/list racket/file racket/string "../main.rkt")
+(require rackunit racket/list racket/file racket/string skia)
 (provide canvas-native-tests)
 
 ;;;

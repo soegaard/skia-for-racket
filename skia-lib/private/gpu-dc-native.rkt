@@ -7,10 +7,10 @@
 ;; Renders drawing-context commands on a scoped GPU canvas.
 ;; Reuses the dc<%> adapter with GPU-backed frame targets.
 
-(require (prefix-in sk: "../main.rkt") (prefix-in gpu: "../gpu.rkt")
-         "dc-render.rkt" "dc-native-util.rkt" "gpu-dc-scope.rkt" "gpu-format-util.rkt"
-         (only-in "image-info-native.rkt" color-space-input->descriptor)
-         (only-in (submod "gpu-presenter.rkt" adapter-internals) call-with-gpu-frame-target))
+(require (prefix-in sk: skia) (prefix-in gpu: skia/gpu)
+         "dc-render.rkt" "dc-native-util.rkt" "gpu-dc-scope.rkt" skia/private/gpu-format-util
+         (only-in skia/private/image-info-native color-space-input->descriptor)
+         (only-in (submod skia/private/gpu-presenter adapter-internals) call-with-gpu-frame-target))
 (provide call-with-gpu-frame-dc/native call-with-gpu-surface-dc/native)
 
 ;;;

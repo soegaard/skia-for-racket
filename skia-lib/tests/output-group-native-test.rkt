@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list racket/file json
-         "../main.rkt")
+         skia)
 
 ;;;
 ;;; Fixtures and Assertions

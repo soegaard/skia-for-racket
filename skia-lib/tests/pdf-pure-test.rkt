@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/file racket/path ffi/unsafe
-         "../main.rkt" "../private/types.rkt" "../private/pdf-util.rkt")
+         skia skia/private/types skia/private/pdf-util)
 (provide pdf-pure-tests)
 
 

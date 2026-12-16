@@ -14,7 +14,7 @@
 ;;;
 
 (require rackunit rackunit/text-ui racket/cmdline racket/file racket/port
-         racket/list racket/runtime-path json "../../private/live-port-native.rkt")
+         racket/list racket/runtime-path json skia/private/live-port-native)
 
 ;;;
 ;;; Command-Line Inputs and Native Initialization

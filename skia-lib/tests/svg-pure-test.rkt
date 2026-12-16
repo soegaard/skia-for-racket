@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/file racket/path
-         "../main.rkt" "../private/svg-util.rkt")
+         skia skia/private/svg-util)
 (provide svg-pure-tests)
 
 

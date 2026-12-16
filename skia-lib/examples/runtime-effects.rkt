@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline racket/file racket/path racket/string json "../main.rkt")
+(require racket/cmdline racket/file racket/path racket/string json skia)
 
 ;;;
 ;;; Gallery Palette

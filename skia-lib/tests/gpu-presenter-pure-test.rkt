@@ -13,18 +13,18 @@
 ;;;
 
 (require rackunit racket/list ffi/unsafe/atomic
-         "../private/gpu-presenter.rkt"
-         (submod "../private/gpu-presenter.rkt" adapter-internals)
-         "../private/gpu-metal-handles.rkt" "../private/gpu-presentation-cleanup.rkt"
+         skia/private/gpu-presenter
+         (submod skia/private/gpu-presenter adapter-internals)
+         skia/private/gpu-metal-handles "../private/gpu-presentation-cleanup.rkt"
          "../private/gpu-presenter-timing.rkt"
          "../tools/gc-trace.rkt"
          (submod "../tools/gc-trace.rkt" test-support)
          "../private/gpu-cocoa-trace.rkt"
          (submod "../private/gpu-cocoa-trace.rkt" test-support)
-         "../private/gpu-native-scope.rkt"
+         skia/private/gpu-native-scope
          (submod "../private/gpu-presenter-timing.rkt" test-support)
          (submod "../private/gpu-metal-layer.rkt" test-support)
-         "../private/gpu-domain.rkt" "gpu-fixtures.rkt")
+         skia/private/gpu-domain "gpu-fixtures.rkt")
 (provide gpu-presenter-pure-tests)
 
 (struct gui-event (start end name) #:prefab)

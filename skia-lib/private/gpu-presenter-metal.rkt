@@ -8,22 +8,22 @@
 ;; Connects macOS presentation to the common GPU frame API.
 
 (require ffi/unsafe
-         "../gpu.rkt"
-         "core.rkt"
-         "types.rkt"
-         "gpu-types.rkt"
-         "gpu-domain.rkt"
-         "gpu-context.rkt"
+         skia/gpu
+         skia/private/core
+         skia/private/types
+         skia/private/gpu-types
+         skia/private/gpu-domain
+         skia/private/gpu-context
          "gpu-metal-layer.rkt"
-         "lifetime.rkt"
-         (only-in "check.rkt" color-type-values)
+         skia/private/lifetime
+         (only-in skia/private/check color-type-values)
          "gpu-presentation-native.rkt"
-         "gpu-io-trace.rkt"
+         skia/private/gpu-io-trace
          "gpu-presentation-cleanup.rkt"
          "gpu-presenter-timing.rkt"
-         (prefix-in n: "gpu-native.rkt")
-         (submod "core.rkt" gpu-surface-internals)
-         (submod "gpu-presenter.rkt" adapter-internals))
+         (prefix-in n: skia/private/gpu-native)
+         (submod skia/private/core gpu-surface-internals)
+         (submod skia/private/gpu-presenter adapter-internals))
 (provide make-metal-presentation-adapter)
 
 ; make-metal-presentation-adapter : any/c any/c any/c -> any

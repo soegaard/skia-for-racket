@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require racket/class racket/file racket/path json rackunit/text-ui
-         (prefix-in rd: racket/draw) (prefix-in sk: "../skia-lib/main.rkt") "../skia-lib/dc.rkt"
+         (prefix-in rd: racket/draw) (prefix-in sk: skia) "../skia-lib/dc.rkt"
          "../skia-lib/tests/dc-style-fixtures.rkt" "../skia-lib/tests/dc-style-pure-test.rkt"
          "../skia-lib/tests/dc-style-native-test.rkt" "../skia-lib/examples/dc-replay.rkt")
 (provide dc-style-doctor!)

@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/list
-         "../main.rkt" "geometry-completion-fixtures.rkt")
+         skia "geometry-completion-fixtures.rkt")
 (provide geometry-completion-native-tests)
 
 ;;;

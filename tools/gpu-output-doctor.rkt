@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require racket/cmdline racket/file racket/path racket/list rackunit/text-ui
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/gpu-output.rkt"
-         "../skia-lib/private/audit-trace.rkt" "../skia-lib/private/gpu-io-trace.rkt"
+         skia skia/gpu skia/gpu-output
+         skia/private/audit-trace skia/private/gpu-io-trace
          "../skia-lib/tests/gpu-output-native-test.rkt" "../skia-lib/tests/gpu-output-fixtures.rkt"
          "gpu-test-host.rkt" "gpu-report.rkt")
 (provide gpu-output-doctor!)

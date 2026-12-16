@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require racket/cmdline racket/file racket/path racket/list rackunit/text-ui
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/private/gpu-native.rkt"
+         skia skia/gpu skia/private/gpu-native
          "../skia-lib/tests/gpu-metal-native-test.rkt" "gpu-report.rkt")
 (provide gpu-metal-doctor!)
 ;; This process never imports/initializes a Racket GUI or OpenGL provider.

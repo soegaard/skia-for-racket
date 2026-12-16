@@ -17,11 +17,11 @@
 (require rackunit rackunit/text-ui racket/class
          (prefix-in rd: racket/draw)
          (prefix-in bitmap: "../bitmap.rkt")
-         "../color.rkt"
+         skia/color
          "../racket-draw.rkt"
          "../private/bitmap-transfer.rkt"
          "../private/racket-draw-bitmap.rkt"
-         "../private/check.rkt")
+         skia/private/check)
 
 (provide racket-draw-pure-tests)
 

@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui ffi/unsafe "../main.rkt"
-         "../private/color-output-util.rkt" "../private/types.rkt"
+(require rackunit rackunit/text-ui ffi/unsafe skia
+         skia/private/color-output-util skia/private/types
          "color-output-fixtures.rkt")
 (provide color-output-pure-tests)
 

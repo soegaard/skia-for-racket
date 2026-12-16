@@ -15,7 +15,7 @@
 ;; This suite is CPU/headless and runs in every ordinary native CI lane.
 (require rackunit racket/class racket/list racket/port racket/runtime-path
          (only-in racket/system system*/exit-code)
-         (prefix-in rd: racket/draw) (prefix-in sk: "../main.rkt")
+         (prefix-in rd: racket/draw) (prefix-in sk: skia)
          "../dc.rkt" "../dc-output.rkt"
          "../private/dc-font-name.rkt" "../private/dc-text-spec.rkt")
 (provide dc-closure-native-tests dc-closure-native-test-count)

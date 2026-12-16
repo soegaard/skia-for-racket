@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/file racket/path racket/list racket/string json "../main.rkt")
+(require racket/file racket/path racket/list racket/string json skia)
 
 ;;;
 ;;; Comparison Panels and Query Trace

@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit "../native-capabilities.rkt"
-         (only-in "../private/native.rkt" skia-check! skia-native-version skia-native-library-handle))
+(require rackunit skia/native-capabilities
+         (only-in skia/private/native skia-check! skia-native-version skia-native-library-handle))
 (provide native-abi-native-tests)
 
 ;;;

@@ -10,7 +10,7 @@
 
 (require racket/list
          racket/vector
-         "../../main.rkt"
+         skia
          "data.rkt")
 
 (provide bad-apple-scene?

@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui racket/list "../main.rkt" "effects-fixtures.rkt")
+(require rackunit rackunit/text-ui racket/list skia "effects-fixtures.rkt")
 (provide effects-native-tests)
 
 ;;;

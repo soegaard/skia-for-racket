@@ -15,11 +15,11 @@
 
 ;; Public value checks and explicitly private state-model tests. No native call.
 (require rackunit racket/list skia
-         (prefix-in buffer: "../skia-lib/private/stream-buffer.rkt")
-         (prefix-in query: "../skia-lib/private/codec-query-util.rkt")
-         (prefix-in scan: "../skia-lib/private/codec-scanline-util.rkt")
-         (prefix-in inc: "../skia-lib/private/codec-incremental-util.rkt")
-         (prefix-in input: "../skia-lib/private/codec-incremental-input.rkt"))
+         (prefix-in buffer: skia/private/stream-buffer)
+         (prefix-in query: skia/private/codec-query-util)
+         (prefix-in scan: skia/private/codec-scanline-util)
+         (prefix-in inc: skia/private/codec-incremental-util)
+         (prefix-in input: skia/private/codec-incremental-input))
 
 ;;;
 ;;; Stream and Codec Argument Checks

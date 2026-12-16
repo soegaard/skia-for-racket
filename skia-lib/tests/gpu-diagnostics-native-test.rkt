@@ -13,10 +13,10 @@
 ;;;
 ;; Real native symbols and shared callback execution; no GPU context is created.
 (require rackunit rackunit/text-ui ffi/unsafe racket/list json
-         (only-in "../private/native.rkt" skia-check! skia-native-version
+         (only-in skia/private/native skia-check! skia-native-version
            sk_graphics_dump_memory_statistics)
-         "../private/gpu-native.rkt"
-         "../private/graphics-data.rkt" "../private/graphics-trace-native.rkt")
+         skia/private/gpu-native
+         skia/private/graphics-data skia/private/graphics-trace-native)
 (provide gpu-diagnostics-native-tests gpu-diagnostics-native-test-count)
 
 ;;;

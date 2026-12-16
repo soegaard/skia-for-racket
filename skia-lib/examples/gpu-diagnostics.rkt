@@ -13,7 +13,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline json "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt")
+(require racket/cmdline json skia skia/gpu skia/gpu-egl)
 (provide describe-current-gpu)
 
 ;;;

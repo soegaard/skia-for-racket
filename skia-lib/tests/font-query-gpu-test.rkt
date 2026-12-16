@@ -13,8 +13,8 @@
 ;;;
 
 (require racket/cmdline racket/list json rackunit rackunit/text-ui
-         "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt"
-         "../private/gpu-io-trace.rkt" "font-query-fixtures.rkt")
+         skia skia/gpu skia/gpu-egl
+         skia/private/gpu-io-trace "font-query-fixtures.rkt")
 
 ;;;
 ;;; GPU Acceptance Run

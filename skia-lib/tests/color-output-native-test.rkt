@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui racket/file racket/vector "../main.rkt")
+(require rackunit rackunit/text-ui racket/file racket/vector skia)
 (provide color-output-native-tests)
 
 ;;;

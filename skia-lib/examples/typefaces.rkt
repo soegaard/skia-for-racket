@@ -9,7 +9,7 @@
 
 ;; Standalone resource inspection. No GUI or implicit default-family replacement.
 
-(require racket/cmdline racket/file racket/list "../main.rkt")
+(require racket/cmdline racket/file racket/list skia)
 
 ;;;
 ;;; Command-Line Entry Point

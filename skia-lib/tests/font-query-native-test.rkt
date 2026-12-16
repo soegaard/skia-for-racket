@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/vector "../main.rkt" "typeface-fixtures.rkt"
-         (submod "../private/core.rkt" font-query-internals))
+(require rackunit racket/list racket/vector skia "typeface-fixtures.rkt"
+         (submod skia/private/core font-query-internals))
 (provide font-query-native-tests)
 
 ;;;

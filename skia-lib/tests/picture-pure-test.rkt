@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/file racket/path
-         "../main.rkt" "../private/picture-util.rkt" "../private/types.rkt"
-         "../private/audit-trace.rkt" (submod "../private/audit-trace.rkt" testing)
-         (submod "../pictures.rkt" testing))
+         skia skia/private/picture-util skia/private/types
+         skia/private/audit-trace (submod skia/private/audit-trace testing)
+         (submod skia/pictures testing))
 (provide picture-pure-tests)
 ;; Header-only fixture: deliberately not claimed to be a complete native SKP.
 

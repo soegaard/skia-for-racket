@@ -14,7 +14,7 @@
 ;; Run by the presenter doctor on its eventspace handler. Window creation and
 ;; event pumping are injected so this module does not initialize racket/gui.
 (require rackunit racket/class racket/list
-         "../main.rkt" "../gpu.rkt" "../private/gpu-io-trace.rkt" "gpu-fixtures.rkt"
+         skia skia/gpu skia/private/gpu-io-trace "gpu-fixtures.rkt"
          (submod "../private/gpu-presenter-timing.rkt" test-support)
          (submod "../private/gpu-cocoa-trace.rkt" test-support)
          (submod "../private/gpu-metal-layer.rkt" test-support))

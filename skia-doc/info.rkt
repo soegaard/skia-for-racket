@@ -5,7 +5,9 @@
 (define pkg-desc "Skia manuals, editable tutorials and licensed font assets")
 (define pkg-authors '(soegaard))
 (define license '(MIT AND OFL-1.1))
-(define deps '(("base" #:version "8.18") ("skia-lib" #:version "0.79")
+(define deps '(("base" #:version "8.18")
+               ("skia-lib" #:version "0.79")
+               ("skia-core-lib" #:version "0.79")
                "scribble-lib" "racket-index" "rackunit-lib"
                "draw-lib" "gui-lib" "pict-lib" "plot-lib"))
 (define build-deps '("racket-doc" "draw-doc" "gui-doc" "pict-doc"))

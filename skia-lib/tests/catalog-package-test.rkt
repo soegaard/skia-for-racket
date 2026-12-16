@@ -4,8 +4,8 @@
 ;; project-generated data. Multilingual Noto coverage belongs to skia-doc.
 (require rackunit racket/class racket/list racket/path
          (prefix-in draw: racket/draw) (prefix-in pict: pict)
-         "../main.rkt" "../bitmap.rkt" "../pict.rkt"
-         "../private/native-loader.rkt" "../private/harfbuzz-native.rkt"
+         skia "../bitmap.rkt" "../pict.rkt"
+         skia/private/native-loader skia/private/harfbuzz-native
          "typeface-fixtures.rkt")
 
 (module+ test

@@ -14,7 +14,7 @@
 (require rackunit racket/class racket/list
          (prefix-in rd: racket/draw)
          "../private/dc-output-capture.rkt" "../private/dc-support.rkt"
-         (only-in "../private/check.rkt" current-skia-byte-limit))
+         (only-in skia/private/check current-skia-byte-limit))
 (provide dc-output-pure-tests dc-output-pure-test-count)
 
 ;;;

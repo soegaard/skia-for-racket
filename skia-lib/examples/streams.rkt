@@ -7,7 +7,7 @@
 ;; Demonstrates native memory-stream ownership transfer, duplication, and reading.
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
-(require "../main.rkt")
+(require skia)
 (provide stream-roundtrip-example)
 
 ; stream-roundtrip-example : -> (values any/c any/c)

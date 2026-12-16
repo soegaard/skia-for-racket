@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 
-(require rackunit rackunit/text-ui racket/list ffi/unsafe "../main.rkt" "../private/types.rkt"
-         (submod "../canvas-matrix.rkt" testing))
+(require rackunit rackunit/text-ui racket/list ffi/unsafe skia skia/private/types
+         (submod skia/canvas-matrix testing))
 (provide projective-native-tests)
 
 ;;;

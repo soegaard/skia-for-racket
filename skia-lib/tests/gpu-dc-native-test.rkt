@@ -13,10 +13,10 @@
 ;;;
 ;; Explicit native gate: a missing backend is a failure, never a skipped pass.
 (require rackunit racket/class racket/list racket/cmdline
-         (prefix-in rd: racket/draw) (prefix-in sk: "../main.rkt")
-         (prefix-in gpu: "../gpu.rkt") "../gpu-egl.rkt" "../gpu-dc.rkt"
-         (submod "../private/gpu-presenter.rkt" adapter-internals)
-         "../private/gpu-io-trace.rkt")
+         (prefix-in rd: racket/draw) (prefix-in sk: skia)
+         (prefix-in gpu: skia/gpu) skia/gpu-egl "../gpu-dc.rkt"
+         (submod skia/private/gpu-presenter adapter-internals)
+         skia/private/gpu-io-trace)
 (provide gpu-dc-native-tests gpu-dc-native-test-count)
 
 ;;;

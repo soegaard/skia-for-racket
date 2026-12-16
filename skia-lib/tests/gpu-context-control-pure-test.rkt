@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/list
-         "../gpu-context-options.rkt" (submod "../gpu-context-options.rkt" internals)
-         "../private/gpu-domain.rkt" "../private/gpu-provider.rkt" "../private/gpu-context.rkt")
+         skia/gpu-context-options (submod skia/gpu-context-options internals)
+         skia/private/gpu-domain skia/private/gpu-provider skia/private/gpu-context)
 (provide gpu-context-control-pure-tests gpu-context-control-pure-test-count)
 ;; Native-free doubles exercise the actual domain state machine.
 

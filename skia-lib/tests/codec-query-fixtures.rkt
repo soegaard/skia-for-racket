@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 ;; Original pixels; native encoders create their own small format fixtures.
-(require racket/list "../main.rkt")
+(require racket/list skia)
 (provide query-fixture-bytes query-fixture-pixels query-fixture-width query-fixture-height)
 
 ;;;

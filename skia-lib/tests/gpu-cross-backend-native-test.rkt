@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit "../main.rkt" "../gpu.rkt" "../examples/gpu-images.rkt")
+(require rackunit skia skia/gpu "../examples/gpu-images.rkt")
 (provide make-gpu-cross-backend-native-tests gpu-cross-backend-native-test-count)
 
 ;;;

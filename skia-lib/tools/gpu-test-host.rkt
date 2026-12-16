@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require racket/runtime-path "../gpu.rkt"
-         (only-in "../private/gpu-d3d12-util.rkt" d3d12-selection!))
+(require racket/runtime-path skia/gpu
+         (only-in skia/private/gpu-d3d12-util d3d12-selection!))
 (provide call-with-gpu-backend-host)
 
 ;;;
@@ -24,8 +24,9 @@
 (define-runtime-path gl-host-module "gpu-gui-host.rkt")
 
 ; egl-module : path?
-;   Locates ../gpu-egl.rkt relative to this module, independent of the invoking directory.
-(define-runtime-path egl-module "../gpu-egl.rkt")
+;   Locates skia/gpu-egl.rkt through its collection, independent of the invoking directory.
+(require (for-syntax racket/base))
+(define-runtime-path egl-module '(lib "skia/gpu-egl.rkt"))
 ;; Supply a context maker, not a raw backend handle. Metal needs no host;
 ;; creating each context owns a new command queue. GL borrows its GUI host.
 

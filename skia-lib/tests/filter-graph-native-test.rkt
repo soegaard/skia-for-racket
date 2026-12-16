@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/list
-         "../main.rkt")
+         skia)
 (provide filter-graph-native-tests)
 
 ;;;

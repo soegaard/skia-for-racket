@@ -17,10 +17,10 @@
 ;; companion native suite.
 (require rackunit rackunit/text-ui file/convertible
          "gpu-fixtures.rkt"
-         "../main.rkt"
-         "../private/gpu-domain.rkt"
-         (submod "../private/core.rkt" gpu-image-internals)
-         (submod "../private/core.rkt" gpu-surface-internals))
+         skia
+         skia/private/gpu-domain
+         (submod skia/private/core gpu-image-internals)
+         (submod skia/private/core gpu-surface-internals))
 (provide convertible-pure-tests)
 
 

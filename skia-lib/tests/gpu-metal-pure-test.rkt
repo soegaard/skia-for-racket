@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list ffi/unsafe/atomic
-         "../gpu.rkt" "../private/gpu-domain.rkt" "../private/gpu-types.rkt"
-         "../private/gpu-provider.rkt" "../private/gpu-native-scope.rkt"
+         skia/gpu skia/private/gpu-domain skia/private/gpu-types
+         skia/private/gpu-provider skia/private/gpu-native-scope
          "gpu-fixtures.rkt" "gpu-metal-fixtures.rkt")
 (provide gpu-metal-pure-tests)
 

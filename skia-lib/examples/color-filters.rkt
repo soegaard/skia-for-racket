@@ -12,7 +12,7 @@
 ;;;
 
 (require racket/file racket/path racket/list racket/string json
-         "../main.rkt" "../tests/color-filter-fixtures.rkt")
+         skia "../tests/color-filter-fixtures.rkt")
 
 ;;;
 ;;; Filter Cases and Captions

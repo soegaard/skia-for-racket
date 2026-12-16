@@ -14,7 +14,7 @@
 
 (require rackunit rackunit/text-ui racket/class racket/list
          pict/convert (prefix-in pict: pict) (prefix-in rd: racket/draw)
-         "../main.rkt" "../pict.rkt" "../bitmap.rkt" "../dc.rkt" "../dc-output.rkt")
+         skia "../pict.rkt" "../bitmap.rkt" "../dc.rkt" "../dc-output.rkt")
 
 (provide pict-native-tests)
 

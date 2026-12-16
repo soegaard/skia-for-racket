@@ -13,7 +13,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/list (prefix-in sk: "../main.rkt")
+(require racket/list (prefix-in sk: skia)
          "dc-support.rkt" "dc-native-util.rkt" "dc-style-math.rkt" "dc-bitmap.rkt")
 (provide call-with-dc-paint)
 

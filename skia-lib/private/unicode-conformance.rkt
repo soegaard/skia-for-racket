@@ -8,7 +8,7 @@
 ;; Supports conformance testing of the text algorithms without loading native Skia.
 
 (require racket/list racket/string
-         "bidi.rkt" "line-break.rkt")
+         skia/private/bidi skia/private/line-break)
 
 (provide line-break-case? line-break-case-text line-break-case-breaks
          bidi-character-case? bidi-character-case-text

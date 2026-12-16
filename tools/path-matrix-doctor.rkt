@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require ffi/unsafe "../skia-lib/main.rkt" "../skia-lib/private/types.rkt")
+(require ffi/unsafe skia skia/private/types)
 (provide path-matrix-doctor!)
 
 

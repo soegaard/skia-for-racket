@@ -12,8 +12,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../private/gpu-metal-util.rkt" "../private/gpu-native-scope.rkt"
-         "../private/gpu-domain.rkt")
+(require skia/private/gpu-metal-util skia/private/gpu-native-scope
+         skia/private/gpu-domain)
 (provide (struct-out metal-fixture) make-metal-fixture with-metal-fixture
          metal-events metal-event-count metal-live-refs)
 

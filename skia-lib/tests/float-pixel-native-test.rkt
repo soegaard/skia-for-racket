@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/vector "../main.rkt" "float-pixel-fixtures.rkt"
-         "../private/float-pixel-util.rkt")
+(require rackunit racket/list racket/vector skia "float-pixel-fixtures.rkt"
+         skia/private/float-pixel-util)
 (provide float-pixel-native-tests)
 
 ;;;

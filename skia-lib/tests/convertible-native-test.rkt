@@ -17,7 +17,7 @@
          file/convertible
          (prefix-in pict: pict)
          (only-in racket/draw read-bitmap)
-         "../main.rkt")
+         skia)
 (provide convertible-native-tests)
 
 

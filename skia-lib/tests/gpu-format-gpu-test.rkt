@@ -14,9 +14,9 @@
 
 (require racket/class racket/cmdline racket/file racket/list racket/path json rackunit
   rackunit/text-ui
-         "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt" "../gpu-dc.rkt"
-         "../private/gpu-io-trace.rkt" "../private/gpu-frame-target-cache.rkt"
-         "../private/gpu-format-util.rkt" "../private/gpu-surface-native.rkt")
+         skia skia/gpu skia/gpu-egl "../gpu-dc.rkt"
+         skia/private/gpu-io-trace skia/private/gpu-frame-target-cache
+         skia/private/gpu-format-util skia/private/gpu-surface-native)
 
 ;;;
 ;;; Fixtures and Assertions

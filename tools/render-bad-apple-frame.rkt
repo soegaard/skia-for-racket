@@ -10,7 +10,7 @@
 (require racket/cmdline
          "../skia-lib/examples/bad-apple/data.rkt"
          "../skia-lib/examples/bad-apple/scene.rkt"
-         "../skia-lib/main.rkt")
+         skia)
 
 (module+ main
   (define data-path #f)

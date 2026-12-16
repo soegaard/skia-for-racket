@@ -14,7 +14,7 @@
 ;; 0.78a: executable evidence for the EXISTING Racket color conversion contract.
 ;; No native color conversion, binary32 bit parity, color management or render
 ;; execution is asserted by these tests. No libSkiaSharp dependency is needed.
-(require rackunit rackunit/text-ui "../color.rkt" "../color4f.rkt")
+(require rackunit rackunit/text-ui skia/color skia/color4f)
 (provide release-scope-pure-tests release-scope-pure-test-count)
 
 ;;;

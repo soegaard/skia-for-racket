@@ -15,7 +15,7 @@
 ;; These checks use only pure helper values. Requiring skia/pict must not load
 ;; Skia, create a GUI, or create a GPU context merely to validate requests.
 (require rackunit rackunit/text-ui racket/list pict/convert
-         "../pict.rkt" "../main.rkt"
+         "../pict.rkt" skia
          "../private/pict-util.rkt")
 
 (provide pict-pure-tests)

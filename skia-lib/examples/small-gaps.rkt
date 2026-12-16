@@ -10,7 +10,7 @@
 ;; All operations are public. Basis conversion below assumes linear samples;
 ;; it does not decode transfer functions, clip, tone-map, or convert an image.
 
-(require "../main.rkt")
+(require skia)
 
 ; srgb : xyz-d50?
 ;   Retains the linear sRGB-to-XYZ-D50 basis matrix.

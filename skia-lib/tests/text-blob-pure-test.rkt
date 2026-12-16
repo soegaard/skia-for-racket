@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/vector "../main.rkt" "../private/text-run-util.rkt"
+(require rackunit racket/list racket/vector skia skia/private/text-run-util
          "text-blob-fixtures.rkt" "typeface-fixtures.rkt")
 (provide text-blob-pure-tests)
 

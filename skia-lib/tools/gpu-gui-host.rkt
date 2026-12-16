@@ -12,7 +12,7 @@
 ;;;
 ;; Loaded only by an explicit live GL probe, never by skia or skia/gpu.
 (require racket/class racket/draw "../gpu-racket-gl.rkt"
-         "../private/gpu-provider.rkt")
+         skia/private/gpu-provider)
 (provide call-with-gpu-test-host)
 
 ;;;

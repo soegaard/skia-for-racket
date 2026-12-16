@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require racket/cmdline racket/file racket/path racket/runtime-path racket/list
-         json "../skia-lib/gpu.rkt" "../skia-lib/main.rkt" "../skia-lib/private/gpu-native.rkt"
-         "../skia-lib/private/gpu-provider.rkt")
+         json skia/gpu skia skia/private/gpu-native
+         skia/private/gpu-provider)
 (provide gpu-doctor!)
 
 ;;;

@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/file racket/list
-         "../main.rkt" "typeface-fixtures.rkt")
+         skia "typeface-fixtures.rkt")
 (provide stream-native-tests stream-native-test-count)
 
 ;;;

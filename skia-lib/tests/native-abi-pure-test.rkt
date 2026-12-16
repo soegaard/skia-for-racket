@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit ffi/unsafe
-         "../private/native-abi.rkt" "../private/native-layouts.rkt")
+         skia/private/native-abi skia/private/native-layouts)
 (provide native-abi-pure-tests)
 
 ;;;

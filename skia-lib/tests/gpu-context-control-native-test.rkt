@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui ffi/unsafe racket/list
-         "../gpu-context-options.rkt" "../private/gpu-context-options-native.rkt"
-         "../private/gpu-native.rkt" (only-in "../private/native.rkt" skia-check!))
+         skia/gpu-context-options skia/private/gpu-context-options-native
+         skia/private/gpu-native (only-in skia/private/native skia-check!))
 (provide gpu-context-control-native-tests gpu-context-control-native-test-count)
 
 ;;;

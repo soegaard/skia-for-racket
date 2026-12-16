@@ -10,7 +10,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require racket/list "../skia-lib/main.rkt")
+(require racket/list skia)
 (provide portable-drawing-doctor!)
 
 ;;;

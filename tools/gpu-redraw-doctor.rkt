@@ -11,8 +11,8 @@
 ;;; Imports and Exports
 ;;;
 (require racket/class racket/list racket/path
-         "../skia-lib/main.rkt" "../skia-lib/gpu.rkt" "../skia-lib/private/gpu-performance-util.rkt"
-         "../skia-lib/private/gpu-io-trace.rkt" "../skia-lib/examples/gpu-presentation-scene.rkt"
+         skia skia/gpu "../skia-lib/private/gpu-performance-util.rkt"
+         skia/private/gpu-io-trace "../skia-lib/examples/gpu-presentation-scene.rkt"
          "gpu-performance-options.rkt" "gpu-presentation-host.rkt" "gpu-report.rkt")
 (provide gpu-redraw-doctor!)
 

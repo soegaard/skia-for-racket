@@ -10,9 +10,9 @@
 ;; Private Win64 DXGI/D3D12 operations. No Skia C++ objects, C++ layouts, global
 ;; window procedure, native helper DLL, or application callback is installed.
 (require ffi/unsafe racket/promise racket/future
-         "gpu-d3d12-types.rkt" "gpu-dxgi-types.rkt" "gpu-dxgi-util.rkt"
-         "gpu-provider.rkt"
-         (submod "gpu-d3d12-system.rkt" dxgi-internals))
+         skia/private/gpu-d3d12-types skia/private/gpu-dxgi-types "gpu-dxgi-util.rkt"
+         skia/private/gpu-provider
+         (submod skia/private/gpu-d3d12-system dxgi-internals))
 (provide make-dxgi-host dxgi-host-acquire! dxgi-host-finish! dxgi-host-close!
          dxgi-host-info dxgi-client-size dxgi-token-resource dxgi-token-index
          dxgi-token-generation dxgi-host-pointer)

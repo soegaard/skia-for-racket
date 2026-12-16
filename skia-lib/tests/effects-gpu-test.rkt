@@ -14,8 +14,8 @@
 
 ;; Explicit offscreen gate. Missing contexts and failed cleanup are failures.
 (require racket/cmdline racket/list racket/file json rackunit rackunit/text-ui
-         "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt"
-         "../private/gpu-io-trace.rkt" "effects-fixtures.rkt" "effects-native-test.rkt")
+         skia skia/gpu skia/gpu-egl
+         skia/private/gpu-io-trace "effects-fixtures.rkt" "effects-native-test.rkt")
 
 ;;;
 ;;; GPU Acceptance Run

@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/file racket/path racket/list json "../main.rkt")
+(require racket/file racket/path racket/list json skia)
 
 ;;;
 ;;; Page Styling and Comparison Panels

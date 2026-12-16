@@ -14,7 +14,7 @@
 
 (require rackunit rackunit/text-ui racket/file racket/class racket/list
          (except-in racket/draw make-font)
-         "../main.rkt" "../bitmap.rkt" "../private/bidi.rkt" "typeface-fixtures.rkt")
+         skia "../bitmap.rkt" skia/private/bidi "typeface-fixtures.rkt")
 (provide native-tests)
 
 

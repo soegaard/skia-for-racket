@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require racket/list "../main.rkt")
+(require racket/list skia)
 (provide geometry-width geometry-height geometry-scene-names geometry-scene-probes
          draw-geometry-scene capture-geometry-scene current-geometry-renderer check-geometry-pixels)
 

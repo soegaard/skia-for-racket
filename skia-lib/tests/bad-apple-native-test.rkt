@@ -6,7 +6,7 @@
 
 (require rackunit
          rackunit/text-ui
-         "../main.rkt"
+         skia
          "../examples/bad-apple/data.rkt"
          "../examples/bad-apple/scene.rkt")
 

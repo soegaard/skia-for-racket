@@ -22,16 +22,16 @@
 
 ; pkg-desc : string?
 ;   Summarizes the package and its accumulated feature milestones for package metadata.
-(define pkg-desc "Skia CPU drawing, codecs, documents, and HarfBuzz text shaping")
+(define pkg-desc "Skia adapters for racket/draw, racket/gui, pict, and plot, plus tests and tools")
 (define pkg-authors '(soegaard))
 
 ; deps : list?
 ;   Declares runtime dependencies and minimum versions required by the collection.
-(define deps '(("base" #:version "8.18") ("draw-lib" #:version "1.22")
-               "gui-lib" "rackunit-lib" "pict-lib" "plot-lib"
-               ("skia-native-macos-1" #:version "1.0" #:platform #rx"^(aarch64|x86_64)-macosx$")
-               ("skia-native-win32-x86_64-1" #:version "1.0" #:platform "win32\\x86_64")
-               ("skia-native-x86_64-linux-1" #:version "1.0" #:platform #rx"^x86_64-linux(-natipkg)?$")))
+;   The core binding and its native libraries come from "skia-core-lib", which
+;   contributes most of the `skia` collection without depending on "draw-lib".
+(define deps '(("base" #:version "8.18") ("skia-core-lib" #:version "0.79")
+               ("draw-lib" #:version "1.22")
+               "gui-lib" "rackunit-lib" "pict-lib" "plot-lib"))
 
 ; license : symbol?
 ;   Declares the package's MIT license using Racket package metadata syntax.
@@ -66,7 +66,6 @@
     "doc" "html" "output" "downloads"
     "examples"
     "tools"
-    "native"
     "gpu-gui.rkt"
     "gpu-canvas.rkt"
     "tests/gpu-dc-gui-test.rkt"
@@ -77,7 +76,7 @@
 
 ; compile-omit-paths : (listof string?)
 ;   Keeps downloaded artifacts and generated output out of source compilation.
-(define compile-omit-paths '("native" "downloads" "html" "doc" "output"))
+(define compile-omit-paths '("downloads" "html" "doc" "output"))
 
 ;; Installed diagnostic and acquisition tools must survive binary-lib
 ;; installs. Build paths from components so Windows retention keys match the
@@ -121,8 +120,6 @@
         (build-path "tools" "native_packages.py")
         (build-path "tools" "native_abi.py")
         (build-path "tools" "repository_layout.py")
-        (build-path "private" "native-default-version.txt")
-        (build-path "private" "harfbuzz-default-version.txt")
         (build-path "private" "source-identity.json")))
 (define binary-lib-keep-files binary-keep-files)
 

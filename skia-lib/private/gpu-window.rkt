@@ -10,11 +10,11 @@
 ;; Diagnostic-only borrowed framebuffer integration. No native handles are
 ;; exported by skia/gpu. The host owns its framebuffer for the entire scope.
 (require ffi/unsafe ffi/unsafe/atomic
-         "gpu-gl-system.rkt" "gpu-surface-util.rkt" "gpu-surface-native.rkt"
-         "gpu-domain.rkt" "gpu-context.rkt" "gpu-types.rkt" "types.rkt"
-         "lifetime.rkt"
-         "core.rkt" (submod "core.rkt" gpu-surface-internals)
-         (prefix-in n: "gpu-native.rkt"))
+         "gpu-gl-system.rkt" skia/private/gpu-surface-util skia/private/gpu-surface-native
+         skia/private/gpu-domain skia/private/gpu-context skia/private/gpu-types skia/private/types
+         skia/private/lifetime
+         skia/private/core (submod skia/private/core gpu-surface-internals)
+         (prefix-in n: skia/private/gpu-native))
 (provide make-window-gl-access call-with-window-target draw-gpu-target-to-window!)
 
 ;;;

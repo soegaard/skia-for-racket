@@ -11,9 +11,9 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../gpu-interop.rkt"
-         "../private/gpu-d3d12-interop-policy.rkt"
-         (submod "../private/gpu-external.rkt" backend-internals))
+(require rackunit racket/list skia/gpu-interop
+         skia/private/gpu-d3d12-interop-policy
+         (submod skia/private/gpu-external backend-internals))
 (provide gpu-interop-pure-tests)
 
 ;;;

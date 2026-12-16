@@ -16,7 +16,7 @@
 
 (require racket/class racket/list
          (prefix-in draw: racket/draw)
-         "../../main.rkt" "../../racket-draw.rkt")
+         skia "../../racket-draw.rkt")
 
 ;;;
 ;;; Command-Line Entry Point

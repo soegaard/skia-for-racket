@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/list
-         "../private/codec-incremental-input.rkt" "../private/codec-incremental-util.rkt"
-         "../image-info.rkt" "../private/check.rkt" "codec-incremental-fixtures.rkt")
+         skia/private/codec-incremental-input skia/private/codec-incremental-util
+         skia/image-info skia/private/check "codec-incremental-fixtures.rkt")
 (provide codec-incremental-pure-tests codec-incremental-pure-test-count)
 
 ;;;

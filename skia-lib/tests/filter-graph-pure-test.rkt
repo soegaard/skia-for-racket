@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui ffi/unsafe
-         "../main.rkt" "../private/filter-util.rkt" "../private/types.rkt")
+         skia skia/private/filter-util skia/private/types)
 (provide filter-graph-pure-tests)
 
 ;;;

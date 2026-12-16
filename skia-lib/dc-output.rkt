@@ -16,13 +16,13 @@
 ;; Opt-in bridge. Do not add this module to main.rkt: native DC metrics already
 ;; depend on main.rkt, and neither the CPU nor GPU entry point should change.
 (require racket/class racket/list
-         (prefix-in rd: racket/draw) (prefix-in sk: "main.rkt")
-         "dc.rkt" "output.rkt" "private/dc-output-capture.rkt" "private/dc-output-native.rkt"
-         "private/dc-support.rkt" "private/annotation-util.rkt"
+         (prefix-in rd: racket/draw) (prefix-in sk: skia)
+         "dc.rkt" skia/output "private/dc-output-capture.rkt" "private/dc-output-native.rkt"
+         "private/dc-support.rkt" skia/private/annotation-util
          (submod "private/dc-class.rkt" canvas)
          (only-in "private/dc-region-adapter.rkt" dc-region-query-info)
-         (only-in "private/check.rkt" check-dimensions)
-         (only-in "private/output-util.rkt" raster-output-scale))
+         (only-in skia/private/check check-dimensions)
+         (only-in skia/private/output-util raster-output-scale))
 (provide make-dc-output-page call-with-output-dc skia-output-dc? output-dc-capabilities
          current-output-dc-command-limit draw-dc-raster-group!
          dc-annotate-url! dc-define-destination! dc-link-destination!)

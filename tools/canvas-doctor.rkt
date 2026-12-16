@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../skia-lib/main.rkt")
+(require skia)
 (provide canvas-doctor!)
 
 ;;;

@@ -11,8 +11,8 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui racket/file racket/list racket/port "../main.rkt"
-         (only-in "../private/live-port-runtime.rkt" active-operation-count in-port-service?))
+(require rackunit rackunit/text-ui racket/file racket/list racket/port skia
+         (only-in skia/private/live-port-runtime active-operation-count in-port-service?))
 (provide live-stream-native-tests live-stream-native-test-count)
 
 ;;;

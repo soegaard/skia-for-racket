@@ -14,7 +14,7 @@
 ;; Exercise actual persistent Skia storage and the public bitmap% pixel API.
 ;; This suite is headless; the separate GUI suite must explicitly acquire a display.
 (require rackunit racket/class racket/list
-         (prefix-in rd: racket/draw) (prefix-in sk: "../main.rkt") "../dc.rkt"
+         (prefix-in rd: racket/draw) (prefix-in sk: skia) "../dc.rkt"
          "../private/canvas-backing.rkt")
 (provide canvas-dc-native-tests canvas-dc-native-test-count)
 

@@ -15,7 +15,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require (prefix-in sk: "../main.rkt") "dc-support.rkt" "dc-bitmap.rkt"
+(require (prefix-in sk: skia) "dc-support.rkt" "dc-bitmap.rkt"
          "dc-geometry.rkt" "dc-native-util.rkt" "dc-text.rkt"
          "dc-style-render.rkt" "dc-path-bounds.rkt")
 (provide skia-dc-renderer make-surface-dc-renderer)

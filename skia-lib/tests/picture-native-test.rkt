@@ -13,7 +13,7 @@
 ;;;
 
 (require rackunit rackunit/text-ui racket/file racket/list
-         "../main.rkt" "../private/picture-util.rkt")
+         skia skia/private/picture-util)
 (provide picture-native-tests)
 
 ;;;

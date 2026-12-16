@@ -15,9 +15,9 @@
                   button% canvas% frame% horizontal-panel% message% slider% timer%
                   vertical-panel% current-eventspace eventspace-handler-thread queue-callback)
          "../../bitmap.rkt"
-         "../../gpu.rkt"
+         skia/gpu
          "../../gpu-gui.rkt"
-         "../../main.rkt"
+         skia
          "audio-mpv.rkt"
          "data.rkt"
          "scene.rkt"

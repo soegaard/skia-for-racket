@@ -7,7 +7,7 @@
 ;; Preserves exact high-bit-depth channel samples until explicit 8-bit conversion.
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
-(require "../main.rkt")
+(require skia)
 ;; Raw 10-bit channels remain exact. Conversion to 8-bit happens explicitly.
 (with-skia ([source (make-raster-buffer-from-info
                      (make-image-info 2 1 #:color-type 'rgba-1010102))])

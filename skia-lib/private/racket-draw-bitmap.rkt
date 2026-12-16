@@ -18,7 +18,7 @@
 
 (require racket/class
          (prefix-in rd: racket/draw)
-         "check.rkt"
+         skia/private/check
          "dc-support.rkt")
 
 (provide (struct-out racket-draw-bitmap-data)

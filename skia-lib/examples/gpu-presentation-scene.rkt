@@ -9,7 +9,7 @@
 
 ;; The exact same ordinary Skia draw callback serves both window backends.
 
-(require "../main.rkt" "../gpu.rkt" "gpu-scenes.rkt")
+(require skia skia/gpu "gpu-scenes.rkt")
 (provide draw-presentation-scene)
 
 ; draw-presentation-scene : gpu-frame? -> void?

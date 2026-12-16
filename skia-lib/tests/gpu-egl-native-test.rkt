@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require ffi/unsafe rackunit "../main.rkt" "../gpu.rkt" "../gpu-egl.rkt")
+(require ffi/unsafe rackunit skia skia/gpu skia/gpu-egl)
 (provide make-gpu-egl-native-tests gpu-egl-native-test-count)
 
 ;;;

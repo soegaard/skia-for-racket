@@ -16,7 +16,7 @@
 (require racket/class racket/list
          (prefix-in rd: racket/draw)
          (only-in ffi/unsafe/atomic call-as-atomic)
-         (only-in "check.rkt" current-skia-byte-limit check-dimensions)
+         (only-in skia/private/check current-skia-byte-limit check-dimensions)
          "dc-support.rkt" "dc-style-math.rkt" "dc-bitmap.rkt")
 (provide dc-check-pen dc-check-brush dc-style-ink dc-style-color)
 

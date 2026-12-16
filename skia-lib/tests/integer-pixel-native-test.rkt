@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list racket/vector "../main.rkt" "integer-pixel-fixtures.rkt")
+(require rackunit racket/list racket/vector skia "integer-pixel-fixtures.rkt")
 (provide integer-pixel-native-tests)
 
 ;;;

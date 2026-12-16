@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require racket/list "../main.rkt")
+(require racket/list skia)
 (provide operation-scenes operation-blue operation-width operation-height
          make-operation-source make-operation-float-source make-operation-filter
          operation-filter-subset operation-filter-clip

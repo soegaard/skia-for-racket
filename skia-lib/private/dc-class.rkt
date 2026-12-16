@@ -15,7 +15,7 @@
          (prefix-in rd: racket/draw) "dc-support.rkt" "dc-geometry.rkt"
          "dc-region-adapter.rkt" "dc-text-spec.rkt" "dc-bitmap.rkt"
          "dc-replay-adapter.rkt" "dc-alpha.rkt" "dc-styles.rkt" "dc-style-math.rkt"
-         (only-in "check.rkt" check-dimensions current-skia-byte-limit))
+         (only-in skia/private/check check-dimensions current-skia-byte-limit))
 (provide make-skia-dc-class)
 
 ;;;

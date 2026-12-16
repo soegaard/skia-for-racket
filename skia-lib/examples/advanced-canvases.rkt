@@ -7,7 +7,7 @@
 ;; Demonstrates native recorded drawables, canvas stacks, and compositing layers.
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
-(require "../main.rkt")
+(require skia)
 (provide make-advanced-canvas-example)
 
 ; make-advanced-canvas-example : -> image?

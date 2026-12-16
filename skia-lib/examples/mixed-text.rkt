@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/list racket/match racket/string "../main.rkt")
+(require racket/list racket/match racket/string skia)
 
 ;;;
 ;;; Panel Styling and Run Summaries

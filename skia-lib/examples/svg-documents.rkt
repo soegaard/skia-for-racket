@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline racket/file racket/path "../main.rkt")
+(require racket/cmdline racket/file racket/path skia)
 (provide render-svg-probes)
 
 ;;;

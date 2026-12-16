@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/cmdline racket/file racket/path json "../skia-lib/main.rkt"
+(require racket/cmdline racket/file racket/path json skia
          "../skia-lib/tests/advanced-canvas-fixtures.rkt")
 
 ;;;

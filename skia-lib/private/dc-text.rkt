@@ -15,8 +15,8 @@
 ;;;
 
 (require racket/list racket/math
-         (prefix-in sk: "../main.rkt")
-         (only-in (submod "core.rkt" dc-text-internals)
+         (prefix-in sk: skia)
+         (only-in (submod skia/private/core dc-text-internals)
                   shaper-font shaped-run-shaper)
          "dc-support.rkt" "dc-text-spec.rkt" "dc-native-util.rkt")
 (provide dc-measure-text dc-render-text! dc-glyph-exists?)

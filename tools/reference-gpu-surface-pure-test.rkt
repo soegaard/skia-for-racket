@@ -16,9 +16,9 @@
 ;; Native-free checks. Fake operations test the actual one-shot lifetime worker;
 ;; they do not establish GPU, pixel, driver, or platform acceptance.
 (require rackunit racket/list racket/runtime-path syntax/modread skia skia/gpu
-         "../skia-lib/private/gpu-format-util.rkt"
-         "../skia-lib/private/gpu-cache-util.rkt"
-         "../skia-lib/private/gpu-render.rkt")
+         skia/private/gpu-format-util
+         skia/private/gpu-cache-util
+         skia/private/gpu-render)
 
 
 

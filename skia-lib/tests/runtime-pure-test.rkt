@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui ffi/unsafe racket/list
-         "../main.rkt" (prefix-in util: "../private/runtime-util.rkt") "../private/types.rkt")
+         skia (prefix-in util: skia/private/runtime-util) skia/private/types)
 (provide runtime-pure-tests)
 
 ;;;

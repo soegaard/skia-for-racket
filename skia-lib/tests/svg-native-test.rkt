@@ -13,7 +13,7 @@
 ;;;
 
 (require rackunit rackunit/text-ui racket/file racket/path
-         "../main.rkt")
+         skia)
 (provide svg-native-tests)
 
 

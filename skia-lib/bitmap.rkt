@@ -8,7 +8,7 @@
 ;; This opt-in bridge connects native rendering results to Racket drawing consumers without exposing
 ;; native pixel storage.
 
-(require "main.rkt"
+(require skia
          "private/bitmap-transfer.rkt" "private/bitmap-display.rkt")
 (provide surface->bitmap image->bitmap)
 

@@ -15,7 +15,7 @@
 ;;;
 
 (require racket/class racket/cmdline racket/file racket/pretty
-         (prefix-in rd: racket/draw) (prefix-in sk: "../main.rkt")
+         (prefix-in rd: racket/draw) (prefix-in sk: skia)
          "../dc.rkt" "../dc-output.rkt")
 
 ;;;

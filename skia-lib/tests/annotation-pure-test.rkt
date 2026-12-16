@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit rackunit/text-ui racket/string
-         "../annotations.rkt" "../private/annotation-util.rkt"
-         "../private/svg-util.rkt" "../private/check.rkt")
+         skia/annotations skia/private/annotation-util
+         skia/private/svg-util skia/private/check)
 (provide annotation-pure-tests)
 
 

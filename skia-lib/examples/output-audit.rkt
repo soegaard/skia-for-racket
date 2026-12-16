@@ -11,7 +11,7 @@
 ;;; Imports and Exports
 ;;;
 
-(require racket/file racket/path json "../main.rkt")
+(require racket/file racket/path json skia)
 
 ;;;
 ;;; Primitive Scenes

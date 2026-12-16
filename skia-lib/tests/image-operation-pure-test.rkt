@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list racket/vector racket/runtime-path setup/getinfo version/utils
-         "../main.rkt" "../private/image-operation-util.rkt")
+         skia skia/private/image-operation-util)
 (provide image-operation-pure-tests)
 
 ;;;

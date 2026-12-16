@@ -10,7 +10,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit rackunit/text-ui "../private/lifetime.rkt")
+(require rackunit rackunit/text-ui skia/private/lifetime)
 (provide lifetime-tests)
 
 ;; Synthetic native tokens exercise the actual lifetime implementation,

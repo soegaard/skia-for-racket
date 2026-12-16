@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit ffi/unsafe racket/list
-         "../gpu.rkt" "../private/gpu-domain.rkt"
-         "../private/gpu-d3d12-util.rkt" "../private/gpu-d3d12-types.rkt"
-         "../private/gpu-types.rkt" "../private/gpu-cache-util.rkt")
+         skia/gpu skia/private/gpu-domain
+         skia/private/gpu-d3d12-util skia/private/gpu-d3d12-types
+         skia/private/gpu-types skia/private/gpu-cache-util)
 (provide gpu-d3d12-pure-tests)
 
 

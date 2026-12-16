@@ -7,7 +7,7 @@
 ;; Copies between native streams and Racket ports while respecting borrowed ownership.
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
-(require "../main.rkt")
+(require skia)
 
 ;;;
 ;;; Command-Line Entry Point

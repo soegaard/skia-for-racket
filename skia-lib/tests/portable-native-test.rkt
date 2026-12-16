@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/list "../main.rkt" "portable-fixtures.rkt")
+(require rackunit racket/list skia "portable-fixtures.rkt")
 (provide portable-native-tests)
 
 ;;;

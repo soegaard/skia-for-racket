@@ -24,17 +24,18 @@ that it uses hardware acceleration.
 
 The loaded Racket modules select the Skia library on first native use. CPU and
 GPU operations then use that same library. Set @envvar{RACKET_SKIA_LIBRARY}
-before first use to select an explicit library file. Otherwise, the search tries
-one generation-qualified Racket-managed directory containing both pinned
-libraries. A selected incomplete or corrupt generation fails with its managed
-path; it never borrows a library from another scope or from the host. Explicit
-overrides retain precedence independently for each library. Windows x86-64 uses
-@tt{skia-native-win32-x86_64-1} and the same @tt{skia-native-1} generation directory.
-Developer checkouts retain the optional direct NuGet installer and local native
-directory. Its separate @tt{skia-upstream-1} cache is considered only when no
-managed generation or installed native dependency is present. A selected broken
-managed pair never falls back to that cache or a host library. Bare system search
-is available only outside a registered package installation.
+(and @envvar{RACKET_HARFBUZZ_LIBRARY} for HarfBuzz) before first use to select an
+explicit library file. Otherwise, the libraries come from Racket's library
+directories, where the native package for each platform installs them with
+their upstream names: @tt{libSkiaSharp.dylib} and
+@tt{libHarfBuzzSharp.dylib} on macOS, @tt{libSkiaSharp.so} and
+@tt{libHarfBuzzSharp.so} on Linux, and @tt{libSkiaSharp.dll} and
+@tt{libHarfBuzzSharp.dll} on Windows. The libraries are referenced as run-time
+paths, so @exec{raco exe} and @exec{raco dist} include them in an executable's
+distribution. Developer checkouts can instead use the collection's local
+@filepath{native} directory, and failing that, the system's library search
+applies. Each loader checks the selected library's version through the library
+itself, and an incompatible library is an error.
 Library selection
 and compatibility-check results are cached; changing an environment variable
 afterward does not switch the selected library.

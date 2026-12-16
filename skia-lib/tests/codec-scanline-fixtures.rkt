@@ -15,7 +15,7 @@
 
 ;; Original deterministic BMP files, including both signed-height variants.
 ;; No installed fonts, network assets, or external encoder is needed for BMP.
-(require "../main.rkt")
+(require skia)
 (provide scanline-fixture-width scanline-fixture-height scanline-fixture-rgba
          scanline-fixture-bmp scanline-fixture-truncated-bmp scanline-fixture-png
          scanline-fixture-jpeg scanline-collect-bytes)

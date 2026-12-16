@@ -10,7 +10,7 @@
 ;; A native-free configuration example; real selected GPU use is tested by
 ;; tests/gpu-context-control-gpu-test.rkt and its independent inspector.
 
-(require json "../gpu-context-options.rkt")
+(require json skia/gpu-context-options)
 
 ; options : gpu-context-options?
 ;   Collects the explicit GPU context settings demonstrated by this example.

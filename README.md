@@ -20,8 +20,9 @@ Racket selects the branch for your platform. This repository contains the
 three source packages and the tools for rebuilding and verifying the native packages.
 
 Windows x86-64 uses `skia-native-win32-x86_64-1`, containing both pinned DLLs
-and upstream notices in the same Racket-managed `skia-native-1` generation
-layout. The explicit NuGet installer remains available for developer checkouts.
+and upstream notices. Each native package installs its libraries directly in
+Racket's "lib" directory under their upstream names (such as
+`libSkiaSharp.dylib`), so `raco exe` and `raco dist` carry them along.
 See the [Windows native package](docs/WINDOWS-NATIVE-PACKAGE.md) for validation
 status and the optional developer route.
 
@@ -1188,13 +1189,11 @@ racket skia-lib/tools/doctor.rkt
 
 The override is a **filename**, not a directory, and must match the pinned
 3.119.1 ABI. It takes precedence over every other location; an invalid override
-does not silently load another library. Otherwise both loaders select one
-generation-qualified `skia-native-1` directory in Racket's library search order.
-A selected incomplete, corrupt or unloadable managed pair is an error. Only
-when no managed pair exists may the collection's `native/<platform>/` directory
-(`skia-lib/native/<platform>/` in a checkout) be
-selected, followed by the old system-search route for an unregistered checkout.
-An installed package with missing declared native data fails clearly.
+does not silently load another library. Otherwise both loaders select the
+installed libraries (such as `libSkiaSharp.dylib`) in Racket's
+library search directories. Only when those are absent may the collection's
+`native/<platform>/` directory (`skia-lib/native/<platform>/` in a checkout) be
+selected, followed by the system's library search.
 Managed packages take precedence over developer files; set both explicit
 library overrides when intentionally testing a local pair.
 

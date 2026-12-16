@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require racket/list "../main.rkt" "typeface-fixtures.rkt")
+(require racket/list skia "typeface-fixtures.rkt")
 (provide limit-settings restore-limits! with-restored-limits warm-cache! cache-test-pixels)
 
 ;;;

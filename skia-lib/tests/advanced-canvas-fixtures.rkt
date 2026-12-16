@@ -12,7 +12,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require "../main.rkt")
+(require skia)
 (provide advanced-width advanced-height advanced-url draw-advanced-vector draw-advanced-layer
          draw-advanced-backdrop draw-advanced-initialization)
 

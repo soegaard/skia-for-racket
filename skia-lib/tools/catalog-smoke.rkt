@@ -5,8 +5,9 @@
 ;; No work runs on import; binary-library packages retain this entry point.
 (require json racket/class racket/cmdline racket/file racket/path
          setup/getinfo
-         "../main.rkt" "../private/native-loader.rkt"
-         "../private/harfbuzz-native.rkt" "../private/native-package-paths.rkt"
+         skia skia/private/native-loader
+         skia/private/harfbuzz-native skia/private/native-package-paths
+         (only-in setup/dirs get-lib-search-dirs)
          "../tests/typeface-fixtures.rkt")
 
 (define (ensure condition message)
@@ -66,12 +67,11 @@
   (define skia-loader (library-evidence (hash-ref skia 'loader)))
   (define harfbuzz (library-evidence (harfbuzz-library-report)))
   (for ([report (list skia-loader harfbuzz)])
-    (ensure (equal? (hash-ref report 'origin) "managed")
-            "catalog smoke did not select the qualified native route")
-    (ensure (equal? (path-only (string->path (hash-ref report 'absolute_path)))
-                    (path->directory-path
-                     (string->path (hash-ref report 'managed_directory))))
-            "library escaped selected managed directory"))
+    (ensure (equal? (hash-ref report 'origin) "installed")
+            "catalog smoke did not select the installed native libraries")
+    (ensure (member (path-only (string->path (hash-ref report 'absolute_path)))
+                    (map path->directory-path (get-lib-search-dirs)))
+            "library is not in one of Racket's library directories"))
   (define root (collection-path "skia"))
   (define info (get-info/full root))
   (define source-identity (build-path root "private" "source-identity.json"))

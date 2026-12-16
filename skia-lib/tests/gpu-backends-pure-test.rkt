@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list json
-         "../gpu.rkt" "../private/gpu-backends.rkt"
-         "../private/gpu-surface-identity.rkt" "../private/output-executor.rkt")
+         skia/gpu skia/private/gpu-backends
+         skia/private/gpu-surface-identity skia/private/output-executor)
 (provide gpu-backends-pure-tests)
 
 ;;;

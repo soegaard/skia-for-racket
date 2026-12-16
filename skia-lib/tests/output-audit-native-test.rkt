@@ -11,7 +11,7 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit racket/file racket/list "../main.rkt")
+(require rackunit racket/file racket/list skia)
 (provide output-audit-native-tests)
 
 ;;;

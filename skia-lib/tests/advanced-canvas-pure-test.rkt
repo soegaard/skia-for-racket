@@ -11,9 +11,9 @@
 ;;;
 ;;; Imports and Exports
 ;;;
-(require rackunit ffi/unsafe "../main.rkt" "../private/advanced-canvas-types.rkt"
-         "../private/audit-trace.rkt"
-         (only-in (submod "../private/audit-trace.rkt" testing) native-feature))
+(require rackunit ffi/unsafe skia skia/private/advanced-canvas-types
+         skia/private/audit-trace
+         (only-in (submod skia/private/audit-trace testing) native-feature))
 (provide advanced-canvas-pure-tests)
 
 ;;;

@@ -13,7 +13,7 @@
 (require racket/class
          (only-in racket/gui/base queue-callback)
          racket/cmdline
-         "../main.rkt" "../gpu.rkt" "../gpu-gui.rkt")
+         skia skia/gpu "../gpu-gui.rkt")
 
 ;;;
 ;;; Command-Line Entry Point

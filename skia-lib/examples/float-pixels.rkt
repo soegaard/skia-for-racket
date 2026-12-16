@@ -7,7 +7,7 @@
 ;; Draws into a floating-point pixel buffer and explicitly quantizes PNG output.
 ;; This is an example-suite client of the project's drawing APIs, not library implementation.
 
-(require racket/file "../main.rkt")
+(require racket/file skia)
 ;; A real float drawing target. Quantization is explicit, only for the PNG.
 (with-skia ([buffer (make-raster-buffer-from-info
                     (make-image-info 256 64 #:color-type 'rgba-f16 #:color-space 'srgb))]

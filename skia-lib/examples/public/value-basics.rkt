@@ -9,7 +9,7 @@
 
 ;; Public modules only. This example needs neither Skia nor a display.
 
-(require "../../main.rkt")
+(require skia)
 
 ;;;
 ;;; Command-Line Entry Point

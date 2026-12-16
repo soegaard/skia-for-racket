@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require ffi/unsafe rackunit racket/list
-         "../main.rkt" "../gpu.rkt" "../gpu-gl-interop.rkt" "gpu-gl-fixtures.rkt"
-         "../private/gpu-gl-queries.rkt" "../private/gpu-io-trace.rkt")
+         skia skia/gpu skia/gpu-gl-interop "gpu-gl-fixtures.rkt"
+         skia/private/gpu-gl-queries skia/private/gpu-io-trace)
 (provide make-gpu-gl-interop-native-tests gpu-gl-interop-native-test-count)
 
 ;;;

@@ -7,7 +7,7 @@
 ;; Each timed operation uses public bindings from the adjacent package. The reference
 ;; surface has identical pixels but comes through the general image-info constructor.
 
-(require "../skia-lib/main.rkt" "../skia-lib/dc.rkt" (only-in racket/class send) file/sha1)
+(require skia "../skia-lib/dc.rkt" (only-in racket/class send) file/sha1)
 (provide case-names run-case)
 
 ; case-names : (listof symbol?)

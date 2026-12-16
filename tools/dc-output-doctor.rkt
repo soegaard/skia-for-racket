@@ -14,7 +14,7 @@
 ;; Actual native documents. Receipt completion is written only after ALL
 ;; authoring, byte generation, file writes and resource cleanup succeed.
 (require racket/class racket/cmdline racket/file racket/list json
-         (prefix-in sk: "../skia-lib/main.rkt") "../skia-lib/dc-output.rkt"
+         (prefix-in sk: skia) "../skia-lib/dc-output.rkt"
          "../skia-lib/tests/dc-output-fixtures.rkt")
 (provide generate-dc-output-evidence)
 

@@ -16,10 +16,10 @@
 ;; supplies a real GPU final target, not a physical window. GUI acceptance is
 ;; separately inherited from 0.61 by the 0.62 validator.
 (require rackunit racket/class racket/list racket/cmdline json
-         (prefix-in sk: "../main.rkt") (prefix-in gpu: "../gpu.rkt")
-         "../gpu-egl.rkt" "../gpu-dc.rkt" "gpu-dc-consumer-fixtures.rkt"
-         "../private/gpu-frame-target-cache.rkt" "../private/gpu-io-trace.rkt"
-         (submod "../private/gpu-presenter.rkt" adapter-internals))
+         (prefix-in sk: skia) (prefix-in gpu: skia/gpu)
+         skia/gpu-egl "../gpu-dc.rkt" "gpu-dc-consumer-fixtures.rkt"
+         skia/private/gpu-frame-target-cache skia/private/gpu-io-trace
+         (submod skia/private/gpu-presenter adapter-internals))
 (provide gpu-frame-target-native-tests gpu-frame-target-native-test-count)
 
 ;;;

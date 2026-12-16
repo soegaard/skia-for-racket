@@ -8,7 +8,7 @@
 
 (require racket/cmdline racket/file racket/format racket/list racket/port racket/runtime-path
          racket/string racket/system file/sha1 json "cpu-drawing-work.rkt"
-         "../skia-lib/main.rkt" "../skia-lib/private/gpu-performance-util.rkt")
+         skia "../skia-lib/private/gpu-performance-util.rkt")
 
 ; tools-dir : path?
 ;   Locates the actual driver and the adjacent package independently of the working directory.

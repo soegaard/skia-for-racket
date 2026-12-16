@@ -12,8 +12,8 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/list
-         "../private/gpu-frame-target-cache.rkt" "../private/gpu-io-trace.rkt"
-         (only-in "../private/check.rkt" current-skia-byte-limit))
+         skia/private/gpu-frame-target-cache skia/private/gpu-io-trace
+         (only-in skia/private/check current-skia-byte-limit))
 (provide gpu-frame-target-pure-tests gpu-frame-target-pure-test-count)
 
 ;;;

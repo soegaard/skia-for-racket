@@ -14,10 +14,10 @@
 ;;;
 
 (require ffi/unsafe json racket/file racket/runtime-path setup/getinfo
-         "../main.rkt" "../private/types.rkt" "../private/harfbuzz-types.rkt"
-         "../private/native-loader.rkt" "../private/harfbuzz-native.rkt"
-         "../private/native-package-paths.rkt"
-         "../private/bidi.rkt" "../private/unicode-conformance.rkt"
+         skia skia/private/types skia/private/harfbuzz-types
+         skia/private/native-loader skia/private/harfbuzz-native
+         skia/private/native-package-paths
+         skia/private/bidi "../private/unicode-conformance.rkt"
          "codec-doctor.rkt" "pdf-doctor.rkt" "svg-doctor.rkt" "output-doctor.rkt"
          "path-matrix-doctor.rkt" "filter-graph-doctor.rkt" "color-output-doctor.rkt"
   "annotation-doctor.rkt" "runtime-doctor.rkt" "output-audit-doctor.rkt" "canvas-doctor.rkt"
@@ -29,9 +29,8 @@
   (define path (hash-ref report 'absolute_path))
   (printf "~a absolute path: ~a\n" label (or path "unresolved system search request"))
   (when path (printf "~a installed SHA-256: ~a\n" label (native-file-sha256 path)))
-  (when (hash-ref report 'manifest_sha256)
-    (printf "~a managed generation: ~a; manifest SHA-256: ~a\n"
-            label (hash-ref report 'native_generation) (hash-ref report 'manifest_sha256))))
+  (when (hash-ref report 'native_generation)
+    (printf "~a installed generation: ~a\n" label (hash-ref report 'native_generation))))
 
 ;;;
 ;;; Installation and Feature Checks

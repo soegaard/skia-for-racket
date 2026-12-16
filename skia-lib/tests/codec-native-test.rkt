@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit racket/file
-         "../main.rkt" "codec-fixtures.rkt")
+         skia "codec-fixtures.rkt")
 (provide codec-native-tests)
 
 

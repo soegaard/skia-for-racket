@@ -12,9 +12,9 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit
-         "../private/gpu-dxgi-util.rkt" "../private/gpu-dxgi-types.rkt"
-         "../private/gpu-presenter.rkt"
-         (submod "../private/gpu-presenter.rkt" adapter-internals))
+         "../private/gpu-dxgi-util.rkt" skia/private/gpu-dxgi-types
+         skia/private/gpu-presenter
+         (submod skia/private/gpu-presenter adapter-internals))
 (provide gpu-dxgi-pure-tests)
 
 ;;;

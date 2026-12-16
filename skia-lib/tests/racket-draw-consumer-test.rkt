@@ -13,7 +13,7 @@
 
 (require rackunit rackunit/text-ui racket/class racket/list
          (prefix-in rd: racket/draw)
-         "../main.rkt" "../racket-draw.rkt" "../dc.rkt" "../dc-output.rkt")
+         skia "../racket-draw.rkt" "../dc.rkt" "../dc-output.rkt")
 
 (provide racket-draw-consumer-tests)
 

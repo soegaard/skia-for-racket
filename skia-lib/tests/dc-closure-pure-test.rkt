@@ -17,7 +17,7 @@
          "../private/dc-support.rkt" "../private/dc-class.rkt"
          "../private/dc-font-name.rkt" "../private/dc-text-spec.rkt"
          "../private/dc-compatibility.rkt"
-         (only-in "../private/check.rkt" current-skia-byte-limit))
+         (only-in skia/private/check current-skia-byte-limit))
 (provide dc-closure-pure-tests dc-closure-pure-test-count)
 
 ;;;
