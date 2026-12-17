@@ -587,6 +587,23 @@ class Orchestration(unittest.TestCase):
                 try: ci.package_checks(fake, root, row, profile, report)
                 except (RuntimeError, ValueError) as exc: error = str(exc)
             return calls, saved_envs, report, error, sorted(p.name for p in output.rglob('*') if p.is_file())
+    def test_aliased_temp_directory_uses_one_racket_module_path(self):
+        # Exercise two spellings of one directory without requiring symlink privileges.
+        make_temp = tempfile.TemporaryDirectory
+        @contextlib.contextmanager
+        def aliased_temp(*args, **kwargs):
+            with make_temp(*args, **kwargs) as directory:
+                yield str(Path(directory) / '..' / Path(directory).name)
+        with patch.object(tempfile, 'TemporaryDirectory', aliased_temp):
+            calls, envs, _, error, _ = self.simulate()
+        self.assertIsNone(error)
+        install = next(i for i, args in enumerate(calls) if 'install' in args)
+        bench = next(i for i, args in enumerate(calls) if args[1].endswith('cpu-drawing-bench.rkt'))
+        addon = Path(envs[install]['PLTADDONDIR'])
+        self.assertEqual(addon, Path(envs[bench]['PLTUSERHOME']) / 'addon')
+        self.assertEqual(addon, Path(envs[bench]['PLTADDONDIR']))
+        self.assertTrue(Path(calls[bench][1]).is_relative_to(addon))
+
     def test_cpu_installed_package_order(self):
         c, envs, r, e, _ = self.simulate(); self.assertIsNone(e); self.assertTrue(r['checks']['cpu_regressions'])
         self.assertEqual(r['gpu']['status'], 'not-run')

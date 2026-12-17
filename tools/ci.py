@@ -379,7 +379,9 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
     racket = str(Path(executable).resolve())
     report['racket_executable'] = racket
     with tempfile.TemporaryDirectory(prefix='skia CI isolated ') as temporary:
-        temporary = Path(temporary)
+        # Racket keys modules by path. Resolve /var aliases and Windows short
+        # names before setting PLTADDONDIR so imports and tools use one spelling.
+        temporary = Path(temporary).resolve()
         home = temporary / 'user home'
         away = temporary / 'outside checkout'
         home.mkdir(); away.mkdir()
