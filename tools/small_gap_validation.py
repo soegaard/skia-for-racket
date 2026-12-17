@@ -68,5 +68,5 @@ def source_contracts(root: Path) -> dict:
     example = (source_path(root, 'examples/small-gaps.rkt')).read_text(encoding="utf-8")
     need('"../main.rkt"' in example and "private/" not in example, "example must use public APIs")
     # The current package advances independently of the frozen 0.78b decisions.
-    need('"0.79"' in (source_path(root, 'info.rkt')).read_text(encoding="utf-8"), "wrong package version")
+    need('"0.80"' in (source_path(root, 'info.rkt')).read_text(encoding="utf-8"), "wrong package version")
     return summary

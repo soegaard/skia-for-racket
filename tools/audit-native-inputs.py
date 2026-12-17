@@ -30,7 +30,7 @@ def observe(inputs):
                     continue
                 components.setdefault(name, []).append(dict(archive=package, notices_sha256=sha256(notices)))
     return dict(schema=1, generation=1,
-                proposed_source_version='0.79', native_package_version='1.0',
+                proposed_source_version='0.80', native_package_version='1.0',
                 upstream_versions=versions, targets=TARGETS, archives=records,
                 notice_components=components,
                 review=dict(status='pending',

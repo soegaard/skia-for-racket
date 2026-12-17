@@ -270,7 +270,7 @@ class Source(unittest.TestCase):
 
 class Integration(unittest.TestCase):
     def test_version_pin_and_registry(self):
-        self.assertIn('(define version "0.79")',(source_path(ROOT, 'info.rkt')).read_text())
+        self.assertIn('(define version "0.80")',(source_path(ROOT, 'info.rkt')).read_text())
         self.assertEqual((source_path(ROOT, 'private/native-default-version.txt')).read_text().strip(),'3.119.1')
         data=json.loads((source_path(ROOT, 'private/gpu-backends.json')).read_text())
         self.assertTrue(all(b['features']['external_resource_interop'] for b in data['backends']))

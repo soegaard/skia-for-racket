@@ -1,8 +1,8 @@
-# Release candidate matrix — 0.79
+# Release candidate matrix — 0.80
 
 Generated from the reviewed local reusable-workflow graph. Not a run receipt.
 
-Integration baseline: `e944213d0fac4b02ef81bb35beb1e26729aca8f7`. Package version: **0.79**.
+Integration baseline: `e944213d0fac4b02ef81bb35beb1e26729aca8f7`. Package version: **0.80**.
 
 **77 required jobs; 84 required evidence artifacts.**
 

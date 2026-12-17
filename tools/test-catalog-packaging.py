@@ -47,7 +47,7 @@ def installed(target, kind, directory):
 
 
 def fixtures():
-    smokes = [dict(status='passed', source_version='0.79', text_load_order=order,
+    smokes = [dict(status='passed', source_version='0.80', text_load_order=order,
                    skia=dict(loader=installed('linux-x86_64', 'skia', '/home/test/lib')),
                    harfbuzz=installed('linux-x86_64', 'harfbuzz', '/home/test/lib'),
                    source_identity=False, default_font_verified=True,

@@ -8,7 +8,7 @@
 
 ; version : string?
 ;   Identifies the package version reported by Racket's package manager.
-(define version "0.79")
+(define version "0.80")
 
 ; pkg-desc : string?
 ;   Summarizes the package for package metadata.

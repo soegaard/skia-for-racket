@@ -73,7 +73,7 @@ def source_contracts(root):
     need(scope['in_scope_gaps_closed'] is True and scope['release_ready'] is False, 'release-scope closure required')
     public = public_api.source_contracts(root)
     need(public['api_signatures_verified'] is False, 'source checks must not invent signature execution')
-    need('(define version "0.79")' in relative(root, 'info.rkt').read_text(encoding='utf-8'), 'package version changed')
+    need('(define version "0.80")' in relative(root, 'info.rkt').read_text(encoding='utf-8'), 'package version changed')
     return expected
 
 
@@ -241,7 +241,7 @@ class GitHubReader:
         parsed = urllib.parse.urlsplit(url)
         need(parsed.scheme == 'https' and parsed.port in (None, 443) and not parsed.username and not parsed.password,
              'unsafe retrieval URL')
-        headers = {'User-Agent': 'skia-for-racket-release-validator/0.79'}
+        headers = {'User-Agent': 'skia-for-racket-release-validator/0.80'}
         if authorized:
             need(url.startswith(self.base + '/') and parsed.hostname == 'api.github.com', 'refusing token to foreign host')
             headers.update({'Authorization': 'Bearer ' + self.token, 'Accept': 'application/vnd.github+json',

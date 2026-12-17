@@ -1,16 +1,12 @@
 # GitHub Actions CI
 
-November 23 Git-layout amendment: the current source packages are `skia`,
-`skia-lib` and `skia-doc`, with three managed macOS/Linux/Windows x86-64 native packages. The explicit
-Windows NuGet installer remains a developer route. Fonts belong to `skia-doc`; there is no standalone font
-package. The old unsplit full gate passed at `7693d907` / run `45096827302`
-attempt 2. The split needs fresh CI and public Git-source checks. See
-[the current runbook](PACKAGE-PUBLICATION.md) and
-[local validation](GIT-PACKAGE-VALIDATION.md); earlier dated records below are
-historical. No publication is authorized by this implementation.
+The 0.80 candidate has four source packages (`skia`, `skia-core-lib`,
+`skia-lib` and `skia-doc`) and six native packages. Linux AArch64 and
+Windows ARM64 have redistribution approval and still need runtime
+qualification. See the [publication runbook](PACKAGE-PUBLICATION.md)
+for the current layout. Earlier results apply to the revisions tested.
 
-
-## Catalog packaging — 0.79
+## Catalog packaging — 0.80
 
 Catalog packaging is a fourth automatic read-only workflow and a required
 child of the manually dispatched release candidate. It adds ten catalog

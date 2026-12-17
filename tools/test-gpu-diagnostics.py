@@ -288,6 +288,6 @@ class RepositorySources(unittest.TestCase):
         for name in ('gpu-memory-statistics','gpu-gl-interface-info','gpu-gl-has-extension?','#:gl-interface'):self.assertIn(name,s)
         self.assertIn('process-global-skia-caches',(source_path(ROOT, 'private/graphics-data.rkt')).read_text())
         self.assertIn('gpu-context-skia-resources',(source_path(ROOT, 'private/graphics-data.rkt')).read_text())
-        self.assertIn('(define version "0.79")',(source_path(ROOT, 'info.rkt')).read_text())
+        self.assertIn('(define version "0.80")',(source_path(ROOT, 'info.rkt')).read_text())
 
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -18,7 +18,7 @@
 
 ; version : string?
 ;   Identifies the package version reported by Racket's package manager.
-(define version "0.79")
+(define version "0.80")
 
 ; pkg-desc : string?
 ;   Summarizes the package and its accumulated feature milestones for package metadata.
@@ -29,7 +29,7 @@
 ;   Declares runtime dependencies and minimum versions required by the collection.
 ;   The core binding and its native libraries come from "skia-core-lib", which
 ;   contributes most of the `skia` collection without depending on "draw-lib".
-(define deps '(("base" #:version "8.18") ("skia-core-lib" #:version "0.79")
+(define deps '(("base" #:version "8.18") ("skia-core-lib" #:version "0.80")
                ("draw-lib" #:version "1.22")
                "gui-lib" "rackunit-lib" "pict-lib" "plot-lib"))
 

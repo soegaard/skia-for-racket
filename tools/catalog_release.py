@@ -108,7 +108,7 @@ def verify_lane(report, staging, *, source_sha256, artifacts, lock_sha256, commi
     groups = [report.get('smoke', [])] + list(report['rebuilt_smoke'].values())
     need(all({s['text_load_order'] for s in group} == {'skia-first', 'draw-first'} for group in groups), 'catalog text load order missing')
     for smoke in [s for group in groups for s in group]:
-        need(smoke.get('status') == 'passed' and smoke.get('source_version') == '0.79', 'catalog native smoke missing')
+        need(smoke.get('status') == 'passed' and smoke.get('source_version') == '0.80', 'catalog native smoke missing')
         for kind in ('skia', 'harfbuzz'):
             # The native package installs each library in one of Racket's library directories,
             # and the smoke test checks that its directory is one of them

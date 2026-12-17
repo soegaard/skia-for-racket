@@ -1,6 +1,6 @@
-# Release candidate validation — 0.79
+# Release candidate validation — 0.80
 
-Package version: **0.79**. Implementation baseline:
+Package version: **0.80**. Implementation baseline:
 `e944213d0fac4b02ef81bb35beb1e26729aca8f7`. Existing 0.78d execution gates and
 the 0.78c API snapshots are retained. This baseline is not a receipt for the
 new catalog candidate; its exact platform and redistribution gaps are recorded
@@ -155,7 +155,7 @@ manifest together. Preserve the API snapshots unless a separately reviewed API
 change actually requires replacing them.
 
 The source/capability audit retains its 0.78b identity; the public API contract
-retains its 0.78c identity. The 0.79 execution gate extends the retained 0.78d
+retains its 0.78c identity. The 0.80 execution gate extends the retained 0.78d
 checks without inventing new capability-family or graphics/API claims.
 
 ## Reference contracts

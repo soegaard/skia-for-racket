@@ -550,7 +550,7 @@ def validate_distribution_lock(lock, root=ROOT):
         need(record.get('source', '').startswith('https://') and record.get('license'), 'missing notice provenance')
     fonts = lock.get('documentation_fonts', {})
     need(fonts.get('name') == fonts.get('collection') == 'skia-doc'
-         and fonts.get('version') == '0.79' and fonts.get('directory') == 'fonts' and len(fonts.get('files', [])) == 4, 'invalid documentation font policy')
+         and fonts.get('version') == '0.80' and fonts.get('directory') == 'fonts' and len(fonts.get('files', [])) == 4, 'invalid documentation font policy')
     for f in fonts['files']:
         need(safe_name(f['filename']) == Path(f['filename']).name and f['license'] == 'OFL-1.1', 'unsafe font record')
         need(f['notice'] in ('noto-ofl', 'cjk-ofl') and 0 < f['size'] <= MAX_FONT

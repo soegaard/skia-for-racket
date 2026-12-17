@@ -1,18 +1,22 @@
-# Git catalog publication runbook — 0.79
+# Git catalog publication runbook — 0.80
 
-The six entries are registered. The three source packages share a commit on
+The 0.80 candidate has ten entries. Four source packages share a commit on
 `skia-for-racket/main`. Each native package occupies a separate branch root in
 `skia-libs`, so the source snapshot carries no platform libraries and the
 selected native snapshot contains just one platform.
 
 | Package | Version | Catalog source |
 | --- | --- | --- |
-| `skia` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia#main` |
-| `skia-lib` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib#main` |
-| `skia-doc` | 0.79 | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc#main` |
-| `skia-native-macos-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#macos-1` |
+| `skia` | 0.80 | `https://github.com/soegaard/skia-for-racket.git?path=skia#main` |
+| `skia-core-lib` | 0.80 | `https://github.com/soegaard/skia-for-racket.git?path=skia-core-lib#main` |
+| `skia-lib` | 0.80 | `https://github.com/soegaard/skia-for-racket.git?path=skia-lib#main` |
+| `skia-doc` | 0.80 | `https://github.com/soegaard/skia-for-racket.git?path=skia-doc#main` |
+| `skia-native-aarch64-macosx-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#macos-aarch64-1` |
+| `skia-native-x86_64-macosx-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#macos-x86_64-1` |
 | `skia-native-x86_64-linux-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#linux-x86_64-1` |
+| `skia-native-aarch64-linux-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#linux-aarch64-1` |
 | `skia-native-win32-x86_64-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#windows-x86_64-1` |
+| `skia-native-win32-arm64-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#windows-aarch64-1` |
 
 Each Git checksum is the resolved commit of the named branch. Omit the
 repository path for the native entries. Keep the explicit package names in the
@@ -21,12 +25,10 @@ identify the separately built release artifacts.
 
 ## Package ownership
 
-`skia` is a small meta-package depending on `skia-lib` and `skia-doc`.
-`skia-lib` provides `skia`, `skia/dc`, `skia/pict`, `skia/racket-draw` and the other
-existing public modules. It includes installed diagnostics, Windows acquisition
-helpers, native metadata and pin files. Repository audit/build/CI tools remain
-at the repository root. Their source-path resolver keeps historical API module
-names distinct from their concrete `skia-lib/` paths.
+`skia` depends on `skia-core-lib`, `skia-lib` and `skia-doc`. The two library
+packages share the `skia` collection. `skia-core-lib` owns the core binding,
+native loaders, version pins and platform dependencies. `skia-lib` adds
+`skia/dc`, `skia/pict`, `skia/racket-draw`, other adapters and diagnostic tools.
 
 `skia-doc` depends on the library. It owns the 25 registered manuals, navigation,
 tutorial copier, all 43 advertised editable assets, three unchanged Noto files,
@@ -35,9 +37,10 @@ OFL/copyright notices, and multilingual/Scribble integration tests. There is no
 The command remains `raco skia-examples`; the direct module invocation is now
 `racket -l skia-doc/tools/copy-tutorial-examples -- ...`.
 
-The native packages redistribute unmodified binaries from the
+The native packages redistribute binaries from the
 [SkiaSharp project](https://github.com/mono/SkiaSharp), with original licenses
-and third-party notices retained. The approved native pair remains SkiaSharp
+and third-party notices retained. The macOS libraries are thinned and re-signed.
+The approved native pair remains SkiaSharp
 3.119.1 / HarfBuzzSharp 8.3.1.2. Existing generation `skia-native-1`, platform
 selectors, Linux HarfBuzz isolation, explicit overrides and ABI checks remain.
 Supported qualification targets are macOS ARM64/x86-64, Windows x86-64, and
@@ -69,7 +72,7 @@ shaping results without uploading the font.
 ## Local preparation and validation
 
 Run `python3 tools/prepare-git-catalog.py` to print the URLs and native pins
-offline. Add `--check-native` to fetch the three public branches anonymously
+offline. Add `--check-native` to fetch the six public branches anonymously
 into a temporary bare repository and check each commit and root tree against
 [the reviewed pins](../tools/native_git.py). The catalog assets job performs
 this network check once. No sibling checkout is required.
@@ -91,7 +94,7 @@ licenses, notices, manifests and package metadata. The final gate repeats the
 tree comparison and checks the pins in all ten platform receipts.
 `--base-catalog /absolute/staged/catalog` can reuse an already staged dependency
 closure. Assembly is offline with a cache; dependency acquisition is a separate
-phase. All six candidate ZIPs are restored byte-for-byte after catalog staging.
+phase. All ten candidate ZIPs are restored byte-for-byte after catalog staging.
 
 Run the existing `tools/run-catalog-ci.py` platform entry point, or the underlying
 validator in an OS network-denied sandbox/container after staging:
@@ -105,7 +108,7 @@ python3 tools/validate-catalog-package.py \
   --wrong-abi /absolute/locally-compiled-wrong-ABI-fixture
 ```
 
-The validator uses disposable runtime/home copies and a six-entry directory
+The validator uses disposable runtime/home copies and a ten-entry directory
 catalog whose files are compared with the candidate archives. It proves library
 installation without documentation/Noto, adding documentation, independent docs
 removal, a separate full dependency installation, ordinary setup and dependency
@@ -129,12 +132,11 @@ Windows x86-64 uses the same ordinary dependency-driven installation:
 raco pkg install --auto skia
 ```
 
-`skia-lib` selects `skia-native-win32-x86_64-1` only for `win32\x86_64`.
-The data-only package contains `libSkiaSharp.dll` and `libHarfBuzzSharp.dll` in
-`skia-native-1`, with the paired manifest, upstream licenses and component
-notices. Racket owns installation, update and removal in the selected scope.
-There is no native acquisition script during setup or first rendering. The three
-source packages continue excluding native libraries and raw NuGets.
+`skia-core-lib` selects the native package for Windows x86-64 or ARM64.
+Racket installs `libSkiaSharp.dll` and `libHarfBuzzSharp.dll` in the selected
+scope’s `lib` directory. The native package retains the manifest, upstream
+licenses and component notices. All four source packages exclude native
+libraries and raw NuGets.
 
 The optional `racket -l skia/tools/install-windows-natives` developer command
 still acquires the pinned pair directly from NuGet, with Python 3.12 or later.
@@ -150,7 +152,8 @@ See [Windows validation and evidence](WINDOWS-NATIVE-PACKAGE.md).
 
 ## Updating a registered package
 
-1. For a source-only release, retain all three native pins. For a native change,
+1. Keep the six native pins when the lock and native inputs are unchanged.
+   Changing the source version in the lock changes all six manifests. In that case,
    rebuild from reviewed inputs, compare every changed member and preserve
    original line endings. Publish an approved native update only on its own
    platform branch. Record its full commit and root tree in `tools/native_git.py`
@@ -161,9 +164,9 @@ See [Windows validation and evidence](WINDOWS-NATIVE-PACKAGE.md).
    approval, advance public `main` to the qualified commit.
 3. Run `tools/prepare-git-catalog.py --execute --commit <source-commit>` with
    a released `--runtime`, a staged standard `--base-catalog` and a new `--work`
-   directory. It checks all four branch heads, then tests library-only and full
+   directory. It checks all seven branch heads, then tests library-only and full
    installation, native loading, documentation setup, tests and removal.
-4. After the catalog refresh, compare all six sources and checksums, test
+4. After the catalog refresh, compare all ten sources and checksums, test
    `raco pkg install --auto skia` in a fresh user scope, and check the package
    server's build, tests and documentation links. See the
    [preflight](PUBLICATION-PREFLIGHT.md).

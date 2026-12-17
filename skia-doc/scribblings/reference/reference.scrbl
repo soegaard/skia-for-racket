@@ -53,7 +53,7 @@ The Racket source in this project is released under the
 @hyperlink["https://github.com/soegaard/skia-for-racket/blob/main/LICENSE"]{MIT License}.
 That license does not relicense upstream Skia, SkiaSharp native packages,
 HarfBuzz, Unicode data, or other third-party components. The implementation and
-meta-packages contain no native libraries or fonts. The 0.79 catalog candidate
+meta-packages contain no native libraries or fonts. The 0.80 catalog candidate
 declares separate macOS/Linux/Windows native data packages containing both pinned
 libraries; @tt{skia-doc} owns the licensed Noto files and their notices.
 Those native packages include upstream

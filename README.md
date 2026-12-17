@@ -1,4 +1,4 @@
-# Racket Skia — 0.79 candidate
+# Racket Skia — 0.80 candidate
 
 Install from the Racket package catalog on a supported platform with
 
@@ -6,11 +6,12 @@ Install from the Racket package catalog on a supported platform with
 raco pkg install --auto skia
 ```
 
-The `skia` meta-package installs `skia-lib` (the existing `skia` collection) and
-`skia-doc` (manuals, tutorials and three licensed Noto fonts). `skia-lib` can
-be installed on its own, without the documentation or its font assets. Both CPU
-rendering and HarfBuzz shaping use the declared platform native packages;
-no native-install script or runtime download is part of package setup.
+The `skia` meta-package installs three source packages. `skia-core-lib` provides
+the core binding and text shaping without a dependency on `racket/draw`.
+`skia-lib` adds adapters for Racket Draw, GUI, Pict and Plot to the same
+`skia` collection. `skia-doc` provides manuals, tutorials and three licensed
+Noto fonts. Install `skia-lib` alone to get the core and adapters without
+documentation. Racket selects the platform native packages automatically.
 
 The native packages redistribute binaries from the
 [SkiaSharp project](https://github.com/mono/SkiaSharp), with the original licenses

@@ -1034,7 +1034,7 @@
     ],
     "name": "skia-doc",
     "purpose": "Declared Latin/Arabic/Hebrew/CJK input for executable manuals and catalog validation; no system-font API replacement",
-    "version": "0.79"
+    "version": "0.80"
   },
   "generation": 1,
   "native_license": {
@@ -1046,7 +1046,7 @@
     "win32-x86_64": "(MIT AND BSD-3-Clause AND Apache-2.0 AND MIT-Modern-Variant AND libpng-2.0 AND Zlib AND IJG AND LicenseRef-Adobe-DNG-SDK AND LicenseRef-Microsoft-Visual-Cpp-Runtime)"
   },
   "native_package_version": "1.0",
-  "proposed_source_version": "0.79",
+  "proposed_source_version": "0.80",
   "qualification": {
     "catalog_candidate_validated": false,
     "evidence_commit": "cc9bb58545c55297b6c050cc77eb0b268e638247",

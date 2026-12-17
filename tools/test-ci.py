@@ -420,9 +420,9 @@ class WorkflowAndIntegration(unittest.TestCase):
     def test_racket_package_metadata_is_canonical_and_complete(self):
         text = (source_path(HERE.parent, 'info.rkt')).read_text()
         core = (HERE.parent / 'skia-core-lib/info.rkt').read_text()
-        self.assertIn('(define version "0.79")', text)
-        self.assertIn('(define version "0.79")', core)
-        self.assertIn('("skia-core-lib" #:version "0.79")', text)
+        self.assertIn('(define version "0.80")', text)
+        self.assertIn('(define version "0.80")', core)
+        self.assertIn('("skia-core-lib" #:version "0.80")', text)
         for target in native_packages.TARGETS.values():
             self.assertIn('("' + target['package'] + '" #:version "1.0"', core)
         for name in ('skia-doc', 'skia-fonts-1', 'scribble-lib', 'racket-index'):
@@ -432,8 +432,8 @@ class WorkflowAndIntegration(unittest.TestCase):
         meta = (HERE.parent / 'skia/info.rkt').read_text()
         for name in ('skia-lib', 'scribble-lib', 'racket-index', 'pict-doc'):
             self.assertIn('"' + name + '"', doc)
-        self.assertIn('("skia-lib" #:version "0.79")', meta)
-        self.assertIn('("skia-doc" #:version "0.79")', meta)
+        self.assertIn('("skia-lib" #:version "0.80")', meta)
+        self.assertIn('("skia-doc" #:version "0.80")', meta)
     def test_symbol_auditors_normalize_nm_formats(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)

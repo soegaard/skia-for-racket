@@ -72,7 +72,7 @@ def main(argv=None, *, root=ROOT):
         print('Release candidate validation failed: ' + str(error), file=sys.stderr)
     finally:
         (directory / 'result.json').write_text(json_text(result), encoding='utf-8', newline='\n')
-        summary = ('## Release candidate — 0.79\n\nStatus: **' + result['status'] + '**.\n\n'
+        summary = ('## Release candidate — 0.80\n\nStatus: **' + result['status'] + '**.\n\n'
                    'Source policy checks alone do not establish runtime acceptance. '
                    'No tag or release was published. See result.json, source.json, the frozen policy, '
                    'and the job/step/artifact evidence.\n')

@@ -389,7 +389,7 @@ class Integration(unittest.TestCase):
         s = (source_path(HERE.parent, 'tools/ci-import-smoke.rkt')).read_text()
         self.assertIn('skia/gpu-interop', s); self.assertIn('skia/unsafe/gpu-d3d12', s)
     def test_stage_and_native_pin(self):
-        self.assertIn('(define version "0.79")', (source_path(ROOT, 'info.rkt')).read_text())
+        self.assertIn('(define version "0.80")', (source_path(ROOT, 'info.rkt')).read_text())
         self.assertEqual((source_path(ROOT, 'private/native-default-version.txt')).read_text().strip(), '3.119.1')
     def test_registry_includes_completed_metal_wrapper(self):
         data = json.loads((source_path(ROOT, 'private/gpu-backends.json')).read_text())

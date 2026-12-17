@@ -1,30 +1,24 @@
 # Portability and evidence
 
-November 23 Git-layout amendment: the current source packages are `skia`,
-`skia-lib` and `skia-doc`, with three managed macOS/Linux/Windows x86-64 native packages. The explicit
-Windows NuGet installer remains a developer route. Fonts belong to `skia-doc`; there is no standalone font
-package. The old unsplit full gate passed at `7693d907` / run `45096827302`
-attempt 2. The split needs fresh CI and public Git-source checks. See
-[the current runbook](PACKAGE-PUBLICATION.md) and
-[local validation](GIT-PACKAGE-VALIDATION.md); earlier dated records below are
-historical. No publication is authorized by this implementation.
+The 0.80 candidate has four source packages (`skia`, `skia-core-lib`,
+`skia-lib` and `skia-doc`) and six native packages. Linux AArch64 and
+Windows ARM64 have redistribution approval and still need runtime
+qualification. See the [publication runbook](PACKAGE-PUBLICATION.md)
+for the current layout. Earlier results apply to the revisions tested.
 
-
-## Catalog candidate — 0.79
+## Catalog candidate — 0.80
 
 Automatic native data targets are macOS ARM64/x86-64 and glibc
 Linux x86-64 including actual natipkg, on 64-bit Racket CS 8.18 and released 9.3.
 This is the qualification matrix, not an assertion that all new lanes have
 passed. See [exact local results and external gaps](CATALOG-VALIDATION.md).
-Managed libraries share an isolated generation-qualified Racket library
-directory. Linux natipkg explicitly declares and initializes Racket's
+Managed libraries install in Racket's `lib` directory. Linux natipkg explicitly declares and initializes Racket's
 fontconfig/TTF support. Ordinary Linux requires OS fontconfig; the observed
 GLIBC 2.27 symbol floor is not a universal old-distribution qualification.
-Linux ARM64, musl, 32-bit and other new targets are not advertised.
+The qualification matrix excludes Linux ARM64, musl and 32-bit targets.
 
 Windows x86-64 selects `skia-native-win32-x86_64-1` on the same CS 8.18/9.3
-matrix. Racket manages its paired `skia-native-1` directory in every package
-form. Full Windows CPU, WARP, DXGI and feature checks remain required. The
+matrix. Racket manages both native DLLs in each package form. Full Windows CPU, WARP, DXGI and feature checks remain required. The
 current managed route needs fresh Windows execution evidence; older direct
 NuGet and managed-package results do not qualify this changed source layout.
 The optional direct NuGet installer remains a developer route. See

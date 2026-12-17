@@ -128,7 +128,7 @@ model for a playable game. The game does not require the editor or pixel lessons
 @section[#:tag "running-examples"]{Running the Examples}
 
 The intended catalog command is @command-text["raco pkg install --auto skia"].
-The 0.79 package names are unpublished candidates; use the repository's
+The 0.80 package names are unpublished candidates; use the repository's
 disposable staging catalog until qualification and separate publication
 approval. The native and declared font data packages are dependencies, and
 ordinary setup builds the manuals without a manual native-install script. The

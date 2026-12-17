@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 
-STAGE = '0.79'
+STAGE = '0.80'
 BASELINE = 'e944213d0fac4b02ef81bb35beb1e26729aca8f7'
 WORKFLOW = '.github/workflows/release-candidate.yml'
 POLICY = 'api/release-candidate-policy.json'
@@ -321,7 +321,7 @@ def build_policy(root: Path) -> dict:
     # Validate selector semantics by freezing the existing, independently tested selector.
     for file in ('tools/validation_regressions.py', 'tools/ci_matrix.py'):
         hashes[file] = digest(relative(root, file))
-    return {'schema': 1, 'stage': STAGE, 'baseline_commit': BASELINE, 'package_version': '0.79',
+    return {'schema': 1, 'stage': STAGE, 'baseline_commit': BASELINE, 'package_version': '0.80',
             'workflow': WORKFLOW, 'self_job': GATE, 'needs': sorted(ROOT_JOBS),
             'workflow_sources': dict(sorted(hashes.items())), 'jobs': sorted(jobs, key=lambda j: j['name']),
             'artifact_names': sorted(artifacts), 'evidence_basis': 'same-run-attempt-job-step-and-artifact-evidence',
@@ -329,9 +329,9 @@ def build_policy(root: Path) -> dict:
 
 
 def generated_report(policy):
-    lines = ['# Release candidate matrix — 0.79', '',
+    lines = ['# Release candidate matrix — 0.80', '',
              'Generated from the reviewed local reusable-workflow graph. Not a run receipt.', '',
-             f"Integration baseline: `{policy['baseline_commit']}`. Package version: **0.79**.", '',
+             f"Integration baseline: `{policy['baseline_commit']}`. Package version: **0.80**.", '',
              f"**{len(policy['jobs'])} required jobs; {len(policy['artifact_names'])} required evidence artifacts.**", '',
              'All jobs must finish successfully in one attempt of the Release candidate workflow.',
              'The in-progress `Release candidate required` verifier is the sole exception to the job list below.', '',

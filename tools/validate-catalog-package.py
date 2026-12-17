@@ -296,7 +296,7 @@ class Validator:
         reports = []
         for order in ((), ('--draw-first',)):
             report = json.loads(self.run(environment, '-l', 'skia/tools/catalog-smoke', '--', *order))
-            need(report['status'] == 'passed' and report['source_version'] == '0.79', 'incomplete installed smoke')
+            need(report['status'] == 'passed' and report['source_version'] == '0.80', 'incomplete installed smoke')
             collection = Path(report['collection']).resolve()
             need(collection.is_relative_to(environment[2]), 'collection escaped disposable installation')
             lock = read_json(ROOT / 'packaging/native-assets.json')

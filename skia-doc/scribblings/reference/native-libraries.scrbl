@@ -52,7 +52,7 @@ increment. That value does not report the SkiaSharp package version or establish
 which drawing operations a document writer supports.
 
 The intended catalog command is @commandline{raco pkg install --auto skia}.
-The proposed 0.79 names are unpublished candidates; maintainers must use the
+The proposed 0.80 names are unpublished candidates; maintainers must use the
 disposable catalog described in the repository publication runbook until
 qualification and separate publication approval. Ordinary setup builds the
 manuals and needs no native-install command on supported macOS, Linux or Windows

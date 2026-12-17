@@ -1,13 +1,13 @@
 #lang info
 
 (define collection 'multi)
-(define version "0.79")
+(define version "0.80")
 (define pkg-desc "Skia drawing and text shaping, with documentation and tutorials")
 (define pkg-authors '(soegaard))
 (define license 'MIT)
 (define deps '(("base" #:version "8.18")
-               ("skia-core-lib" #:version "0.79")
-               ("skia-lib" #:version "0.79") ("skia-doc" #:version "0.79")))
+               ("skia-core-lib" #:version "0.80")
+               ("skia-lib" #:version "0.80") ("skia-doc" #:version "0.80")))
 (define implies '("skia-lib" "skia-core-lib"))
 (define build-deps '())
 (define setup-collects '())

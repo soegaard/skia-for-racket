@@ -3980,11 +3980,11 @@
     "ci",
     "inventory"
   ],
-  "package_version": "0.79",
+  "package_version": "0.80",
   "release_ready": false,
   "schema": 1,
   "self_job": "Release candidate required",
-  "stage": "0.79",
+  "stage": "0.80",
   "workflow": ".github/workflows/release-candidate.yml",
   "workflow_sources": {
     ".github/workflows/acceptance.yml": "6f50a3c8d12e12d061b46ffe68f2e6c5ae8d825de0475359230c68cb642a723b",
