@@ -8432,6 +8432,7 @@
     "typefaces.rkt",
     "unsafe/gpu-d3d12.rkt",
     "unsafe/gpu-metal.rkt",
+    "unsafe/gpu.rkt",
     "unsafe/harfbuzz.rkt",
     "unsafe/native.rkt"
   ],

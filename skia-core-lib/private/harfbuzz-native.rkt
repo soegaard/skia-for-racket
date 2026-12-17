@@ -19,7 +19,8 @@
          "harfbuzz-types.rkt")
 (provide harfbuzz-package-version harfbuzz-platform harfbuzz-filename
          harfbuzz-check! harfbuzz-available? harfbuzz-native-version
-         harfbuzz-native-library-path harfbuzz-library-report)
+         harfbuzz-native-library-path harfbuzz-library-report
+         harfbuzz-native-library)
 
 ;;;
 ;;; Platform Selection and Isolated Loading
@@ -164,6 +165,11 @@
               "  native package: ~a\n  loader errors: ~a")
              harfbuzz-package-version (reverse failures)))
     found))
+
+; harfbuzz-native-library : -> ffi-lib?
+;   Returns the loaded HarfBuzz library, for clients that bind entry points that the binding does
+;   not declare.
+(define (harfbuzz-native-library) (car (force hb-library)))
 
 (define (harfbuzz-library-report)
   (harfbuzz-check!)

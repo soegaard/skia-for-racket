@@ -48,8 +48,8 @@
 (define (skia-native-procedure name) (native-entry-procedure name))
 
 ; skia-native-library : -> ffi-lib?
-;   Returns the loaded Skia library, for clients that bind entry points that the binding declares
-;   elsewhere (such as the GPU entry points) or not at all.
+;   Returns the loaded Skia library, for clients that bind entry points that this module does not
+;   export.
 (define (skia-native-library) (car (force native-library)))
 
 ;;;

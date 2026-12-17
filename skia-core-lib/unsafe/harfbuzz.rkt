@@ -23,6 +23,7 @@
          "../private/harfbuzz-types.rkt")
 
 (provide (matching-identifiers-out #rx"^hb_" (all-from-out "../private/harfbuzz-native.rkt"))
+         harfbuzz-native-library
          (all-from-out "../private/harfbuzz-types.rkt"))
 
 (harfbuzz-check!)

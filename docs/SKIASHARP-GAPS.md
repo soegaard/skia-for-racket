@@ -6,7 +6,7 @@ Baseline: `4a6082274e06456aa385fa9337c31528f2f44a4a`. Comparison: SkiaSharp **3.
 
 ## Scope and evidence
 
-**140 capability families; 849 core C function declarations; 86 managed source files; 64 public Racket modules.**
+**140 capability families; 849 core C function declarations; 86 managed source files; 65 public Racket modules.**
 The baseline expects **679 distinct bindings** across **nine registries**, including **610 CPU bindings**. These are not feature-completion percentages.
 
 Each scoped C declaration has exactly one primary disposition. Managed files map to one or more capability families; this does **not** classify every C# overload, property, enum value, platform UI package, or Skia add-on. Normalized C declarations are pinned inputs; the explicit upstream-checkout gate verifies their source bytes and names.

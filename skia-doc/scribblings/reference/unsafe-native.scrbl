@@ -1,12 +1,13 @@
 #lang scribble/manual
 
 @(require (for-label racket/base racket/contract (except-in ffi/unsafe ->)
-                     skia/unsafe/native skia/unsafe/harfbuzz skia/bidi))
+                     skia/unsafe/native skia/unsafe/gpu skia/unsafe/harfbuzz
+                     skia/bidi))
 
 @title[#:tag "skia-unsafe-native"]{Direct Native Access}
 
-These libraries give trusted clients direct access to the native Skia and
-HarfBuzz functions that the bindings use, without the checking, auditing, and
+These libraries give trusted clients direct access to the native Skia
+(including GPU) and HarfBuzz functions that the bindings use, without the checking, auditing, and
 lifetime management of the rest of the API. They suit a client that manages
 native objects itself and makes many small calls, such as a drawing backend for
 another graphics library. The bidirectional-text library supplies the
@@ -52,8 +53,66 @@ the function on its first call, which adds overhead to every call.
 
 @defproc[(skia-native-library) ffi-lib?]{
 Returns the loaded Skia library, for use with @racket[get-ffi-obj] to access C
-functions that this module does not export, such as the GPU functions. The
-caller is responsible for supplying each function's correct type.
+functions that this module does not export. The caller is responsible for
+supplying each function's correct type.
+}
+
+@section{Skia's GPU C API}
+
+@defmodule[skia/unsafe/gpu]
+
+The library is explicitly unsafe. Passing a wrong pointer or argument, using a
+released object, or calling a function for an OpenGL context when that context
+is not current can crash the process or corrupt memory.
+
+Like @racketmodname[skia/unsafe/native], the library exports SkiaSharp C
+functions under their C names as foreign procedures, with pointers to records
+passed as plain pointers. The functions are those for creating and flushing GPU
+contexts, for creating surfaces on the GPU, and for wrapping a native render
+target, such as a Metal texture or an OpenGL framebuffer, so that Skia can draw
+to it:
+
+@itemlist[
+
+ @item{contexts: @racketidfont{gr_direct_context_make_metal},
+       @racketidfont{gr_direct_context_make_gl},
+       @racketidfont{gr_direct_context_flush}, and
+       @racketidfont{gr_direct_context_submit};}
+
+ @item{OpenGL interfaces: @racketidfont{gr_glinterface_create_native_interface},
+       @racketidfont{gr_glinterface_assemble_gl_interface}, whose second
+       argument is a Racket procedure that takes a context pointer and a
+       function name as a string and returns the function's address, and
+       @racketidfont{gr_glinterface_unref};}
+
+ @item{backend render targets: @racketidfont{gr_backendrendertarget_new_metal},
+       @racketidfont{gr_backendrendertarget_new_gl}, and
+       @racketidfont{gr_backendrendertarget_delete}; and}
+
+ @item{surfaces: @racketidfont{sk_surface_new_render_target} and
+       @racketidfont{sk_surface_new_backend_render_target}.}
+
+]
+
+The ownership rules are those of the SkiaSharp C API, and the client is
+responsible for any setup that a native API needs around a call, such as making
+an OpenGL context current. The library also exports the
+@racketidfont{_gr-gl-framebuffer-info} record layout, whose fields are a
+framebuffer object's name, its internal format, and whether it is protected,
+with its constructor and accessors, and the surface-origin constants
+@racketidfont{GR-SURFACE-ORIGIN-TOP-LEFT} and
+@racketidfont{GR-SURFACE-ORIGIN-BOTTOM-LEFT}.
+
+A GPU API's functions exist only in a Skia library that supports the API, such
+as Metal on Mac OS. Instantiating the library loads the selected Skia library,
+but it does not resolve functions: each function is resolved on its first call,
+which raises @racket[exn:fail] if the Skia library lacks it, and after which the
+exported variable refers directly to the foreign procedure.
+
+@defproc[(skia-gpu-procedure [name symbol?]) procedure?]{
+Like @racket[skia-native-procedure], returns the foreign procedure for the C
+function @racket[name], which must be one that the library exports, resolving
+it if needed.
 }
 
 @section{HarfBuzz's C API}
@@ -76,6 +135,13 @@ as for the bindings' own text shaping. On Linux, it is isolated from any other
 HarfBuzz library in the process. Instantiating the library loads the HarfBuzz
 library, checks its version, and resolves every function, raising
 @racket[exn:fail] if any of those steps fails.
+
+@defproc[(harfbuzz-native-library) ffi-lib?]{
+Returns the loaded HarfBuzz library, for use with @racket[get-ffi-obj] to
+access C functions that this module does not export, such as the functions for
+font callbacks. The caller is responsible for supplying each function's
+correct type.
+}
 
 @section{Bidirectional Text}
 

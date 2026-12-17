@@ -33,6 +33,8 @@
                ("draw-lib" #:version "1.22")
                "gui-lib" "rackunit-lib" "pict-lib" "plot-lib"))
 
+(define implies '("skia-core-lib"))
+
 ; license : symbol?
 ;   Declares the package's MIT license using Racket package metadata syntax.
 (define license 'MIT)
