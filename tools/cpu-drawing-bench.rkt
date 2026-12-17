@@ -31,25 +31,26 @@
 ; source-info : -> hash?
 ;   Records the checkout revision when available and fingerprints installed copies too.
 (define (source-info)
-  (define lib (simplify-path (build-path tools-dir 'up "skia-lib")))
-  (unless (eq? make-surface (dynamic-require (build-path lib "main.rkt") 'make-surface))
+  (define root (simplify-path (build-path tools-dir 'up)))
+  (unless (eq? make-surface (dynamic-require (build-path root "skia-core-lib" "main.rkt") 'make-surface))
     (error 'benchmark "different Skia module loaded"))
   (define (git . args)
-    (and (file-exists? (build-path lib 'up ".git" "HEAD"))
+    (and (file-exists? (build-path root ".git" "HEAD"))
          (find-executable-path "git")
          (let ([out (open-output-string)])
-           (and (parameterize ([current-directory lib] [current-output-port out])
+           (and (parameterize ([current-directory root] [current-output-port out])
                   (apply system* (find-executable-path "git") args))
                 (string-trim (get-output-string out))))))
-  (define changes (git "status" "--porcelain" "--" "."))
+  (define changes (git "status" "--porcelain" "--" "skia-core-lib" "skia-lib"))
   (define files
-    (for*/list ([dir '("." "private")]
-                [p (in-list (directory-list (build-path lib dir)))]
+    (for*/list ([package '("skia-core-lib" "skia-lib")]
+                [dir '("." "private")]
+                [p (in-list (directory-list (build-path root package dir)))]
                 #:when (regexp-match? #rx"[.]rkt$" p))
-      (build-path dir p)))
+      (build-path package dir p)))
   (hasheq 'revision (or (git "rev-parse" "HEAD") "unknown")
           'dirty (if changes (not (string=? changes "")) 'null)
-          'implementation (fingerprint lib files)
+          'implementation (fingerprint root files)
           'harness (fingerprint tools-dir '("cpu-drawing-bench.rkt" "cpu-drawing-work.rkt"
                                             "../skia-lib/private/gpu-performance-util.rkt"))))
 
@@ -146,6 +147,11 @@
 
 (module+ test
   (require rackunit)
+  (test-case "resolve the installed core and fingerprint both library packages"
+    (define info
+      (parameterize ([current-directory (find-system-path 'temp-dir)])
+        (source-info)))
+    (check-regexp-match #px"^[0-9a-f]{64}$" (hash-ref info 'implementation)))
   (define log '())
   (define (mark! v) (set! log (cons v log)))
   (parameterize ([performance-clock (lambda () (mark! 'clock) 5.0)])

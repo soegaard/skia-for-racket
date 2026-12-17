@@ -9,7 +9,8 @@ below include both the Racket wrapper and Skia's CPU work.
 ## How to run it
 
 Use the repository's usual Racket CS and compatible native libraries. The
-driver imports the adjacent `skia-lib` directly and checks the module identity.
+driver checks that `skia` resolves to the adjacent `skia-core-lib` and uses
+the drawing adapter from `skia-lib`.
 Run from the repository root with a fresh report filename each time.
 
 ```sh
@@ -45,7 +46,7 @@ repeat changes over 5% on control workloads before drawing conclusions.
 
 Reports identify the OS, architecture, VM, Racket and native versions, hashed
 machine description, binary, driver and source. The implementation hash covers
-the top-level and private Racket modules of `skia-lib`. For extracted trees
+the top-level and private Racket modules of both `skia-core-lib` and `skia-lib`. For extracted trees
 without Git metadata, revision is `unknown` and dirty state is null. The
 inspector permits the implementation to differ, checks configuration and
 environment equality, recomputes summaries and rejects different output.
