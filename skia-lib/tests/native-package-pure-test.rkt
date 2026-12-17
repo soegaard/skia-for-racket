@@ -61,14 +61,18 @@
     (check-equal? (managed-package-name "x86_64-macosx") "skia-native-x86_64-macosx-1")
     (check-equal? (managed-package-name "x86_64-linux-natipkg") "skia-native-x86_64-linux-1")
     (check-equal? (managed-package-name "win32\\x86_64") "skia-native-win32-x86_64-1")
+    (check-equal? (managed-package-name "win32\\arm64") "skia-native-win32-arm64-1")
+    (check-equal? (managed-package-name "aarch64-linux") "skia-native-aarch64-linux-1")
+    (check-equal? (managed-package-name "aarch64-linux-natipkg") "skia-native-aarch64-linux-1")
     (check-false (managed-package-name "win32\\aarch64")))
 
   (test-case "package selection agrees with skia-core-lib's dependencies"
     (define deps (for/list ([row (in-list ((get-info/full core-root) 'deps))]
                             #:when (and (pair? row) (memq '#:platform row)))
                    (cons (car row) (cadr (memq '#:platform row)))))
-    (for ([subpath '("aarch64-macosx" "x86_64-macosx" "win32\\x86_64" "win32\\aarch64"
-                     "x86_64-linux" "x86_64-linux-natipkg" "aarch64-linux" "i386-linux")])
+    (for ([subpath '("aarch64-macosx" "x86_64-macosx" "win32\\x86_64" "win32\\arm64"
+                     "win32\\aarch64" "x86_64-linux" "x86_64-linux-natipkg" "aarch64-linux"
+                     "aarch64-linux-natipkg" "i386-linux")])
       (define declared
         (for/first ([dep (in-list deps)]
                     #:when (matching-platform? (cdr dep) #:system-library-subpath (string->path subpath)))

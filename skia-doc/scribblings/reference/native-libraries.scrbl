@@ -56,16 +56,17 @@ The proposed 0.79 names are unpublished candidates; maintainers must use the
 disposable catalog described in the repository publication runbook until
 qualification and separate publication approval. Ordinary setup builds the
 manuals and needs no native-install command on supported macOS, Linux or Windows
-x86-64. The native packages contain both pinned libraries and their notices.
+platforms. The native packages contain both pinned libraries and their notices.
 Imports, setup and first rendering never initiate a native download. Package
 removal owns the managed generation; source, built and binary-library packages
 retain the native dependency and payload. The explicit Windows NuGet installer
 remains an optional developer tool with its own removal command.
 
-Qualification targets are 64-bit Racket CS 8.18/9.3 on macOS ARM64/x86-64, Windows x86-64 and
-glibc Linux x86-64, including the real @tt{natipkg} target. Ordinary Linux needs
-OS fontconfig and a default Latin font; natipkg declares Racket's native and
-FreeFont support. This target list does not claim that the complete execution
+Qualification targets are 64-bit Racket CS 8.18/9.3 on macOS ARM64/x86-64,
+Windows x86-64/ARM64 and glibc Linux x86-64/ARM64, including the real @tt{natipkg}
+targets. Linux needs glibc 2.27 or later and a default Latin font. Ordinary Linux
+x86-64 also needs OS fontconfig, while the Linux ARM64 library includes its own
+fontconfig; natipkg declares Racket's native and FreeFont support. This target list does not claim that the complete execution
 matrix has passed. Imports perform no native load, font probing or download.
 
 @defproc[(skia-check!)

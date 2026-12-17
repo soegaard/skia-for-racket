@@ -58,7 +58,7 @@ identities and six binary inspections; the lock binds its digest and the builder
 ships it in every native package. Windows normal and delayed imports were both
 checked; neither pinned DLL has a delayed import. The Windows native package
 contains these same locked DLLs and their upstream/component notices. Raw NuGets
-and all native binaries remain excluded from the three source packages.
+and all native binaries remain excluded from the four source packages.
 
 The fonts are not installed into system font directories or substituted for the
 public system font manager. Executable script tutorials select the declared
@@ -78,12 +78,14 @@ publication approval remain required.
 Ordinary Linux's explicit OS baseline includes glibc >= 2.27, fontconfig and a
 default Latin font (`fonts-dejavu-core` in CI).
 For the real `x86_64-linux-natipkg` target, the Linux native package declares
-`draw-x86_64-linux-natipkg-3` and `draw-ttf-x86_64-linux-natipkg` directly, so it
+`draw-x86_64-linux-natipkg-4` and `draw-ttf-x86_64-linux-natipkg` directly, so it
 does not rely on the main Skia package being installed first. The lazy Skia
 loader opens fontconfig by its absolute Racket-managed pathname, retains the
 handle, and materializes the hash-verified configuration template with absolute
 declared font/cache paths in Racket's user font cache before Skia's first
-font-manager initialization. It sets native `FONTCONFIG_FILE` only when no
+font-manager initialization. The `aarch64-linux-natipkg` target works the same
+way, except that its Skia library includes fontconfig, so the ARM64 package
+declares only `draw-ttf-aarch64-linux-natipkg`. It sets native `FONTCONFIG_FILE` only when no
 native fontconfig override exists. Both aliases and a weak default family rule
 are needed by the older natipkg fontconfig; its relative-path/prefix behavior
 was insufficient in the load-order probes. Native/source payloads are not

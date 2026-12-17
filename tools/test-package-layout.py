@@ -33,7 +33,7 @@ class Layout(unittest.TestCase):
         result = load('check-package-layout').check()
         self.assertEqual(result['fonts'], 3)
         self.assertEqual(result['editable_assets'], 43)
-        self.assertEqual(result['source_packages'], ['skia','skia-lib','skia-doc'])
+        self.assertEqual(result['source_packages'], ['skia','skia-core-lib','skia-lib','skia-doc'])
 
     def test_docs_exclude_ci_font_even_though_it_is_pinned(self):
         lock = read_json(ROOT / 'packaging/native-assets.json')
@@ -69,18 +69,21 @@ class Layout(unittest.TestCase):
 
     def test_public_sources_and_catalog_checksums(self):
         module = load('prepare-git-catalog')
-        native = {'skia-native-macos-1': 'macos-1',
+        native = {'skia-native-aarch64-macosx-1': 'macos-aarch64-1',
+                  'skia-native-x86_64-macosx-1': 'macos-x86_64-1',
                   'skia-native-x86_64-linux-1': 'linux-x86_64-1',
-                  'skia-native-win32-x86_64-1': 'windows-x86_64-1'}
+                  'skia-native-aarch64-linux-1': 'linux-aarch64-1',
+                  'skia-native-win32-x86_64-1': 'windows-x86_64-1',
+                  'skia-native-win32-arm64-1': 'windows-aarch64-1'}
         expected = {name: 'https://github.com/soegaard/skia-libs.git#' + branch
                     for name, branch in native.items()}
-        for name in ('skia', 'skia-lib', 'skia-doc'):
+        for name in ('skia', 'skia-core-lib', 'skia-lib', 'skia-doc'):
             expected[name] = 'https://github.com/soegaard/skia-for-racket.git?path=' + name + '#main'
         self.assertEqual(module.SOURCES, expected)
         metadata = ROOT / 'output/fixture'
         rows = module.rows('a'*40, metadata_root=metadata)
-        self.assertEqual(len(rows), 6)
-        self.assertEqual(len({row['sha1'] for row in rows}), 4)
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(len({row['sha1'] for row in rows}), 7)
         for row in rows:
             name = row['name']
             self.assertEqual(row['source'], expected[name])

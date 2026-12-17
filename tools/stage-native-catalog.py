@@ -101,7 +101,8 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
         cache = output / 'inputs'
         module('prepare-native-packages').prepare(lock, cache)
     artifacts = output / 'artifacts'
-    module('build-native-packages').build(lock, cache, artifacts, local_candidate=True)
+    module('build-native-packages').build(lock, cache, artifacts, local_candidate=True,
+                                          transformed=cache / 'transformed')
     source = source_archives(ROOT, artifacts, allow_dirty=allow_dirty)
     native = read_json(artifacts / 'native-artifacts.json')
     rows = []

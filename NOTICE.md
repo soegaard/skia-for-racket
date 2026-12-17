@@ -1,14 +1,15 @@
 # Third-party components
 
-The native packages redistribute unmodified binaries from the
-[SkiaSharp project](https://github.com/mono/SkiaSharp). Original licenses and
+The native packages redistribute binaries from the
+[SkiaSharp project](https://github.com/mono/SkiaSharp), unmodified except that the
+universal macOS libraries are thinned to one architecture and re-signed. Original licenses and
 third-party notices are included, together with the component notices in
 `packaging/licenses/` and the inventory in `packaging/COMPONENTS.md`.
 
-The `skia` and `skia-lib` source packages contain no native library or font files.
-macOS, Linux and Windows x86-64 use separate native data packages containing the
-pinned upstream binaries. Raw NuGets and native libraries are excluded from
-the three source packages.
+The `skia`, `skia-core-lib` and `skia-lib` source packages contain no native library or
+font files. macOS, Linux and Windows (x86-64 and ARM64) use separate native data packages
+containing the pinned upstream binaries. Raw NuGets and native libraries are excluded from
+the four source packages.
 
 The `skia-doc` package contains unmodified Noto fonts, SIL OFL
 notices and font copyright records. The binding's MIT license does not replace

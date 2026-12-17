@@ -4656,7 +4656,9 @@
     },
     {
       "backend_scope": "No implemented public route asserted for this capability. Native build/platform support and the planned stage require separate acceptance.",
-      "bindings_expected": [],
+      "bindings_expected": [
+        "sk_image_new_raster"
+      ],
       "document_behavior": "Not a drawing operation.",
       "execution_evidence": "not-asserted; test-source references and baseline CI evidence are separate",
       "id": "images.raw-storage",
@@ -4677,7 +4679,6 @@
       "test_sources": [],
       "title": "Unrestricted no-copy image storage and release callbacks",
       "unbound_declarations": [
-        "sk_image_new_raster",
         "sk_image_new_raster_data"
       ]
     },
@@ -8371,6 +8372,7 @@
   "public_modules": [
     "advanced-layers.rkt",
     "annotations.rkt",
+    "bidi.rkt",
     "bitmap.rkt",
     "canvas-matrix.rkt",
     "canvas-primitives.rkt",
@@ -8418,8 +8420,8 @@
     "pictures.rkt",
     "portable-drawing.rkt",
     "projective-matrix.rkt",
-    "raster-buffers.rkt",
     "racket-draw.rkt",
+    "raster-buffers.rkt",
     "render-canvas.rkt",
     "runtime-effects.rkt",
     "specialized-canvases.rkt",
@@ -8429,7 +8431,9 @@
     "text-blobs.rkt",
     "typefaces.rkt",
     "unsafe/gpu-d3d12.rkt",
-    "unsafe/gpu-metal.rkt"
+    "unsafe/gpu-metal.rkt",
+    "unsafe/harfbuzz.rkt",
+    "unsafe/native.rkt"
   ],
   "review_granularity": "Capability families plus an explicit disposition for every core C function declaration; managed sources are covered as source families, not every overload or property.",
   "schema": 1,

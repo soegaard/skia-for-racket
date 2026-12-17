@@ -25,7 +25,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BINDINGS = (
-    ('private/native.rkt', 'define-native', 1, 'cpu'),
+    ('private/native-entries.rkt', 'define-native', 1, 'cpu'),
     ('private/gpu-native.rkt', 'define-gpu-native', 2, 'gpu-context'),
     ('private/gpu-surface-native.rkt', 'define-surface-native', 3, 'gpu-surface'),
     ('private/gpu-image-native.rkt', 'define-image-native', 2, 'gpu-image'),

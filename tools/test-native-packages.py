@@ -31,14 +31,15 @@ def spec(extra='', *, encoding='utf-8'):
             '</metadata></package>').encode(encoding)
 
 
-def elf():
+def elf(machine=62):
     return struct.pack('<16sHHIQQQIHHHHHH', b'\x7fELF\x02\x01' + b'\0' * 10,
-                       3, 62, 1, 0, 0, 64, 0, 64, 0, 0, 64, 1, 0) + b'\0' * 64
+                       3, machine, 1, 0, 0, 64, 0, 64, 0, 0, 64, 1, 0) + b'\0' * 64
 
 
 def nuget_members():
     return {'SkiaSharp.NativeAssets.Linux.nuspec': spec(),
             'runtimes/linux-x64/native/libSkiaSharp.so': elf(),
+            'runtimes/linux-arm64/native/libSkiaSharp.so': elf(183),
             'LICENSE.txt': b'fixture license', 'THIRD-PARTY-NOTICES.txt': b'fixture notices'}
 
 
@@ -88,7 +89,8 @@ class LockedInputs(unittest.TestCase):
 
     def test_observation_does_not_approve(self):
         result = self.inspect(nuget_members())
-        self.assertEqual(result['inspection']['architectures'], ['x86_64'])
+        self.assertEqual(result['libraries']['linux-x64']['inspection']['architectures'], ['x86_64'])
+        self.assertEqual(result['libraries']['linux-arm64']['inspection']['architectures'], ['aarch64'])
         self.assertNotIn('redistribution_approved', result)
         self.assertEqual(len(result['sha256']), 64)
 
@@ -105,7 +107,7 @@ class LockedInputs(unittest.TestCase):
     def test_wrong_member(self):
         members = nuget_members()
         value = members.pop('runtimes/linux-x64/native/libSkiaSharp.so')
-        members['runtimes/linux-arm64/native/libSkiaSharp.so'] = value
+        members['runtimes/linux-x86/native/libSkiaSharp.so'] = value
         with self.assertRaisesRegex(ValueError, 'missing archive member'):
             self.inspect(members)
 
@@ -140,6 +142,10 @@ class LockedInputs(unittest.TestCase):
         struct.pack_into('<H', value, 18, 183)
         members['runtimes/linux-x64/native/libSkiaSharp.so'] = value
         with self.assertRaisesRegex(ValueError, 'x86-64'):
+            self.inspect(members)
+        members = nuget_members()
+        members['runtimes/linux-arm64/native/libSkiaSharp.so'] = elf()
+        with self.assertRaisesRegex(ValueError, 'AArch64'):
             self.inspect(members)
 
     def test_bad_archive_hash(self):
@@ -269,6 +275,42 @@ class Archives(unittest.TestCase):
                 with self.subTest(inspector=inspect.__name__), self.assertRaises(ValueError):
                     inspect(value)
 
+    def test_thin_macho_architecture_and_install_name(self):
+        def thin(cpu, name=b'libSkiaSharp.dylib'):
+            command = struct.pack('<IIIIII', 0xd, 24 + 32, 24, 0, 0, 0) + name.ljust(32, b'\0')
+            header = struct.pack('<IIIIIIII', 0xfeedfacf, cpu, 0, 6, 1, len(command), 0, 0)
+            return header + command
+        observed = n.inspect_macho(thin(0x100000c), 'aarch64')
+        self.assertEqual(observed['architectures'], ['aarch64'])
+        self.assertEqual(observed['slices'][0]['dylibs'], [dict(command='0xd', name='libSkiaSharp.dylib')])
+        self.assertFalse(observed['slices'][0]['signed'])
+        with self.assertRaisesRegex(ValueError, 'wrong architecture'):
+            n.inspect_macho(thin(0x1000007), 'aarch64')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'libSkiaSharp.dylib'
+            for name, message in ((b'libSkiaSharp.dylib', None),
+                                  (b'@rpath/libSkiaSharp.dylib', 'install name')):
+                data = thin(0x100000c, name)
+                path.write_bytes(data)
+                record = dict(filename='libSkiaSharp.dylib', size=len(data), sha256=n.sha256(data),
+                              inspection=n.inspect_macho(data, 'aarch64'))
+                with self.subTest(name=name):
+                    if message:
+                        with self.assertRaisesRegex(ValueError, message):
+                            n.check_transformed_library(path, 'macos-aarch64', record)
+                    else:
+                        self.assertEqual(n.check_transformed_library(path, 'macos-aarch64', record), data)
+            record['sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'differs from lock'):
+                n.check_transformed_library(path, 'macos-aarch64', record)
+
+    def test_targets_serve_each_subpath_once(self):
+        self.assertEqual(n.target_for_subpath('aarch64-linux-natipkg'), 'linux-aarch64')
+        self.assertEqual(n.target_for_subpath('win32\\arm64'), 'win32-arm64')
+        with self.assertRaisesRegex(ValueError, 'no native package'):
+            n.target_for_subpath('i386-linux')
+        self.assertEqual(sorted(n.SUBPATHS), sorted(n.TARGETS))
+
     def test_wrong_elf_machine(self):
         value = bytearray(64)
         value[:6] = b'\x7fELF\x02\x01'
@@ -284,7 +326,7 @@ class Archives(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             lock = root / 'lock.json'
-            lock.write_bytes(n.json_bytes(dict(schema=1, generation=1, directory='skia-native-1', review={})))
+            lock.write_bytes(n.json_bytes(dict(schema=1, generation=1, review={})))
             with self.assertRaisesRegex(ValueError, 'review; release assembly refused'):
                 mod.build(lock, root, root / 'out')
             self.assertFalse((root / 'out').exists())

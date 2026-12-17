@@ -132,7 +132,7 @@ class RepositoryIntegration(unittest.TestCase):
         self.assertTrue(result["in_scope_gaps_closed"])
         self.assertFalse(result["release_ready"])
     def test_no_new_native_layout_or_raw_null_binding(self):
-        native = (source_path(ROOT, 'private/native.rkt')).read_text()
+        native = (source_path(ROOT, 'private/native-entries.rkt')).read_text()
         for name in v.NATIVE_SYMBOLS:
             self.assertEqual(native.count("(define-native " + name + " "), 1)
         self.assertNotIn("(define-native sk_surface_new_null ", native)

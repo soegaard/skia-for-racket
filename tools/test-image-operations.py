@@ -64,7 +64,7 @@ class Sources(unittest.TestCase):
     def text(self,name):return (source_path(ROOT, name)).read_text(encoding='utf-8')
     def test_native_signatures_in_existing_CPU_registry(self):
         import api_inventory as inv
-        rows=[f for f in inv.forms(self.text('private/native.rkt')) if type(f) is list and f and f[0]=='define-native']
+        rows=[f for f in inv.forms(self.text('private/native-entries.rkt')) if type(f) is list and f and f[0]=='define-native']
         for name,signature in SIGNATURES.items():
             found=[f for f in rows if f[1]==name];self.assertEqual(len(found),1,name)
             self.assertEqual(found[0][2],['_fun',*signature.split()],name)
@@ -73,7 +73,7 @@ class Sources(unittest.TestCase):
         rows=[f for f in inv.forms(self.text('private/gpu-image-native.rkt')) if type(f) is list and f and f[0]=='define-image-native']
         found=[f for f in rows if f[2]=='sk_image_make_with_filter'];self.assertEqual(len(found),1)
         self.assertEqual(found[0][3],['_fun',*('_pointer '*7).split(),'->','_pointer'])
-        self.assertNotIn('(define-native sk_image_make_with_filter\n',self.text('private/native.rkt'))
+        self.assertNotIn('(define-native sk_image_make_with_filter\n',self.text('private/native-entries.rkt'))
     def test_seven_current_capabilities_have_public_source_anchors(self):
         import api_inventory as inv
         catalog=inv.load_catalog(ROOT);summary=inv.validate_catalog(catalog)

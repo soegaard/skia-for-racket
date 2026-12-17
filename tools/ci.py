@@ -6,7 +6,7 @@ libraries are copied into the installed package. No package/compiled/native
 cache is restored. Successful workflow execution is evidence, not configuration.
 """
 from __future__ import annotations
-from repository_layout import NATIVE_PACKAGES, source_path, library_root, documentation_root
+from repository_layout import NATIVE_PACKAGES, SOURCE_PACKAGES, source_path, library_root, documentation_root
 import argparse
 import hashlib
 import json
@@ -169,7 +169,7 @@ def verify_install(root: Path, installed: Path, home: Path, archive: Path) -> No
     for name in source_paths(root):
         if split:
             parts = Path(name).parts
-            if parts[0] not in ('skia','skia-lib','skia-doc'):
+            if parts[0] not in SOURCE_PACKAGES:
                 continue
             owner = installed.parent / parts[0]
             require(owner.resolve().is_relative_to(home.resolve()) and not owner.is_symlink(),

@@ -214,7 +214,7 @@ class Sources(unittest.TestCase):
             s=self.source(f'tests/codec-scanline-{kind}-test.rkt')
             self.assertEqual(s.count('(test-case '),count);self.assertIn(f'(define codec-scanline-{kind}-test-count {count})',s)
     def test_six_native_bindings(self):
-        s=self.source('private/native.rkt')
+        s=self.source('private/native-entries.rkt')
         for name in ('start_scanline_decode','get_scanlines','skip_scanlines','get_scanline_order','next_scanline','output_scanline'):
             self.assertEqual(s.count('(define-native sk_codec_'+name+' '),1)
     def test_no_complete_decode_fallback(self):

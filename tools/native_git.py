@@ -6,17 +6,23 @@ import os
 import subprocess
 import tempfile
 
-from native_packages import bounded_member, need, zip_index
+from native_packages import TARGETS, bounded_member, check_transformed_library, need, zip_index
 from repository_layout import NATIVE_PACKAGES
 
 REPOSITORY = 'https://github.com/soegaard/skia-libs.git'
 PINS = {
-    'skia-native-macos-1': dict(branch='macos-1',
-        commit='7d367875946d582e796ae281ba86f40b5d433d3c', tree='48e2ab0a8869f770b28a5c7eca4160187387cf50'),
+    'skia-native-aarch64-macosx-1': dict(branch='macos-aarch64-1',
+        commit='6eade61ef5ce7132a317338849abd08078bd5c24', tree='ea48311700c83160b045749429440939cd28ba3e'),
+    'skia-native-x86_64-macosx-1': dict(branch='macos-x86_64-1',
+        commit='5237ee24ad230222186590b0b275f6f933eae2f4', tree='9b7e857415e1f6347896d50ff4f6843e6326f33b'),
     'skia-native-x86_64-linux-1': dict(branch='linux-x86_64-1',
-        commit='3bad4dc03201b1f49153d0e20eacd81849428fcb', tree='c11fe83bd51e8cc79589d50090066f52201857a5'),
+        commit='b7dc2c99dad36ad672f62aeaa46b491779d99555', tree='b826d7206fddd485659e2f595396602c24fe8dbb'),
+    'skia-native-aarch64-linux-1': dict(branch='linux-aarch64-1',
+        commit='b1f43c4982b7293dba80844f2afe066a665fdf28', tree='4a927189fa98207dc3604df2bdb062459e1712c4'),
     'skia-native-win32-x86_64-1': dict(branch='windows-x86_64-1',
-        commit='0fd99557b3fffb60b1c83d4942545eb38aab9457', tree='5e8c502b64a601c3bd766302d09f311086d1471b'),
+        commit='39d5ddf9a23a155eb983f9b55aeb5b7153976321', tree='661d72c872143a813d3cbfa40a3a6a44e8cc2417'),
+    'skia-native-win32-arm64-1': dict(branch='windows-aarch64-1',
+        commit='0233f64bc0dc8deb8032007c4a08f2ab7534de08', tree='e4ddb5bbf637d200d5fafc884a2eabc616dc6fea'),
 }
 need(set(PINS) == set(NATIVE_PACKAGES), 'native Git pins do not cover the distribution')
 
@@ -59,3 +65,25 @@ def fetch_metadata():
             need(tree == pin['tree'], f'{name} public Git tree differs: {tree}')
         return {name: git(repo, 'cat-file', 'blob', pin['commit'] + ':info.rkt')
                 for name, pin in PINS.items()}
+
+
+def fetch_transformed(lock, destination):
+    """Write <destination>/<target>/<library> for the lock's transformed (thinned and signed
+    macOS) libraries, taken from the pinned native branches, and check them against the lock."""
+    need(not destination.exists(), 'transformed-library destination must be new')
+    rows = lock.get('transformed_libraries', {})
+    with tempfile.TemporaryDirectory() as repo:
+        git(repo, 'init', '--bare', '-q')
+        pins = {target: PINS[TARGETS[target]['package']] for target in rows}
+        refs = ['refs/heads/' + pin['branch'] for pin in pins.values()]
+        if refs:
+            git(repo, 'fetch', '-q', '--no-tags', '--depth=1', REPOSITORY, *(r + ':' + r for r in refs))
+        for target, pair in rows.items():
+            pin = pins[target]
+            head = git(repo, 'rev-parse', 'refs/heads/' + pin['branch']).decode().strip()
+            need(head == pin['commit'], f'{TARGETS[target]["package"]} public branch moved to {head}')
+            for record in pair.values():
+                path = destination / target / record['filename']
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(git(repo, 'cat-file', 'blob', pin['commit'] + ':' + record['filename']))
+                check_transformed_library(path, target, record)

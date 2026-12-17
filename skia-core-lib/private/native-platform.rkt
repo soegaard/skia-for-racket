@@ -16,7 +16,7 @@
   (case os
     [(macosx) "osx"]
     [(unix) (case arch [(x86_64) "linux-x64"] [(aarch64) "linux-arm64"] [else #f])]
-    [(windows) (case arch [(x86_64) "win-x64"] [else #f])]
+    [(windows) (case arch [(x86_64) "win-x64"] [(aarch64) "win-arm64"] [else #f])]
     [else #f]))
 
 ; native-library-name : symbol? symbol? -> string?

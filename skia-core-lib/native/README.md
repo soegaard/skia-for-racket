@@ -8,13 +8,14 @@ This README is the directory's tracked source documentation. Platform-specific
 library directories are populated by installation rather than maintained as
 source code.
 
-Ordinary macOS/Linux/Windows x86-64 catalog installs use the separate, generation-qualified
-`skia-native-1` directory managed by Racket, containing both libraries and its
-manifest. Managed data takes precedence over files here. Set both explicit
+Ordinary macOS/Linux/Windows catalog installs use a separate native package for each
+platform, which installs both libraries in Racket's "lib" directory. Installed
+libraries take precedence over files here. Set both explicit
 native-library overrides when testing developer builds. A selected broken
 managed pair does not fall back here or to host libraries.
 
-Windows uses `skia-native-win32-x86_64-1` as its normal dependency. The optional
+Windows uses `skia-native-win32-x86_64-1` or `skia-native-win32-arm64-1` as its
+normal dependency. The optional
 `racket -l skia/tools/install-windows-natives` developer command installs
 `skia-upstream-1` under Racket's library directory. Managed data takes precedence;
 a broken installed native package fails before this optional cache is considered.
@@ -29,8 +30,6 @@ under `skia-lib/`; these paths are relative to that collection directory:
 - Linux x86-64: `native/linux-x64/libSkiaSharp.so`
 - Linux ARM64: `native/linux-arm64/libSkiaSharp.so`
 
-The ARM64 developer installer route is retained from earlier releases; it is
-not a qualified automatic catalog target. See the publication validation report.
 
 Alternatively set `RACKET_SKIA_LIBRARY` to an absolute native-library filename.
 The library must match the pinned SkiaSharp 3.119.1 ABI, not just be named Skia.

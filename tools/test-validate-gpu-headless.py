@@ -25,9 +25,16 @@ class Checks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             if split:
-                (root/'skia-lib').mkdir()
-                (root/'skia-lib/info.rkt').write_text('#lang info\n')
-            (source_path(root, 'tests')).mkdir();(source_path(root, 'private')).mkdir()
+                for package in ('skia-lib','skia-core-lib'):
+                    (root/package).mkdir()
+                    (root/package/'info.rkt').write_text('#lang info\n')
+                # Mirror which modules the real checkout keeps in "skia-core-lib"
+                core=Path(__file__).resolve().parents[1]/'skia-core-lib'
+                for module in core.rglob('*.rkt'):
+                    copy=root/'skia-core-lib'/module.relative_to(core)
+                    copy.parent.mkdir(parents=True,exist_ok=True)
+                    copy.write_text('#lang racket/base\n')
+            (source_path(root, 'tests')).mkdir();(source_path(root, 'private')).mkdir(exist_ok=True)
             for name in ('gpu-egl-native-test','gpu-gl-interop-native-test','gpu-egl-pure-test',
                          'gpu-presenter-native-test','gpu-cross-backend-native-test','gpu-output-fixtures'):
                 (source_path(root, 'tests')/f'{name}.rkt').write_text('#lang racket/base\n')
@@ -99,11 +106,14 @@ class Checks(unittest.TestCase):
                 for module in (*modules,*launched):
                     self.assertTrue((checkout/module).is_file(),module)
                 self.assertIn('skia-lib/tools/doctor.rkt',launched)
-                for module in ('main.rkt','gpu-egl.rkt','examples/gpu-scenes.rkt',
-                               'tests/gpu-egl-native-test.rkt','tests/gpu-output-fixtures.rkt',
-                               'private/gpu-egl-system.rkt','private/gpu-driver-egl.rkt',
-                               'tools/doctor.rkt','tools/ci-import-smoke.rkt'):
-                    self.assertIn('skia-lib/'+module,modules)
+                for package,module in (('skia-core-lib','main.rkt'),('skia-core-lib','gpu-egl.rkt'),
+                                       ('skia-lib','examples/gpu-scenes.rkt'),
+                                       ('skia-lib','tests/gpu-egl-native-test.rkt'),
+                                       ('skia-lib','tests/gpu-output-fixtures.rkt'),
+                                       ('skia-core-lib','private/gpu-egl-system.rkt'),
+                                       ('skia-core-lib','private/gpu-driver-egl.rkt'),
+                                       ('skia-lib','tools/doctor.rkt'),('skia-lib','tools/ci-import-smoke.rkt')):
+                    self.assertIn(package+'/'+module,modules)
                     self.assertNotIn(module,modules)
                 self.assertIn('tools/gpu-performance-options.rkt',modules)
                 for name in ('gpu-presenter-native-test','gpu-cross-backend-native-test'):

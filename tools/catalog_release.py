@@ -11,7 +11,8 @@ from native_git import PINS, verify_native_git_package
 from catalog_fonts import font_roles, verify_shapes
 from catalog_execution import PKG_BUILD_PROFILE, RUNTIME_ENVIRONMENTS, verify_drdr_child
 from repository_layout import SOURCE_PACKAGES
-from native_packages import ROOT, DISTRIBUTED_TARGETS, TARGETS, read_json, validate_distribution_lock
+from native_packages import (ROOT, DISTRIBUTED_TARGETS, TARGETS, read_json, validate_distribution_lock,
+                             expected_library, target_for_subpath)
 from release_graph import need, json_data
 
 REQUIRED_CHECKS = ('registered_manual_navigation', 'candidate_directory_sources_match_archives', 'library_only_without_documentation_or_fonts',
@@ -67,10 +68,8 @@ def verify_lane(report, staging, *, source_sha256, artifacts, lock_sha256, commi
     actual = {r['archive']:r['sha256'] for r in staging['artifacts']['artifacts']}
     need(actual == artifacts, 'catalog lane used different native/font archives')
     identity = report['identity']
-    windows = identity['target'] == 'win32\\x86_64'
-    windows_records = {name: row for name, row in
-                       (native_lock or read_json(ROOT / 'packaging/native-assets.json'))['archives'].items()
-                       if row['target'] == 'win32'} if windows else None
+    lock = native_lock or read_json(ROOT / 'packaging/native-assets.json')
+    native_target = target_for_subpath(identity['target'])
     if identity['target'].startswith('x86_64-linux'):
         need(type(report.get('execution_uid')) is int and report['execution_uid'] > 0,
              'Linux read-only qualification requires an unprivileged execution UID')
@@ -111,37 +110,28 @@ def verify_lane(report, staging, *, source_sha256, artifacts, lock_sha256, commi
     for smoke in [s for group in groups for s in group]:
         need(smoke.get('status') == 'passed' and smoke.get('source_version') == '0.79', 'catalog native smoke missing')
         for kind in ('skia', 'harfbuzz'):
+            # The native package installs each library in one of Racket's library directories,
+            # and the smoke test checks that its directory is one of them
             native = smoke[kind]['loader'] if kind == 'skia' else smoke[kind]
-            need(native.get('origin') == 'managed' and native.get('absolute_path') and
-                 native.get('installed_sha256') == native['manifest']['files'][kind]['sha256'] and
-                 native['manifest']['lock_sha256'] == lock_sha256, 'catalog native provenance differs')
+            expected = expected_library(lock, native_target, kind)
+            need(native.get('origin') == 'installed' and native.get('absolute_path') and
+                 native.get('installed_sha256') == expected['sha256'], 'catalog native provenance differs')
             path_type = PureWindowsPath if re.match(r'^[A-Za-z]:', native['absolute_path']) else PurePosixPath
             path = path_type(native['absolute_path'])
-            directory = native.get('managed_directory')
-            need(directory and path.is_absolute() and path.parent == path_type(directory), 'catalog library escaped its generation')
-            if windows:
-                source = next(row for row in windows_records.values() if row['kind'] == kind)
-                member = source['members'][source['library_member']]
-                record = native['manifest']['files'][kind]
-                need(path.parent.name == 'skia-native-1' and native.get('download_directory') in (None, False)
-                     and native['manifest'].get('package') == TARGETS['win32']['package']
-                     and native['manifest'].get('upstream_versions') == (native_lock or read_json(ROOT / 'packaging/native-assets.json'))['upstream_versions']
-                     and record.get('sha256') == member['sha256'] and record.get('size') == member['size']
-                     and record.get('filename') == source['library_filename']
-                     and record.get('asset_version') == source['version']
-                     and record.get('archive_sha256') == source['sha256'], 'Windows managed DLL provenance differs from pinned upstream')
-        if identity['target'] == 'x86_64-linux-natipkg':
+            need(path.is_absolute() and path.name == expected['filename'], 'catalog library has the wrong name')
+            need(native.get('download_directory') in (None, False), 'catalog library came from the optional installer')
+        if identity['target'].endswith('-linux-natipkg'):
             configuration = smoke['skia'].get('fontconfig') or {}
             need(configuration.get('origin') == 'managed-cache' and
-                 configuration.get('template_sha256') == smoke['skia']['loader']['manifest']['support_configuration']['sha256'] and
+                 configuration.get('template_sha256') == lock['configurations']['linux-fontconfig']['sha256'] and
                  re.fullmatch('[a-f0-9]{64}', configuration.get('materialized_sha256', '')),
                  'natipkg managed configuration provenance is missing')
+        if identity['target'] == 'x86_64-linux-natipkg':
             need(re.fullmatch('[a-f0-9]{64}', smoke['skia'].get('support_library_sha256', '')) and
                  PurePosixPath(smoke['skia'].get('support_library', '')).is_absolute(),
                  'natipkg support-library provenance is missing')
     need(set(report.get('rebuilt_documentation_smoke', {})) == {'source', 'built', 'binary-lib'},
          'rebuilt documentation proof missing')
-    lock = native_lock or read_json(ROOT / 'packaging/native-assets.json')
     _, fixture = font_roles(lock)
     need(staging.get('ci_font') == dict(filename=fixture['filename'], sha256=fixture['sha256']),
          'CI font staging receipt differs')
@@ -175,7 +165,7 @@ def verify(root, directory, *, commit, attempt):
         receipts = member_json(archive, 'native-artifacts.json')['artifacts']
         expected = {TARGETS[name]['package'] + '.zip' for name in DISTRIBUTED_TARGETS}
         need(len(receipts) == len(expected) and {r.get('archive') for r in receipts} == expected,
-             'catalog artifacts must contain exactly the three managed native packages')
+             'catalog artifacts must contain exactly the managed native packages')
         allowed = {'native-artifacts.json', 'source-packages.json'}
         for name in SOURCE_PACKAGES:
             allowed.update((name + '.zip', name + '.zip.CHECKSUM'))
@@ -199,7 +189,7 @@ def verify(root, directory, *, commit, attempt):
         need(len(artifacts) == len(DISTRIBUTED_TARGETS), 'incomplete native set')
         source = member_json(archive, 'source-packages.json')
         sources = source.get('packages') or []
-        need(len(sources) == 3 and {r.get('package') for r in sources} == set(SOURCE_PACKAGES), 'incomplete source set')
+        need(len(sources) == len(SOURCE_PACKAGES) and {r.get('package') for r in sources} == set(SOURCE_PACKAGES), 'incomplete source set')
         from native_packages import json_bytes
         source_sha = hashlib.sha256(json_bytes(sources)).hexdigest()
         need(source.get('sha256') == source_sha and source.get('source_worktree_clean') is True

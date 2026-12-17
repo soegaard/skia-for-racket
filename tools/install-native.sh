@@ -3,10 +3,12 @@
 # Compatible with macOS's system Bash 3.2. No sudo, dotnet, or compiler needed.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-if [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
+# The native loaders, their pins and the developer "native" directory are in "skia-core-lib"
+if [[ -f "$ROOT/skia-core-lib/info.rkt" ]]; then ROOT="$ROOT/skia-core-lib"
+elif [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
 VERSION="$(tr -d '\r\n' < "$ROOT/private/native-default-version.txt")"
 printf '%s\n' "$VERSION" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+$' || {
-  echo 'Invalid skia-lib/private/native-default-version.txt' >&2; exit 2;
+  echo 'Invalid skia-core-lib/private/native-default-version.txt' >&2; exit 2;
 }
 ARCHIVE=""
 usage() {

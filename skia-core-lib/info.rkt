@@ -22,7 +22,9 @@
                ("skia-native-aarch64-macosx-1" #:version "1.0" #:platform "aarch64-macosx")
                ("skia-native-x86_64-macosx-1" #:version "1.0" #:platform "x86_64-macosx")
                ("skia-native-win32-x86_64-1" #:version "1.0" #:platform "win32\\x86_64")
-               ("skia-native-x86_64-linux-1" #:version "1.0" #:platform #rx"^x86_64-linux(-natipkg)?$")))
+               ("skia-native-win32-arm64-1" #:version "1.0" #:platform "win32\\arm64")
+               ("skia-native-x86_64-linux-1" #:version "1.0" #:platform #rx"^x86_64-linux(-natipkg)?$")
+               ("skia-native-aarch64-linux-1" #:version "1.0" #:platform #rx"^aarch64-linux(-natipkg)?$")))
 
 ; license : symbol?
 ;   Declares the package's MIT license using Racket package metadata syntax.

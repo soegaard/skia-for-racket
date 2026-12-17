@@ -37,7 +37,7 @@ class Sources(unittest.TestCase):
         self.assertIn("'test-typefaces.py'", self.text('tools/ci.py'))
     def test_direct_native_calls_match_declared_arities(self):
         declarations = {f[1]: f[2].index('->') - 1
-                        for f in inv.forms(self.text('private/native.rkt'))
+                        for f in inv.forms(self.text('private/native-entries.rkt'))
                         if isinstance(f,list) and f and f[0] == 'define-native' and f[1] in ADDITIONS}
         def walk(value):
             if not isinstance(value,list) or not value: return
@@ -60,13 +60,13 @@ class Sources(unittest.TestCase):
             self.assertTrue(rows[name]['public_equivalents'])
             self.assertEqual(rows[name]['execution_evidence'], inv.EVIDENCE_SCOPE)
     def test_native_additions_are_declared_in_existing_registry(self):
-        declarations = [f for f in inv.forms(self.text('private/native.rkt'))
+        declarations = [f for f in inv.forms(self.text('private/native-entries.rkt'))
                         if isinstance(f, list) and f and f[0] == 'define-native']
         self.assertTrue(ADDITIONS <= {f[1] for f in declarations})
         for name in ADDITIONS:
             self.assertEqual(sum(f[1] == name for f in declarations), 1)
     def test_size_t_and_kerning_abi(self):
-        s = self.text('private/native.rkt')
+        s = self.text('private/native-entries.rkt')
         self.assertIn('(_fun _pointer _uint32 _size _size _bytes -> _size)', s)
         self.assertIn('(_fun _pointer _pointer _int _pointer -> _stdbool)', s)
     def test_all_new_racket_files_parse_as_datums(self):

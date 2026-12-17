@@ -5,8 +5,10 @@
 (module+ main
   (command-line #:args (source destination)
     (define base (path->url (path->directory-path (path->complete-path source))))
-    (define candidates '("skia" "skia-lib" "skia-doc" "skia-native-macos-1"
-                         "skia-native-win32-x86_64-1" "skia-native-x86_64-linux-1"))
+    (define candidates '("skia" "skia-core-lib" "skia-lib" "skia-doc"
+                         "skia-native-aarch64-macosx-1" "skia-native-x86_64-macosx-1"
+                         "skia-native-win32-x86_64-1" "skia-native-win32-arm64-1"
+                         "skia-native-x86_64-linux-1" "skia-native-aarch64-linux-1"))
     (define all (file->value (build-path source "pkgs-all")))
     (define result
       (for/hash ([(name data) (in-hash all)] #:unless (member name candidates))

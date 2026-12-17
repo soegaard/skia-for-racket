@@ -88,7 +88,7 @@ def main() -> int:
         # the same installed source before deduplication.
         modules = dict.fromkeys(source_path(ROOT, m).relative_to(ROOT).as_posix() for m in modules)
         run([racket,'-l','raco','--','make',*modules])
-        run([racket,'-e','(require "skia-lib/main.rkt") (skia-check!) (harfbuzz-check!)'])
+        run([racket,'-e',f'(require (file "{source_path(ROOT, "main.rkt").as_posix()}")) (skia-check!) (harfbuzz-check!)'])
         run(['bash','tools/audit-symbols.sh']);run(['bash','tools/audit-harfbuzz-symbols.sh'])
         for name in ('doctor','portable-drawing-doctor','color-filter-doctor','raster-buffer-doctor'):
             run([racket,source_path(ROOT, f'tools/{name}.rkt').relative_to(ROOT)])

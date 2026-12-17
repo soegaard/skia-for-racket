@@ -52,7 +52,7 @@ class Sources(unittest.TestCase):
             self.assertEqual(r['execution_evidence'],inv.EVIDENCE_SCOPE)
     def test_only_reviewed_opacity_native_binding_added(self):
         inv=self.reader()
-        forms=inv.forms(self.text('private/native.rkt'))
+        forms=inv.forms(self.text('private/native-entries.rkt'))
         found=[f for f in forms if isinstance(f,list) and f[:2]==['define-native','sk_pixmap_compute_is_opaque']]
         self.assertEqual(len(found),1)
         self.assertEqual(found[0][2],['_fun','_pointer','->','_stdbool'])

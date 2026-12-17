@@ -258,7 +258,7 @@ class Sources(unittest.TestCase):
             s=self.text(f'tests/codec-incremental-{kind}-test.rkt');self.assertEqual(s.count('(test-case '),count)
             self.assertIn(f'(define codec-incremental-{kind}-test-count {count})',s)
     def test_native_declarations(self):
-        s=self.text('private/native.rkt')
+        s=self.text('private/native-entries.rkt')
         for name in ('sk_codec_start_incremental_decode','sk_codec_incremental_decode'):
             self.assertEqual(s.count('(define-native '+name),1)
     def test_no_one_shot_fallback(self):

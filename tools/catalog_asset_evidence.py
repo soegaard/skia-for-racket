@@ -58,7 +58,7 @@ def collect(artifacts: Path, output: Path) -> dict:
         identities.append(identity)
     source_identity = read_json(artifacts / 'source-packages.json')
     sources = source_identity.get('packages') or []
-    need(len(sources) == 3 and {r.get('package') for r in sources} == set(SOURCE_PACKAGES),
+    need(len(sources) == len(SOURCE_PACKAGES) and {r.get('package') for r in sources} == set(SOURCE_PACKAGES),
          'incomplete source package set')
     need(sha256_bytes(json_bytes(sources)) == source_identity.get('sha256'), 'source set digest differs')
     for row in sources:

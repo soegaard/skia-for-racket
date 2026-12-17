@@ -8,14 +8,14 @@ import re
 import subprocess
 import zipfile
 
-from native_packages import (ROOT, TARGETS, inspect_input, json_bytes, sha256,
+from native_packages import (ROOT, TARGETS, PLATFORMS, inspect_input, json_bytes, sha256,
                              bounded_member, zip_index, MAX_METADATA, need, native_pins)
 
 
 def observe(inputs):
     versions = native_pins()
     records, components = {}, {}
-    for target in TARGETS:
+    for target in PLATFORMS:
         for kind, version in versions.items():
             package = ('skiasharp' if kind == 'skia' else 'harfbuzzsharp') + '.nativeassets.' + target
             name = f'{package}.{version}.nupkg'
@@ -29,7 +29,7 @@ def observe(inputs):
                 if name.startswith(('END:', 'http')):
                     continue
                 components.setdefault(name, []).append(dict(archive=package, notices_sha256=sha256(notices)))
-    return dict(schema=1, generation=1, directory='skia-native-1',
+    return dict(schema=1, generation=1,
                 proposed_source_version='0.79', native_package_version='1.0',
                 upstream_versions=versions, targets=TARGETS, archives=records,
                 notice_components=components,
@@ -38,10 +38,12 @@ def observe(inputs):
                             redistribution_approved=False,
                             component_license_mapping_complete=False,
                             transitive_resolution_qualified=False),
-                transformations=[],
+                # The macOS transformations need maintainer-signed results; see thin-macos-natives.py
+                transformations={t: [] for t in TARGETS},
                 qualification=dict(catalog_candidate_validated=False,
-                                   linux_natipkg='not-run', linux='not-run',
-                                   macos_aarch64='not-run', macos_x86_64='not-run', win32='not-run'))
+                                   linux_natipkg='not-run', linux='not-run', linux_aarch64='not-run',
+                                   macos_aarch64='not-run', macos_x86_64='not-run', win32='not-run',
+                                   win32_arm64='not-run'))
 
 
 def main():

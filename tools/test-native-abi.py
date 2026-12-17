@@ -215,7 +215,7 @@ class IntegrationTests(unittest.TestCase):
     def test_layout_gate_and_preflight_preserved(self):
         source = (source_path(abi.ROOT, 'private/native.rkt')).read_text()
         self.assertIn('(native-abi-check-layouts! (native-library-profile) (native-layout-sizes))', source)
-        self.assertIn('(for ([entry (in-list (reverse native-bindings))])', source)
+        self.assertIn('(for ([entry (in-list (native-entry-promises))])', source)
         self.assertIn('lifetime-native-call', source)
     def test_racket_suites_wired(self):
         source = (source_path(abi.ROOT, 'run-tests.rkt')).read_text()

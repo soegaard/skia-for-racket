@@ -16,7 +16,9 @@ from repository_layout import documentation_root
 from catalog_fonts import font_roles
 from native_packages import (ROOT, MAX_ARCHIVE, need, read_json, validate_observations,
                              check_locked_input, json_bytes, sha256,
-                             validate_distribution_lock, check_font_input, MAX_FONT)
+                             validate_distribution_lock, check_font_input, MAX_FONT,
+                             check_transformed_library)
+import native_git
 
 
 class HTTPSOnly(urllib.request.HTTPRedirectHandler):
@@ -54,6 +56,19 @@ def prepare(lock_path, cache, *, source=None, font_source=None):
             else:
                 download(record, destination, MAX_ARCHIVE)
                 check_locked_input(destination, record)
+        # The thinned, signed macOS libraries come from the pinned native branches, or from
+        # <source>/transformed/<target>/<library> for a local input directory
+        transformed = staging / 'transformed'
+        if source is None:
+            native_git.fetch_transformed(lock, transformed)
+        else:
+            for target, pair in lock.get('transformed_libraries', {}).items():
+                for record in pair.values():
+                    path = source / 'transformed' / target / record['filename']
+                    check_transformed_library(path, target, record)
+                    destination = transformed / target / record['filename']
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(path.read_bytes())
         fonts = font_roles(lock)[0] if 'documentation_fonts' in lock else []
         for record in fonts:
             name = record['filename']
@@ -65,6 +80,8 @@ def prepare(lock_path, cache, *, source=None, font_source=None):
         (staging / 'verified-inputs.json').write_bytes(json_bytes(dict(
             schema=1, lock_sha256=sha256(lock_path.read_bytes()),
             archives={n: r['sha256'] for n, r in lock['archives'].items()},
+            transformed={t: {k: r['sha256'] for k, r in pair.items()}
+                         for t, pair in lock.get('transformed_libraries', {}).items()},
             redistribution_approved=False, catalog_candidate_validated=False)))
         staging.rename(cache)
 

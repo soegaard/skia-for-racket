@@ -534,7 +534,7 @@
      (check-equal? (native-rid 'macosx 'aarch64) "osx")
      (check-equal? (native-rid 'unix 'x86_64) "linux-x64")
      (check-equal? (native-rid 'unix 'aarch64) "linux-arm64")
-     (check-false (native-rid 'windows 'aarch64)))
+     (check-equal? (native-rid 'windows 'aarch64) "win-arm64"))
    (test-case "Windows DLL names are selected for both native libraries"
      (check-equal? (native-library-name 'skia 'windows) "libSkiaSharp.dll")
      (check-equal? (native-library-name 'harfbuzz 'windows) "libHarfBuzzSharp.dll")

@@ -1,12 +1,14 @@
-# Explicitly unsafe GPU interoperability
+# Explicitly unsafe modules
 
-These small public facade modules expose native-object ingress that cannot be
-made safe by ordinary Racket argument checks. They are separate from the default
-`skia` import and forward to the private backend implementations.
+These small public facade modules expose native access that cannot be made safe
+by ordinary Racket argument checks. They are separate from the default `skia`
+import and forward to the private implementations.
 
 | Module | Contents and caller obligations |
 | --- | --- |
 | [gpu-metal.rkt](gpu-metal.rkt) | Exports `make-metal-external-texture` and `call-with-gpu-metal-device`. Supplied Objective-C objects must be live and implement the documented protocols. |
+| [native.rkt](native.rkt) | Exports the Skia C entry points that the binding declares, as unchecked foreign procedures, plus the record layouts and `SK-` enumeration constants. Callers manage every native object's lifetime. |
+| [harfbuzz.rkt](harfbuzz.rkt) | Exports the HarfBuzz C entry points that the binding declares, as unchecked foreign procedures, plus record layouts. Callers destroy every object they create. |
 | [gpu-d3d12.rkt](gpu-d3d12.rkt) | Exports `make-d3d12-external-texture` and `call-with-gpu-d3d12-device`. Supplied COM pointers must be live objects of the documented interface types. |
 
 A protocol or interface query cannot validate an arbitrary address or resurrect

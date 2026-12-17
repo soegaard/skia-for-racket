@@ -8,6 +8,7 @@
 ;; Supplies native text shaping used by Skia text runs and layout.
 
 (require ffi/unsafe
+         (for-syntax racket/base)
          racket/list
          racket/promise
          racket/runtime-path
@@ -179,17 +180,34 @@
 ;   readiness check.
 (define hb-bindings '())
 
+(begin-for-syntax
+  ;; Replaces byte-string argument types with `_pointer`, so that callers can pass raw memory
+  (define (erase-signature stx)
+    (let loop ([stx stx])
+      (syntax-case stx ()
+        [(part ...) (datum->syntax stx (map loop (syntax->list stx)) stx stx)]
+        [id (and (identifier? #'id) (eq? (syntax-e #'id) '_bytes)) (quote-syntax _pointer)]
+        [_ stx]))))
+
 ; define-hb-native : syntax transformer
 ;   Declares a lazily resolved native procedure and registers its symbol for readiness and
-;   inventory checks.
-(define-syntax-rule (define-hb-native name signature)
-  (begin
-    (provide name)
-    (define delayed-procedure
-      (delay/sync
-        (get-ffi-obj 'name (car (force hb-library)) signature)))
-    (set! hb-bindings (cons (cons 'name delayed-procedure) hb-bindings))
-    (define (name . args) (apply (force delayed-procedure) args))))
+;   inventory checks. The procedure has no checking layer, and it is also exported by
+;   `skia/unsafe/harfbuzz`, so byte-string argument types are erased to `_pointer`. The variable
+;   initially holds a procedure that resolves the symbol on first use; once the symbol is resolved
+;   (on first use or by `harfbuzz-check!`), the variable holds the foreign procedure itself.
+(define-syntax (define-hb-native stx)
+  (syntax-case stx ()
+    [(_ name signature)
+     (with-syntax ([erased (erase-signature #'signature)])
+       #'(begin
+           (provide name)
+           (define delayed-procedure
+             (delay/sync
+               (let ([proc (get-ffi-obj 'name (car (force hb-library)) erased)])
+                 (set! name proc)
+                 proc)))
+           (set! hb-bindings (cons (cons 'name delayed-procedure) hb-bindings))
+           (define name (lambda args (apply (force delayed-procedure) args)))))]))
 
 ; hb_version : (_fun _pointer _pointer _pointer -> _void) (FFI)
 ;   Calls the native hb_version entry point using the declared FFI layout.
@@ -211,6 +229,10 @@
 ; hb_face_destroy : (_fun _pointer -> _void) (FFI)
 ;   Calls the native hb_face_destroy entry point using the declared FFI layout.
 (define-hb-native hb_face_destroy (_fun _pointer -> _void))
+
+; hb_face_get_upem : (_fun _pointer -> _uint32) (FFI)
+;   Calls the native hb_face_get_upem entry point using the declared FFI layout.
+(define-hb-native hb_face_get_upem (_fun _pointer -> _uint32))
 
 ; hb_face_set_upem : (_fun _pointer _uint32 -> _void) (FFI)
 ;   Calls the native hb_face_set_upem entry point using the declared FFI layout.
@@ -239,6 +261,15 @@
 ; hb_buffer_destroy : (_fun _pointer -> _void) (FFI)
 ;   Calls the native hb_buffer_destroy entry point using the declared FFI layout.
 (define-hb-native hb_buffer_destroy (_fun _pointer -> _void))
+
+; hb_buffer_reset : (_fun _pointer -> _void) (FFI)
+;   Calls the native hb_buffer_reset entry point using the declared FFI layout.
+(define-hb-native hb_buffer_reset (_fun _pointer -> _void))
+
+; hb_buffer_add_utf32 : (_fun _pointer _pointer _int _uint32 _int -> _void) (FFI)
+;   Calls the native hb_buffer_add_utf32 entry point using the declared FFI layout.
+(define-hb-native hb_buffer_add_utf32
+  (_fun _pointer _pointer _int _uint32 _int -> _void))
 
 ; hb_buffer_add_utf8 : (_fun _pointer _bytes _int _uint32 _int -> _void) (FFI)
 ;   Calls the native hb_buffer_add_utf8 entry point using the declared FFI layout.

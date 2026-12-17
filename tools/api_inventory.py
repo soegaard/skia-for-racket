@@ -4,7 +4,8 @@ No native library, GUI, or repository network access on import. Managed coverage
 is source/capability-family coverage, NOT a reflection-based C# overload inventory.
 """
 from __future__ import annotations
-from repository_layout import source_path, library_root, documentation_root
+from repository_layout import source_path, library_root, library_roots, documentation_root
+import posixpath
 
 import argparse
 from collections import Counter
@@ -41,7 +42,7 @@ MAX_JSON = 8 * 1024 * 1024
 # Native-name argument positions, counting the form's operator as position 0.
 # Metal's define-interop-native is deliberately NOT the GL macro's signature.
 REGISTRIES = (
-    ("private/native.rkt", "define-native", 1, "cpu"),
+    ("private/native-entries.rkt", "define-native", 1, "cpu"),
     ("private/gpu-native.rkt", "define-gpu-native", 2, "gpu-context"),
     ("private/gpu-surface-native.rkt", "define-surface-native", 3, "gpu-surface"),
     ("private/gpu-image-native.rkt", "define-image-native", 2, "gpu-image"),
@@ -295,11 +296,16 @@ def flat_atoms(value):
 
 
 def production_files(root: Path) -> list[str]:
-    root = library_root(root)
-    files = {p.name for p in root.glob("*.rkt") if p.name not in ("info.rkt", "run-tests.rkt")}
+    # Collection-relative names across every package that contributes to the `skia` collection
+    files = set()
     for directory in ("private", "unsafe"):
-        require((source_path(root, directory)).is_dir() and not (source_path(root, directory)).is_symlink(), f"missing/symlink {directory} directory")
-        files.update(p.relative_to(root).as_posix() for p in (source_path(root, directory)).rglob("*.rkt"))
+        require(any((base / directory).is_dir() for base in library_roots(root)), f"missing {directory} directory")
+    for base in library_roots(root):
+        files.update(p.name for p in base.glob("*.rkt") if p.name not in ("info.rkt", "run-tests.rkt"))
+        for directory in ("private", "unsafe"):
+            if (base / directory).exists():
+                require((base / directory).is_dir() and not (base / directory).is_symlink(), f"missing/symlink {directory} directory")
+                files.update(p.relative_to(base).as_posix() for p in (base / directory).rglob("*.rkt"))
     return sorted(files)
 
 
@@ -366,11 +372,11 @@ def source_exports(root: Path, module: str, cache: dict | None = None, visiting:
     visiting.add(module)
     out: set[str] = set()
     def relpath(value: str) -> str:
-        # Source-authored ../ imports are normalized but still checked against root.
-        source_root = library_root(root).resolve()
-        path = (source_root / module).parent.joinpath(value).resolve()
-        require(path.is_relative_to(source_root), "reexport escapes source root")
-        return path.relative_to(source_root).as_posix()
+        # Source-authored ../ imports are normalized collection-relatively and checked
+        # against the collection root, which spans several packages.
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(module), value))
+        require(not path.startswith("../") and path != "..", "reexport escapes source root")
+        return path
     def spec(x):
         if type(x) is str:
             out.add(x)

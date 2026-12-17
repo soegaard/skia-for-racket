@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ci
 import ci_matrix
+import native_packages
 
 
 def quiet():
@@ -163,13 +164,11 @@ class Packaging(unittest.TestCase):
         (self.root / 'leaked.dll').write_bytes(b'not executable'); git(self.root, 'add', 'leaked.dll')
         with self.assertRaises(ValueError): ci.make_source_archive(self.root, self.root.parent / 'source.zip')
     def test_native_package_roots_cannot_return_to_source(self):
-        for name, suffix in (('skia-native-macos-1', 'dylib'),
-                             ('skia-native-win32-x86_64-1', 'dll'),
-                             ('skia-native-x86_64-linux-1', 'so')):
+        for target in native_packages.TARGETS.values():
+            name = target['package']
             package = self.root / name
-            native = package / 'skia-native-1'
-            native.mkdir(parents=True)
-            (native / ('libSkiaSharp.' + suffix)).write_bytes(b'synthetic payload')
+            package.mkdir(parents=True)
+            (package / ('libSkiaSharp' + target['suffix'])).write_bytes(b'synthetic payload')
             (package / 'info.rkt').write_text('#lang info\n')
             git(self.root, 'add', name)
             with self.assertRaisesRegex(ValueError, 'belongs in skia-libs'):
@@ -420,11 +419,15 @@ class WorkflowAndIntegration(unittest.TestCase):
         self.assertIn('/chocopkg/', (HERE.parent / '.gitignore').read_text())
     def test_racket_package_metadata_is_canonical_and_complete(self):
         text = (source_path(HERE.parent, 'info.rkt')).read_text()
+        core = (HERE.parent / 'skia-core-lib/info.rkt').read_text()
         self.assertIn('(define version "0.79")', text)
-        for name in ('skia-native-macos-1', 'skia-native-x86_64-linux-1', 'skia-native-win32-x86_64-1'):
-            self.assertIn('("' + name + '" #:version "1.0"', text)
+        self.assertIn('(define version "0.79")', core)
+        self.assertIn('("skia-core-lib" #:version "0.79")', text)
+        for target in native_packages.TARGETS.values():
+            self.assertIn('("' + target['package'] + '" #:version "1.0"', core)
         for name in ('skia-doc', 'skia-fonts-1', 'scribble-lib', 'racket-index'):
             self.assertNotIn('"' + name + '"', text)
+            self.assertNotIn('"' + name + '"', core)
         doc = (HERE.parent / 'skia-doc/info.rkt').read_text()
         meta = (HERE.parent / 'skia/info.rkt').read_text()
         for name in ('skia-lib', 'scribble-lib', 'racket-index', 'pict-doc'):

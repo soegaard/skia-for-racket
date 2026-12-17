@@ -7,9 +7,13 @@ unit-test fixtures already have a collection root and need no translation.
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_PACKAGES = ('skia', 'skia-lib', 'skia-doc')
-NATIVE_PACKAGES = ('skia-native-macos-1', 'skia-native-x86_64-linux-1',
-                   'skia-native-win32-x86_64-1')
+SOURCE_PACKAGES = ('skia', 'skia-core-lib', 'skia-lib', 'skia-doc')
+# The `skia` collection is split: "skia-core-lib" has the core binding and native loading,
+# and "skia-lib" adds the racket/draw, racket/gui, pict and plot adapters, tests and tools
+LIBRARY_PACKAGES = ('skia-core-lib', 'skia-lib')
+NATIVE_PACKAGES = ('skia-native-aarch64-macosx-1', 'skia-native-x86_64-macosx-1',
+                   'skia-native-x86_64-linux-1', 'skia-native-aarch64-linux-1',
+                   'skia-native-win32-x86_64-1', 'skia-native-win32-arm64-1')
 CATALOG_PACKAGES = SOURCE_PACKAGES + NATIVE_PACKAGES
 INSTALLED_TOOLS = frozenset((
     'doctor.rkt', 'ci-import-smoke.rkt', 'ci-package-smoke.rkt', 'catalog-smoke.rkt',
@@ -38,6 +42,23 @@ def library_root(root=ROOT):
     return root / 'skia-lib' if (root / 'skia-lib/info.rkt').is_file() else root
 
 
+def library_roots(root=ROOT):
+    """All package directories that contribute to the `skia` collection, "skia-lib" first, so
+    that a file in both (such as "info.rkt") means "skia-lib"'s, as before the split."""
+    root = Path(root)
+    roots = [root / name for name in reversed(LIBRARY_PACKAGES) if (root / name / 'info.rkt').is_file()]
+    return roots or [root]
+
+
+def library_path(root, *parts):
+    """Locate a collection-relative file in whichever library package holds it."""
+    for base in library_roots(root):
+        path = base.joinpath(*parts)
+        if path.exists():
+            return path
+    return library_root(root).joinpath(*parts)
+
+
 def documentation_root(root=ROOT):
     root = Path(root)
     return root / 'skia-doc' if (root / 'skia-doc/info.rkt').is_file() else root
@@ -53,10 +74,10 @@ def source_path(root, relative):
         return documentation_root(root).joinpath(*parts)
     if parts[0] in ('private', 'unsafe', 'tests', 'examples', 'native') or (
             len(parts) == 1 and parts[0].endswith('.rkt')):
-        return library_root(root).joinpath(*parts)
+        return library_path(root, *parts)
     if len(parts) > 1 and parts[0] == 'tools':
         if parts[1] == 'copy-tutorial-examples.rkt':
             return documentation_root(root).joinpath(*parts)
         if parts[1] in INSTALLED_TOOLS:
-            return library_root(root).joinpath(*parts)
+            return library_path(root, *parts)
     return root.joinpath(*parts)

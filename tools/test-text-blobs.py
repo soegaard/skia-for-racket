@@ -60,7 +60,7 @@ class Sources(unittest.TestCase):
             self.assertGreaterEqual(sum(isinstance(f,list) and f and f[0]=='test-case' for f in body),20)
     def test_native_declarations_match_reviewed_C_signatures(self):
         import api_inventory as inv
-        declarations=[f for f in inv.forms(self.text('private/native.rkt')) if isinstance(f,list) and f and f[0]=='define-native']
+        declarations=[f for f in inv.forms(self.text('private/native-entries.rkt')) if isinstance(f,list) and f and f[0]=='define-native']
         for name,sig in SIGNATURES.items():
             matches=[f for f in declarations if f[1]==name];self.assertEqual(len(matches),1,name)
             self.assertEqual(matches[0][2],['_fun',*sig.split()],name)

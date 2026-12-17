@@ -35,6 +35,9 @@ def archive(kind):
         z.writestr('LICENSE.txt', 'original license')
         z.writestr('THIRD-PARTY-NOTICES.txt', 'original component notices')
         z.writestr('runtimes/win-x64/native/' + name, fixtures.pe_delay())
+        arm64 = fixtures.pe_delay()
+        fixtures.struct.pack_into('<H', arm64, 68, 0xaa64)
+        z.writestr('runtimes/win-arm64/native/' + name, arm64)
     return result.getvalue()
 
 

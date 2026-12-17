@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Catalog evidence must reject partial, mismatched and fabricated receipts."""
-from repository_layout import source_path, library_root, documentation_root
+from repository_layout import source_path, library_root, documentation_root, SOURCE_PACKAGES
 import copy
 import hashlib
 import importlib.util
@@ -40,12 +40,16 @@ def tool(name):
     return module
 
 
+def installed(target, kind, directory):
+    expected = n.expected_library(n.read_json(n.ROOT / 'packaging/native-assets.json'), target, kind)
+    return dict(origin='installed', absolute_path=directory + '/' + expected['filename'],
+                installed_sha256=expected['sha256'], native_generation=1)
+
+
 def fixtures():
-    native = dict(origin='managed', absolute_path='/home/test/lib/skia-native-1/lib.so',
-                  managed_directory='/home/test/lib/skia-native-1', installed_sha256=SHA,
-                  manifest=dict(lock_sha256=SHA, files={k:dict(sha256=SHA) for k in ('skia','harfbuzz')}))
     smokes = [dict(status='passed', source_version='0.79', text_load_order=order,
-                   skia=dict(loader=copy.deepcopy(native)), harfbuzz=copy.deepcopy(native),
+                   skia=dict(loader=installed('linux-x86_64', 'skia', '/home/test/lib')),
+                   harfbuzz=installed('linux-x86_64', 'harfbuzz', '/home/test/lib'),
                    source_identity=False, default_font_verified=True,
                    shapes=[dict(font='procedural-AV', glyphs=[2,3], advance=20)])
               for order in ('skia-first','draw-first')]
@@ -94,23 +98,11 @@ def cache_fixture(report):
 
 def windows_fixture():
     report, staging = fixtures()
-    report['identity']['target'] = 'win32\\x86_64'
-    lock = n.read_json(n.ROOT / 'packaging/native-assets.json')
-    files = {}
-    for row in lock['archives'].values():
-        if row['target'] != 'win32': continue
-        member = row['members'][row['library_member']]
-        files[row['kind']] = dict(member, filename=row['library_filename'], asset_version=row['version'], archive_sha256=row['sha256'])
-    manifest = dict(package=n.TARGETS['win32']['package'], lock_sha256=SHA,
-                    upstream_versions=lock['upstream_versions'], files=files)
+    report['identity']['target'] = staging['identity']['target'] = 'win32\\x86_64'
     for group in [report['smoke'], *report['rebuilt_smoke'].values()]:
         for smoke in group:
-            for kind in ('skia', 'harfbuzz'):
-                value = smoke['skia']['loader'] if kind == 'skia' else smoke['harfbuzz']
-                value.update(origin='managed', managed_directory='C:/qualification/lib/skia-native-1',
-                             download_directory=False,
-                             absolute_path='C:/qualification/lib/skia-native-1/' + files[kind]['filename'],
-                             installed_sha256=files[kind]['sha256'], manifest=copy.deepcopy(manifest))
+            smoke['skia']['loader'] = installed('win32-x86_64', 'skia', 'C:/qualification/lib')
+            smoke['harfbuzz'] = installed('win32-x86_64', 'harfbuzz', 'C:/qualification/lib')
     return report, staging
 
 
@@ -136,7 +128,7 @@ class Evidence(unittest.TestCase):
 
     def test_stale_native_pin_is_rejected(self):
         report, stage = fixtures()
-        stage['native_git_pins']['skia-native-macos-1']['commit'] = '0'*40
+        stage['native_git_pins']['skia-native-aarch64-macosx-1']['commit'] = '0'*40
         with self.assertRaisesRegex(ValueError, 'different native Git pins'):
             self.verify(report, stage)
     def test_complete_windows_managed_receipt(self):
@@ -150,15 +142,17 @@ class Evidence(unittest.TestCase):
             report, stage = windows_fixture();report['checks'][key] = False
             with self.subTest(key=key), self.assertRaises(ValueError): self.verify(report, stage)
     def test_windows_rebuilt_smoke_must_use_exact_managed_members(self):
-        for defect in ('upstream-download', 'wrong-bytes', 'relative-path', 'wrong-package', 'wrong-generation'):
+        for defect in ('upstream-download', 'wrong-bytes', 'relative-path', 'wrong-name',
+                       'other-architecture', 'optional-installer'):
             report, stage = windows_fixture()
             native = report['rebuilt_smoke']['binary-lib'][0]['harfbuzz']
             if defect == 'upstream-download': native['origin'] = defect
-            elif defect == 'wrong-bytes':
-                native['installed_sha256'] = native['manifest']['files']['harfbuzz']['sha256'] = '0'*64
+            elif defect == 'wrong-bytes': native['installed_sha256'] = '0'*64
             elif defect == 'relative-path': native['absolute_path'] = 'libHarfBuzzSharp.dll'
-            elif defect == 'wrong-package': native['manifest']['package'] = 'skia-upstream-win32-x86_64-1'
-            else: native['managed_directory'] = 'C:/qualification/lib/skia-upstream-1'
+            elif defect == 'wrong-name': native['absolute_path'] = 'C:/qualification/lib/libHarfBuzzSharp.1.dll'
+            elif defect == 'other-architecture':
+                native.update(installed('win32-arm64', 'harfbuzz', 'C:/qualification/lib'))
+            else: native['download_directory'] = 'C:/qualification/lib/skia-upstream-1'
             with self.subTest(defect=defect), self.assertRaises(ValueError): self.verify(report, stage)
     def test_each_required_check_must_be_true(self):
         for key in c.REQUIRED_CHECKS:
@@ -205,9 +199,9 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError): self.verify(report,stage)
         for group in [report['smoke'], *report['rebuilt_smoke'].values()]:
             for smoke in group:
-                smoke['skia']['loader']['manifest']['support_configuration']={'sha256':SHA}
+                template = n.read_json(n.ROOT / 'packaging/native-assets.json')['configurations']['linux-fontconfig']['sha256']
                 smoke['skia'].update(support_library='/home/test/lib/libfontconfig.so.1',support_library_sha256=SHA,
-                    fontconfig=dict(origin='managed-cache',template_sha256=SHA,materialized_sha256=SHA))
+                    fontconfig=dict(origin='managed-cache',template_sha256=template,materialized_sha256=SHA))
         self.assertEqual(self.verify(report,stage), ('x86_64-linux-natipkg','9.3'))
     def test_natipkg_copied_caches_cannot_be_missing_or_keyed_to_an_old_runtime(self):
         for defect in ('missing', 'old-key', 'source-mismatch', 'empty'):
@@ -274,9 +268,9 @@ class Evidence(unittest.TestCase):
 class Lock(unittest.TestCase):
     def test_native_license_uses_binary_racket_conjunctions(self):
         builder = tool('build-native-packages')
-        target = dict(n.TARGETS['linux'], id='linux')
+        target = dict(n.TARGETS['linux-x86_64'], id='linux-x86_64')
         lock = {'native_license': {
-            'linux': '(MIT AND BSD-3-Clause AND (GPL-3.0-or-later WITH GCC-exception-3.1))',
+            'linux-x86_64': '(MIT AND BSD-3-Clause AND (GPL-3.0-or-later WITH GCC-exception-3.1))',
         }}
         metadata = builder.native_info(target, '1.0', reviewed=True, lock=lock)
         self.assertIn(
@@ -497,7 +491,7 @@ class CatalogRuntime(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             package = WindowsRelativePath(root / 'package')
-            members = {'skia-native-1/library.dll': b'fixture library, never loaded',
+            members = {'libSkiaSharp.dll': b'fixture library, never loaded',
                        'licenses/skia/LICENSE.txt': b'Skia notice',
                        'licenses/harfbuzz/LICENSE.txt': b'HarfBuzz notice',
                        'licenses/BUILD-EVIDENCE.json': b'{"fixture":true}'}
@@ -844,11 +838,11 @@ class NativeGitPackage(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.package = n.TARGETS['win32']['package']
+        self.package = n.TARGETS['win32-x86_64']['package']
         self.directory = self.root / self.package
         self.archive = self.root / 'qualified.zip'
         self.members = {'info.rkt': b'#lang info\n', 'licenses/NOTICE.txt': b'original notice\r\n',
-                        'skia-native-1/libSkiaSharp.dll': b'original native bytes'}
+                        'libSkiaSharp.dll': b'original native bytes'}
         for name, data in self.members.items():
             path = self.directory / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -886,7 +880,7 @@ class NativeGitPackage(unittest.TestCase):
             self.verify()
 
     def test_extra_binary_is_rejected(self):
-        self.members['skia-native-1/unreviewed.dll'] = b'other binary'
+        self.members['unreviewed.dll'] = b'other binary'
         with self.assertRaisesRegex(ValueError, 'tree differs'):
             self.verify()
 
@@ -911,7 +905,7 @@ class ReceiptOnlyAssets(unittest.TestCase):
             rows.append(row)
         (folder / 'native-artifacts.json').write_bytes(n.json_bytes(dict(schema=1, artifacts=rows)))
         sources = []
-        for name in ('skia', 'skia-lib', 'skia-doc'):
+        for name in SOURCE_PACKAGES:
             identity = n.write_zip(folder / (name + '.zip'), {'info.rkt': b'#lang info\n'})
             sources.append(dict(identity, package=name, archive=name + '.zip',
                                 source_commit_observed=source_commit, source_worktree_clean=clean))
@@ -929,13 +923,12 @@ class ReceiptOnlyAssets(unittest.TestCase):
             output = root / 'evidence'
             report = asset_evidence.collect(artifacts, output)
             self.assertEqual({p.name for p in output.iterdir()}, {
-                'skia-native-macos-1.receipt.json', 'skia-native-x86_64-linux-1.receipt.json',
-                'skia-native-win32-x86_64-1.receipt.json',
+                *(t['package'] + '.receipt.json' for t in n.TARGETS.values()),
                 'source-packages.json', 'native-artifacts.json', 'artifact-digests.json'})
             self.assertTrue(all(p.suffix == '.json' for p in output.iterdir()))
             self.assertFalse((output / 'extra.json').exists())
             self.assertFalse(any(b'NATIVE-PAYLOAD-SENTINEL' in p.read_bytes() for p in output.iterdir()))
-            self.assertEqual(len(report['archives']), 6)
+            self.assertEqual(len(report['archives']), len(n.TARGETS) + len(SOURCE_PACKAGES))
             self.assertIn('skia-native-win32-x86_64-1.zip', {row['archive'] for row in report['archives']})
             self.assertEqual(report['source']['source_commit_observed'], COMMIT)
             self.assertFalse(report['catalog_candidate_validated'])
@@ -955,7 +948,7 @@ class ReceiptOnlyAssets(unittest.TestCase):
                 self.assertFalse((root / 'evidence').exists())
 
     def test_modified_source_archives_are_rejected_even_with_new_checksums(self):
-        for package in ('skia', 'skia-lib', 'skia-doc'):
+        for package in SOURCE_PACKAGES:
             with self.subTest(package=package), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 artifacts = self.assets(root)

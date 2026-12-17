@@ -174,7 +174,7 @@ class Sources(unittest.TestCase):
         self.assertNotIn('ffi/unsafe',s);self.assertNotIn('native.rkt',s)
         for flag in ('device-independent-fonts?','dynamic-msaa?','always-dither?'):self.assertIn(flag,s)
     def test_native_property_calls_are_real(self):
-        s=self.text('private/native.rkt')
+        s=self.text('private/native-entries.rkt')
         for name in ('new','delete','get_flags','get_pixel_geometry'):self.assertIn('(define-native sk_surfaceprops_'+name,s)
         self.assertIn('(define-native sk_surface_get_props',s)
     def test_cache_key_not_only_extents(self):

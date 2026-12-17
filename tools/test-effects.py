@@ -21,7 +21,7 @@ NEW_SYMBOLS={
 class Sources(unittest.TestCase):
     def text(self,name): return (source_path(ROOT, name)).read_text(encoding='utf-8')
     def test_native_registry_contains_all_new_symbols(self):
-        forms=inv.forms(self.text('private/native.rkt'))
+        forms=inv.forms(self.text('private/native-entries.rkt'))
         declared={f[1] for f in forms if isinstance(f,list) and f and f[0]=='define-native'}
         self.assertTrue(NEW_SYMBOLS<=declared)
     def test_exact_catalog_delta(self):

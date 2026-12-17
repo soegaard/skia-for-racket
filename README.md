@@ -12,27 +12,32 @@ be installed on its own, without the documentation or its font assets. Both CPU
 rendering and HarfBuzz shaping use the declared platform native packages;
 no native-install script or runtime download is part of package setup.
 
-The native packages redistribute unmodified binaries from the
+The native packages redistribute binaries from the
 [SkiaSharp project](https://github.com/mono/SkiaSharp), with the original licenses
-and third-party notices included. Each native package lives at the
-root of its own branch in [skia-libs](https://github.com/soegaard/skia-libs).
-Racket selects the branch for your platform. This repository contains the
-three source packages and the tools for rebuilding and verifying the native packages.
+and third-party notices included. The libraries are unmodified, except that the
+universal macOS libraries are thinned to one architecture and re-signed. Each native
+package lives at the root of its own branch in
+[skia-libs](https://github.com/soegaard/skia-libs), and Racket selects the package
+for your platform. This repository contains the four source packages and the tools
+for rebuilding and verifying the native packages (`tools/build-native-packages.py`,
+with `tools/thin-macos-natives.py` for the macOS libraries).
 
-Windows x86-64 uses `skia-native-win32-x86_64-1`, containing both pinned DLLs
-and upstream notices. Each native package installs its libraries directly in
+Windows uses `skia-native-win32-x86_64-1` or `skia-native-win32-arm64-1`, containing
+both pinned DLLs and upstream notices. Each native package installs its libraries directly in
 Racket's "lib" directory under their upstream names (such as
 `libSkiaSharp.dylib`), so `raco exe` and `raco dist` carry them along.
 See the [Windows native package](docs/WINDOWS-NATIVE-PACKAGE.md) for validation
 status and the optional developer route.
 
 Automatic targets are 64-bit Racket CS 8.18 or released 9.3 on macOS ARM64 and
-x86-64 and glibc Linux x86-64 (ordinary and real `natipkg`), plus Windows x86-64 on
-the same interpreter versions.
+x86-64, glibc Linux x86-64 and ARM64 (ordinary and real `natipkg`), and Windows
+x86-64 and ARM64.
 These are qualification targets, not a claim of completed execution on every
-platform. Ordinary Linux needs OS fontconfig and a default Latin font (CI uses
-`fonts-dejavu-core`); natipkg declares Racket's draw
-native and TTF support. Linux ARM64, musl, and 32-bit have no automatic package.
+platform. Linux needs glibc 2.27 or later and a default Latin font (CI uses
+`fonts-dejavu-core`). Ordinary Linux x86-64 also needs OS fontconfig; the Linux
+ARM64 library includes its own fontconfig, which reads the OS configuration.
+natipkg declares Racket's draw native and TTF support. musl and 32-bit platforms
+have no automatic package.
 
 ## Source directory guide
 
@@ -1166,9 +1171,9 @@ This is required by the library's public default-font-manager and system-font
 matching APIs. Install a working fontconfig runtime and system fonts before the
 native probe. The installer targets glibc Linux, not Alpine/musl, Windows, or
 cross-compilation.
-This developer route does not qualify Linux ARM64 for automatic catalog
-installation. The Linux catalog package targets x86-64 only. Its natipkg dependency
-route is described in the publication runbook.
+Ordinary installations instead use the Linux catalog packages,
+`skia-native-x86_64-linux-1` and `skia-native-aarch64-linux-1`. Their natipkg
+dependency route is described in the publication runbook.
 
 ### Testing without a native library
 

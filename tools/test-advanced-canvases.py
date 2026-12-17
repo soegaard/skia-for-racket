@@ -227,7 +227,7 @@ class Sources(unittest.TestCase):
             self.assertEqual(self.source(f'tests/advanced-canvas-{name}-test.rkt').count('(test-case '),count)
         self.assertEqual(self.source('tests/advanced-canvas-gpu-test.rkt').count('(test! ')-1,v.GPU_CASES)
     def test_real_bindings(self):
-        source=self.source('private/native.rkt')
+        source=self.source('private/native-entries.rkt')
         for name in ('sk_canvas_save_layer_rec','sk_picture_recorder_end_recording_as_drawable',
                      'sk_canvas_draw_drawable','sk_drawable_draw','sk_nodraw_canvas_new',
                      'sk_nway_canvas_add_canvas','sk_overdraw_canvas_new'):

@@ -48,7 +48,7 @@ class Sources(unittest.TestCase):
         self.assertNotIn('0.68b', result['next_stages'])
     def test_reviewed_native_signatures(self):
         import api_inventory as inv
-        declarations = {v[1]:v[2] for v in inv.forms(self.text('private/native.rkt'))
+        declarations = {v[1]:v[2] for v in inv.forms(self.text('private/native-entries.rkt'))
                         if isinstance(v,list) and v and v[0] == 'define-native'}
         for name, sig in SIGNATURES.items():
             self.assertEqual(declarations[name], ['_fun', *sig.split()], name)

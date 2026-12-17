@@ -58,3 +58,8 @@
 ; hb-font-size-scale : exact-nonnegative-integer?
 ;   Converts drawing-unit font sizes into the fixed 512-unit scale used for shaping positions.
 (define hb-font-size-scale 512)
+
+; hb-direction-ltr, hb-direction-rtl : exact-nonnegative-integer?
+;   The hb_direction_t values for left-to-right and right-to-left text.
+(define hb-direction-ltr 4)
+(define hb-direction-rtl 5)

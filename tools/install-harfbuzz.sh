@@ -3,7 +3,9 @@
 # Compatible with macOS's system Bash 3.2. No sudo, dotnet, or compiler needed.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-if [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
+# The native loaders, their pins and the developer "native" directory are in "skia-core-lib"
+if [[ -f "$ROOT/skia-core-lib/info.rkt" ]]; then ROOT="$ROOT/skia-core-lib"
+elif [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
 VERSION="$(tr -d '\r\n' < "$ROOT/private/harfbuzz-default-version.txt")"
 ARCHIVE=""
 usage() {

@@ -13,18 +13,24 @@ HELPERS = ('native_abi.py', 'native_packages.py', 'windows_native.py',
 
 
 def check(root=ROOT):
-    lib, doc, meta = (root / name for name in ('skia-lib', 'skia-doc', 'skia'))
+    lib, core, doc, meta = (root / name for name in ('skia-lib', 'skia-core-lib', 'skia-doc', 'skia'))
     lock = read_json(root / 'packaging/native-assets.json')
     for name in SOURCE_PACKAGES:
         info = (root / name / 'info.rkt').read_text()
         need(re.findall(r'\(define version "([^"]+)"\)', info) == ['0.79'], 'package version drift: ' + name)
     info = (lib / 'info.rkt').read_text()
-    need('(define collection "skia")' in info, 'public collection changed')
+    core_info = (core / 'info.rkt').read_text()
+    for text in (info, core_info):
+        need('(define collection "skia")' in text, 'public collection changed')
+        for dependency in ('skia-doc', 'skia-fonts-1', 'scribble-lib', 'racket-index'):
+            need('"' + dependency + '"' not in text, 'documentation dependency in library: ' + dependency)
+        need('(define build-deps \'())' in text, 'library acquired build dependencies')
+    # The native packages are dependencies of "skia-core-lib", which "skia-lib" depends on
+    need('("skia-core-lib" #:version "0.79")' in info, 'library does not depend on the core library')
     for package in NATIVE_PACKAGES:
-        need('("' + package + '" #:version "1.0"' in info, 'missing native dependency: ' + package)
-    for dependency in ('skia-doc', 'skia-fonts-1', 'scribble-lib', 'racket-index'):
-        need('"' + dependency + '"' not in info, 'documentation dependency in library: ' + dependency)
-    need('(define build-deps \'())' in info, 'library acquired build dependencies')
+        need('("' + package + '" #:version "1.0"' in core_info, 'missing native dependency: ' + package)
+        need('"' + package + '"' not in info, 'native dependency outside the core library: ' + package)
+    need('("draw-lib"' not in core_info, 'core library depends on racket/draw')
     need('(define collection \'multi)' in (meta / 'info.rkt').read_text(), 'meta-package is not multi')
     for dependency in ('skia-lib', 'skia-doc'):
         need('("' + dependency + '" #:version "0.79")' in (meta / 'info.rkt').read_text(), 'missing meta dependency')
@@ -52,7 +58,7 @@ def check(root=ROOT):
          'documentation font notice drift')
     notice = (root / 'NOTICE.md').read_bytes()
     need(b'skia-doc' in notice and b'skia-fonts-1' not in notice, 'obsolete font-package attribution')
-    for package in (lib, doc):
+    for package in (lib, core, doc):
         need((package / 'NOTICE.md').read_bytes() == notice, 'installed project notice drift')
     for name in HELPERS:
         need((lib / 'tools' / name).read_bytes() == (root / 'tools' / name).read_bytes(), 'installed helper drift: ' + name)

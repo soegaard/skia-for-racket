@@ -92,7 +92,7 @@ class Sources(unittest.TestCase):
             self.assertNotIn(name,b)
         self.assertIn('(map path-segment-verb (path-segments p #:mode',self.text('geometry.rkt'))
     def test_native_declarations_match_reviewed_signatures(self):
-        declarations={f[1]:f[2] for f in inv.forms(self.text('private/native.rkt'))
+        declarations={f[1]:f[2] for f in inv.forms(self.text('private/native-entries.rkt'))
                       if isinstance(f,list) and len(f)>2 and f[0]=='define-native'}
         for name,sig in SIGNATURES.items():
             self.assertEqual(declarations[name],['_fun',*sig.split()],name)

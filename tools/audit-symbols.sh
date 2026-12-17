@@ -2,14 +2,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-if [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
-NATIVE_RKT="$ROOT/private/native.rkt"
+# The native loaders, their pins and the developer "native" directory are in "skia-core-lib"
+if [[ -f "$ROOT/skia-core-lib/info.rkt" ]]; then ROOT="$ROOT/skia-core-lib"
+elif [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
+NATIVE_RKT="$ROOT/private/native-entries.rkt"
+[[ -f "$NATIVE_RKT" ]] || NATIVE_RKT="$ROOT/private/native.rkt"
 
 usage() {
   cat <<'EOF'
 Usage: tools/audit-symbols.sh [LIBRARY]
 
-Compare every (define-native ...) declaration in skia-lib/private/native.rkt with
+Compare every (define-native ...) declaration in skia-core-lib/private/native-entries.rkt with
 symbols exported by libSkiaSharp. If LIBRARY is omitted, use
 RACKET_SKIA_LIBRARY when set, otherwise the project's native/<platform>/ copy.
 

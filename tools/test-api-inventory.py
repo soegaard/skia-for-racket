@@ -76,8 +76,8 @@ class Catalog(unittest.TestCase):
         result = inv.validate_catalog(CATALOG)
         self.assertEqual(result["c_function_declarations"], 849)
         self.assertEqual(result["managed_source_files"], 86)
-        self.assertEqual(result["distinct_bound_symbols"], 678)
-        self.assertEqual(result["cpu_bound_symbols"], 609)
+        self.assertEqual(result["distinct_bound_symbols"], 679)
+        self.assertEqual(result["cpu_bound_symbols"], 610)
     def test_every_symbol_has_exactly_one_primary_disposition(self):
         assigned = [s for f in CATALOG["features"]["capabilities"] for s in f["native_symbols"]]
         self.assertEqual(len(assigned), len(set(assigned)))
@@ -248,13 +248,13 @@ class Sources(unittest.TestCase):
         (source_path(self.root, 'private/gpu-metal-interop-native.rkt')).unlink()
         with self.assertRaises(ValueError): inv.validate_sources(self.root,CATALOG)
     def test_duplicate_declaration_fails(self):
-        p=source_path(self.root, 'private/native.rkt');s=p.read_text();p.write_text(s+s[s.index('(define-native'):s.index('\n',s.index('(define-native'))+1])
+        p=source_path(self.root, 'private/native-entries.rkt');s=p.read_text();p.write_text(s+s[s.index('(define-native'):s.index('\n',s.index('(define-native'))+1])
         with self.assertRaises(ValueError): inv.scan_bindings(self.root)
     def test_added_binding_fails(self):
-        p=source_path(self.root, 'private/native.rkt');p.write_text(p.read_text()+'(define-native sk_unreviewed_new (_fun -> _void))\n')
+        p=source_path(self.root, 'private/native-entries.rkt');p.write_text(p.read_text()+'(define-native sk_unreviewed_new (_fun -> _void))\n')
         with self.assertRaisesRegex(ValueError,'binding drift'): inv.validate_sources(self.root,CATALOG)
     def test_removed_binding_fails(self):
-        p=source_path(self.root, 'private/native.rkt');s=p.read_text().splitlines();p.write_text('\n'.join(s[:2]+s[3:])+'\n')
+        p=source_path(self.root, 'private/native-entries.rkt');s=p.read_text().splitlines();p.write_text('\n'.join(s[:2]+s[3:])+'\n')
         with self.assertRaisesRegex(ValueError,'binding drift'): inv.validate_sources(self.root,CATALOG)
     def test_new_registry_fails(self):
         (source_path(self.root, 'private/surprise.rkt')).write_text('(define-my-binding sk_new (_fun -> _void))')
@@ -263,10 +263,10 @@ class Sources(unittest.TestCase):
         (source_path(self.root, 'private/surprise.rkt')).write_text('(require (only-in "native.rkt" skia-native-library-handle))\n(define x (get-ffi-obj \'sk_x (skia-native-library-handle) _pointer))')
         with self.assertRaisesRegex(ValueError,'unregistered'): inv.scan_bindings(self.root)
     def test_macro_template_not_counted(self):
-        p=source_path(self.root, 'private/native.rkt');p.write_text(p.read_text()+'\n(define-syntax-rule (not-a-call name) (define-native sk_fake name))\n')
+        p=source_path(self.root, 'private/native-entries.rkt');p.write_text(p.read_text()+'\n(define-syntax-rule (not-a-call name) (define-native sk_fake name))\n')
         self.assertNotIn('sk_fake', inv.scan_bindings(self.root)['symbols'])
     def test_comment_string_and_quote_not_counted(self):
-        p=source_path(self.root, 'private/native.rkt');p.write_text(p.read_text()+'\n; (define-native sk_fake _)\n#;(define-native sk_fake _)\n(define s "(define-native sk_fake _)")\n\'(define-native sk_fake _)\n')
+        p=source_path(self.root, 'private/native-entries.rkt');p.write_text(p.read_text()+'\n; (define-native sk_fake _)\n#;(define-native sk_fake _)\n(define s "(define-native sk_fake _)")\n\'(define-native sk_fake _)\n')
         self.assertNotIn('sk_fake', inv.scan_bindings(self.root)['symbols'])
     def test_bad_registry_position_fails(self):
         p=source_path(self.root, 'private/gpu-image-native.rkt');p.write_text('(define-image-native safe "sk_x" _)\n')
@@ -425,7 +425,7 @@ class Runner(unittest.TestCase):
         code,r,_,_=self.simulate(['--native-library','lib'],native_error=True)
         self.assertEqual(code,1);self.assertEqual(r['status'],'failed')
     def test_source_failure_stops_optional_gates(self):
-        code,r,u,n=self.simulate(['--native-library','lib'],change=lambda root:(source_path(root, 'private/native.rkt')).unlink())
+        code,r,u,n=self.simulate(['--native-library','lib'],change=lambda root:(source_path(root, 'private/native-entries.rkt')).unlink())
         self.assertEqual(code,1);self.assertFalse(r['source_passed']);self.assertEqual(n,0)
     def test_report_drift_fails(self):
         code,r,_,_=self.simulate(change=lambda root:(source_path(root, inv.REPORT)).write_text('stale'))
@@ -441,7 +441,7 @@ class CommandLine(unittest.TestCase):
     def test_cli_write_checks_full_sources_first(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t);synthetic_tree(root);old=(source_path(root, inv.REPORT)).read_bytes()
-            p=source_path(root, 'private/native.rkt');p.write_text(p.read_text()+'(define-native sk_unclassified (_fun -> _void))\n')
+            p=source_path(root, 'private/native-entries.rkt');p.write_text(p.read_text()+'(define-native sk_unclassified (_fun -> _void))\n')
             with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
                 code=inv.main(['--write'],root=root)
             self.assertEqual(code,1);self.assertEqual((source_path(root, inv.REPORT)).read_bytes(),old)

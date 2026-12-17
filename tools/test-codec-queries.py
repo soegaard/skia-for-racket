@@ -169,7 +169,7 @@ class Sources(unittest.TestCase):
             s=self.text('tests/codec-query-'+kind+'-test.rkt');self.assertEqual(s.count('(test-case '),count)
             self.assertIn(f'(define codec-query-{kind}-test-count {count})',s)
     def test_exactly_two_native_queries(self):
-        text=self.text('private/native.rkt')
+        text=self.text('private/native-entries.rkt')
         for name in ('sk_codec_get_scaled_dimensions','sk_codec_get_valid_subset'):
             self.assertEqual(text.count('(define-native '+name+' '),1)
     def test_no_decoder_or_resampling_fallback(self):

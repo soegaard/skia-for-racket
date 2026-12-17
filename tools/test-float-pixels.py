@@ -37,7 +37,7 @@ class Sources(unittest.TestCase):
     def text(self,name):return (source_path(ROOT, name)).read_text(encoding='utf-8')
     def test_reviewed_signatures_include_value_versus_pointer_boundary(self):
         import api_inventory as inv
-        decl=[f for f in inv.forms(self.text('private/native.rkt')) if isinstance(f,list) and f and f[0]=='define-native']
+        decl=[f for f in inv.forms(self.text('private/native-entries.rkt')) if isinstance(f,list) and f and f[0]=='define-native']
         for name,sig in SIGNATURES.items():
             matches=[f for f in decl if f[1]==name]
             self.assertEqual(len(matches),1,name)

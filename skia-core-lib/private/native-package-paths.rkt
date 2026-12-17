@@ -15,7 +15,7 @@
 (provide (struct-out native-request)
          native-generation managed-package-name native-library-request
          native-request-report native-file-sha256 managed-support-path
-         managed-fontconfig-template)
+         managed-natipkg? managed-fontconfig-template)
 
 ;; origin : (or/c 'override 'installed 'legacy 'system)
 ;; filename : (or/c path? string?), where a string is a name for `ffi-lib` to search for
@@ -29,7 +29,9 @@
   (cond [(equal? subpath "aarch64-macosx") "skia-native-aarch64-macosx-1"]
         [(equal? subpath "x86_64-macosx") "skia-native-x86_64-macosx-1"]
         [(equal? subpath "win32\\x86_64") "skia-native-win32-x86_64-1"]
+        [(equal? subpath "win32\\arm64") "skia-native-win32-arm64-1"]
         [(regexp-match? #rx"^x86_64-linux(-natipkg)?$" subpath) "skia-native-x86_64-linux-1"]
+        [(regexp-match? #rx"^aarch64-linux(-natipkg)?$" subpath) "skia-native-aarch64-linux-1"]
         [else #f]))
 
 ;; Each path resolves to a file in one of Racket's library directories (or, in an executable,
@@ -38,15 +40,24 @@
 (define-runtime-path-list native-libraries
   '((so "libSkiaSharp") (so "libHarfBuzzSharp")))
 
-;; On x86_64-linux-natipkg, Skia's Fontconfig dependency comes from Racket's own natipkg
-;; libraries, and a Fontconfig configuration template comes from the native package
-(define-runtime-path-list natipkg-support
+;; On natipkg Linux, a Fontconfig configuration template comes from the native package. On
+;; x86_64-linux-natipkg, Skia's Fontconfig library comes from Racket's own natipkg libraries;
+;; the aarch64 Skia library includes Fontconfig
+(define-runtime-path-list natipkg-fontconfig-template
+  #:runtime?-id runtime?
+  (if (regexp-match? #rx"-linux-natipkg$"
+                     (path->string (if runtime?
+                                       (system-library-subpath #f)
+                                       (cross-system-library-subpath #f))))
+      '((share "skia-fonts-1.conf.in"))
+      '()))
+(define-runtime-path-list natipkg-fontconfig-library
   #:runtime?-id runtime?
   (if (equal? (path->string (if runtime?
                                 (system-library-subpath #f)
                                 (cross-system-library-subpath #f)))
               "x86_64-linux-natipkg")
-      '((so "libfontconfig" ("1")) (share "skia-fonts-1.conf.in"))
+      '((so "libfontconfig" ("1")))
       '()))
 
 (define (absolute path) (simplify-path (path->complete-path path)))
@@ -75,16 +86,23 @@
 ;   absolute dlopen does not search Racket's library directories for Skia's own dependencies.
 (define (managed-support-path request)
   (and (eq? (native-request-origin request) 'installed)
-       (pair? natipkg-support)
-       (let ([p (car natipkg-support)])
+       (pair? natipkg-fontconfig-library)
+       (let ([p (car natipkg-fontconfig-library)])
          (unless (and (path? p) (complete-path? p))
            (error 'skia-native-package
                   "natipkg support library libfontconfig.so.1 is absent from Racket's library directories"))
          p)))
 
+; managed-natipkg? : native-request? -> boolean?
+;   Reports whether an installed library is used on natipkg Linux, where the loader configures
+;   Fontconfig with the native package's template.
+(define (managed-natipkg? request)
+  (and (eq? (native-request-origin request) 'installed)
+       (pair? natipkg-fontconfig-template)))
+
 ; managed-fontconfig-template : native-request? -> path?
 (define (managed-fontconfig-template request)
-  (define p (and (pair? natipkg-support) (cadr natipkg-support)))
+  (define p (and (pair? natipkg-fontconfig-template) (car natipkg-fontconfig-template)))
   (unless (and (path? p) (complete-path? p) (file-exists? p))
     (error 'skia-native-package "Fontconfig template skia-fonts-1.conf.in is absent from Racket's share directories"))
   p)

@@ -8,6 +8,7 @@
 (define deps '(("base" #:version "8.18")
                ("skia-core-lib" #:version "0.79")
                ("skia-lib" #:version "0.79") ("skia-doc" #:version "0.79")))
+(define implies '("skia-lib" "skia-core-lib"))
 (define build-deps '())
 (define setup-collects '())
 (define compile-omit-paths 'all)

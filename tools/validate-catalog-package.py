@@ -25,7 +25,8 @@ import time
 import tempfile
 import zipfile
 from repository_layout import SOURCE_PACKAGES
-from native_packages import ROOT, DISTRIBUTED_TARGETS, TARGETS, need, json_bytes, read_json, sha256, write_zip, check_font_input
+from native_packages import (ROOT, DISTRIBUTED_TARGETS, TARGETS, need, json_bytes, read_json, sha256, write_zip,
+                             check_font_input, expected_library, library_filename, target_for_subpath)
 from catalog_snapshot import inventory
 from catalog_fonts import font_roles, verify_doc_archive, verify_shapes
 from catalog_execution import (RUNTIME_ENVIRONMENTS, preserved_package_files,
@@ -298,40 +299,42 @@ class Validator:
             need(report['status'] == 'passed' and report['source_version'] == '0.79', 'incomplete installed smoke')
             collection = Path(report['collection']).resolve()
             need(collection.is_relative_to(environment[2]), 'collection escaped disposable installation')
+            lock = read_json(ROOT / 'packaging/native-assets.json')
+            target = target_for_subpath(report['target'])
+            directories = set()
             for kind in ('skia', 'harfbuzz'):
                 library = report[kind]['loader'] if kind == 'skia' else report[kind]
-                expected_origin = 'managed'
-                need(library['origin'] == expected_origin, 'override/system/checkout supplied native smoke')
+                need(library['origin'] == 'installed', 'override/system/checkout supplied native smoke')
                 path = Path(library['absolute_path']).resolve()
                 need(path.is_relative_to(environment[2]), 'library escaped isolated runtime/home: ' + str(path))
-                need(path.is_file(), 'reported managed library is absent: ' + str(path))
-                directory = library['managed_directory']
-                need(path.parent == Path(directory).resolve(), 'mixed native pair directories')
-                manifest = library['manifest']
-                need(library['installed_sha256'] == manifest['files'][kind]['sha256'], 'installed payload bytes differ')
+                need(path.is_file(), 'reported installed library is absent: ' + str(path))
+                directories.add(path.parent)
+                expected = expected_library(lock, target, kind)
+                need(path.name == expected['filename'] and library['installed_sha256'] == expected['sha256'],
+                     'installed payload bytes differ from the lock')
+            need(len(directories) == 1, 'mixed native pair directories')
             if report['target'] == 'x86_64-linux-natipkg':
                 support = Path(report['skia']['support_library']).resolve()
                 need(support.is_relative_to(environment[2]) and support.is_file() and
                      sha256(support.read_bytes()) == report['skia']['support_library_sha256'],
                      'natipkg support escaped the isolated installation or changed bytes')
+            if report['target'].endswith('-linux-natipkg'):
                 configuration = report['skia']['fontconfig']
                 need(configuration['origin'] == 'managed-cache', 'natipkg used an external fontconfig override')
                 materialized = Path(configuration['materialized_path']).resolve()
                 need(materialized.is_relative_to(Path(environment[1]['PLTADDONDIR']) / 'font-cache') and
                      sha256(materialized.read_bytes()) == configuration['materialized_sha256'],
                      'natipkg configuration escaped the derived font cache or changed bytes')
-                need(configuration['template_sha256'] == report['skia']['loader']['manifest']['support_configuration']['sha256'] and
+                need(configuration['template_sha256'] == lock['configurations']['linux-fontconfig']['sha256'] and
                      all(Path(p).resolve().is_relative_to(environment[2]) for p in configuration['font_directories']),
                      'natipkg configuration used undeclared host fonts/template')
             reports.append(report)
         return reports
 
     def negatives(self, environment, report):
+        # The loader checks an installed library through the library's own version functions;
+        # the package's manifest.json is a provenance record that the loader does not read
         loader = report['skia']['loader']
-        generation = Path(loader['managed_directory'])
-        manifest = generation / 'manifest.json'
-        original = manifest.read_bytes()
-        harfbuzz = Path(report['harfbuzz']['absolute_path'])
         skia = Path(loader['absolute_path'])
         checks = []
         def replace_image(path, data):
@@ -346,86 +349,57 @@ class Validator:
                 os.replace(temporary, path)
             finally:
                 if os.path.exists(temporary): os.unlink(temporary)
-        def rejected(label, expected):
-            message = self.run(environment, '-e', '(begin (require skia) (skia-check!))', failure=True)
+        def rejected(label, expected, *, program='(begin (require skia) (skia-check!))'):
+            message = self.run(environment, '-e', program, failure=True)
             need(expected in message, 'negative check failed for an unrelated reason: ' + label)
             checks.append(label)
         quarantine = self.root / 'quarantined native member'
-        harfbuzz.rename(quarantine)
-        try:
-            rejected('missing-paired-member', 'selected managed payload')
-        finally:
-            quarantine.rename(harfbuzz)
-        for label, mutate, expected in (
-            ('wrong-asset-pair', lambda m: m.update(upstream_versions={'skia':'0.0.0','harfbuzz':'8.3.1.2'}), 'upstream asset pair'),
-            ('corrupt-digest', lambda m: m['files']['skia'].update(sha256='0'*64), 'SHA-256 mismatch'),
-            ('wrong-generation', lambda m: m.update(generation=2), 'wrong generation'),
-            ('wrong-target', lambda m: m.update(target='unqualified'), 'wrong generation')):
-            try:
-                value = json.loads(original)
-                mutate(value)
-                manifest.write_bytes(json_bytes(value))
-                rejected(label, expected)
-            finally:
-                manifest.write_bytes(original)
-        manifest.rename(quarantine)
-        try:
-            rejected('missing-manifest', 'manifest.json')
-        finally:
-            quarantine.rename(manifest)
-        if 'support_configuration' in json.loads(original):
-            template = generation / 'fontconfig/fonts.conf.in'
+        if report['target'].endswith('-linux-natipkg'):
+            template = Path(self.run(environment, '-e', '(begin (require setup/dirs) (display (find-share-dir)))')) / 'skia-fonts-1.conf.in'
+            if not template.exists():
+                template = Path(self.run(environment, '-e', '(begin (require setup/dirs) (display (find-user-share-dir)))')) / 'skia-fonts-1.conf.in'
+            need(template.resolve().is_relative_to(environment[2]), 'refusing to mutate non-disposable template')
             template.rename(quarantine)
             try:
-                rejected('missing-support-configuration', 'support configuration template')
+                rejected('missing-support-configuration', 'skia-fonts-1.conf.in is absent')
             finally:
                 quarantine.rename(template)
-        # Digest-valid but unloadable selected payload must fail at the explicit
-        # managed path, with no attempt to try a host Skia library afterwards.
+        # An unloadable installed library must fail at the installed path, with no attempt
+        # to try a host Skia library afterwards.
         native = skia.read_bytes()
         try:
-            invalid = b'This is deliberately not a loadable native image.\n'
-            replace_image(skia, invalid)
-            value = json.loads(original)
-            value['files']['skia'].update(size=len(invalid), sha256=sha256(invalid))
-            manifest.write_bytes(json_bytes(value))
-            rejected('selected-unloadable-image', 'could not load selected managed library')
+            replace_image(skia, b'This is deliberately not a loadable native image.\n')
+            rejected('selected-unloadable-image', 'could not load selected installed library')
         finally:
             replace_image(skia, native)
-            manifest.write_bytes(original)
         if self.wrong_abi:
             try:
                 invalid = self.wrong_abi.read_bytes()
                 architecture = bytearray(invalid)
                 if invalid.startswith(b'\x7fELF'):
-                    architecture[18:20] = struct.pack('<H' if invalid[5] == 1 else '>H', 183)  # AArch64, on Linux x86-64
+                    machine = struct.unpack_from('<H', invalid, 18)[0]
+                    # AArch64 on Linux x86-64, and x86-64 on Linux AArch64
+                    architecture[18:20] = struct.pack('<H', 62 if machine == 183 else 183)
                 elif invalid.startswith(b'MZ'):
                     pe = struct.unpack_from('<I', invalid, 0x3c)[0]
-                    architecture[pe + 4:pe + 6] = struct.pack('<H', 0x1c4)  # ARMNT, on Windows AMD64
+                    architecture[pe + 4:pe + 6] = struct.pack('<H', 0x1c4)  # ARMNT, on Windows AMD64 or ARM64
                 elif invalid.startswith(b'\xcf\xfa\xed\xfe'):
                     architecture[4:8] = struct.pack('<I', 0x01000012)  # PowerPC64, on both qualified Macs
                 else:
                     raise ValueError('wrong-ABI fixture has an unrecognized native architecture header')
                 replace_image(skia, architecture)
-                value = json.loads(original)
-                value['files']['skia'].update(size=len(architecture), sha256=sha256(architecture))
-                manifest.write_bytes(json_bytes(value))
-                rejected('selected-wrong-architecture', 'could not load selected managed library')
+                rejected('selected-wrong-architecture', 'could not load selected installed library')
                 replace_image(skia, invalid)
-                value = json.loads(original)
-                value['files']['skia'].update(size=len(invalid), sha256=sha256(invalid))
-                manifest.write_bytes(json_bytes(value))
                 rejected('selected-wrong-ABI', 'unsupported native ABI 999.0')
             finally:
                 replace_image(skia, native)
-                manifest.write_bytes(original)
         support = report['skia']['support_library']
         if support:
             support = Path(support)
             need(support.resolve().is_relative_to(environment[2]), 'refusing to mutate non-disposable support library')
             support.rename(quarantine)
             try:
-                rejected('missing-declared-fontconfig', 'declared natipkg support library')
+                rejected('missing-declared-fontconfig', 'natipkg support library libfontconfig.so.1 is absent')
             finally:
                 quarantine.rename(support)
         self.report['negative_checks'] = checks
@@ -441,34 +415,41 @@ class Validator:
         with zipfile.ZipFile(original) as archive:
             members = {n:archive.read(n) for n in archive.namelist() if not n.endswith('/')}
         members['info.rkt'] = members['info.rkt'].replace(b'(define version "1.0")', b'(define version "1.1")')
-        manifest = json.loads(members['skia-native-1/manifest.json'])
+        manifest = json.loads(members['manifest.json'])
         manifest['package_version'] = '1.1'
-        members['skia-native-1/manifest.json'] = json_bytes(manifest)
+        members['manifest.json'] = json_bytes(manifest)
         revision = archive_directory / 'revision'
         revision.mkdir()
         update = revision / original.name
         write_zip(update, members)
+        def installed_version():
+            self.smoke(environment)
+            return self.run(environment, '-e', f'(begin (require pkg/lib setup/getinfo) '
+                            f'(display ((get-info/full (pkg-directory "{native}")) (quote version))))')
         self.raco(environment, 'pkg', 'update', '--batch', '--name', native, update, timeout=1800)
-        need(self.smoke(environment)[0]['skia']['loader']['manifest']['package_version'] == '1.1', 'compatible update was not selected')
+        need(installed_version() == '1.1', 'compatible update was not selected')
         self.raco(environment, 'pkg', 'update', '--batch', '--name', native, original, timeout=1800)
-        need(self.smoke(environment)[0]['skia']['loader']['manifest']['package_version'] == '1.0', 'explicit rollback was not selected')
+        need(installed_version() == '1.0', 'explicit rollback was not selected')
         self.report['checks']['compatible_update_and_explicit_rollback'] = True
         scopes = self.environment('scope lifecycle')
         self.raco(scopes, 'pkg', 'config', '--set', 'catalogs', self.catalog, self.base_catalog)
         self.raco(scopes, 'pkg', 'install', '--installation', '--auto', '--batch', original, timeout=1800)
         install_lib = Path(self.run(scopes, '-e', '(begin (require setup/dirs) (display (find-lib-dir)))'))
-        need((install_lib / 'skia-native-1/manifest.json').is_file(), 'installation-scope directory absent')
+        target = next(t for t, info in TARGETS.items() if info['package'] == native)
+        libraries = [library_filename(kind, target) for kind in ('skia', 'harfbuzz')]
+        need(all((install_lib / f).is_file() for f in libraries), 'installation-scope libraries absent')
         sentinel = install_lib / 'unrelated catalog lifecycle sentinel.txt'
         sentinel.write_text('retain me\n')
         failure = self.raco(scopes, 'pkg', 'install', '--user', '--auto', '--batch', original, failure=True)
         need('installed in a wider scope' in failure, 'same-name scope rejection had an unrelated cause')
         self.raco(scopes, 'pkg', 'remove', '--installation', '--batch', native, timeout=1800)
-        need(not (install_lib / 'skia-native-1').exists() and sentinel.read_text() == 'retain me\n', 'installation removal ownership failed')
+        need(not any((install_lib / f).exists() for f in libraries) and sentinel.read_text() == 'retain me\n',
+             'installation removal ownership failed')
         self.raco(scopes, 'pkg', 'install', '--user', '--auto', '--batch', original, timeout=1800)
         user_lib = Path(self.run(scopes, '-e', '(begin (require setup/dirs) (display (find-user-lib-dir)))'))
-        need(user_lib != install_lib and (user_lib / 'skia-native-1/manifest.json').is_file(), 'user scope did not isolate its directory')
+        need(user_lib != install_lib and all((user_lib / f).is_file() for f in libraries), 'user scope did not isolate its libraries')
         self.raco(scopes, 'pkg', 'remove', '--user', '--batch', native, timeout=1800)
-        need(not (user_lib / 'skia-native-1').exists() and sentinel.exists(), 'user removal ownership failed')
+        need(not any((user_lib / f).exists() for f in libraries) and sentinel.exists(), 'user removal ownership failed')
         self.remove_environment(scopes)
         self.report['checks']['scopes_removal_and_unrelated_sentinel'] = True
         self.save()
@@ -499,11 +480,13 @@ class Validator:
         self.raco(environment, 'pkg', 'config', '--set', 'catalogs', self.catalog, self.base_catalog)
         library = Path(self.run(environment, '-e', '(begin (require setup/dirs) (display (find-user-lib-dir)))'))
         records = []
-        for name in (TARGETS[target]['package'] for target in DISTRIBUTED_TARGETS):
+        for target in DISTRIBUTED_TARGETS:
+            name = TARGETS[target]['package']
             if name == native: continue
+            libraries = [library / library_filename(kind, target) for kind in ('skia', 'harfbuzz')]
             self.raco(environment, 'pkg', 'install', '--auto', '--batch', name, timeout=1800)
             self.raco(environment, 'setup', '--pkgs', name, timeout=1800)
-            need(not (library / 'skia-native-1').exists(), 'foreign-target setup copied an active native generation')
+            need(not any(p.exists() for p in libraries), 'foreign-target setup copied its native libraries')
             directory = Path(self.run(environment, '-e', f'(begin (require pkg/lib) (display (pkg-directory "{name}")))'))
             artifacts = self.root / 'foreign rebuilt' / name
             artifacts.mkdir(parents=True)
@@ -516,7 +499,7 @@ class Validator:
                          'foreign binary-lib stripped/changed payload or notice')
             records.append(dict(package=name, preserved_files=len(members)))
             self.raco(environment, 'pkg', 'remove', '--batch', name, timeout=1800)
-            need(not directory.exists() and not (library / 'skia-native-1').exists(), 'foreign package removal left payload')
+            need(not directory.exists() and not any(p.exists() for p in libraries), 'foreign package removal left payload')
         self.report['foreign_target_data'] = records
         self.report['checks']['foreign_target_setup_and_binary_preservation'] = True
         self.remove_environment(environment)
@@ -560,7 +543,7 @@ class Validator:
         need(all(r.get('source_identity') is False for r in self.report['smoke']), 'generated source identity was installed')
         self.report['checks']['git_layout_without_generated_source_identity'] = True
         collection = Path(self.report['smoke'][0]['collection'])
-        native = self.report['smoke'][0]['skia']['loader']['manifest']['package']
+        native = TARGETS[target_for_subpath(self.report['identity']['target'])]['package']
         self.negatives(first, self.report['smoke'][0])
         self.run(first, '-l', 'skia/tools/ci-import-smoke', extra_env={
             'RACKET_SKIA_LIBRARY':str(self.away / 'missing skia'),

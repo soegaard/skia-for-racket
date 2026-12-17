@@ -68,15 +68,16 @@ def main():
         need(inventory.returncode == 0, 'missing system package inventory')
         # Obtain an independent readelf observation before attempting Racket.
         # The receipt names the locked unmodified upstream members.
-        receipt = read_json(args.archives / (TARGETS['linux']['package'] + '.receipt.json'))
+        receipt = read_json(args.archives / (TARGETS['linux-x86_64']['package'] + '.receipt.json'))
         inspected = args.work / 'elf-inputs'
         inspected.mkdir()
         for name, record in receipt['upstream_archives'].items():
             need(Path(name).name == name, 'unsafe locked archive name')
             check_locked_input(args.inputs / name, record)
             with zipfile.ZipFile(args.inputs / name) as archive:
-                data = bounded_member(archive, zip_index(archive), record['library_member'])
-            binary = inspected / record['library_filename']
+                library = record['libraries'][TARGETS['linux-x86_64']['rid']]
+                data = bounded_member(archive, zip_index(archive), library['member'])
+            binary = inspected / library['filename']
             binary.write_bytes(data)
             result = run(['readelf', '-d', '-V', '-h', binary], label=record['kind'] + '-upstream-elf')
             need(result.returncode == 0, 'upstream readelf inspection failed')
@@ -105,20 +106,23 @@ def main():
             need(observed['version'] == '9.3' and observed['target'] == 'x86_64-linux' + ('-natipkg' if mode == 'natipkg' else ''),
                  'wrong interpreter target; setting an environment platform is not qualification')
             result = run([racket, '-l', 'raco', 'pkg', 'install', '--auto', '--batch',
-                          args.archives / (TARGETS['linux']['package'] + '.zip')], env=env, label=mode + '-native-install')
+                          args.archives / (TARGETS['linux-x86_64']['package'] + '.zip')], env=env, label=mode + '-native-install')
             need(result.returncode == 0, 'native package setup failed')
             libdir = run([racket, '-e', '(begin (require setup/dirs) (display (find-user-lib-dir)))'],
                          env=env, label=mode + '-managed-lib-dir')
-            pair = Path(libdir.stdout.decode().strip()) / 'skia-native-1'
-            original_manifest = (pair / 'manifest.json').read_bytes()
+            # The native package installs the libraries directly in the library directory
+            pair = Path(libdir.stdout.decode().strip())
+            def installed():
+                return [sha256((pair / f).read_bytes()) for f in ('libSkiaSharp.so', 'libHarfBuzzSharp.so')]
+            original_libraries = installed()
             foreign = run([racket, '-l', 'raco', 'pkg', 'install', '--auto', '--batch',
-                           args.archives / (TARGETS['macos']['package'] + '.zip')],
+                           args.archives / (TARGETS['macos-aarch64']['package'] + '.zip')],
                           env=env, label=mode + '-foreign-target-install')
-            need(foreign.returncode == 0 and (pair / 'manifest.json').read_bytes() == original_manifest,
+            need(foreign.returncode == 0 and installed() == original_libraries,
                  'foreign-target package executed or replaced native data')
-            foreign_remove = run([racket, '-l', 'raco', 'pkg', 'remove', '--batch', TARGETS['macos']['package']],
+            foreign_remove = run([racket, '-l', 'raco', 'pkg', 'remove', '--batch', TARGETS['macos-aarch64']['package']],
                                  env=env, label=mode + '-foreign-target-remove')
-            need(foreign_remove.returncode == 0 and (pair / 'manifest.json').read_bytes() == original_manifest,
+            need(foreign_remove.returncode == 0 and installed() == original_libraries,
                  'foreign-target removal damaged matching payload')
             for filename in ('libSkiaSharp.so', 'libHarfBuzzSharp.so'):
                 result = run(['readelf', '-d', '-V', '-h', pair / filename], label=mode + '-' + filename + '-elf')

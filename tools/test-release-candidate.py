@@ -557,7 +557,7 @@ class SourcePackaging(unittest.TestCase):
         with self.assertRaises(ValueError):self.build('a.zip')
     def test_native_package_root_is_rejected(self):
         package = 'skia-native-win32-x86_64-1'
-        write(self.root, package + '/skia-native-1/libSkiaSharp.dll', 'synthetic')
+        write(self.root, package + '/libSkiaSharp.dll', 'synthetic')
         write(self.root, package + '/info.rkt', '#lang info\n')
         subprocess.run(['git', 'add', package], cwd=self.root, check=True)
         with self.assertRaisesRegex(ValueError, 'belongs in skia-libs'):

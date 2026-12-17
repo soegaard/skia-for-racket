@@ -91,13 +91,14 @@
                               (native-request-origin request) candidate native-package-version (exn-message e)))])
       (define support-path (managed-support-path request))
       (define support (and support-path (ffi-lib support-path)))
-      (define configuration (and support (configure-natipkg-fontconfig request)))
+      (define configuration (and (managed-natipkg? request) (configure-natipkg-fontconfig request)))
       (define library (ffi-lib candidate))
       (define milestone ((get-ffi-obj "sk_version_get_milestone" library (_fun -> _int))))
       (define increment ((get-ffi-obj "sk_version_get_increment" library (_fun -> _int))))
       (define profile (native-abi-require! milestone increment (ctype-sizeof _pointer)))
       (selection library candidate milestone increment profile request
-                 (and support (support-selection support support-path configuration))))))
+                 (and (or support configuration)
+                      (support-selection support support-path configuration))))))
 
 ;; Preserve the private CPU registry's pair interface, without reopening a path.
 
@@ -126,8 +127,10 @@
   (hasheq 'schema 1 'default_package_version native-package-version
           'loader (native-request-report (selection-request selected))
           'support_library (and (selection-support selected)
+                                (support-selection-path (selection-support selected))
                                 (path->string (support-selection-path (selection-support selected))))
           'support_library_sha256 (and (selection-support selected)
+                                      (support-selection-path (selection-support selected))
                                       (native-file-sha256 (support-selection-path (selection-support selected))))
           'fontconfig (and (selection-support selected)
                            (support-selection-configuration (selection-support selected)))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepare/check six ordinary public Git sources in disposable Racket scopes.
 
-Default: list the catalog URLs offline. --check-native verifies the three
+Default: list the catalog URLs offline. --check-native verifies the
 public native branches. --execute also installs the public source packages
 and the native package selected by Racket.
 This focused source-fetch proof does not replace the full Release candidate gate.
@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 import subprocess
 import native_git
-from native_packages import ROOT, need, json_bytes, sha256, read_json
+from native_packages import ROOT, TARGETS, need, json_bytes, sha256, read_json, expected_library, target_for_subpath
 from catalog_execution import racket_command, runtime_child_environment
 from repository_layout import SOURCE_PACKAGES, NATIVE_PACKAGES
 
@@ -90,12 +90,16 @@ def execute(args):
         validator.raco(full, 'test', '--drdr', '--package', 'skia-lib', 'skia-doc', timeout=600)
         smokes = validator.smoke(full)
         need(all(s.get('source_identity') is False for s in smokes), 'Git install required generated identity')
-        expected_lock = sha256((ROOT / 'packaging/native-assets.json').read_bytes())
+        # The smoke test checks each installed library against the reviewed lock
+        lock = read_json(ROOT / 'packaging/native-assets.json')
         native_packages = set()
         for smoke in smokes:
-            for native in (smoke['skia']['loader'], smoke['harfbuzz']):
-                need(native['manifest']['lock_sha256'] == expected_lock, 'Git native payload has a different reviewed lock')
-                native_packages.add(native['manifest']['package'])
+            target = target_for_subpath(smoke['target'])
+            for kind, native in (('skia', smoke['skia']['loader']), ('harfbuzz', smoke['harfbuzz'])):
+                need(native['origin'] == 'installed' and
+                     native['installed_sha256'] == expected_library(lock, target, kind)['sha256'],
+                     'Git native payload differs from the reviewed lock')
+            native_packages.add(TARGETS[target]['package'])
         need(len(native_packages) == 1 and native_packages.issubset(NATIVE_PACKAGES),
              'Git installation selected inconsistent native packages')
         validator.report['smoke'] = smokes
@@ -128,7 +132,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--execute', action='store_true', help='test public Git sources in a disposable install')
     modes.add_argument('--check-native', action='store_true', help='verify the public native branches without installing')
-    parser.add_argument('--commit', type=commit, help='qualified main commit for the three source packages')
+    parser.add_argument('--commit', type=commit, help='qualified main commit for the source packages')
     parser.add_argument('--runtime', type=Path)
     parser.add_argument('--base-catalog', type=Path, help='staged standard dependency catalog for this released Racket/platform')
     parser.add_argument('--work', type=Path)

@@ -23,6 +23,7 @@ from native_packages import (ROOT, MAX_ARCHIVE, MAX_METADATA, bounded_member,
 
 DIRECTORY = 'skia-upstream-1'
 IDENTITY = 'skia-upstream-win32-x86_64-1'
+RID = 'win-x64'  # This developer route serves only x86-64 Windows
 ROUTE = 'direct-nuget'
 
 
@@ -84,8 +85,8 @@ def acquire(lock_path, destination, *, source=None):
             receipt['archives'].append(dict(name=name, package=record['package'], version=record['version'],
                                              url=record['url'], final_url=final_url, size=record['size'],
                                              sha256=record['sha256'], kind=record['kind'],
-                                             member=record['library_member'],
-                                             member_sha256=record['members'][record['library_member']]['sha256'],
+                                             member=record['libraries'][RID]['member'],
+                                             member_sha256=record['members'][record['libraries'][RID]['member']]['sha256'],
                                              obtained_by='nuget-download' if source is None else 'verified-local-archive'))
         (stage / 'acquisition.json').write_bytes(json_bytes(receipt))
         stage.rename(destination)
@@ -150,8 +151,8 @@ def install(lock_path, inputs, directory, *, revision='1.0'):
         checked_input(path, record)
         with zipfile.ZipFile(path) as archive:
             index = zip_index(archive)
-            filename = record['library_filename']
-            data = bounded_member(archive, index, record['library_member'])
+            filename = record['libraries'][RID]['filename']
+            data = bounded_member(archive, index, record['libraries'][RID]['member'])
             members[filename] = data
             files[record['kind']] = dict(filename=filename, sha256=sha256(data), size=len(data),
                                           asset_version=record['version'], archive_sha256=record['sha256'])

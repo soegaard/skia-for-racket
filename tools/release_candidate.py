@@ -346,7 +346,7 @@ def approved_documentation_font(root, name):
 
 
 def retain_catalog_source(root, directory, destination, *, attempt, commit):
-    """Retain the exact three qualified source packages and their external receipt."""
+    """Retain the exact qualified source packages and their external receipt."""
     from native_packages import zip_index, json_bytes
     from repository_layout import SOURCE_PACKAGES
     need(not destination.exists(), 'source package destination exists')
@@ -357,7 +357,7 @@ def retain_catalog_source(root, directory, destination, *, attempt, commit):
     with zipfile.ZipFile(directory / record['file']) as outer:
         source = json_data(outer.read('source-packages.json').decode('utf-8'))
         rows = source.get('packages') or []
-        need(len(rows) == 3 and {r['package'] for r in rows} == set(SOURCE_PACKAGES), 'incomplete source set')
+        need(len(rows) == len(SOURCE_PACKAGES) and {r['package'] for r in rows} == set(SOURCE_PACKAGES), 'incomplete source set')
         need(source.get('source_commit_observed') == commit and source.get('source_worktree_clean') is True
              and hashlib.sha256(json_bytes(rows)).hexdigest() == source.get('sha256'), 'source-set identity differs')
         for row in rows:

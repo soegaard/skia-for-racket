@@ -18,6 +18,16 @@ DLLs belong only to `skia-native-win32-x86_64-1`. The optional direct NuGet
 installer remains a developer route. The four approved fonts belong to
 `skia-doc`, retaining their unchanged files, OFL notices and copyright records.
 
+In December 2026, the native packages were split by architecture. The macOS
+packages hold the universal upstream libraries thinned to one architecture and
+re-signed; `manifest.json` records those transformations. New Linux and Windows
+AArch64 packages hold the corresponding unmodified libraries from the same
+pinned NuGet packages. Their redistribution approval is pending: the lock lists
+them under `pending_redistribution_targets`, and release assembly refuses them
+until the maintainer approves them. The Linux AArch64 Skia library links
+Fontconfig statically, and SkiaSharp's third-party notices do not include
+Fontconfig's notice.
+
 All ten catalog lanes passed at `cc9bb58545c55297b6c050cc77eb0b268e638247`
 on Racket CS 8.18 and 9.3, including the direct Windows acquisition route and
 real Linux natipkg. The exact receipts are recorded in the catalog validation
