@@ -1062,28 +1062,27 @@
   },
   "redistribution_review_document": {
     "path": "packaging/REDISTRIBUTION-REVIEW.md",
-    "sha256": "513182d413c47a54bce2fed0bf73d0ec8b07b4bc46ffb4f283e333d3cc7bd39b",
-    "size": 2396
+    "sha256": "385b9883211e93a0450dcfe9fae95e3bd965e4ff9c52952dbac19f9d6d0bfe65",
+    "size": 2175
   },
   "review": {
-    "architecture_split_decision": "December 2026: the universal macOS libraries are thinned per architecture and re-signed, and the Linux and Windows AArch64 libraries from the same pinned NuGet packages are added as separate native packages. The AArch64 Linux and Windows packages await the maintainer's redistribution approval; the Linux AArch64 Skia library links Fontconfig statically, and SkiaSharp's third-party notices do not include Fontconfig's notice.",
+    "architecture_split_decision": "On December 17, 2026, the maintainer approved redistribution of the pinned Linux AArch64 and Windows ARM64 packages. The macOS libraries are thinned per architecture and re-signed. The Linux AArch64 Skia library links Fontconfig statically, and SkiaSharp's third-party notices omit the Fontconfig notice.",
     "authenticity_basis": "HTTPS NuGet archives checked against package ID/version and repository commit; exact source revisions inspected via GitHub/Gitiles. No claim of NuGet signature verification.",
     "component_license_mapping_complete": true,
-    "date": "2026-11-23",
-    "licensing_basis": "Redistribute unmodified binaries from the SkiaSharp project, relying on its upstream licensing, with original licenses and third-party notices included.",
+    "date": "2026-12-17",
+    "licensing_basis": "Redistribute the pinned SkiaSharp binaries with upstream licenses and third-party notices. The macOS libraries are thinned and re-signed.",
     "licensing_source": "https://github.com/mono/SkiaSharp",
-    "pending_redistribution_targets": [
-      "linux-aarch64",
-      "win32-arm64"
-    ],
+    "pending_redistribution_targets": [],
     "redistribution_approved": true,
     "redistribution_targets": [
       "macos-aarch64",
       "macos-x86_64",
       "linux-x86_64",
-      "win32-x86_64"
+      "win32-x86_64",
+      "linux-aarch64",
+      "win32-arm64"
     ],
-    "reviewer": "Jens Axel S\u00f8gaard (project maintainer; decision in this chat)",
+    "reviewer": "Jens Axel S\u00f8gaard (project maintainer)",
     "status": "approved",
     "technical_component_inventory_complete": true,
     "transitive_resolution_qualified": true,
