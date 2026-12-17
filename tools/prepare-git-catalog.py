@@ -16,7 +16,7 @@ import re
 import subprocess
 import native_git
 from native_packages import ROOT, TARGETS, need, json_bytes, sha256, read_json, expected_library, target_for_subpath
-from catalog_execution import racket_command, runtime_child_environment
+from catalog_execution import qualification_catalog, racket_command, runtime_child_environment
 from repository_layout import SOURCE_PACKAGES, NATIVE_PACKAGES
 
 REPOSITORY = 'https://github.com/soegaard/skia-for-racket.git'
@@ -81,9 +81,10 @@ def execute(args):
     try:
         validator.library_only(validator.catalog)
         full = validator.environment('source installation')
-        identity = json.loads(validator.run(full, '-e', "(begin (require json) (write-json (hasheq 'version (version) 'vm (symbol->string (system-type 'vm)) 'bits (system-type 'word))))"))
-        need(identity['version'] in ('8.18','9.3') and identity['vm'] == 'chez-scheme' and identity['bits'] == 64,
-             'Git proof requires a released supported Racket CS runtime')
+        identity = json.loads(validator.run(full, '-e', "(begin (require json) (write-json (hasheq 'version (version) 'target (path->string (system-library-subpath #f)) 'vm (symbol->string (system-type 'vm)) 'bits (system-type 'word))))"))
+        qualification_catalog(identity)
+        need(identity['vm'] == 'chez-scheme' and identity['bits'] == 64,
+             'Git proof requires 64-bit Racket CS')
         validator.report['identity'] = identity
         validator.install(full, validator.catalog)
         validator.raco(full, 'setup', '--check-pkg-deps', '--pkgs', *SOURCE_PACKAGES, timeout=3600)

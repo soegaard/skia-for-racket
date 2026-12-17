@@ -8,6 +8,7 @@ import io
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -25,12 +26,14 @@ import native_packages as n
 import native_git
 import catalog_fonts
 from catalog_execution import (PKG_BUILD_PROFILE, PROFILE_FILE, RUNTIME_ENVIRONMENTS,
+                               NATIPKG_RUNTIMES, qualification_catalog,
                                preserved_package_files, racket_command,
                                relocatable_runtime, relocate_runtime_cache,
                                runtime_child_environment, windows_network_programs)
 
 SHA = 'a'*64
 COMMIT = 'b'*40
+NATIPKG_VERSION = next(iter(NATIPKG_RUNTIMES))
 
 
 def tool(name):
@@ -192,7 +195,7 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError): self.verify(report,stage)
     def test_natipkg_requires_derived_configuration_and_support_provenance(self):
         report, stage = fixtures()
-        report['identity']['target']='x86_64-linux-natipkg'
+        report['identity'].update(target='x86_64-linux-natipkg', version=NATIPKG_VERSION)
         report['identity']['compile_target_machine']=False
         report['runtime_profile']=stage['runtime_profile']=copy.deepcopy(PKG_BUILD_PROFILE)
         cache_fixture(report)
@@ -202,11 +205,14 @@ class Evidence(unittest.TestCase):
                 template = n.read_json(n.ROOT / 'packaging/native-assets.json')['configurations']['linux-fontconfig']['sha256']
                 smoke['skia'].update(support_library='/home/test/lib/libfontconfig.so.1',support_library_sha256=SHA,
                     fontconfig=dict(origin='managed-cache',template_sha256=template,materialized_sha256=SHA))
-        self.assertEqual(self.verify(report,stage), ('x86_64-linux-natipkg','9.3'))
+        self.assertEqual(self.verify(report,stage), ('x86_64-linux-natipkg', NATIPKG_VERSION))
+        report['identity']['version'] = '9.3'
+        with self.assertRaisesRegex(ValueError, 'unpinned runtime'):
+            self.verify(report, stage)
     def test_natipkg_copied_caches_cannot_be_missing_or_keyed_to_an_old_runtime(self):
         for defect in ('missing', 'old-key', 'source-mismatch', 'empty'):
             report, stage = fixtures()
-            report['identity'].update(target='x86_64-linux-natipkg', compile_target_machine=False)
+            report['identity'].update(target='x86_64-linux-natipkg', version=NATIPKG_VERSION, compile_target_machine=False)
             report['runtime_profile']=stage['runtime_profile']=copy.deepcopy(PKG_BUILD_PROFILE)
             cache_fixture(report)
             rows = report['runtime_cache_relocations']
@@ -222,7 +228,7 @@ class Evidence(unittest.TestCase):
     def test_natipkg_drdr_requires_observed_child_cache_reuse(self):
         for defect in ('missing', 'roots', 'target', 'executable', 'version'):
             report, stage = fixtures()
-            report['identity'].update(target='x86_64-linux-natipkg', compile_target_machine=False)
+            report['identity'].update(target='x86_64-linux-natipkg', version=NATIPKG_VERSION, compile_target_machine=False)
             report['runtime_profile']=stage['runtime_profile']=copy.deepcopy(PKG_BUILD_PROFILE)
             cache_fixture(report)
             child = report['drdr_child_runtime']
@@ -235,7 +241,7 @@ class Evidence(unittest.TestCase):
                 self.verify(report, stage)
     def test_natipkg_full_drdr_cannot_drop_the_preflight_environment(self):
         report, stage = fixtures()
-        report['identity'].update(target='x86_64-linux-natipkg', compile_target_machine=False)
+        report['identity'].update(target='x86_64-linux-natipkg', version=NATIPKG_VERSION, compile_target_machine=False)
         report['runtime_profile']=stage['runtime_profile']=copy.deepcopy(PKG_BUILD_PROFILE)
         cache_fixture(report)
         del report['commands'][0]['runtime_child_environment']
@@ -250,7 +256,7 @@ class Evidence(unittest.TestCase):
         for profile, machine in ((None, False), (PKG_BUILD_PROFILE, 'ta6le'),
                                  (dict(PKG_BUILD_PROFILE, upstream_commit='0'*40), False)):
             report, stage = fixtures()
-            report['identity'].update(target='x86_64-linux-natipkg', compile_target_machine=machine)
+            report['identity'].update(target='x86_64-linux-natipkg', version=NATIPKG_VERSION, compile_target_machine=machine)
             report['runtime_profile']=stage['runtime_profile']=profile
             with self.subTest(profile=profile,machine=machine), self.assertRaisesRegex(ValueError, 'machine-independent execution profile'):
                 self.verify(report, stage)
@@ -492,10 +498,12 @@ class CatalogRuntime(unittest.TestCase):
             root = Path(temporary)
             package = WindowsRelativePath(root / 'package')
             members = {'libSkiaSharp.dll': b'fixture library, never loaded',
+                       'licenses/.gitignore': b'nested file',
                        'licenses/skia/LICENSE.txt': b'Skia notice',
                        'licenses/harfbuzz/LICENSE.txt': b'HarfBuzz notice',
                        'licenses/BUILD-EVIDENCE.json': b'{"fixture":true}'}
             for name, data in {**members, 'info.rkt':b'#lang info\n',
+                               '.gitignore': b'compiled/\n',
                                'compiled/metadata.zo':b'bytecode', 'compiled/metadata.dep':b'dependencies'}.items():
                 path = package / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -507,6 +515,39 @@ class CatalogRuntime(unittest.TestCase):
             with zipfile.ZipFile(archive) as rebuilt:
                 for name, digest in expected.items():
                     self.assertEqual(hashlib.sha256(rebuilt.read(name)).hexdigest(), digest)
+
+    def test_catalog_requires_both_library_packages_inside_the_installation(self):
+        validator = tool('validate-catalog-package').Validator
+        instance = object.__new__(validator)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'installation'
+            core, adapters = root / 'skia-core-lib', root / 'skia-lib'
+            core.mkdir(parents=True)
+            adapters.mkdir()
+            paths = {'skia-core-lib': core, 'skia-lib': adapters}
+            def lookup(environment, option, expr):
+                return next(str(path) for name, path in paths.items() if f'(pkg-directory "{name}")' in expr)
+            with patch.object(instance, 'run', side_effect=lookup):
+                self.assertEqual(instance.library_directories((None, None, root)), paths)
+                paths['skia-core-lib'] = root.parent
+                with self.assertRaisesRegex(ValueError, 'outside disposable installation'):
+                    instance.library_directories((None, None, root))
+
+    def test_native_removal_checks_both_files_in_shared_lib_directory(self):
+        verify = tool('validate-catalog-package').verify_native_removal
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'unrelated').touch()
+            pair = [installed('linux-x86_64', kind, temporary) for kind in ('skia', 'harfbuzz')]
+            smoke = dict(skia=dict(loader=pair[0]), harfbuzz=pair[1])
+            for library in pair:
+                path = Path(library['absolute_path'])
+                path.touch()
+                with self.assertRaisesRegex(ValueError, 'left a library'):
+                    verify(smoke)
+                path.unlink()
+            verify(smoke)
+            self.assertTrue((root / 'unrelated').exists())
 
     def test_linux_root_is_rejected_before_any_installation(self):
         validator = tool('validate-catalog-package')
@@ -560,6 +601,44 @@ class CatalogRuntime(unittest.TestCase):
 
 
 class DependencyStaging(unittest.TestCase):
+    def test_natipkg_catalog_matches_the_pinned_runtime(self):
+        for version, pin in NATIPKG_RUNTIMES.items():
+            catalog = qualification_catalog(dict(target='x86_64-linux-natipkg', version=version))
+            self.assertEqual(catalog, pin['url'].split('/installers/')[0] + '/catalog/')
+            self.assertNotIn('/current/', catalog)
+            with self.assertRaises(ValueError):
+                qualification_catalog(dict(target='x86_64-linux', version=version))
+        for version in ('8.18', '9.3'):
+            with self.assertRaisesRegex(ValueError, 'generation 4'):
+                qualification_catalog(dict(target='x86_64-linux-natipkg', version=version))
+            self.assertIn('/releases/' + version + '/', qualification_catalog(
+                dict(target='x86_64-linux', version=version)))
+
+    def test_locked_download_retries_dns_but_not_invalid_data(self):
+        module = tool('prepare-native-packages')
+        record = dict(url='https://example.invalid/locked', size=3)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(module.time, 'sleep') as sleep, \
+                patch.object(module.urllib.request, 'build_opener') as build:
+            destination = Path(tmp) / 'asset'
+            response = io.BytesIO(b'abc')
+            response.geturl = lambda: record['url']
+            opening = build.return_value.open
+            failure = urllib.error.URLError(socket.gaierror('DNS failed'))
+            opening.side_effect = [failure, response]
+            module.download(record, destination, 3)
+            self.assertEqual(destination.read_bytes(), b'abc')
+            sleep.assert_called_once_with(1)
+            opening.side_effect = failure
+            with self.assertRaises(urllib.error.URLError):
+                module.download(record, Path(tmp) / 'failed', 3)
+            self.assertEqual(opening.call_count, 5)
+            response = io.BytesIO(b'oversize')
+            response.geturl = lambda: record['url']
+            opening.side_effect = [response]
+            with self.assertRaisesRegex(ValueError, 'exceeds locked size'):
+                module.download(record, Path(tmp) / 'invalid', 3)
+            self.assertEqual(opening.call_count, 6)
+
     def stage(self, root, *, windows=False, run=None):
         identity = dict(version='9.3', os='windows' if windows else 'unix',
                         target='win32\\x86_64' if windows else 'x86_64-linux-natipkg')

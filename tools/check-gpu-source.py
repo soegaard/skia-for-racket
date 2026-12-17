@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Conservative source-structure checks; NOT Racket expansion or execution."""
 from __future__ import annotations
-from repository_layout import source_path, library_root, documentation_root
+from repository_layout import source_path, library_roots
 import argparse
 import json
 import pathlib
@@ -102,13 +102,13 @@ def read_forms(text: str):
     return forms
 
 def check(root: pathlib.Path, *, require_integration=False):
-    library = library_root(root)
+    libraries = library_roots(root)
     patterns = ('gpu*.rkt', 'private/gpu*.rkt', 'private/native-platform.rkt',
                 'private/output-executor.rkt', 'output-groups.rkt', 'private/audit-trace.rkt',
                 'private/lifetime.rkt', 'tests/gpu*.rkt', 'tools/gpu*.rkt', 'examples/gpu*.rkt')
-    files = sorted({path for pattern in patterns for path in library.glob(pattern)} |
+    files = sorted({path for library in libraries for pattern in patterns for path in library.glob(pattern)} |
                    set((root / 'tools').glob('gpu*.rkt')))
-    if not (library / 'gpu.rkt').is_file() or not (library / 'private/gpu-native.rkt').is_file():
+    if not all(source_path(root, name).is_file() for name in ('gpu.rkt', 'private/gpu-native.rkt')):
         raise ValueError('GPU source collection root is missing')
     results = {}
     for file in files:
@@ -129,7 +129,7 @@ def check(root: pathlib.Path, *, require_integration=False):
                 arities(child)
         for form in forms:
             arities(form)
-        results[str(file.relative_to(root))] = len(forms)
+        results[file.relative_to(root).as_posix()] = len(forms)
     def suite_cases(path, name, *, factory=False):
         source = (source_path(root, path)).read_text()
         forms = read_forms(source)

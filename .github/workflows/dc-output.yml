@@ -50,6 +50,8 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib
       - name: Source contracts and example compilation
         run: |
           python tools/test-dc-output.py

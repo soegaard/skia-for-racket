@@ -48,6 +48,8 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib
       - name: Source contracts and actual example compilation
         run: |
           python tools/test-render-canvas.py
@@ -93,6 +95,8 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib
       - name: Source contracts
         shell: pwsh
         run: |
@@ -105,7 +109,7 @@ jobs:
       - name: Install pinned native libraries
         shell: pwsh
         run: |
-          ./tools/install-native-windows.ps1 -Racket racket -Python python -Root (Join-Path (Get-Location).Path 'skia-lib')
+          ./tools/install-native-windows.ps1 -Racket racket -Python python -Root (Join-Path (Get-Location).Path 'skia-core-lib')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require common API and staging reuse using explicit WARP
         shell: pwsh

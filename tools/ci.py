@@ -180,15 +180,15 @@ def verify_install(root: Path, installed: Path, home: Path, archive: Path) -> No
         require(path.is_file() and sha256(path) == sha256(source_path(root, name)), 'installed source differs: ' + name)
 
 
-def install_commands(installed: Path, racket: str, os_name: str, archives: Path | None = None) -> list[list[str]]:
+def install_commands(core: Path, racket: str, os_name: str, archives: Path | None = None) -> list[list[str]]:
     locked = json.loads((ROOT / 'packaging/native-assets.json').read_text()) if archives else None
     target = {'windows':'win32', 'macosx':'macos', 'unix':'linux'}[os_name]
     pair = {r['kind']: archives / n for n,r in locked['archives'].items() if r['target'] == target} if locked else {}
     if os_name == 'windows':
-        return [[sys.executable, str(installed / 'tools/install-native-windows.py'),
-                 '--root', str(installed), '--racket', racket,
+        return [[sys.executable, str(core.parent / 'tools/install-native-windows.py'),
+                 '--root', str(core), '--racket', racket,
                  *([item for kind in ('skia', 'harfbuzz') for item in ('--' + kind + '-archive', str(pair[kind]))] if archives else [])]]
-    return [['bash', str(installed.parent / ('tools/' + name)), *(['--archive', str(pair[kind])] if archives else [])]
+    return [['bash', str(core.parent / ('tools/' + name)), *(['--archive', str(pair[kind])] if archives else [])]
             for name,kind in (('install-native.sh','skia'), ('install-harfbuzz.sh','harfbuzz'))]
 
 
@@ -399,8 +399,11 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
                     'https://download.racket-lang.org/releases/' + identity['version'] + '/catalog/'], cwd=away)
         runner.run([*raco, 'pkg', 'install', '--scope', 'user', '--auto', '--batch', '--no-cache', '--no-setup',
                     'skia'], cwd=away)
-        found = runner.run([racket, '-e', '(require json) (write-json (path->string (collection-path "skia")))'], cwd=away)
+        # A collection can have multiple roots. Locate the adapter by package
+        # name and verify the core independently through its public entry point.
+        found = runner.run([racket, '-e', '(require json pkg/lib) (write-json (path->string (pkg-directory "skia-lib")))'], cwd=away)
         installed = Path(json.loads(found)).resolve()
+        core = installed.parent / 'skia-core-lib'
         # Maintenance tools live beside, never inside, the installed packages.
         # Their Racket imports resolve to these exact installed skia-lib/doc directories.
         workspace = prepare_installed_workspace(root, installed)
@@ -419,17 +422,17 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
             runner.run([*raco, 'test', workspace / 'tools/gpu-performance-options.rkt'],
                        cwd=away, env=import_env)
             report['checks']['imports_and_pure_without_natives'] = True
-            for command in install_commands(installed, racket, identity['os'], staged / 'inputs'):
+            for command in install_commands(core, racket, identity['os'], staged / 'inputs'):
                 runner.run(command, cwd=away)
             # This lane deliberately regresses the developer installer route.
             # Managed-package behavior is required independently by Catalog packaging.
             rid = {'windows':'win-x64','macosx':'osx','unix':'linux-x64'}[identity['os']]
             extension = {'windows':'.dll','macosx':'.dylib','unix':'.so'}[identity['os']]
-            env['RACKET_SKIA_LIBRARY'] = str(installed / 'native' / rid / ('libSkiaSharp' + extension))
-            env['RACKET_HARFBUZZ_LIBRARY'] = str(installed / 'native' / rid / ('libHarfBuzzSharp' + extension))
+            env['RACKET_SKIA_LIBRARY'] = str(core / 'native' / rid / ('libSkiaSharp' + extension))
+            env['RACKET_HARFBUZZ_LIBRARY'] = str(core / 'native' / rid / ('libHarfBuzzSharp' + extension))
             report['checks']['fresh_native_install'] = True
             runner.run([*raco, 'setup', '--jobs', '2', '--check-pkg-deps',
-                        '--pkgs', 'skia-lib', 'skia-doc', 'skia'], cwd=away)
+                        '--pkgs', *SOURCE_PACKAGES], cwd=away)
             report['checks']['package_setup_and_dependencies'] = True
             runner.run([*raco, 'test', '--package', 'skia-lib', 'skia-doc'], cwd=away)
             abi = temporary / 'C ABI build'
@@ -439,7 +442,7 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
             runner.run(['ctest', '--test-dir', abi, '-C', 'Release', '--output-on-failure'], cwd=away)
             report['checks']['c_abi_mirrors'] = list(ABI_NAMES)
             smoke = json.loads(runner.run([racket, '-l', 'skia/tools/ci-package-smoke'], cwd=away))
-            report['native_libraries'] = verify_native_smoke(smoke, installed)
+            report['native_libraries'] = verify_native_smoke(smoke, core)
             report['checks']['installed_native_pixels_and_symbols'] = True
             native_abi = json.loads(runner.run([racket, installed / 'tools/native-abi-doctor.rkt'], cwd=away))
             require(native_abi.get('required_cpu_symbols_resolved') is True and
@@ -514,6 +517,7 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
             verify_install(root, installed, home, archive)
             report['checks']['installed_source_matches_checkout'] = True
         finally:
+            copy_artifacts(core, runner.output)
             copy_artifacts(installed, runner.output)
             copy_artifacts(workspace, runner.output)
 

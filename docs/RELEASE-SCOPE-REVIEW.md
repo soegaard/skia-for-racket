@@ -1,5 +1,20 @@
 # 0.78b — Review rationale and maintenance
 
+## December 17 — 0.80 CI review
+
+The 17 feature workflows now link both contributors to the `skia` collection.
+The GPU source check covers both directories. Installed-package checks locate
+the adapters by package name and verify native loading from the core package.
+The catalog rebuild checks use the same signed macOS inputs twice. They
+exclude the root `.gitignore` that Racket omits and check removal of both
+native files from the shared library directory.
+
+The two Linux natipkg jobs for draw generation 3 are replaced by one
+generation 4 job using the dated Racket 9.4.0.10 installer and catalog.
+The eight other catalog jobs retain CS 8.18 and 9.3. The resulting gate
+requires 76 jobs and 83 artifacts. Native Git pins, component approvals,
+API capabilities and release status are unchanged.
+
 ## December 17 — 0.80 source review
 
 Starting from `2e71d072`, the source review now covers all four package

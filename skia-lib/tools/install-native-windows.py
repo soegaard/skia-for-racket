@@ -143,7 +143,10 @@ def main() -> None:
     for kind in selected:
         data, source = read_source(kind, getattr(args, kind + '_archive'))
         expected = getattr(args, kind + '_sha256')
-        lock_path = args.root / 'packaging/native-assets.json'
+        lock_root = args.root.parent if args.root.name == 'skia-core-lib' else args.root
+        lock_path = lock_root / 'packaging/native-assets.json'
+        if args.root.name == 'skia-core-lib' and not lock_path.is_file():
+            raise ValueError('missing repository native asset lock')
         if expected is None and lock_path.is_file():
             package, version, _ = PACKAGES[kind]
             expected = json.loads(lock_path.read_text())['archives'][f'{package}.{version}.nupkg']['sha256']

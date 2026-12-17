@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import socket
 import tempfile
+import time
+import urllib.error
 import urllib.request
 
 from repository_layout import documentation_root
@@ -29,7 +32,17 @@ class HTTPSOnly(urllib.request.HTTPRedirectHandler):
 
 def download(record, destination, limit):
     opener = urllib.request.build_opener(HTTPSOnly())
-    with opener.open(record['url'], timeout=120) as response, destination.open('xb') as output:
+    # Retry only transient connection failures before any file is opened.
+    for attempt in range(3):
+        try:
+            response = opener.open(record['url'], timeout=120)
+            break
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            reason = getattr(error, 'reason', error)
+            if attempt == 2 or not isinstance(reason, (socket.gaierror, TimeoutError, ConnectionError)):
+                raise
+            time.sleep(2 ** attempt)
+    with response, destination.open('xb') as output:
         need(response.geturl().startswith('https://'), 'insecure final input URL')
         size = 0
         while chunk := response.read(1024 * 1024):

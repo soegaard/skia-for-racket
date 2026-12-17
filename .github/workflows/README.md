@@ -1,6 +1,6 @@
 # GitHub Actions workflows
 
-The source packages are `skia`, `skia-lib` and `skia-doc`. The catalog assets
+The source packages are `skia`, `skia-core-lib`, `skia-lib` and `skia-doc`. The catalog assets
 job checks the public macOS, Linux and Windows branches of `skia-libs`.
 Each platform lane compares rebuilt packages with the pinned Git trees
 offline. See [the runbook](../../docs/PACKAGE-PUBLICATION.md).

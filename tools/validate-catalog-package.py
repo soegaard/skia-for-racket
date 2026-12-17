@@ -24,15 +24,22 @@ import sys
 import time
 import tempfile
 import zipfile
-from repository_layout import SOURCE_PACKAGES
+from repository_layout import LIBRARY_PACKAGES, SOURCE_PACKAGES
 from native_packages import (ROOT, DISTRIBUTED_TARGETS, TARGETS, need, json_bytes, read_json, sha256, write_zip,
                              check_font_input, expected_library, library_filename, target_for_subpath)
 from catalog_snapshot import inventory
 from catalog_fonts import font_roles, verify_doc_archive, verify_shapes
-from catalog_execution import (RUNTIME_ENVIRONMENTS, preserved_package_files,
+from catalog_execution import (qualification_catalog, RUNTIME_ENVIRONMENTS, preserved_package_files,
                                racket_command, relocatable_runtime, relocate_runtime_cache,
                                runtime_child_environment, runtime_profile, runtime_root,
                                verify_drdr_child)
+
+
+def verify_native_removal(smoke):
+    # The two libraries share Racket's lib directory with unrelated packages.
+    for library in (smoke['skia']['loader'], smoke['harfbuzz']):
+        path = Path(library['absolute_path'])
+        need(not path.exists() and not path.is_symlink(), 'native removal left a library: ' + str(path))
 
 
 def network_evidence():
@@ -208,7 +215,7 @@ class Validator:
             rows.append(dict(name=name, archive=str(destination), metadata_directory=str(destination),
                              directory=True, sha1=False))
         need({r['name'] for r in rows} == set(SOURCE_PACKAGES) | set(TARGETS[t]['package'] for t in DISTRIBUTED_TARGETS),
-             'directory catalog must map all six candidates')
+             'directory catalog must map all candidate packages')
         request = catalog / 'request.json'
         request.write_bytes(json_bytes(rows))
         self.run(environment, ROOT / 'tools/write-staging-catalog.rkt', request, catalog / 'catalog')
@@ -260,6 +267,17 @@ class Validator:
         self.report.setdefault('documentation_navigation', {})[label] = report
         self.save()
 
+    def library_directories(self, environment):
+        # A collection lookup can select either package. Inspect both by name.
+        directories = {}
+        for package in LIBRARY_PACKAGES:
+            path = Path(self.run(environment, '-e',
+                f'(begin (require pkg/lib) (display (pkg-directory "{package}")))'))
+            need(path.is_dir() and path.resolve().is_relative_to(environment[2].resolve()) and not path.is_symlink(),
+                 'source package missing or outside disposable installation: ' + package)
+            directories[package] = path
+        return directories
+
     def library_only(self, catalog=None):
         environment = self.environment('library-only installation')
         self.prepared_directory_catalog = catalog if catalog is not None else self.directory_catalog(environment)
@@ -267,19 +285,20 @@ class Validator:
         absent = "(begin (require pkg/lib) (for ([p (list \"skia\" \"skia-doc\" \"skia-fonts-1\")]) (when (pkg-directory p) (error 'library-only \"unexpected package: ~a\" p))))"
         self.run(environment, '-e', absent)
         reports = self.smoke(environment)
-        collection = Path(reports[0]['collection'])
-        need(not any(p.suffix.lower() in ('.ttf', '.otf', '.ttc') for p in collection.rglob('*')),
-             'runtime package contains documentation fonts')
-        need(not (collection / 'scribblings').exists() and
-             all(r.get('source_identity') is False for r in reports),
-             'library-only installation depends on docs/generated identity')
-        self.raco(environment, 'setup', '--check-pkg-deps', '--pkgs', 'skia-lib', timeout=3600)
+        for package, directory in self.library_directories(environment).items():
+            need(not any(p.suffix.lower() in ('.ttf', '.otf', '.ttc') for p in directory.rglob('*')),
+                 package + ' contains documentation fonts')
+            need(not (directory / 'scribblings').exists() and
+                 not (directory / 'private/source-identity.json').exists(),
+                 package + ' contains docs/generated identity')
+        need(all(r.get('source_identity') is False for r in reports), 'library smoke used generated identity')
+        self.raco(environment, 'setup', '--check-pkg-deps', '--pkgs', *LIBRARY_PACKAGES, timeout=3600)
         self.raco(environment, 'test', '--drdr', '--package', 'skia-lib', timeout=600)
         self.report['library_only_smoke'] = reports
         self.report['checks']['library_only_without_documentation_or_fonts'] = True
         # Adding documentation performs ordinary dependency checking and builds all manuals.
         self.install(environment, self.prepared_directory_catalog, package='skia-doc')
-        self.raco(environment, 'setup', '--check-pkg-deps', '--pkgs', 'skia-lib', 'skia-doc', timeout=3600)
+        self.raco(environment, 'setup', '--check-pkg-deps', '--pkgs', *LIBRARY_PACKAGES, 'skia-doc', timeout=3600)
         self.report['added_documentation_smoke'] = self.documentation_smoke(environment)
         self.raco(environment, 'test', '--drdr', '--package', 'skia-doc', timeout=600)
         self.raco(environment, 'skia-examples', 'shaping', self.away / 'added documentation shaping')
@@ -463,13 +482,14 @@ class Validator:
         self.report['network_denial'] = network_evidence()
         first = self.environment('source installation')
         identity = json.loads(self.run(first, '-e', "(begin (require json) (write-json (hasheq 'version (version) 'target (path->string (system-library-subpath #f)) 'vm (symbol->string (system-type 'vm)) 'bits (system-type 'word) 'compile_target_machine (let ([m (current-compile-target-machine)]) (and m (symbol->string m))))))"))
-        need(identity['version'] in ('8.18', '9.3') and identity['vm'] == 'chez-scheme' and identity['bits'] == 64,
-             'qualification requires exact released 64-bit CS Racket 8.18 or 9.3')
+        qualification_catalog(identity)
+        need(identity['vm'] == 'chez-scheme' and identity['bits'] == 64,
+             'qualification requires 64-bit Racket CS')
         self.report['identity'] = identity
         self.library_only()
         self.install(first, self.prepared_directory_catalog)
         self.report['checks']['ordinary_setup_with_documentation'] = True
-        self.raco(first, 'setup', '--check-pkg-deps', '--pkgs', 'skia-lib', 'skia-doc', 'skia', timeout=3600)
+        self.raco(first, 'setup', '--check-pkg-deps', '--pkgs', *SOURCE_PACKAGES, timeout=3600)
         self.report['checks']['package_dependencies_and_registered_manuals'] = True
         self.qualify_installed(first)
 
@@ -492,11 +512,10 @@ class Validator:
             artifacts.mkdir(parents=True)
             self.raco(environment, 'pkg', 'create', '--from-install', '--binary-lib', '--dest', artifacts, name)
             with zipfile.ZipFile(artifacts / (name + '.zip')) as archive:
-                members = [p for p in directory.rglob('*') if p.is_file() and not p.is_symlink() and
-                           p.name != 'info.rkt' and p.suffix not in ('.zo', '.dep')]
-                for member in members:
-                    need(archive.read(member.relative_to(directory).as_posix()) == member.read_bytes(),
-                         'foreign binary-lib stripped/changed payload or notice')
+                members = preserved_package_files(directory)
+                for member, digest in members.items():
+                    need(sha256(archive.read(member)) == digest,
+                         'foreign binary-lib stripped/changed payload or notice: ' + member)
             records.append(dict(package=name, preserved_files=len(members)))
             self.raco(environment, 'pkg', 'remove', '--batch', name, timeout=1800)
             need(not directory.exists() and not any(p.exists() for p in libraries), 'foreign package removal left payload')
@@ -542,7 +561,7 @@ class Validator:
         self.report['checks']['documentation_multilingual_tests'] = True
         need(all(r.get('source_identity') is False for r in self.report['smoke']), 'generated source identity was installed')
         self.report['checks']['git_layout_without_generated_source_identity'] = True
-        collection = Path(self.report['smoke'][0]['collection'])
+        directories = self.library_directories(first)
         native = TARGETS[target_for_subpath(self.report['identity']['target'])]['package']
         self.negatives(first, self.report['smoke'][0])
         self.run(first, '-l', 'skia/tools/ci-import-smoke', extra_env={
@@ -552,7 +571,7 @@ class Validator:
         self.run(first, '-e', '(begin (require skia) (skia-check!))', failure=True,
                  extra_env={'RACKET_SKIA_LIBRARY':str(self.away / 'missing skia')})
         self.report['checks']['invalid_override_exclusive'] = True
-        self.raco(first, 'test', (collection / 'tests/catalog-package-test.rkt'))
+        self.raco(first, 'test', directories['skia-lib'] / 'tests/catalog-package-test.rkt')
         self.report['checks']['bounded_cpu_catalog_tests'] = True
         self.native_lifecycle(first, native, self.report['smoke'][0])
         self.foreign_data(native)
@@ -566,7 +585,8 @@ class Validator:
         else:
             self.report['checks']['actual_drdr_traversal_under_600_seconds'] = 'unrun'
         # First native use in a new process with installed source read-only.
-        saved = [(p, p.stat().st_mode & 0o777) for p in (collection, *collection.rglob('*')) if not p.is_symlink()]
+        saved = [(p, p.stat().st_mode & 0o777) for root in directories.values()
+                 for p in (root, *root.rglob('*')) if not p.is_symlink()]
         generated_fontconfig = Path(first[1]['PLTADDONDIR']) / 'font-cache/skia-native-1'
         if generated_fontconfig.exists():
             shutil.rmtree(generated_fontconfig)
@@ -611,11 +631,12 @@ class Validator:
                     with zipfile.ZipFile(artifacts / (name + '.zip')) as archive:
                         for member, digest in members.items():
                             need(sha256(archive.read(member)) == digest, form + ' dropped/changed notice or payload: ' + member)
-                with zipfile.ZipFile(artifacts / 'skia-lib.zip') as archive:
-                    need(not any(name.lower().endswith(('.dll', '.nupkg', '.so', '.dylib', '.exe'))
-                                 for name in archive.namelist()), 'rebuilt Skia package bundled a downloaded native payload')
-                    need(not any(name.lower().endswith(('.ttf', '.otf', '.ttc')) for name in archive.namelist()), 'runtime bundled documentation fonts')
-                    need('private/source-identity.json' not in archive.namelist(), 'rebuilt runtime requires generated identity')
+                for runtime in LIBRARY_PACKAGES:
+                    with zipfile.ZipFile(artifacts / (runtime + '.zip')) as archive:
+                        need(not any(name.lower().endswith(('.dll', '.nupkg', '.so', '.dylib', '.exe'))
+                                     for name in archive.namelist()), 'rebuilt Skia package bundled a downloaded native payload')
+                        need(not any(name.lower().endswith(('.ttf', '.otf', '.ttc')) for name in archive.namelist()), 'runtime bundled documentation fonts')
+                        need('private/source-identity.json' not in archive.namelist(), 'rebuilt runtime requires generated identity')
                 with zipfile.ZipFile(artifacts / 'skia-doc.zip') as archive:
                     verify_doc_archive(archive, read_json(ROOT / 'packaging/native-assets.json'))
                     for name, digest in example_hashes.items():
@@ -633,9 +654,7 @@ class Validator:
             self.report['checks']['advertised_example_sources_preserved'] = True
             self.report['retained_example_source_files'] = len(example_hashes)
             self.raco(first, 'pkg', 'remove', '--batch', *(list(SOURCE_PACKAGES) + ([native] if native else [])), timeout=1800)
-            loader = self.report['smoke'][0]['skia']['loader']
-            managed = Path(loader['managed_directory'])
-            need(not managed.exists(), 'native removal left its generation directory')
+            verify_native_removal(self.report['smoke'][0])
             standard = self.root / 'standard-only-catalog'
             self.run(first, ROOT / 'tools/standard-only-catalog.rkt', self.base_catalog, standard)
             self.base_catalog = standard
@@ -660,11 +679,11 @@ class Validator:
                 self.report.setdefault('rebuilt_documentation_smoke', {})[form] = self.documentation_smoke(current)
                 self.documentation_navigation(current, 'rebuilt-' + form)
                 self.raco(current, 'skia-examples', 'shaping', self.away / ('copied ' + form))
+                rebuilt = self.library_directories(current)
                 self.raco(current, 'pkg', 'remove', '--batch', *(list(SOURCE_PACKAGES) + ([native] if native else [])), timeout=1800)
                 smoke = self.report['rebuilt_smoke'][form][0]
-                loader = smoke['skia']['loader']
-                need(not Path(loader['managed_directory']).exists()
-                     and not Path(smoke['collection']).exists(), 'rebuilt removal left native/source payload')
+                verify_native_removal(smoke)
+                need(not any(path.exists() for path in rebuilt.values()), 'rebuilt removal left source payload')
                 self.remove_environment(current)
             self.report['checks']['source_built_binary_lib_roundtrips_and_removal'] = True
         self.report.update(status='passed-local-selected-checks', catalog_candidate_validated=False,

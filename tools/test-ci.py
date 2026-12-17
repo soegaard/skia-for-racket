@@ -182,8 +182,11 @@ class Packaging(unittest.TestCase):
                 with self.assertRaises(ValueError): ci.make_source_archive(self.root, self.root.parent / ('source-' + suffix + '.zip'))
                 git(self.root, 'rm', '-f', path.name)
     def test_windows_uses_existing_installer_and_exact_racket(self):
-        commands = ci.install_commands(Path('installed'), '/selected Racket/racket.exe', 'windows')
-        self.assertEqual(len(commands), 1); self.assertIn('install-native-windows.py', commands[0][1])
+        core = Path('installed/skia-core-lib')
+        commands = ci.install_commands(core, '/selected Racket/racket.exe', 'windows')
+        self.assertEqual(len(commands), 1)
+        self.assertEqual(Path(commands[0][1]), core.parent / 'tools/install-native-windows.py')
+        self.assertEqual(commands[0][2:4], ['--root', str(core)])
         self.assertEqual(commands[0][-1], '/selected Racket/racket.exe')
     def test_unix_uses_both_existing_installers(self):
         commands = ci.install_commands(Path('installed'), '/selected/racket', 'unix')
@@ -369,12 +372,23 @@ class WorkflowAndIntegration(unittest.TestCase):
         self.assertNotIn('continue-on-error:', acceptance)
         for name in reusable:
             source = (workflows / name).read_text()
+            jobs = source.split('uses: Bogdanp/setup-racket@')[1:]
+            self.assertTrue(jobs, name)
+            for job in jobs:
+                self.assertIn('raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib', job, name)
             self.assertIn('workflow_call:', source)
             self.assertIn('workflow_dispatch:', source)
             self.assertNotIn('\n  push:', source)
             self.assertNotIn('\n  pull_request:', source)
             self.assertEqual(acceptance.count(f'uses: ./.github/workflows/{name}'), 1)
         self.assertEqual(acceptance.count('uses: ./.github/workflows/'), len(reusable))
+
+    def test_gpu_checker_reads_both_collection_roots(self):
+        check = runpy.run_path(str(HERE / 'check-gpu-source.py'))['check']
+        files = check(HERE.parent)['racket_source_structure']
+        self.assertIn('skia-core-lib/private/gpu-native.rkt', files)
+        self.assertIn('skia-core-lib/gpu.rkt', files)
+        self.assertTrue(any(name.startswith('skia-lib/tests/gpu') for name in files))
     def test_required_aggregate_and_retained_artifacts(self):
         s = (HERE.parent / '.github/workflows/ci.yml').read_text()
         self.assertIn('needs: [source, cpu, egl, d3d12, dxgi, canvas]', s); self.assertIn('name: CI required\n    if: always()', s)
@@ -543,13 +557,13 @@ class Orchestration(unittest.TestCase):
                         home = Path(e['PLTUSERHOME']); installed = home / 'addon/pkgs/skia-for-racket'; installed.mkdir(parents=True)
                         with zipfile.ZipFile(home.parent / 'skia source.zip') as z: z.extractall(installed)
                         seen_installed.append(installed)
-                    if '(collection-path "skia")' in a[-1]: return json.dumps(str(seen_installed[0]))
+                    if '(pkg-directory "skia-lib")' in a[-1]: return json.dumps(str(seen_installed[0]))
                     if a[-1] == 'skia/tools/ci-import-smoke': return json.dumps(dict(status='passed', gui_instantiated=False))
                     if 'install-native' in a[1] or 'install-harfbuzz' in a[1]:
-                        n = seen_installed[0] / 'native'; n.mkdir(exist_ok=True)
+                        n = seen_installed[0].parent / 'skia-core-lib/native'; n.mkdir(parents=True, exist_ok=True)
                         for k in ('skia', 'harfbuzz'): (n / k).write_bytes(b'mocked native receipt, not executable')
                     if a[-1] == 'skia/tools/ci-package-smoke':
-                        installed = seen_installed[0]
+                        installed = seen_installed[0].parent / 'skia-core-lib'
                         return json.dumps(dict(status='passed', collection=str(installed),
                             native_package_versions={'skia': '3.119.1', 'harfbuzz': '8.3.1.2'},
                             native_versions={'skia': '119.0', 'harfbuzz': '8.3.1'},

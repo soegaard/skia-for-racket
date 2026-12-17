@@ -33,7 +33,7 @@ jobs:
         run: |
           python tools/test-native-packages.py
           python tools/stage-native-catalog.py --racket racket --output output/catalog-assets
-          python tools/build-native-packages.py --lock packaging/native-assets.json --inputs output/catalog-assets/inputs --output output/catalog-repro --local-candidate
+          python tools/build-native-packages.py --lock packaging/native-assets.json --inputs output/catalog-assets/inputs --transformed output/catalog-assets/inputs/transformed --output output/catalog-repro --local-candidate
           python tools/compare-native-artifacts.py output/catalog-assets/artifacts output/catalog-repro
       - name: Keep one bounded candidate archive set
         # github.workflow names the caller for reusable workflows. Ordinary
@@ -113,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        racket: ['8.18', '9.3']
+        racket: ['9.4.0.10']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

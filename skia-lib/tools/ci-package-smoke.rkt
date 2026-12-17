@@ -12,7 +12,7 @@
 ;;;
 
 ;; Collection imports, run with cwd outside the source and installed package.
-(require json skia)
+(require json racket/path skia)
 
 ;;;
 ;;; Installed Package Rendering Check
@@ -37,7 +37,7 @@
                      (equal? (subbytes pixels i (+ i 4)) (bytes 255 0 0 255))))
         (error 'ci-package-smoke "PNG roundtrip pixels differ"))))
   (write-json
-   (hasheq 'status "passed" 'collection (path->string (collection-path "skia"))
+   (hasheq 'status "passed" 'collection (path->string (path-only (collection-file-path "main.rkt" "skia")))
            'native_package_versions
            (hasheq 'skia native-package-version 'harfbuzz harfbuzz-package-version)
            'native_versions

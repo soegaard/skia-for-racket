@@ -10,7 +10,7 @@ import tempfile
 import urllib.error
 import urllib.request
 from native_packages import ROOT, need, read_json, json_bytes
-from catalog_execution import PKG_BUILD_PROFILE, PROFILE_FILE, racket_command, runtime_child_environment
+from catalog_execution import NATIPKG_RUNTIMES, PKG_BUILD_PROFILE, PROFILE_FILE, racket_command, runtime_child_environment
 
 MAX_INSTALLER = 300 * 1024 * 1024
 
@@ -115,7 +115,7 @@ def prepare(version, directory, *, lock_path=ROOT / 'packaging/racket-runtimes.j
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--version', choices=('8.18', '9.3'), required=True)
+    p.add_argument('--version', choices=tuple(NATIPKG_RUNTIMES), required=True)
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
     report = prepare(args.version, args.output)

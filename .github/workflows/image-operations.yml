@@ -52,6 +52,8 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib
       - name: Check source and install pinned native libraries
         run: |
           python tools/test-image-operations.py
@@ -89,6 +91,8 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib
       - name: Check source and install document inspector dependencies
         run: |
           python -m pip install -r tools/dc-output-requirements.txt
@@ -97,7 +101,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install pinned native libraries
         run: |
-          ./tools/install-native-windows.ps1 -Racket (Get-Command racket).Source -Python (Get-Command python).Source -Root (Join-Path (Get-Location).Path 'skia-lib')
+          ./tools/install-native-windows.ps1 -Racket (Get-Command racket).Source -Python (Get-Command python).Source -Root (Join-Path (Get-Location).Path 'skia-core-lib')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require selected regressions, WARP pixels and document structure
         run: |

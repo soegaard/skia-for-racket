@@ -12,8 +12,7 @@
     "catalog-macos-arm64-{attempt}",
     "catalog-macos-x64-minimum-{attempt}",
     "catalog-macos-x64-{attempt}",
-    "catalog-natipkg-8.18-{attempt}",
-    "catalog-natipkg-9.3-{attempt}",
+    "catalog-natipkg-9.4.0.10-{attempt}",
     "catalog-windows-x64-minimum-{attempt}",
     "catalog-windows-x64-{attempt}",
     "ci-canvas-linux-x64-{attempt}",
@@ -314,18 +313,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain canvas and document evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain canvas and document evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/advanced-canvases.yml"
@@ -363,18 +367,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain canvas and document evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain canvas and document evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/advanced-canvases.yml"
@@ -405,23 +414,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install document inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install document inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, WARP pixels and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require selected regressions, WARP pixels and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/advanced-canvases.yml"
@@ -461,38 +475,43 @@
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require native query negotiation and independent evidence",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Require native scanline decoding and independent row evidence",
+          "name": "Require native query negotiation and independent evidence",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Retain complete scanline evidence",
+          "name": "Require native scanline decoding and independent row evidence",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Require retained incremental decoding and independent progress evidence",
+          "name": "Retain complete scanline evidence",
           "number": 10
         },
         {
           "expected": "success",
-          "name": "Retain complete incremental evidence",
+          "name": "Require retained incremental decoding and independent progress evidence",
           "number": 11
         },
         {
           "expected": "success",
-          "name": "Retain complete query evidence",
+          "name": "Retain complete incremental evidence",
           "number": 12
+        },
+        {
+          "expected": "success",
+          "name": "Retain complete query evidence",
+          "number": 13
         }
       ],
       "workflow": ".github/workflows/codec-queries.yml"
@@ -532,6 +551,80 @@
         },
         {
           "expected": "success",
+          "name": "Link both parts of the skia collection",
+          "number": 6
+        },
+        {
+          "expected": "success",
+          "name": "Install pinned native libraries",
+          "number": 7
+        },
+        {
+          "expected": "success",
+          "name": "Require native query negotiation and independent evidence",
+          "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Require native scanline decoding and independent row evidence",
+          "number": 9
+        },
+        {
+          "expected": "success",
+          "name": "Retain complete scanline evidence",
+          "number": 10
+        },
+        {
+          "expected": "success",
+          "name": "Require retained incremental decoding and independent progress evidence",
+          "number": 11
+        },
+        {
+          "expected": "success",
+          "name": "Retain complete incremental evidence",
+          "number": 12
+        },
+        {
+          "expected": "success",
+          "name": "Retain complete query evidence",
+          "number": 13
+        }
+      ],
+      "workflow": ".github/workflows/codec-queries.yml"
+    },
+    {
+      "artifacts": [
+        "codec-incremental-windows-{attempt}",
+        "codec-queries-windows-{attempt}",
+        "codec-scanlines-windows-{attempt}"
+      ],
+      "job_id": "windows",
+      "matrix": {},
+      "name": "Acceptance / Codec size and subset queries / Codec queries / Windows / Racket 9.3",
+      "runner": "windows-2022",
+      "steps": [
+        {
+          "expected": "success",
+          "name": null,
+          "number": 2
+        },
+        {
+          "expected": "success",
+          "name": null,
+          "number": 3
+        },
+        {
+          "expected": "success",
+          "name": null,
+          "number": 4
+        },
+        {
+          "expected": "success",
+          "name": "Link both parts of the skia collection",
+          "number": 5
+        },
+        {
+          "expected": "success",
           "name": "Install pinned native libraries",
           "number": 6
         },
@@ -570,70 +663,6 @@
     },
     {
       "artifacts": [
-        "codec-incremental-windows-{attempt}",
-        "codec-queries-windows-{attempt}",
-        "codec-scanlines-windows-{attempt}"
-      ],
-      "job_id": "windows",
-      "matrix": {},
-      "name": "Acceptance / Codec size and subset queries / Codec queries / Windows / Racket 9.3",
-      "runner": "windows-2022",
-      "steps": [
-        {
-          "expected": "success",
-          "name": null,
-          "number": 2
-        },
-        {
-          "expected": "success",
-          "name": null,
-          "number": 3
-        },
-        {
-          "expected": "success",
-          "name": null,
-          "number": 4
-        },
-        {
-          "expected": "success",
-          "name": "Install pinned native libraries",
-          "number": 5
-        },
-        {
-          "expected": "success",
-          "name": "Require native query negotiation and independent evidence",
-          "number": 6
-        },
-        {
-          "expected": "success",
-          "name": "Require native scanline decoding and independent row evidence",
-          "number": 7
-        },
-        {
-          "expected": "success",
-          "name": "Retain complete scanline evidence",
-          "number": 8
-        },
-        {
-          "expected": "success",
-          "name": "Require retained incremental decoding and independent progress evidence",
-          "number": 9
-        },
-        {
-          "expected": "success",
-          "name": "Retain complete incremental evidence",
-          "number": 10
-        },
-        {
-          "expected": "success",
-          "name": "Retain complete query evidence",
-          "number": 11
-        }
-      ],
-      "workflow": ".github/workflows/codec-queries.yml"
-    },
-    {
-      "artifacts": [
         "dc-output-linux-8.18-{attempt}"
       ],
       "job_id": "documents",
@@ -665,28 +694,33 @@
         },
         {
           "expected": "success",
-          "name": "Source contracts and example compilation",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Global pure regressions (standalone mode)",
+          "name": "Source contracts and example compilation",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Install pinned Skia and HarfBuzz",
+          "name": "Global pure regressions (standalone mode)",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Require DC compatibility, native documents and independent rendered pixels",
+          "name": "Install pinned Skia and HarfBuzz",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Retain native documents, rendered pixels, receipts and command logs",
+          "name": "Require DC compatibility, native documents and independent rendered pixels",
           "number": 10
+        },
+        {
+          "expected": "success",
+          "name": "Retain native documents, rendered pixels, receipts and command logs",
+          "number": 11
         }
       ],
       "workflow": ".github/workflows/dc-output.yml"
@@ -724,28 +758,33 @@
         },
         {
           "expected": "success",
-          "name": "Source contracts and example compilation",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Global pure regressions (standalone mode)",
+          "name": "Source contracts and example compilation",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Install pinned Skia and HarfBuzz",
+          "name": "Global pure regressions (standalone mode)",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Require DC compatibility, native documents and independent rendered pixels",
+          "name": "Install pinned Skia and HarfBuzz",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Retain native documents, rendered pixels, receipts and command logs",
+          "name": "Require DC compatibility, native documents and independent rendered pixels",
           "number": 10
+        },
+        {
+          "expected": "success",
+          "name": "Retain native documents, rendered pixels, receipts and command logs",
+          "number": 11
         }
       ],
       "workflow": ".github/workflows/dc-output.yml"
@@ -783,18 +822,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain direct image evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain direct image evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/image-operations.yml"
@@ -832,18 +876,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain direct image evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain direct image evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/image-operations.yml"
@@ -874,23 +923,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install document inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install document inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, WARP pixels and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require selected regressions, WARP pixels and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/image-operations.yml"
@@ -921,23 +975,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require D3D12 effect pixels, affinity and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain WARP evidence",
+          "name": "Require D3D12 effect pixels, affinity and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain WARP evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/effects.yml"
@@ -975,18 +1034,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU effects and independent PDF/SVG pixels",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain effect captures and evidence",
+          "name": "Require selected regressions, GPU effects and independent PDF/SVG pixels",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain effect captures and evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/effects.yml"
@@ -1024,18 +1088,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU effects and independent PDF/SVG pixels",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain effect captures and evidence",
+          "name": "Require selected regressions, GPU effects and independent PDF/SVG pixels",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain effect captures and evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/effects.yml"
@@ -1073,18 +1142,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain float pixel evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain float pixel evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/float-pixels.yml"
@@ -1122,18 +1196,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain float pixel evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain float pixel evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/float-pixels.yml"
@@ -1164,23 +1243,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install document inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install document inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, WARP pixels and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require selected regressions, WARP pixels and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/float-pixels.yml"
@@ -1218,18 +1302,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain font query evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain font query evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/font-queries.yml"
@@ -1267,18 +1356,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain font query evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain font query evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/font-queries.yml"
@@ -1309,23 +1403,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install document inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install document inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, WARP pixels and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require selected regressions, WARP pixels and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/font-queries.yml"
@@ -1363,33 +1462,38 @@
         },
         {
           "expected": "success",
-          "name": "Run validator unit tests",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Run validator unit tests",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Compile GPU DC feature modules",
+          "name": "Install pinned native libraries",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Global regression suite (standalone mode)",
+          "name": "Compile GPU DC feature modules",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Require GPU DC baseline and consumer validation",
+          "name": "Global regression suite (standalone mode)",
           "number": 10
         },
         {
           "expected": "success",
-          "name": "Retain validation results and command logs",
+          "name": "Require GPU DC baseline and consumer validation",
           "number": 11
+        },
+        {
+          "expected": "success",
+          "name": "Retain validation results and command logs",
+          "number": 12
         }
       ],
       "workflow": ".github/workflows/gpu-dc.yml"
@@ -1427,33 +1531,38 @@
         },
         {
           "expected": "success",
-          "name": "Run validator unit tests",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Run validator unit tests",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Compile GPU DC feature modules",
+          "name": "Install pinned native libraries",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Global regression suite (standalone mode)",
+          "name": "Compile GPU DC feature modules",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Require GPU DC baseline and consumer validation",
+          "name": "Global regression suite (standalone mode)",
           "number": 10
         },
         {
           "expected": "success",
-          "name": "Retain validation results and command logs",
+          "name": "Require GPU DC baseline and consumer validation",
           "number": 11
+        },
+        {
+          "expected": "success",
+          "name": "Retain validation results and command logs",
+          "number": 12
         }
       ],
       "workflow": ".github/workflows/gpu-dc.yml"
@@ -1484,23 +1593,28 @@
         },
         {
           "expected": "success",
-          "name": "Check inspector contracts",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned Skia and HarfBuzz libraries",
+          "name": "Check inspector contracts",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require native consumer parity through D3D12 WARP",
+          "name": "Install pinned Skia and HarfBuzz libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain WARP captures, checks and logs",
+          "name": "Require native consumer parity through D3D12 WARP",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain WARP captures, checks and logs",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/gpu-dc.yml"
@@ -1539,28 +1653,33 @@
         },
         {
           "expected": "success",
-          "name": "Verify source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Required context options and targeted lifecycle execution",
+          "name": "Verify source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Require GPU diagnostics and retained-interface evidence",
+          "name": "Required context options and targeted lifecycle execution",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Keep complete GPU evidence and command logs",
+          "name": "Require GPU diagnostics and retained-interface evidence",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Keep GPU diagnostics evidence",
+          "name": "Keep complete GPU evidence and command logs",
           "number": 10
+        },
+        {
+          "expected": "success",
+          "name": "Keep GPU diagnostics evidence",
+          "number": 11
         }
       ],
       "workflow": ".github/workflows/gpu-context-controls.yml"
@@ -1599,28 +1718,33 @@
         },
         {
           "expected": "success",
-          "name": "Verify source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Required context options and targeted lifecycle execution",
+          "name": "Verify source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Require GPU diagnostics and retained-interface evidence",
+          "name": "Required context options and targeted lifecycle execution",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Keep complete GPU evidence and command logs",
+          "name": "Require GPU diagnostics and retained-interface evidence",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Keep GPU diagnostics evidence",
+          "name": "Keep complete GPU evidence and command logs",
           "number": 10
+        },
+        {
+          "expected": "success",
+          "name": "Keep GPU diagnostics evidence",
+          "number": 11
         }
       ],
       "workflow": ".github/workflows/gpu-context-controls.yml"
@@ -1652,28 +1776,33 @@
         },
         {
           "expected": "success",
-          "name": "Verify source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Required context options and targeted lifecycle execution",
+          "name": "Verify source and install pinned native libraries",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require GPU diagnostics and non-GL rejection",
+          "name": "Required context options and targeted lifecycle execution",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Keep complete GPU evidence and command logs",
+          "name": "Require GPU diagnostics and non-GL rejection",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Keep GPU diagnostics evidence",
+          "name": "Keep complete GPU evidence and command logs",
           "number": 9
+        },
+        {
+          "expected": "success",
+          "name": "Keep GPU diagnostics evidence",
+          "number": 10
         }
       ],
       "workflow": ".github/workflows/gpu-context-controls.yml"
@@ -1711,18 +1840,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain float pixel evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain float pixel evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/gpu-formats.yml"
@@ -1760,18 +1894,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain float pixel evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain float pixel evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/gpu-formats.yml"
@@ -1802,23 +1941,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install document inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install document inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, WARP pixels and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require selected regressions, WARP pixels and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/gpu-formats.yml"
@@ -1849,23 +1993,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require D3D12 geometry pixels, affinity and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain WARP evidence",
+          "name": "Require D3D12 geometry pixels, affinity and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain WARP evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/geometry-completion.yml"
@@ -1903,18 +2052,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU geometry and independent PDF/SVG pixels",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain geometry captures and evidence",
+          "name": "Require selected regressions, GPU geometry and independent PDF/SVG pixels",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain geometry captures and evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/geometry-completion.yml"
@@ -1952,18 +2106,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU geometry and independent PDF/SVG pixels",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain geometry captures and evidence",
+          "name": "Require selected regressions, GPU geometry and independent PDF/SVG pixels",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain geometry captures and evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/geometry-completion.yml"
@@ -2001,18 +2160,23 @@
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require native cache controls and independent evidence",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain complete cache evidence",
+          "name": "Require native cache controls and independent evidence",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain complete cache evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/global-caches.yml"
@@ -2050,18 +2214,23 @@
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require native cache controls and independent evidence",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain complete cache evidence",
+          "name": "Require native cache controls and independent evidence",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain complete cache evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/global-caches.yml"
@@ -2092,18 +2261,23 @@
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Require native cache controls and independent evidence",
+          "name": "Install pinned native libraries",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Retain complete cache evidence",
+          "name": "Require native cache controls and independent evidence",
           "number": 7
+        },
+        {
+          "expected": "success",
+          "name": "Retain complete cache evidence",
+          "number": 8
         }
       ],
       "workflow": ".github/workflows/global-caches.yml"
@@ -2141,18 +2315,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain integer pixel evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain integer pixel evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/integer-pixels.yml"
@@ -2190,18 +2369,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain integer pixel evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain integer pixel evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/integer-pixels.yml"
@@ -2232,23 +2416,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install document inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install document inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, WARP pixels and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require selected regressions, WARP pixels and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/integer-pixels.yml"
@@ -2286,18 +2475,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain text blob evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain text blob evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/text-blobs.yml"
@@ -2335,18 +2529,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain text blob evidence",
+          "name": "Require selected regressions, GPU pixels and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain text blob evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/text-blobs.yml"
@@ -2377,23 +2576,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install document inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install document inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require selected regressions, WARP pixels and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require selected regressions, WARP pixels and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/text-blobs.yml"
@@ -2431,18 +2635,23 @@
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require stream ownership, buffered ports and native byte oracles",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain native bytes and complete command logs",
+          "name": "Require stream ownership, buffered ports and native byte oracles",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain native bytes and complete command logs",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/streams.yml"
@@ -2480,18 +2689,23 @@
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require stream ownership, buffered ports and native byte oracles",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain native bytes and complete command logs",
+          "name": "Require stream ownership, buffered ports and native byte oracles",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain native bytes and complete command logs",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/streams.yml"
@@ -2522,18 +2736,23 @@
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Require stream ownership, buffered ports and native byte oracles",
+          "name": "Install pinned native libraries",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Retain native bytes and complete command logs",
+          "name": "Require stream ownership, buffered ports and native byte oracles",
           "number": 7
+        },
+        {
+          "expected": "success",
+          "name": "Retain native bytes and complete command logs",
+          "number": 8
         }
       ],
       "workflow": ".github/workflows/streams.yml"
@@ -2591,18 +2810,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require typeface resources and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain typeface evidence",
+          "name": "Require typeface resources and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain typeface evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/typefaces.yml"
@@ -2640,18 +2864,23 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install pinned native libraries",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require typeface resources and independent PDF/SVG rendering",
+          "name": "Check source and install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain typeface evidence",
+          "name": "Require typeface resources and independent PDF/SVG rendering",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain typeface evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/typefaces.yml"
@@ -2682,23 +2911,28 @@
         },
         {
           "expected": "success",
-          "name": "Check source and install inspector dependencies",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Check source and install inspector dependencies",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require typeface resources and document structure",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain Windows evidence",
+          "name": "Require typeface resources and document structure",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain Windows evidence",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/typefaces.yml"
@@ -2736,28 +2970,33 @@
         },
         {
           "expected": "success",
-          "name": "Source contracts and actual example compilation",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Global pure regressions (standalone mode)",
+          "name": "Source contracts and actual example compilation",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Global pure regressions (standalone mode)",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Require common API and staging reuse",
+          "name": "Install pinned native libraries",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Retain all logs, receipt checks and backing pixels",
+          "name": "Require common API and staging reuse",
           "number": 10
+        },
+        {
+          "expected": "success",
+          "name": "Retain all logs, receipt checks and backing pixels",
+          "number": 11
         }
       ],
       "workflow": ".github/workflows/render-canvas.yml"
@@ -2795,28 +3034,33 @@
         },
         {
           "expected": "success",
-          "name": "Source contracts and actual example compilation",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Global pure regressions (standalone mode)",
+          "name": "Source contracts and actual example compilation",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Global pure regressions (standalone mode)",
           "number": 8
         },
         {
           "expected": "success",
-          "name": "Require common API and staging reuse",
+          "name": "Install pinned native libraries",
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Retain all logs, receipt checks and backing pixels",
+          "name": "Require common API and staging reuse",
           "number": 10
+        },
+        {
+          "expected": "success",
+          "name": "Retain all logs, receipt checks and backing pixels",
+          "number": 11
         }
       ],
       "workflow": ".github/workflows/render-canvas.yml"
@@ -2847,23 +3091,28 @@
         },
         {
           "expected": "success",
-          "name": "Source contracts",
+          "name": "Link both parts of the skia collection",
           "number": 5
         },
         {
           "expected": "success",
-          "name": "Install pinned native libraries",
+          "name": "Source contracts",
           "number": 6
         },
         {
           "expected": "success",
-          "name": "Require common API and staging reuse using explicit WARP",
+          "name": "Install pinned native libraries",
           "number": 7
         },
         {
           "expected": "success",
-          "name": "Retain all logs, receipt checks and backing pixels",
+          "name": "Require common API and staging reuse using explicit WARP",
           "number": 8
+        },
+        {
+          "expected": "success",
+          "name": "Retain all logs, receipt checks and backing pixels",
+          "number": 9
         }
       ],
       "workflow": ".github/workflows/render-canvas.yml"
@@ -3793,57 +4042,13 @@
     },
     {
       "artifacts": [
-        "catalog-natipkg-8.18-{attempt}"
+        "catalog-natipkg-9.4.0.10-{attempt}"
       ],
       "job_id": "natipkg",
       "matrix": {
-        "racket": "8.18"
+        "racket": "9.4.0.10"
       },
-      "name": "Catalog packaging / Catalog natipkg / Racket 8.18",
-      "runner": "ubuntu-24.04",
-      "steps": [
-        {
-          "expected": "success",
-          "name": null,
-          "number": 2
-        },
-        {
-          "expected": "success",
-          "name": null,
-          "number": 3
-        },
-        {
-          "expected": "success",
-          "name": "Acquire exact real pkg-build runtime",
-          "number": 4
-        },
-        {
-          "expected": "success",
-          "name": "Build clean natipkg execution image",
-          "number": 5
-        },
-        {
-          "expected": "success",
-          "name": "Stage exact archives and qualify natipkg without network or OS fontconfig",
-          "number": 6
-        },
-        {
-          "expected": "success",
-          "name": "Keep bounded natipkg evidence",
-          "number": 7
-        }
-      ],
-      "workflow": ".github/workflows/catalog-package.yml"
-    },
-    {
-      "artifacts": [
-        "catalog-natipkg-9.3-{attempt}"
-      ],
-      "job_id": "natipkg",
-      "matrix": {
-        "racket": "9.3"
-      },
-      "name": "Catalog packaging / Catalog natipkg / Racket 9.3",
+      "name": "Catalog packaging / Catalog natipkg / Racket 9.4.0.10",
       "runner": "ubuntu-24.04",
       "steps": [
         {
@@ -3998,28 +4203,28 @@
   "workflow": ".github/workflows/release-candidate.yml",
   "workflow_sources": {
     ".github/workflows/acceptance.yml": "6f50a3c8d12e12d061b46ffe68f2e6c5ae8d825de0475359230c68cb642a723b",
-    ".github/workflows/advanced-canvases.yml": "c2c884bf841f3f812a0c9808a43151db14819e336e46ba830598ee25c7558685",
+    ".github/workflows/advanced-canvases.yml": "d8847fa7145e523d959a7eb215d4b3c0db8466fce9318cf346909fcd2a443eff",
     ".github/workflows/api-inventory.yml": "068409474d77ecb12dd03d8594b1438a74143e066f25b2e725c417f88404c359",
-    ".github/workflows/catalog-package.yml": "8db5eb411bda0f4d586b4418f57f4ba45f83e095193ab64b04bafdf72067990f",
+    ".github/workflows/catalog-package.yml": "29c8399075a53c23162052d37b17fc6079ee865215be164f9f7b0298f8ebe871",
     ".github/workflows/ci.yml": "d96f6c2542cb23dd6adcb3f4c970b8aaafcbc514e8ee1bea47f6db9250dfb0dc",
-    ".github/workflows/codec-queries.yml": "fea0e7e9ee96d1083e9872a779ffc9dcf2c0896f534ee6621730eb8e6b353188",
-    ".github/workflows/dc-output.yml": "e8db31697dfbe3d69fe3e26e677465227abd30e85e23612c76a77a850ae90e83",
-    ".github/workflows/effects.yml": "7659cc85b6e0e79a934a5b2120b1374b11d9aac75e38cad3cc404e66c0e778ce",
-    ".github/workflows/float-pixels.yml": "53ce03d4edbce00e6b49d3b60d2fbd531bd2ba5877c4ea6b4304dfb00d554cdc",
-    ".github/workflows/font-queries.yml": "c3784ca1e2cc14c72fac47430acf3138f1701945dfb4109966093b36036b5c17",
-    ".github/workflows/geometry-completion.yml": "00de91557dcc92b60249db96368a21cb27ebd3b4933f744a72767a0231d6d735",
-    ".github/workflows/global-caches.yml": "660d4ad2c23b1697e0c28207fbd7ac96fbaee97642fad29816300925b0a686e6",
-    ".github/workflows/gpu-context-controls.yml": "bce5e401ddab08409f78a1217f178ae9df7cac273180bcbfcb9cd53df03bbeb9",
-    ".github/workflows/gpu-dc.yml": "1e9f2288a80ae4cb37b8ff54962cc69e95ebbc0c7300de27a7ca56edb709c306",
-    ".github/workflows/gpu-formats.yml": "cf4a6ac88d09377e11cff2f9cd68df81bea6616375a281bf68b26f589718c98a",
-    ".github/workflows/image-operations.yml": "fb3acac33adfc19a85cb1c1221f616b286242c0fd4a42e2c43e6ae3d8d7fb2aa",
-    ".github/workflows/integer-pixels.yml": "1e169d4ce21f8d93372e3f622ce901c3f122956c7c9cdc58b27c7bc775ceedfb",
+    ".github/workflows/codec-queries.yml": "d0d75fbfc18c61b12bddb415db94bdaa98f8449cf7abdf59001b2518173ae26c",
+    ".github/workflows/dc-output.yml": "e73e2990a60453bdee06df96781900a2cbdfde3837fc31aaf1d6529bd53fd99d",
+    ".github/workflows/effects.yml": "05e112389afb6c50b6d2fe1c8dcd967bfd75990b1ba12b9bb606fdaae4c440ad",
+    ".github/workflows/float-pixels.yml": "9f8a7f966dd6c677008efef125ada40941868bb12bc8ccf1f2daff4295233889",
+    ".github/workflows/font-queries.yml": "8657fda5179032f00d347bf48a9ecceec807b167938225876260e25b43218189",
+    ".github/workflows/geometry-completion.yml": "18f7f71bc57feafb46a66cd7c4b93fe2deca412d1bc2210ac11bd678c81051c5",
+    ".github/workflows/global-caches.yml": "39ea44d9d39a0611cb0f56ba8c09886e3bf48a67fab70d977e2354c1bf75dc32",
+    ".github/workflows/gpu-context-controls.yml": "11a4d92008bafe640ca35d2d66697ffdfe227dbd516f3baa820e8c3758e30110",
+    ".github/workflows/gpu-dc.yml": "153fea59cfdceb18305bd52f4a4bd21689c94f8935c076f16e8f98f367c240d7",
+    ".github/workflows/gpu-formats.yml": "78da21400d8522e0503aecbcd6d5eff591494b7defe9c901cfa38d45e0194b95",
+    ".github/workflows/image-operations.yml": "227fa2668b767855903d3524517bd1f66fd5ddc5f60330498ee80e97bdd8de96",
+    ".github/workflows/integer-pixels.yml": "79db452185c4f45097458b94c5752c3c5abac0ba42131a62b2dc64a08cbb94cd",
     ".github/workflows/pages.yml": "86d3a35273fa71783228faf289e9b9b15ead38afbbb0f2443f33da0f2edfcd13",
     ".github/workflows/release-candidate.yml": "d04f6feff37894dcdad88047822351a0900c51ea45247e6fe1b08ca15147b45c",
-    ".github/workflows/render-canvas.yml": "1b14ff24e81608372d69572a8d922a89a8f3edc4447450a2a1eedd578c620195",
-    ".github/workflows/streams.yml": "49c09b9ada8ff9b266cfaccc9de69d6f574d446da9afc976767d0826fe679f9b",
-    ".github/workflows/text-blobs.yml": "5b3184eb92f7a61fcd22ea88266afcd3f2ae19c7b5c2dbdfa70fce1474b1bad5",
-    ".github/workflows/typefaces.yml": "5a348fa3fdcfed8a9c6316288afd79b7d680c489d4f617a1808d363220897ec8",
+    ".github/workflows/render-canvas.yml": "e71150ac8b813ccfba61bf8a0c6b7fe48639cb0208ee634f951f9a4903f821cd",
+    ".github/workflows/streams.yml": "acc626c44279e1abcaab4203356e8f97d238a514485095b2a854e07443510828",
+    ".github/workflows/text-blobs.yml": "e0a19bd103b4fad8d8bc89e35ab6ab1223b42516450b5753fc32987efd473d30",
+    ".github/workflows/typefaces.yml": "87b6cf8479b534ee5e2d4b2a4424ff1b762ab8e490985b375b79850e8b156f58",
     "tools/ci-matrix.json": "b3e7f9298c6694337234d39eae47a66217d056ff97dc38b8b6d2ba5cdf7771e9",
     "tools/ci_matrix.py": "d799db9446dd27784a58a8f6e101ff6bc63d702a793b351b5e31cc510ee25044",
     "tools/validation_regressions.py": "c295173b47b27f8d6b70fc2b24c76e3530195ecfdb31eccedd3ea66881483cf3"

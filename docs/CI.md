@@ -9,15 +9,17 @@ for the current layout. Earlier results apply to the revisions tested.
 ## Catalog packaging — 0.80
 
 Catalog packaging is a fourth automatic read-only workflow and a required
-child of the manually dispatched release candidate. It adds ten catalog
-platform/version lanes and one reproducible native/font/source artifact set.
+child of the manually dispatched release candidate. It runs eight catalog jobs
+on CS 8.18 and 9.3, one Linux natipkg job on the pinned CS 9.4.0.10 snapshot
+and one reproducibility job. Feature workflows link both `skia-core-lib` and
+`skia-lib` under the collection name `skia` before compiling examples or tests.
 Ordinary dependency installation builds all registered manuals with networking
 denied after staging; DrDr, rendering/shaping, loader failures, scope/update/
 removal and source/built/binary-lib reinstalls remain mandatory. No `--no-docs`
 is used in this lane. All supported targets use dependency-driven native
 installation. Windows stages the same pinned DLLs in its data-only package,
 then proves managed provenance and payload/notice retention in rebuilt forms.
-Native binaries and raw NuGets remain excluded from the three source packages;
+Native binaries and raw NuGets remain excluded from the four source packages.
 ordinary push/PR uploads retain receipts without native payloads.
 Both CS versions and all existing Windows CPU/GPU/GUI/feature gates remain
 required. See [the runbook](PACKAGE-PUBLICATION.md)

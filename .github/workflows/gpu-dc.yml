@@ -48,6 +48,8 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib
       - name: Run validator unit tests
         run: |
           python tools/test-validate-gpu-dc.py
@@ -95,13 +97,15 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: raco link -u -n skia skia-core-lib && raco link -u -n skia skia-lib
       - name: Check inspector contracts
         run: |
           python tools/test-gpu-dc-consumers.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install pinned Skia and HarfBuzz libraries
         run: |
-          ./tools/install-native-windows.ps1 -Racket (Get-Command racket).Source -Python (Get-Command python).Source -Root (Join-Path (Get-Location).Path 'skia-lib')
+          ./tools/install-native-windows.ps1 -Racket (Get-Command racket).Source -Python (Get-Command python).Source -Root (Join-Path (Get-Location).Path 'skia-core-lib')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require native consumer parity through D3D12 WARP
         run: |

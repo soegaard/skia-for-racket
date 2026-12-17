@@ -115,7 +115,7 @@ def main() -> int:
         modules += [str(p.relative_to(ROOT)) for p in sorted((source_path(ROOT, 'private')).glob('gpu*.rkt'))]
         run([racket,'-l','raco','--','make',*(source_path(ROOT, m).relative_to(ROOT) for m in modules)])
         # Portable native checks; CPU symbol requirements are unchanged.
-        run([racket,'-e','(require "skia-lib/main.rkt") (skia-check!) (harfbuzz-check!) (displayln "CPU Skia and HarfBuzz symbol resolution passed; GPU symbols are separate.")'])
+        run([racket,'-e','(require skia) (skia-check!) (harfbuzz-check!) (displayln "CPU Skia and HarfBuzz symbol resolution passed; GPU symbols are separate.")'])
         if os.name != 'nt':
             run(['bash','tools/audit-symbols.sh'])
             run(['bash','tools/audit-harfbuzz-symbols.sh'])

@@ -2,7 +2,7 @@
 import os
 from pathlib import Path, PurePosixPath
 
-from native_packages import need, read_json, sha256
+from native_packages import ROOT, need, read_json, sha256
 
 PKG_BUILD_PROFILE = dict(schema=1, machine_independent=True,
                          upstream_commit='23cacfcedaead1021dff6bf97ae4a5852af2acfc')
@@ -13,6 +13,21 @@ RUNTIME_ENVIRONMENTS = (
     'source installation', 'library-only installation', 'scope lifecycle', 'foreign target data',
     'reinstalled source', 'reinstalled built', 'reinstalled binary-lib',
 )
+
+
+# The released Linux natipkg catalogs use draw generation 3, which
+# conflicts with the generation 4 libraries required by the native package.
+NATIPKG_RUNTIMES = read_json(ROOT / 'packaging/racket-runtimes.json')['natipkg']
+RELEASES = ('8.18', '9.3')
+
+
+def qualification_catalog(identity):
+    version = identity['version']
+    if identity['target'] == 'x86_64-linux-natipkg':
+        need(version in NATIPKG_RUNTIMES, 'natipkg qualification requires the pinned draw generation 4 runtime')
+        return NATIPKG_RUNTIMES[version]['catalog']
+    need(version in RELEASES, 'qualification requires released Racket 8.18 or 9.3')
+    return 'https://download.racket-lang.org/releases/' + version + '/catalog/'
 
 
 def relocatable_runtime(directory: Path) -> Path:
@@ -30,7 +45,9 @@ def preserved_package_files(directory: Path) -> dict[str, str]:
     """Identify data and notices using ZIP names, independently of host separators."""
     return {path.relative_to(directory).as_posix(): sha256(path.read_bytes())
             for path in directory.rglob('*')
-            if path.is_file() and not path.is_symlink() and path.name != 'info.rkt'
+            if path.is_file() and not path.is_symlink()
+            # Raco rewrites package metadata and omits the repository's root ignore file.
+            and path.relative_to(directory).as_posix() not in ('info.rkt', '.gitignore')
             and path.suffix not in ('.zo', '.dep')}
 
 

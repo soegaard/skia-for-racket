@@ -9,7 +9,7 @@ import re
 import zipfile
 from native_git import PINS, verify_native_git_package
 from catalog_fonts import font_roles, verify_shapes
-from catalog_execution import PKG_BUILD_PROFILE, RUNTIME_ENVIRONMENTS, verify_drdr_child
+from catalog_execution import NATIPKG_RUNTIMES, RELEASES, PKG_BUILD_PROFILE, RUNTIME_ENVIRONMENTS, verify_drdr_child
 from repository_layout import SOURCE_PACKAGES
 from native_packages import (ROOT, DISTRIBUTED_TARGETS, TARGETS, read_json, validate_distribution_lock,
                              expected_library, target_for_subpath)
@@ -76,6 +76,7 @@ def verify_lane(report, staging, *, source_sha256, artifacts, lock_sha256, commi
     need(identity['version'] == staging['identity']['version'] and identity['target'] == staging['identity']['target'],
          'catalog acquisition/execution target differs')
     if identity['target'] == 'x86_64-linux-natipkg':
+        need(identity['version'] in NATIPKG_RUNTIMES, 'natipkg receipt used an unpinned runtime')
         need(report.get('runtime_profile') == PKG_BUILD_PROFILE and
              staging.get('runtime_profile') == PKG_BUILD_PROFILE and
              identity.get('compile_target_machine', 'missing') is False and
@@ -209,7 +210,8 @@ def verify(root, directory, *, commit, attempt):
                                         source_sha256=source_sha, artifacts=artifacts, lock_sha256=digest, commit=commit,
                                         native_lock=lock))
     expected = {(target, version) for target in ('aarch64-macosx', 'x86_64-macosx', 'win32\\x86_64',
-                                                 'x86_64-linux', 'x86_64-linux-natipkg') for version in ('8.18', '9.3')}
+                                                 'x86_64-linux') for version in RELEASES}
+    expected.update(('x86_64-linux-natipkg', version) for version in NATIPKG_RUNTIMES)
     need(targets == expected, 'catalog platform/version qualification is incomplete: ' + repr(sorted(expected - targets)))
     return dict(catalog_candidate_validated=True, native_git_pins=PINS,
                 native_lock_sha256=digest, catalog_source_sha256=source_sha,

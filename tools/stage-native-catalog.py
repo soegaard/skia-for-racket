@@ -2,7 +2,7 @@
 """Prepare exact unpublished source/native archives and a disposable catalog.
 
 Network preparation is explicit. --snapshot stages the selected platform's
-complete dependency closure from one released Racket catalog, for a subsequent
+complete dependency closure from the matching Racket catalog, for a subsequent
 network-denied validator. This never changes the normal user's catalog config.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ from repository_layout import NATIVE_PACKAGES, SOURCE_PACKAGES
 from native_git import PINS, verify_native_git_package
 from catalog_fonts import font_roles
 from catalog_snapshot import inventory, stage_dependencies
-from catalog_execution import racket_command, runtime_child_environment, runtime_profile
+from catalog_execution import qualification_catalog, racket_command, runtime_child_environment, runtime_profile
 
 
 def module(name):
@@ -95,7 +95,7 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
     need(Path(racket).is_file(), 'selected Racket executable is absent')
     identity = json.loads(subprocess.check_output([*prefix, '-e',
         '(begin (require json) (write-json (hasheq \'version (version) \'os (symbol->string (system-type \'os)) \'target (path->string (system-library-subpath #f)) \'compile_target_machine (let ([m (current-compile-target-machine)]) (and m (symbol->string m))))))'], env=environment, text=True, encoding='utf-8'))
-    need(identity['version'] in ('8.18', '9.3'), 'candidate qualification requires released Racket 8.18 or 9.3')
+    catalog_url = qualification_catalog(identity)
     fixture_source = cache
     if cache is None:
         cache = output / 'inputs'
@@ -135,7 +135,7 @@ def stage(racket, output, *, cache=None, snapshot=False, allow_dirty=False, base
             lock, output / 'ci-fixtures', source=fixture_source)
         target = output / 'snapshot'
         report['dependency_staging'] = stage_dependencies(prefix, output, identity, output / 'catalog',
-            base_catalog or ('https://download.racket-lang.org/releases/' + identity['version'] + '/catalog/'), environment)
+            base_catalog or catalog_url, environment)
         # Racket's catalog-archive repacks even local archives. Restore the
         # original candidate bytes AND their catalog checksums after staging
         # the standard closure; otherwise execution tests different ZIPs.

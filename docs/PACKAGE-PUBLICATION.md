@@ -44,7 +44,15 @@ The approved native pair remains SkiaSharp
 3.119.1 / HarfBuzzSharp 8.3.1.2. Existing generation `skia-native-1`, platform
 selectors, Linux HarfBuzz isolation, explicit overrides and ABI checks remain.
 Supported qualification targets are macOS ARM64/x86-64, Windows x86-64, and
-Linux glibc x86-64 (ordinary and real natipkg), on released Racket CS 8.18/9.3.
+ordinary Linux glibc x86-64 on released Racket CS 8.18/9.3. The separate
+Linux x86-64 natipkg job uses the [dated Racket CS 9.4.0.10 snapshot](https://users.cs.utah.edu/plt/snapshots/2026-12-17-54851be955/).
+Its catalog provides `draw-x86_64-linux-natipkg-4`. Both older natipkg
+releases use generation 3, which installs overlapping library names.
+
+When a compatible release is available or the snapshot expires, update the
+installer URL, SHA-256 and matching catalog together in
+[`racket-runtimes.json`](../packaging/racket-runtimes.json). Update the
+natipkg workflow matrix and review both release ledgers in the same change.
 
 ## Documentation fonts and CI
 
@@ -91,7 +99,7 @@ Use a clean committed checkout for candidate evidence. For local checks only,
 archives from locked inputs and reconstructs each Git tree from its member
 paths and exact bytes with ordinary file mode `100644`. This includes the
 licenses, notices, manifests and package metadata. The final gate repeats the
-tree comparison and checks the pins in all ten platform receipts.
+tree comparison and checks the pins in all nine platform receipts.
 `--base-catalog /absolute/staged/catalog` can reuse an already staged dependency
 closure. Assembly is offline with a cache; dependency acquisition is a separate
 phase. All ten candidate ZIPs are restored byte-for-byte after catalog staging.
@@ -121,7 +129,7 @@ No source identity is injected into the installable Git package directories.
 
 The full manual Release candidate workflow remains the release evidence gate.
 It verifies the exact committed source package set, all existing feature/API/docs
-jobs, ten platform/version catalog lanes, and same-run-attempt artifact evidence.
+jobs, nine platform/version catalog lanes, and same-run-attempt artifact evidence.
 A local pass, historical run or source-only policy check does not replace it.
 
 ## Windows managed native package
