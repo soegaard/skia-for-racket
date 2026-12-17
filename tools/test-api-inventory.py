@@ -100,6 +100,12 @@ class Catalog(unittest.TestCase):
         self.assertEqual(f['managed_sources'], [])
     def test_no_feature_execution_is_inferred(self):
         self.assertTrue(all(f['execution_evidence'] == inv.EVIDENCE_SCOPE for f in CATALOG['features']['capabilities']))
+    def test_raw_storage_binding_does_not_expand_the_safe_api(self):
+        cap = next(f for f in CATALOG['features']['capabilities'] if f['id'] == 'images.raw-storage')
+        self.assertEqual(cap['bindings_expected'], ['sk_image_new_raster'])
+        self.assertEqual(cap['unbound_declarations'], ['sk_image_new_raster_data'])
+        self.assertEqual(cap['status'], 'intentionally-excluded')
+        self.assertEqual(cap['public_equivalents'], [])
     def test_no_speculative_runtime_exports(self):
         refs = [r['name'] for f in CATALOG['features']['capabilities'] for r in f['public_equivalents']]
         self.assertIn('make-image-info', refs)
@@ -242,7 +248,9 @@ class Sources(unittest.TestCase):
     def tearDown(self): self.temp.cleanup()
     def test_synthetic_complete_scope(self):
         r=inv.validate_sources(self.root,CATALOG)
-        self.assertEqual(len(r['binding_locations']),678);self.assertEqual(r['registry_count'],9)
+        self.assertEqual(set(r['binding_locations']), set(CATALOG['bindings']['symbols']))
+        self.assertIn('sk_image_new_raster', r['binding_locations'])
+        self.assertEqual(r['registry_count'],9)
         self.assertFalse(r['rendering_executed'])
     def test_missing_registry_fails(self):
         (source_path(self.root, 'private/gpu-metal-interop-native.rkt')).unlink()
@@ -459,6 +467,30 @@ class RepositoryIntegration(unittest.TestCase):
     """These are NOT optional: the complete checkout must pass in source CI."""
     def test_complete_project_source_and_anchors(self): inv.validate_sources(ROOT,CATALOG)
     def test_generated_report_current(self): inv.check_report(ROOT,CATALOG)
+    @unittest.skipUnless(sys.platform in ('darwin', 'linux'), 'Unix native installers')
+    def test_split_installers_check_repository_lock_before_extraction(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            core = root / 'skia-core-lib'
+            (core / 'private').mkdir(parents=True)
+            (core / 'info.rkt').touch()
+            (root / 'tools').mkdir()
+            (root / 'packaging').mkdir()
+            lock = Path('packaging/native-inputs.sha256')
+            shutil.copyfile(ROOT / lock, root / lock)
+            archive = root / 'altered.nupkg'
+            archive.write_bytes(b'altered')
+            for name in ('native', 'harfbuzz'):
+                with self.subTest(installer=name):
+                    pin = Path('private') / f'{name}-default-version.txt'
+                    shutil.copyfile(ROOT / 'skia-core-lib' / pin, core / pin)
+                    script = Path('tools') / f'install-{name}.sh'
+                    shutil.copyfile(ROOT / script, root / script)
+                    result = subprocess.run(['bash', root / script, '--archive', archive],
+                                            text=True, capture_output=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('Archive SHA-256 differs', result.stderr)
+
     def test_ci_checks_pinned_upstream_and_native(self):
         text=(ROOT / '.github/workflows/api-inventory.yml').read_text()
         for token in (inv.SKIA_COMMIT, inv.SHARP_COMMIT,'--native-library','--skia-source','--skiasharp-source',"racket: ['8.18', '9.3']"):

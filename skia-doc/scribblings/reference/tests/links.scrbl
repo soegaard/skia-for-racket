@@ -77,6 +77,10 @@
            (prefix-in gpu-gl-interop: skia/gpu-gl-interop)
            (prefix-in gpu-interop: skia/gpu-interop)
            (prefix-in gpu-output: skia/gpu-output)
+           (prefix-in bidi: skia/bidi)
+           (prefix-in unsafe-native: skia/unsafe/native)
+           (prefix-in unsafe-gpu: skia/unsafe/gpu)
+           (prefix-in unsafe-harfbuzz: skia/unsafe/harfbuzz)
            (prefix-in unsafe-gpu-metal: skia/unsafe/gpu-metal)
            (prefix-in unsafe-gpu-d3d12: skia/unsafe/gpu-d3d12)))
 
@@ -3557,6 +3561,16 @@ The following links cover the font and text interfaces.
 @racket[unsafe-gpu-metal:make-metal-external-texture]
 @racket[unsafe-gpu-d3d12:call-with-gpu-d3d12-device]
 @racket[unsafe-gpu-d3d12:make-d3d12-external-texture]
+
+@section{Direct Native Access and Bidirectional Text}
+
+@racket[unsafe-native:skia-native-library]
+@racket[unsafe-native:skia-native-procedure]
+@racket[unsafe-gpu:skia-gpu-procedure]
+@racket[unsafe-harfbuzz:harfbuzz-native-library]
+@racket[bidi:bidi-resolve-levels]
+@racket[bidi:bidi-reorder-items]
+@racket[bidi:bidi-class]
 
 @section{GPU Raster Output Execution}
 

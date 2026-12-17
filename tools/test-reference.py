@@ -286,7 +286,22 @@ def synthetic_inventory():
         and e['name'] not in R4D_PROCEDURES and e['name'] not in R4D_VALUES
         and e['name'] not in R4E_PROCEDURES and e['name'] not in R4E_VALUES
         and e['name'] not in R4E_PARAMETERS]
+    snapshots[0]['modules'].append(dict(path='bidi.rkt', exports=[
+        row('bidi-class', 2, []), row('bidi-reorder-items', 4, []),
+        row('bidi-resolve-levels', 6, ['line-breaks'])]))
+    snapshots.append(dict(modules=[
+        dict(path='unsafe/gpu.rkt', exports=[row('skia-gpu-procedure', 2, [])]),
+        dict(path='unsafe/harfbuzz.rkt', exports=[row('harfbuzz-native-library', 1, [])]),
+        dict(path='unsafe/native.rkt', exports=[row('skia-native-library', 1, []),
+                                               row('skia-native-procedure', 2, []),
+                                               row('sk_fixture', -1, [])])]))
     return snapshots
+
+
+def synthetic_native_index(root):
+    key = checks.export_key('skia/unsafe/native', 'sk_fixture')
+    text, _ = checks.native_index({key: row('sk_fixture', -1, [])})
+    source_path(root, checks.NATIVE_INDEX).write_text(text)
 
 
 class Fixtures(unittest.TestCase):
@@ -305,6 +320,7 @@ class Fixtures(unittest.TestCase):
             'stage': 'synthetic-fixture',
             'reason': 'The fixture deliberately adds one uncovered export.'}
         self.snapshots = synthetic_inventory()
+        synthetic_native_index(self.root)
         self.write_inventory()
 
     def write_inventory(self):
@@ -325,6 +341,11 @@ class Fixtures(unittest.TestCase):
 
     def check(self, **options):
         return checks.check_source(self.root, **options)
+
+    def test_missing_native_index_entry_fails(self):
+        self.change('native-index.scrbl', 'sk_fixture', 'sk_wrong')
+        with self.assertRaisesRegex(checks.CheckError, 'native index differs'):
+            self.check()
 
     def test_effect_module_alias_sets_are_complete(self):
         for module, names in [('skia/effects', EFFECT_EXPORTS),
@@ -354,8 +375,8 @@ class Fixtures(unittest.TestCase):
 
     def test_real_authored_source_shape(self):
         result = self.check()
-        self.assertEqual(len(result['definitions']), 1275)
-        self.assertEqual(result['documented_exports'], 2000)
+        self.assertEqual(len(result['definitions']), 1282)
+        self.assertEqual(result['documented_exports'], 2008)
         self.assertEqual(len(result['deferred']), 1)
         self.assertFalse(result['binding_identity_checked'])
 
@@ -474,12 +495,12 @@ class Fixtures(unittest.TestCase):
     def test_no_fake_definition_inside_examples(self):
         path = source_path(self.root, checks.REFERENCE) / 'drawing.scrbl'
         path.write_text(path.read_text() + '\n@racketblock["@defproc[(fake) any/c]"]\n')
-        self.assertEqual(len(self.check()['definitions']), 1275)
+        self.assertEqual(len(self.check()['definitions']), 1282)
 
     def test_scribble_comments_are_not_definitions(self):
         path = source_path(self.root, checks.REFERENCE) / 'drawing.scrbl'
         path.write_text(path.read_text() + '\n@;{@defproc[(fake) any/c]{No.}}\n')
-        self.assertEqual(len(self.check()['definitions']), 1275)
+        self.assertEqual(len(self.check()['definitions']), 1282)
 
     def test_cyclic_chapter_include(self):
         path = source_path(self.root, checks.REFERENCE) / 'drawing.scrbl'
@@ -1073,9 +1094,9 @@ class EditorialRevisionTests(unittest.TestCase):
 
     def test_source_definitions_and_chapter_count_are_unchanged(self):
         result = checks.check_source(ROOT, documents_only=True)
-        self.assertEqual(len(result['definitions']), 1275)
-        self.assertEqual(result['documented_exports'], 2000)
-        self.assertEqual(len(result['chapters']), 86)  # Root plus eighty-five chapters.
+        self.assertEqual(len(result['definitions']), 1282)
+        self.assertEqual(result['documented_exports'], 2007)
+        self.assertEqual(len(result['chapters']), 88)  # Root plus eighty-seven chapters.
 
 
 class ReviewArchiveTests(unittest.TestCase):
@@ -1099,6 +1120,7 @@ class ReviewArchiveTests(unittest.TestCase):
             'stage': 'synthetic-fixture',
             'reason': 'The fixture deliberately adds one uncovered export.'}
         self.snapshots = synthetic_inventory()
+        synthetic_native_index(self.root)
         for expected, data in zip(self.manifest['snapshots'], self.snapshots):
             raw = (json.dumps(data, indent=2) + '\n').encode()
             (source_path(self.root, expected['file'])).write_bytes(raw)
@@ -2976,13 +2998,14 @@ class R3dColorSemanticsTests(unittest.TestCase):
                       if 'skia/' + module in row['exports']]
             self.assertEqual(sorted(actual), sorted(names))
             self.assertEqual(len(actual), len(set(actual)))
-        self.assertEqual(len(manifest['definitions']), 1275)
-        self.assertEqual(sum(len(r['exports']) for r in manifest['definitions']), 2000)
+        self.assertEqual(len(manifest['definitions']), 1282)
+        self.assertEqual(sum(len(r['exports']) for r in manifest['definitions']), 2007)
 
     def test_real_inventory_pins_are_not_replaced_by_test_snapshots(self):
         manifest = json.loads((source_path(ROOT, checks.MANIFEST)).read_text())
         self.assertEqual({row['file']: row['git_blob'] for row in manifest['snapshots']}, {
-            'api/public-api-headless.json': '281a111edce5b04e656dd2594e6bafcf4aa7455d',
+            'api/public-api-headless.json': 'd94eae3cf12aaf954338a9ac8972b2bc87ed1b09',
+            'api/public-api-native.json': '60c8cc31681858d0ff422e07ef2760c0c0606cda',
             'api/public-api-gui.json': '06d5fe8408b28508e90cd4ca8b8c3cc91f6feaf8'})
 
     def test_standard_space_definitions_preserve_the_legacy_section_target(self):
@@ -3968,10 +3991,10 @@ class R3gaGeometryTests(unittest.TestCase):
         self.assertEqual(set(GA_SYNTAX), {'with-canvas-layer', 'with-canvas-matrix'})
 
     def test_new_chapters_and_aggregate_counts_are_explicit(self):
-        self.assertEqual(len(self.definitions), 1275)
-        self.assertEqual(sum(len(d['exports']) for d in self.manifest['definitions']), 2000)
-        self.assertEqual(len(self.chapters) - 1, 85)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(len(self.definitions), 1282)
+        self.assertEqual(sum(len(d['exports']) for d in self.manifest['definitions']), 2007)
+        self.assertEqual(len(self.chapters) - 1, 87)
+        self.assertEqual(self.manifest['stage'], 'R4h')
         for chapter in ('rounded-rectangles', 'regions', 'projective-matrices',
                         'structured-drawing', 'portable-drawing', 'layers',
                         'drawables', 'specialized-canvases'):
@@ -4178,7 +4201,8 @@ class R3gaGeometryTests(unittest.TestCase):
     def test_new_scope_keeps_actual_pinned_inventory_hashes(self):
         expected = {row['file']: row['git_blob'] for row in self.manifest['snapshots']}
         self.assertEqual(expected, {
-            'api/public-api-headless.json': '281a111edce5b04e656dd2594e6bafcf4aa7455d',
+            'api/public-api-headless.json': 'd94eae3cf12aaf954338a9ac8972b2bc87ed1b09',
+            'api/public-api-native.json': '60c8cc31681858d0ff422e07ef2760c0c0606cda',
             'api/public-api-gui.json': '06d5fe8408b28508e90cd4ca8b8c3cc91f6feaf8'})
 
 
@@ -4221,10 +4245,10 @@ class R3gbRasterTests(unittest.TestCase):
         self.assertEqual(GB_REQUIRED_KEYWORDS, {'image-apply-filter': ['clip']})
 
     def test_scope_counts_and_r4_completion_are_explicit(self):
-        self.assertEqual(len(self.definitions), 1275)
-        self.assertEqual(sum(len(d['exports']) for d in self.manifest['definitions']), 2000)
-        self.assertEqual(len(self.chapters) - 1, 85)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(len(self.definitions), 1282)
+        self.assertEqual(sum(len(d['exports']) for d in self.manifest['definitions']), 2007)
+        self.assertEqual(len(self.chapters) - 1, 87)
+        self.assertEqual(self.manifest['stage'], 'R4h')
         self.assertNotIn('deferred_policy', self.manifest)
         self.assertIn('gpu-presenter-render!', self.by_name)
         self.assertIn('skia-dc%', self.by_name)
@@ -4642,12 +4666,12 @@ class R4aContextTests(unittest.TestCase):
                     if f == 'defproc' and h[0][0] == name)
 
     def test_bounded_scope_counts_real_public_aliases_not_only_names(self):
-        self.assertEqual(len(self.definitions), 1275)
-        self.assertEqual(sum(len(d['exports']) for d in self.manifest['definitions']), 2000)
-        self.assertEqual(len(self.chapters) - 1, 85)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(len(self.definitions), 1282)
+        self.assertEqual(sum(len(d['exports']) for d in self.manifest['definitions']), 2007)
+        self.assertEqual(len(self.chapters) - 1, 87)
+        self.assertEqual(self.manifest['stage'], 'R4h')
         self.assertEqual(self.manifest['reviewed_repository_commit'],
-                         '4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1')
+                         '2e71d0723a97a45693d8825bd2ae1de6a01df83c')
         self.assertEqual(len(R4A_PROCEDURES), 32)
 
     def test_gpu_chapters_precede_the_identifier_index(self):
@@ -5001,8 +5025,8 @@ class R4bDocumentationTests(unittest.TestCase):
         rows = [d for d in self.manifest['definitions'] if d['name'] in R4B_PROCEDURES]
         self.assertEqual(len(rows), 37)
         self.assertEqual(sum(len(d['exports']) for d in rows), 38)
-        self.assertEqual(len(self.definitions), 1275)
-        self.assertEqual(len(self.chapters) - 1, 85)
+        self.assertEqual(len(self.definitions), 1282)
+        self.assertEqual(len(self.chapters) - 1, 87)
         self.assertTrue(all(d['canonical_module'] == 'skia/gpu' for d in rows))
         self.assertTrue(all('skia' not in d['exports'] for d in rows))
 
@@ -5129,11 +5153,12 @@ class R4bDocumentationTests(unittest.TestCase):
 
     def test_source_inventory_is_fully_reflected(self):
         result = checks.check_source(ROOT)
-        self.assertEqual(result['inventory_exports'], 2000)
-        self.assertEqual(result['reflected_inventory_exports'], 2000)
+        self.assertEqual(result['indexed_native_exports'], 1649)
+        self.assertEqual(result['inventory_exports'], 3656)
+        self.assertEqual(result['reflected_inventory_exports'], 3656)
         self.assertEqual(result['source_verified_export_additions'], 0)
         self.assertFalse(result['binding_identity_checked'])
-        self.assertEqual(result['documented_exports'], 2000)
+        self.assertEqual(result['documented_exports'], 3656)
         self.assertEqual(len(result['deferred']), 0)
 
     def test_archive_hash_inventory_includes_all_new_chapters(self):
@@ -5365,13 +5390,13 @@ class R4cInteropTests(unittest.TestCase):
 
     def test_coverage_totals_and_stage_are_explicit(self):
         result = checks.check_source(ROOT)
-        self.assertEqual(len(result['definitions']), 1275)
-        self.assertEqual(result['documented_exports'], 2000)
-        self.assertEqual(result['inventory_exports'], 2000)
+        self.assertEqual(len(result['definitions']), 1282)
+        self.assertEqual(result['documented_exports'], 3656)
+        self.assertEqual(result['inventory_exports'], 3656)
         self.assertEqual(len(result['deferred']), 0)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(self.manifest['stage'], 'R4h')
         self.assertEqual(self.manifest['reviewed_repository_commit'],
-                         '4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1')
+                         '2e71d0723a97a45693d8825bd2ae1de6a01df83c')
 
     def test_selected_modules_have_complete_documented_export_sets(self):
         for path, names in R4C_MODULES.items():
@@ -5554,13 +5579,13 @@ class R4dPresentationTests(unittest.TestCase):
 
     def test_r4d_coverage_remains_present_in_complete_r4e_manual(self):
         result = checks.check_source(ROOT)
-        self.assertEqual(len(result['definitions']), 1275)
-        self.assertEqual(result['documented_exports'], 2000)
-        self.assertEqual(result['inventory_exports'], 2000)
+        self.assertEqual(len(result['definitions']), 1282)
+        self.assertEqual(result['documented_exports'], 3656)
+        self.assertEqual(result['inventory_exports'], 3656)
         self.assertEqual(len(result['deferred']), 0)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(self.manifest['stage'], 'R4h')
         self.assertEqual(self.manifest['reviewed_repository_commit'],
-                         '4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1')
+                         '2e71d0723a97a45693d8825bd2ae1de6a01df83c')
         self.assertEqual(set(result['runtime_deferred_modules']), set(R4D_GUI_MODULES))
 
     def test_exact_r4d_module_exports_are_documented(self):
@@ -5747,16 +5772,16 @@ class R4eDcIntegrationTests(unittest.TestCase):
 
     def test_r4e_closes_the_pinned_and_source_verified_inventory(self):
         result = checks.check_source(ROOT, require_complete=True)
-        self.assertEqual(len(result['definitions']), 1275)
-        self.assertEqual(result['documented_exports'], 2000)
-        self.assertEqual(result['inventory_exports'], 2000)
-        self.assertEqual(result['reflected_inventory_exports'], 2000)
+        self.assertEqual(len(result['definitions']), 1282)
+        self.assertEqual(result['documented_exports'], 3656)
+        self.assertEqual(result['inventory_exports'], 3656)
+        self.assertEqual(result['reflected_inventory_exports'], 3656)
         self.assertEqual(result['source_verified_export_additions'], 0)
         self.assertEqual(result['deferred'], [])
-        self.assertEqual(len(result['chapters']) - 1, 85)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(len(result['chapters']) - 1, 87)
+        self.assertEqual(self.manifest['stage'], 'R4h')
         self.assertEqual(self.manifest['reviewed_repository_commit'],
-                         '4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1')
+                         '2e71d0723a97a45693d8825bd2ae1de6a01df83c')
         self.assertNotIn('deferred_policy', self.manifest)
 
     def test_exact_r4e_module_exports_are_documented(self):
@@ -5969,16 +5994,16 @@ class R4fPictBridgeTests(unittest.TestCase):
 
     def test_pict_bridge_closes_the_fresh_inventory(self):
         result = checks.check_source(ROOT, require_complete=True)
-        self.assertEqual(len(result['definitions']), 1275)
-        self.assertEqual(result['documented_exports'], 2000)
-        self.assertEqual(result['inventory_exports'], 2000)
-        self.assertEqual(result['reflected_inventory_exports'], 2000)
+        self.assertEqual(len(result['definitions']), 1282)
+        self.assertEqual(result['documented_exports'], 3656)
+        self.assertEqual(result['inventory_exports'], 3656)
+        self.assertEqual(result['reflected_inventory_exports'], 3656)
         self.assertEqual(result['source_verified_export_additions'], 0)
         self.assertEqual(result['deferred'], [])
-        self.assertEqual(len(result['chapters']) - 1, 85)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(len(result['chapters']) - 1, 87)
+        self.assertEqual(self.manifest['stage'], 'R4h')
         self.assertEqual(self.manifest['reviewed_repository_commit'],
-                         '4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1')
+                         '2e71d0723a97a45693d8825bd2ae1de6a01df83c')
 
     def test_pict_module_has_exactly_three_canonical_definitions(self):
         rows = [row for row in self.manifest['definitions']
@@ -6048,16 +6073,16 @@ class R4gRacketDrawBridgeTests(unittest.TestCase):
 
     def test_racket_draw_bridge_closes_the_current_inventory(self):
         result = checks.check_source(ROOT, require_complete=True)
-        self.assertEqual(len(result['definitions']), 1275)
-        self.assertEqual(result['documented_exports'], 2000)
-        self.assertEqual(result['inventory_exports'], 2000)
-        self.assertEqual(result['reflected_inventory_exports'], 2000)
+        self.assertEqual(len(result['definitions']), 1282)
+        self.assertEqual(result['documented_exports'], 3656)
+        self.assertEqual(result['inventory_exports'], 3656)
+        self.assertEqual(result['reflected_inventory_exports'], 3656)
         self.assertEqual(result['source_verified_export_additions'], 0)
         self.assertEqual(result['deferred'], [])
-        self.assertEqual(len(result['chapters']) - 1, 85)
-        self.assertEqual(self.manifest['stage'], 'R4g')
+        self.assertEqual(len(result['chapters']) - 1, 87)
+        self.assertEqual(self.manifest['stage'], 'R4h')
         self.assertEqual(self.manifest['reviewed_repository_commit'],
-                         '4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1')
+                         '2e71d0723a97a45693d8825bd2ae1de6a01df83c')
 
     def test_racket_draw_module_exports_exactly_the_reviewed_boundary(self):
         rows = [row for row in self.manifest['definitions']

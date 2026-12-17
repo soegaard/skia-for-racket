@@ -20,7 +20,8 @@ POLICY = 'api/public-api-policy.json'
 REPORT = 'docs/PUBLIC-API.md'
 CONTRACT = 'docs/API-CONTRACTS.md'
 PURE_CASES = 22
-GROUPS = ('headless', 'gui')
+GROUPS = ('headless', 'gui', 'native')
+NATIVE_MODULES = frozenset(('unsafe/native.rkt', 'unsafe/gpu.rkt', 'unsafe/harfbuzz.rkt'))
 SNAPSHOTS = {g: f'api/public-api-{g}.json' for g in GROUPS}
 MAX_JSON = 16 * 1024 * 1024
 
@@ -103,6 +104,8 @@ def checked_policy(policy: dict) -> dict[str, dict]:
         need(type(row['reason']) is str and bool(row['reason'].strip()), 'missing classification rationale')
         if name.startswith('unsafe/'):
             need(row['stability'] == 'experimental', 'unsafe module cannot be stable')
+        need((row['load_group'] == 'native') == (name in NATIVE_MODULES),
+             'incorrect native import policy: ' + name)
         by_path[name] = row
     need(list(by_path) == sorted(by_path), 'unsorted module policy')
     need('main.rkt' in by_path and by_path['main.rkt']['load_group'] == 'headless'
@@ -183,8 +186,9 @@ def checked_observation(data: dict, policy: dict, group: str, token: str) -> dic
     need(data['run_token'] == token and data['group'] == group and data['status'] == 'passed',
          'stale/failed/wrong-group observation')
     need(type(data['gui_instantiated']) is bool, 'invalid GUI observation')
-    need(group != 'headless' or data['gui_instantiated'] is False, 'headless import instantiated GUI')
-    need(data['native_overrides'] == 'nonexistent', 'native override protection missing')
+    need(group == 'gui' or data['gui_instantiated'] is False, 'headless import instantiated GUI')
+    need(data['native_overrides'] == ('loader' if group == 'native' else 'nonexistent'),
+         'native override protection missing')
     for field in ('exported_procedures_called', 'rendering_executed', 'release_ready'):
         need(data[field] is False, 'unsupported evidence claim: ' + field)
     runtime = data['runtime']
@@ -235,12 +239,13 @@ def isolated_environment(directory: Path, group: str) -> dict[str, str]:
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1')
     for key in ('PLTCOLLECTS', 'PLTADDONDIR', 'PLT_COMPILED_FILE_CHECK'):
         env.pop(key, None)
-    for key, name in (('RACKET_SKIA_LIBRARY', 'skia-must-not-load'),
-                      ('RACKET_HARFBUZZ_LIBRARY', 'harfbuzz-must-not-load')):
-        target = directory / name
-        need(not target.exists(), 'native override path already exists')
-        env[key] = str(target.resolve())
-    if group == 'headless':
+    if group != 'native':
+        for key, name in (('RACKET_SKIA_LIBRARY', 'skia-must-not-load'),
+                          ('RACKET_HARFBUZZ_LIBRARY', 'harfbuzz-must-not-load')):
+            target = directory / name
+            need(not target.exists(), 'native override path already exists')
+            env[key] = str(target.resolve())
+    if group != 'gui':
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'MIR_SOCKET'):
             env.pop(key, None)
     return env
@@ -262,7 +267,7 @@ def reflect_group(root: Path, policy_file: Path, group: str, racket: str,
     observation = directory / f'{group}.json'
     need(not observation.exists(), 'refusing stale observation')
     run_logged([racket, str((probe_root or root) / 'tools/public-api-probe.rkt'),
-                '--root', str(library_root(root)), '--policy', str(policy_file), '--group', group,
+                '--root', str(root), '--policy', str(policy_file), '--group', group,
                 '--output', str(observation), '--token', token],
                root=root, env=isolated_environment(directory, group), log=directory / f'{group}.log')
     policy = read_json(policy_file)
@@ -293,9 +298,11 @@ def generated_report(policy: dict, snapshots: dict[str, dict]) -> str:
     experimental_names = {(e['phase'], e['name']) for snap in snapshots.values()
                           for m in snap['modules'] if rows[m['path']]['stability'] == 'experimental'
                           for e in m['exports']}
-    lines = ['# Public API baseline — 0.78c', '',
+    lines = ['# Public API baseline — 0.80', '',
              '<!-- Generated from checked-in public-api snapshots, not from source regexes. -->', '',
-             f'Baseline: `{BASELINE}`. Package version: **0.78**.', '',
+             f'Original 0.78c baseline: `{BASELINE}`. See the [0.80 capture record](../api/public-api-capture.json) for the added modules.', '',
+             'The native group loads Skia and HarfBuzz in a separate process. Lazy foreign procedures '
+             'can initially accept any argument count. Use the C declarations for their actual signatures.', '',
              'This is an exact export/call-boundary baseline, **not a 1.0 release approval**, '
              'an overload-parity claim, or native/backend execution evidence.', '',
              'See [ownership, errors and output contracts](API-CONTRACTS.md). '

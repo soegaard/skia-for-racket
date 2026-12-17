@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the 0.78c API baseline; source-only/headless-only are explicit partial checks."""
+"""Verify the 0.80 public API against the extended 0.78c baseline; source-only/headless-only are explicit partial checks."""
 from __future__ import annotations
 from repository_layout import source_path, library_root, documentation_root
 import argparse
@@ -18,7 +18,7 @@ def main(argv=None, *, root=ROOT) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--racket', help='Racket CS executable (full distribution)')
     mode.add_argument('--source-only', action='store_true', help='do not claim any Racket/API execution')
-    parser.add_argument('--headless-only', action='store_true', help='partial import check; not a complete 0.78c pass')
+    parser.add_argument('--headless-only', action='store_true', help='pure headless group only, excluding native and GUI imports')
     parser.add_argument('--directory', type=Path, help='new evidence directory')
     args = parser.parse_args(argv)
     if args.source_only and args.headless_only:
@@ -61,8 +61,11 @@ def main(argv=None, *, root=ROOT) -> int:
             execute('compile-runner-and-probe', [racket, '-l', 'raco', '--', 'make',
                     str(source_path(root, 'run-tests.rkt')), str(root / 'tools/public-api-probe.rkt'),
                     str(source_path(root, 'tests/public-api-pure-test.rkt')),
+                    str(source_path(root, 'tests/public-api-fixture.rkt')),
                     str(source_path(root, 'examples/public/value-basics.rkt')),
-                    str(source_path(root, 'examples/public/raster-lifetime.rkt'))])
+                    str(source_path(root, 'examples/public/raster-lifetime.rkt')),
+                    *(str(source_path(root, row['path'])) for row in policy['modules']
+                      if not args.headless_only or row['load_group'] == 'headless')])
             text = execute('reflection-fixtures', [racket, str(source_path(root, 'tests/public-api-pure-test.rkt'))])
             api.checked_pure_output(text)
             result['reflection_tests_passed'] = True

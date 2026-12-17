@@ -4655,7 +4655,7 @@
       ]
     },
     {
-      "backend_scope": "No implemented public route asserted for this capability. Native build/platform support and the planned stage require separate acceptance.",
+      "backend_scope": "skia/unsafe/native exposes sk_image_new_raster to clients that manage pixel storage and callback lifetimes. The safe API excludes unrestricted aliasing.",
       "bindings_expected": [
         "sk_image_new_raster"
       ],
@@ -4663,7 +4663,7 @@
       "execution_evidence": "not-asserted; test-source references and baseline CI evidence are separate",
       "id": "images.raw-storage",
       "implementation_files": [],
-      "limitations": "Safe buffers/copies retain ownership. Live aliased pointers and arbitrary release callbacks are not a parity goal.",
+      "limitations": "The caller must keep the storage and release callback alive. The safe API uses copies or scoped buffers. sk_image_new_raster_data remains unbound.",
       "managed_sources": [
         "binding/SkiaSharp/SKImage.cs",
         "binding/SkiaSharp/SKData.cs"

@@ -3,6 +3,7 @@
 # Compatible with macOS's system Bash 3.2. No sudo, dotnet, or compiler needed.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+LOCK="$ROOT/packaging/native-inputs.sha256"
 # The native loaders, their pins and the developer "native" directory are in "skia-core-lib"
 if [[ -f "$ROOT/skia-core-lib/info.rkt" ]]; then ROOT="$ROOT/skia-core-lib"
 elif [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
@@ -54,8 +55,8 @@ else
     --retry 3 --connect-timeout 30 --max-time 600 \
     --output "$WORK/package.nupkg" "$URL"
 fi
-if [ -f "$ROOT/packaging/native-inputs.sha256" ]; then
-  EXPECTED_HASH="$(awk -v name="$PACKAGE.$VERSION.nupkg" '$2 == name {print $1; count++} END {if (count != 1) exit 1}' "$ROOT/packaging/native-inputs.sha256")"
+if [ -f "$LOCK" ] || [ -f "$ROOT/info.rkt" ]; then
+  EXPECTED_HASH="$(awk -v name="$PACKAGE.$VERSION.nupkg" '$2 == name {print $1; count++} END {if (count != 1) exit 1}' "$LOCK")"
   if command -v shasum >/dev/null; then
     ACTUAL_HASH="$(shasum -a 256 "$WORK/package.nupkg" | awk '{print $1}')"
   else

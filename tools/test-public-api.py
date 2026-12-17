@@ -28,7 +28,8 @@ def policy():
                 minimum_racket='8.18', comparison='exact-export-and-call-boundary',
                 contract_document=api.CONTRACT,
                 modules=[dict(path='canvas.rkt', stability='experimental', load_group='gui', reason='Fixture'),
-                         dict(path='main.rkt', stability='stable', load_group='headless', reason='Fixture')])
+                         dict(path='main.rkt', stability='stable', load_group='headless', reason='Fixture'),
+                         dict(path='unsafe/native.rkt', stability='experimental', load_group='native', reason='Fixture')])
 
 
 def export(name='f', **changes):
@@ -40,13 +41,13 @@ def export(name='f', **changes):
 
 def snapshot(group='headless'):
     return dict(schema=1, stage=api.STAGE, baseline_commit=api.BASELINE, group=group,
-                modules=[dict(path='main.rkt' if group=='headless' else 'canvas.rkt', exports=[export()])])
+                modules=[dict(path=api.selected_paths(policy(), group)[0], exports=[export()])])
 
 
 def observation(group='headless', token='test-token'):
     return dict(schema=1, stage=api.STAGE, status='passed', run_token=token, group=group,
                 modules=snapshot(group)['modules'], gui_instantiated=group=='gui',
-                native_overrides='nonexistent', exported_procedures_called=False,
+                native_overrides='loader' if group=='native' else 'nonexistent', exported_procedures_called=False,
                 rendering_executed=False, release_ready=False,
                 runtime=dict(racket='9.3', os='unix', vm='chez-scheme'))
 
@@ -57,7 +58,7 @@ def completion():
 
 
 class Policy(unittest.TestCase):
-    def test_valid(self): self.assertEqual(len(api.checked_policy(policy())), 2)
+    def test_valid(self): self.assertEqual(len(api.checked_policy(policy())), 3)
     def test_private_path(self):
         p=policy();p['modules'][0]['path']='private/canvas.rkt'
         with self.assertRaises(ValueError):api.checked_policy(p)
@@ -65,14 +66,22 @@ class Policy(unittest.TestCase):
         p=policy();p['modules'].append(p['modules'][0])
         with self.assertRaises(ValueError):api.checked_policy(p)
     def test_main_required(self):
-        p=policy();p['modules'].pop()
+        p=policy();p['modules'].pop(1)
         with self.assertRaises(ValueError):api.checked_policy(p)
-    def test_both_groups_required(self):
+    def test_gui_group_required(self):
         p=policy();p['modules'][0]['load_group']='headless'
         with self.assertRaises(ValueError):api.checked_policy(p)
     def test_unsafe_cannot_be_stable(self):
-        p=policy();p['modules'].append(dict(path='unsafe/gpu-metal.rkt',stability='stable',load_group='headless',reason='x'))
+        p=policy();p['modules'][-1]['stability']='stable'
         with self.assertRaises(ValueError):api.checked_policy(p)
+    def test_native_group_is_reserved_for_direct_bindings(self):
+        for i,group in ((0,'native'),(-1,'headless')):
+            p=policy();p['modules'][i]['load_group']=group
+            with self.assertRaisesRegex(ValueError,'native import policy'):api.checked_policy(p)
+    def test_native_imports_are_headless(self):
+        v=observation('native');v['gui_instantiated']=True
+        with self.assertRaisesRegex(ValueError,'instantiated GUI'):
+            api.checked_observation(v,policy(),'native','test-token')
     def test_unknown_stability(self):
         p=policy();p['modules'][0]['stability']='implicitly-safe'
         with self.assertRaises(ValueError):api.checked_policy(p)
@@ -170,7 +179,7 @@ class Snapshots(unittest.TestCase):
         self.assertEqual(snapshots,before)
     def test_experimental_reexports_not_upgraded(self):
         report=api.generated_report(policy(),{g:snapshot(g) for g in api.GROUPS})
-        self.assertEqual(report.count('| f | experimental |'),2)
+        self.assertEqual(report.count('| f | experimental |'),len(api.GROUPS))
     def test_generated_report_explains_limits(self):
         report=api.generated_report(policy(),{g:snapshot(g) for g in api.GROUPS})
         for text in ('not a 1.0 release approval','Macro grammars','class constructor','0.78c'):
@@ -292,7 +301,9 @@ class Orchestration(unittest.TestCase):
     def test_all_required(self):
         code,r,c=self.invoke();self.assertEqual(code,0);self.assertEqual(r['status'],'passed')
         self.assertTrue(r['api_signatures_verified']);self.assertFalse(r['rendering_executed']);self.assertFalse(r['release_ready'])
-        self.assertIn('compile-runner-and-probe',c);self.assertIn('aggregate-pure',c);self.assertEqual(c[-2:],['headless','gui'])
+        self.assertIn('compile-runner-and-probe',c);self.assertIn('aggregate-pure',c);self.assertEqual(c[-3:],['headless','gui','native'])
+    def test_native_failure_is_not_skipped(self):
+        code,r,c=self.invoke(fail='native');self.assertEqual(code,1);self.assertFalse(r['api_signatures_verified'])
     def test_source_only_is_not_runtime_pass(self):
         code,r,c=self.invoke(source=True);self.assertEqual(code,0);self.assertEqual(r['status'],'source-only')
         self.assertFalse(r['api_signatures_verified']);self.assertFalse(r['racket_executed']);self.assertEqual(c,[])

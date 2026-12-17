@@ -5,7 +5,7 @@ only the Markdown report; it never silently approves changed review inputs.
 The existing API inventory remains the authority for declarations/anchors.
 """
 from __future__ import annotations
-from repository_layout import source_path, library_root, documentation_root
+from repository_layout import SOURCE_PACKAGES, source_path, library_root, documentation_root
 
 import argparse
 from collections import Counter
@@ -200,6 +200,11 @@ def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -
              'api/public-api-policy.json',
              'api/public-api-headless.json',
              'api/public-api-gui.json',
+             'api/public-api-native.json',
+             'api/reference-coverage.json',
+             'tools/reference_support.py',
+             'tools/reference-runtime.rkt',
+             'tools/test-reference.py',
              'api/public-api-capture.json',
              'docs/API-CONTRACTS.md',
              'docs/PUBLIC-API.md',
@@ -269,7 +274,9 @@ def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -
                   'docs/GIT-PACKAGE-VALIDATION.md', 'docs/WINDOWS-NATIVE-PACKAGE.md',
                   'plans/skia-package-catalog-git-publication.md', 'plans/skia-native-history-cleanup.md',
                   'README.md', '.gitignore', '.gitattributes'})
-    for package in ('skia', 'skia-lib', 'skia-doc'):
+    names.update({'tools/thin-macos-natives.py', 'tools/install-native.sh',
+                  'tools/install-harfbuzz.sh', 'tools/test-api-inventory.py'})
+    for package in SOURCE_PACKAGES:
         for path in (root / package).rglob('*'):
             if path.is_file() and not set(path.relative_to(root / package).parts) & {
                     'compiled','doc','html','output','downloads','__pycache__','.DS_Store','native'}:

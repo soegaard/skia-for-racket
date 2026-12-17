@@ -330,6 +330,13 @@ class Orchestration(unittest.TestCase):
 class RepositoryIntegration(unittest.TestCase):
     """Mandatory in source CI; never mocked or auto-skipped in a checkout."""
     def test_current_review_and_full_source_graph(self):r.audit(ROOT)
+    def test_split_package_and_native_review_inputs(self):
+        hashes = r.read_json(ROOT / r.REVIEW)['source_hashes']
+        for path in ('skia-core-lib/info.rkt', 'skia-core-lib/private/native-entries.rkt',
+                     'skia-lib/info.rkt', 'tools/thin-macos-natives.py',
+                     'api/public-api-native.json', 'api/reference-coverage.json'):
+            with self.subTest(path=path):
+                self.assertEqual(hashes[path], r.file_hash(ROOT / path))
     def test_pure_source_count_and_registration(self):
         source=(source_path(ROOT, 'tests/release-scope-pure-test.rkt')).read_text(encoding='utf-8')
         self.assertEqual(source.count('(test-case '),r.PURE_CASES)

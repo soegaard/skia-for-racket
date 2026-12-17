@@ -6,9 +6,9 @@ Reviewed GitHub baseline: `4a6082274e06456aa385fa9337c31528f2f44a4a`. Library pa
 
 **This is a source/capability audit, not a 1.0 release approval.**
 
-140 capability families; 849 pinned core C declarations; 86 managed source files; 61 public Racket modules.
+140 capability families; 849 pinned core C declarations; 86 managed source files; 65 public Racket modules.
 
-678 distinct core bindings (609 CPU); 171 unbound declarations. An unbound convenience function is not automatically a missing user capability.
+679 distinct core bindings (610 CPU); 170 unbound declarations. An unbound convenience function is not automatically a missing user capability.
 
 Managed stream and trace-adapter declarations remain separately inventoried; they are not silently added to the core-C denominator. No overload-reflection or feature-parity percentage is asserted.
 

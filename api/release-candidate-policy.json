@@ -121,12 +121,12 @@
         },
         {
           "expected": "success",
-          "name": "Verify inventory and source contracts before network/native setup",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": null,
+          "name": "Verify inventory and source contracts before network/native setup",
           "number": 7
         },
         {
@@ -136,38 +136,43 @@
         },
         {
           "expected": "success",
-          "name": "Install graphical-session support for signature-only imports",
+          "name": null,
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Require public API signatures and aggregate pure execution",
+          "name": "Install graphical-session support for signature-only imports",
           "number": 10
         },
         {
           "expected": "success",
-          "name": "Install pinned Skia library and loader dependencies",
+          "name": "Install pinned Skia and HarfBuzz for direct native imports",
           "number": 11
         },
         {
           "expected": "success",
-          "name": "Require pinned source verification and isolated native symbol observation",
+          "name": "Require public API signatures and aggregate pure execution",
           "number": 12
         },
         {
           "expected": "success",
-          "name": "Require XYZ-D50 and native no-draw acceptance",
+          "name": "Require pinned source verification and isolated native symbol observation",
           "number": 13
         },
         {
           "expected": "success",
-          "name": "Require public raster lifetime example",
+          "name": "Require XYZ-D50 and native no-draw acceptance",
           "number": 14
         },
         {
           "expected": "success",
-          "name": "Retain source hashes, symbol observations and gate result",
+          "name": "Require public raster lifetime example",
           "number": 15
+        },
+        {
+          "expected": "success",
+          "name": "Retain source hashes, symbol observations and gate result",
+          "number": 16
         }
       ],
       "workflow": ".github/workflows/api-inventory.yml"
@@ -205,12 +210,12 @@
         },
         {
           "expected": "success",
-          "name": "Verify inventory and source contracts before network/native setup",
+          "name": "Link both parts of the skia collection",
           "number": 6
         },
         {
           "expected": "success",
-          "name": null,
+          "name": "Verify inventory and source contracts before network/native setup",
           "number": 7
         },
         {
@@ -220,38 +225,43 @@
         },
         {
           "expected": "success",
-          "name": "Install graphical-session support for signature-only imports",
+          "name": null,
           "number": 9
         },
         {
           "expected": "success",
-          "name": "Require public API signatures and aggregate pure execution",
+          "name": "Install graphical-session support for signature-only imports",
           "number": 10
         },
         {
           "expected": "success",
-          "name": "Install pinned Skia library and loader dependencies",
+          "name": "Install pinned Skia and HarfBuzz for direct native imports",
           "number": 11
         },
         {
           "expected": "success",
-          "name": "Require pinned source verification and isolated native symbol observation",
+          "name": "Require public API signatures and aggregate pure execution",
           "number": 12
         },
         {
           "expected": "success",
-          "name": "Require XYZ-D50 and native no-draw acceptance",
+          "name": "Require pinned source verification and isolated native symbol observation",
           "number": 13
         },
         {
           "expected": "success",
-          "name": "Require public raster lifetime example",
+          "name": "Require XYZ-D50 and native no-draw acceptance",
           "number": 14
         },
         {
           "expected": "success",
-          "name": "Retain source hashes, symbol observations and gate result",
+          "name": "Require public raster lifetime example",
           "number": 15
+        },
+        {
+          "expected": "success",
+          "name": "Retain source hashes, symbol observations and gate result",
+          "number": 16
         }
       ],
       "workflow": ".github/workflows/api-inventory.yml"
@@ -3989,7 +3999,7 @@
   "workflow_sources": {
     ".github/workflows/acceptance.yml": "6f50a3c8d12e12d061b46ffe68f2e6c5ae8d825de0475359230c68cb642a723b",
     ".github/workflows/advanced-canvases.yml": "c2c884bf841f3f812a0c9808a43151db14819e336e46ba830598ee25c7558685",
-    ".github/workflows/api-inventory.yml": "2a7d0f294f8acf5f692355ad5748c01eea96e0d109c7a000da89a590e0a2b16e",
+    ".github/workflows/api-inventory.yml": "068409474d77ecb12dd03d8594b1438a74143e066f25b2e725c417f88404c359",
     ".github/workflows/catalog-package.yml": "8db5eb411bda0f4d586b4418f57f4ba45f83e095193ab64b04bafdf72067990f",
     ".github/workflows/ci.yml": "d96f6c2542cb23dd6adcb3f4c970b8aaafcbc514e8ee1bea47f6db9250dfb0dc",
     ".github/workflows/codec-queries.yml": "fea0e7e9ee96d1083e9872a779ffc9dcf2c0896f534ee6621730eb8e6b353188",

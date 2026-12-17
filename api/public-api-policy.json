@@ -18,6 +18,12 @@
     },
     {
       "load_group": "headless",
+      "path": "bidi.rkt",
+      "reason": "Experimental Unicode bidirectional text helpers for resolving levels and reordering items.",
+      "stability": "experimental"
+    },
+    {
+      "load_group": "headless",
       "path": "bitmap.rkt",
       "reason": "Stable export/call-boundary target for the 0.78 API. Feature-specific ownership, failure and backend limits still apply.",
       "stability": "stable"
@@ -368,6 +374,24 @@
       "load_group": "headless",
       "path": "unsafe/gpu-metal.rkt",
       "reason": "Unsafe external-resource entry point: caller-supplied native object validity and lifetime remain caller obligations.",
+      "stability": "experimental"
+    },
+    {
+      "load_group": "native",
+      "path": "unsafe/gpu.rkt",
+      "reason": "Direct GPU FFI. Callers own the context and must check backend availability before use.",
+      "stability": "experimental"
+    },
+    {
+      "load_group": "native",
+      "path": "unsafe/harfbuzz.rkt",
+      "reason": "Direct HarfBuzz FFI. Callers own the buffers, fonts and other native resources they create.",
+      "stability": "experimental"
+    },
+    {
+      "load_group": "native",
+      "path": "unsafe/native.rkt",
+      "reason": "Direct Skia FFI. Callers must supply valid pointers and manage native lifetimes.",
       "stability": "experimental"
     }
   ],

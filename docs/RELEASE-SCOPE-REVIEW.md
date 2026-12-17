@@ -1,5 +1,27 @@
 # 0.78b — Review rationale and maintenance
 
+## December 17 — 0.80 source review
+
+Starting from `2e71d072`, the source review now covers all four package
+directories, including the core loader and binding declarations, plus
+the macOS thinning script, direct native snapshot and reference checks.
+Both Unix installers now read the repository checksum file before
+extracting native libraries into the core package.
+The six native package pins include the maintainer's Linux AArch64 and
+Windows ARM64 redistribution decisions. Those decisions do not qualify
+either platform at runtime. The Fontconfig notice remains a follow-up.
+
+Of the 140 capability records, only `images.raw-storage` changed. The new
+`sk_image_new_raster` binding is available in `skia/unsafe/native` for
+callers that manage storage and callbacks. The unrestricted safe API
+remains excluded. All 140 resolutions and the comparison pins are unchanged.
+
+The four experimental modules extend the 0.78c contract. The original 61
+modules retain their export shapes. The API workflow links both parts of
+the collection and installs both native libraries before reflection. The
+ordinary headless and GUI probes still require missing library overrides.
+The historical stage identities below refer to their respective baselines.
+
 ## December 15 documentation font distribution
 
 Only Noto Sans, Noto Sans Arabic and Noto Sans Hebrew ship with `skia-doc`.

@@ -1,6 +1,6 @@
-# Public API contracts — 0.78c
+# Public API contracts — 0.80
 
-Package version **0.78**; accepted implementation baseline
+Original 0.78c implementation baseline
 `cc6e63c3e14a9059b326f515ee01fd2b582c123f`. The implementation baseline is accepted
 on the maintainer's stated all-green-CI assumption; that assumption is not a new
 CI receipt. The SkiaSharp **3.119.1 / m119.0**, Racket **8.18**, and draw-lib
@@ -207,24 +207,27 @@ computed imports/macros.
 
 ## Evidence
 
-The two committed snapshots are captured from the exact accepted implementation
-using real Racket reflection during the guarded installation step. No signatures
-are guessed from source spelling, copied from a synthetic fixture, or fabricated
-for a missing module. GUI imports have a separate fresh-process observation;
-headless imports must not instantiate `racket/gui/base`.
+The 0.80 review adds four experimental modules to the original 0.78c
+baseline. `skia/bidi` implements text ordering in Racket. The three direct
+FFI modules (`skia/unsafe/native`, `skia/unsafe/gpu` and
+`skia/unsafe/harfbuzz`) require callers to manage pointer validity, ownership
+and native object lifetimes. In particular, `sk_image_new_raster` provides
+access to caller-owned storage only through the unsafe interface.
 
-The runtime gate compiles the aggregate test runner, runs the reflection fixture
-suite and the aggregate pure suite, executes the public value example, and
-compares every policy module's observed exports. Both Skia/HarfBuzz library
-overrides name nonexistent files during these checks. Exported procedures are
-not applied to discover their signatures. Module initialization and
-syntax-backed identifier expansion are real Racket execution, not a claim of
-zero side effects from arbitrary third-party code.
+The validator compiles the test runner, runs the reflection fixtures, pure
+tests and public value example, then compares the exports in three fresh
+Racket processes. The headless and GUI groups receive nonexistent Skia and
+HarfBuzz paths. The native group uses the configured loaders and requires
+the pinned libraries. Only the GUI group may instantiate `racket/gui/base`.
 
-`--source-only` and `--headless-only` produce explicitly partial receipts. Only
-a complete run verifies both snapshot groups. No signature check sets
-`rendering_executed` or `release_ready` to true. Existing CPU/GPU/document and
-consumer acceptance, and the final **0.78d release gate**, remain necessary.
+Reflection inspects the initial Racket binding without invoking it. A lazy
+FFI resolver may accept any number of arguments until it resolves the C
+function. Consult the C declaration for the actual argument types and
+arity. Reflection provides no rendering or GPU availability evidence.
+
+`--source-only` and `--headless-only` produce partial receipts. A complete
+signature check requires all three groups. The independent rendering and
+release checks still apply.
 
 ### Chapter 4 geometry API revision
 

@@ -1,15 +1,19 @@
 {
   "schema_version": 1,
-  "stage": "R4g",
-  "reviewed_repository_commit": "4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1",
+  "stage": "R4h",
+  "reviewed_repository_commit": "2e71d0723a97a45693d8825bd2ae1de6a01df83c",
   "snapshots": [
     {
       "file": "api/public-api-headless.json",
-      "git_blob": "281a111edce5b04e656dd2594e6bafcf4aa7455d"
+      "git_blob": "d94eae3cf12aaf954338a9ac8972b2bc87ed1b09"
     },
     {
       "file": "api/public-api-gui.json",
       "git_blob": "06d5fe8408b28508e90cd4ca8b8c3cc91f6feaf8"
+    },
+    {
+      "file": "api/public-api-native.json",
+      "git_blob": "60c8cc31681858d0ff422e07ef2760c0c0606cda"
     }
   ],
   "definitions": [
@@ -13484,6 +13488,76 @@
       "canonical_module": "skia",
       "exports": [
         "skia"
+      ],
+      "phase": "0",
+      "space": null
+    },
+    {
+      "name": "skia-native-library",
+      "chapter": "scribblings/reference/unsafe-native.scrbl",
+      "canonical_module": "skia/unsafe/native",
+      "exports": [
+        "skia/unsafe/native"
+      ],
+      "phase": "0",
+      "space": null
+    },
+    {
+      "name": "skia-native-procedure",
+      "chapter": "scribblings/reference/unsafe-native.scrbl",
+      "canonical_module": "skia/unsafe/native",
+      "exports": [
+        "skia/unsafe/native"
+      ],
+      "phase": "0",
+      "space": null
+    },
+    {
+      "name": "skia-gpu-procedure",
+      "chapter": "scribblings/reference/unsafe-native.scrbl",
+      "canonical_module": "skia/unsafe/gpu",
+      "exports": [
+        "skia/unsafe/gpu"
+      ],
+      "phase": "0",
+      "space": null
+    },
+    {
+      "name": "harfbuzz-native-library",
+      "chapter": "scribblings/reference/unsafe-native.scrbl",
+      "canonical_module": "skia/unsafe/harfbuzz",
+      "exports": [
+        "skia/unsafe/harfbuzz"
+      ],
+      "phase": "0",
+      "space": null
+    },
+    {
+      "name": "bidi-class",
+      "chapter": "scribblings/reference/unsafe-native.scrbl",
+      "canonical_module": "skia/bidi",
+      "exports": [
+        "skia/bidi"
+      ],
+      "phase": "0",
+      "space": null
+    },
+    {
+      "name": "bidi-reorder-items",
+      "chapter": "scribblings/reference/unsafe-native.scrbl",
+      "canonical_module": "skia/bidi",
+      "exports": [
+        "skia/bidi"
+      ],
+      "phase": "0",
+      "space": null
+    },
+    {
+      "name": "bidi-resolve-levels",
+      "chapter": "scribblings/reference/unsafe-native.scrbl",
+      "canonical_module": "skia/bidi",
+      "exports": [
+        "skia/bidi"
       ],
       "phase": "0",
       "space": null

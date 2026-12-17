@@ -33,6 +33,10 @@ jobs:
           architecture: x64
           distribution: full
           variant: CS
+      - name: Link both parts of the skia collection
+        run: |
+          raco link -u -n skia skia-core-lib
+          raco link -u -n skia skia-lib
       - name: Verify inventory and source contracts before network/native setup
         run: |
           python tools/test-api-inventory.py
@@ -60,19 +64,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb xauth libgtk-3-0 libgl1 libegl1 libfontconfig1
-      - name: Require public API signatures and aggregate pure execution
-        run: xvfb-run -a python tools/validate-public-api.py --racket "$(command -v racket)" --directory output/public-api-ci
-      - name: Install pinned Skia library and loader dependencies
+      - name: Install pinned Skia and HarfBuzz for direct native imports
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends unzip curl fontconfig libfontconfig1
           bash tools/install-native.sh
+          bash tools/install-harfbuzz.sh
+      - name: Require public API signatures and aggregate pure execution
+        run: xvfb-run -a python tools/validate-public-api.py --racket "$(command -v racket)" --directory output/public-api-ci
       - name: Require pinned source verification and isolated native symbol observation
         run: |
           python tools/validate-api-inventory.py \
             --skia-source output/api-upstream/skia \
             --skiasharp-source output/api-upstream/skiasharp \
-            --native-library skia-lib/native/linux-x64/libSkiaSharp.so \
+            --native-library skia-core-lib/native/linux-x64/libSkiaSharp.so \
             --directory output/api-inventory-ci
       - name: Require XYZ-D50 and native no-draw acceptance
         run: python tools/validate-small-gaps.py --racket "$(command -v racket)" --directory output/small-gaps-ci

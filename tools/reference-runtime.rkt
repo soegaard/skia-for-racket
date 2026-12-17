@@ -86,7 +86,8 @@
 ; root : path?
 ;   Locates .. relative to this module, independent of the invoking directory.
 (define-runtime-path repository "..")
-(define-runtime-path root "../skia-lib")
+(define-runtime-path core "../skia-core-lib")
+(define-runtime-path adapters "../skia-lib")
 (define-runtime-path documentation "../skia-doc")
 
 ; specs-file : (or/c path-string? #f)
@@ -138,9 +139,10 @@
 ;   Resolves a path to a complete simplified filesystem path for checkout and build identity
 ;   checks.
 (define (absolute path) (simplify-path (path->complete-path path) #t))
-(need (equal? (absolute (collection-file-path "main.rkt" "skia"))
-              (absolute (build-path root "main.rkt")))
-      "the skia collection must resolve to this checkout, not another installed copy")
+(for ([name '("main.rkt" "dc.rkt")] [owner (list core adapters)])
+  (need (equal? (absolute (collection-file-path name "skia"))
+                (absolute (build-path owner name)))
+        "skia/~a must resolve to this checkout, not another installed copy" name))
 
 ;;;
 ;;; Scribble Declaration Inventory

@@ -1,4 +1,20 @@
-# Skia Reference development: R4g
+# Skia Reference development — R4h
+
+## Direct native access and bidirectional text
+
+The 0.80 review covers 1,282 individual definitions with 2,007 export paths.
+The Native Binding Index lists the other 1,649 direct bindings by module and
+Racket kind. It covers names, not individual contracts or xref targets. The
+source checker compares the index with the pinned snapshot and rejects missing,
+duplicate or stale entries. All 3,656 paths are accounted for.
+
+After an intentional change to the direct bindings, review the reflected
+snapshot and update its Git blob pin in `api/reference-coverage.json`. Use
+`native_index(load_exports(root, manifest))` in `tools/reference_support.py`
+to generate the appendix text. The four named FFI helper procedures and
+three bidi procedures have individual entries in `unsafe-native.scrbl`.
+Live checks of these helpers require the pinned Skia and HarfBuzz libraries.
+
 
 ## Rounded-rectangle calling forms
 
@@ -30,7 +46,7 @@ coverage pins must change together when the calling forms change.
 
 Baseline: `4dbbdcc3ab46d896ddd5f2c1de535ea2bab01cb1`
 (`Clarify Pict bridge introduction`). R4g adds an opt-in
-`skia/racket-draw` reference chapter. The Reference now has 1274 definitions,
+`skia/racket-draw` reference chapter. At R4g the Reference had 1274 definitions,
 1999 documented export paths, and 84 conceptual chapters. The headless
 inventory records seven bridge exports, including the two unchanged
 `skia/bitmap` bindings re-exported from the bridge. No export paths are

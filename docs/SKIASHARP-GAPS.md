@@ -2266,11 +2266,11 @@ Use explicit copy or scoped external-target APIs. Raw adopted-resource release c
 
 **intentionally-excluded**; next stage: **none scheduled**; origin: `m119`.
 
-Safe buffers/copies retain ownership. Live aliased pointers and arbitrary release callbacks are not a parity goal.
+The caller must keep the storage and release callback alive. The safe API uses copies or scoped buffers. sk_image_new_raster_data remains unbound.
 
 **Document behavior:** Not a drawing operation.
 
-**Backend declaration:** No implemented public route asserted for this capability. Native build/platform support and the planned stage require separate acceptance.
+**Backend declaration:** skia/unsafe/native exposes sk_image_new_raster to clients that manage pixel storage and callback lifetimes. The safe API excludes unrestricted aliasing.
 
 
 | C entry point | Binding declaration |

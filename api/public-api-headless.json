@@ -111,6 +111,40 @@
           "arity_mask": "2",
           "export_kind": "value",
           "kind": "procedure",
+          "name": "bidi-class",
+          "phase": "0",
+          "required_keywords": []
+        },
+        {
+          "allowed_keywords": [],
+          "arity_mask": "4",
+          "export_kind": "value",
+          "kind": "procedure",
+          "name": "bidi-reorder-items",
+          "phase": "0",
+          "required_keywords": []
+        },
+        {
+          "allowed_keywords": [
+            "line-breaks"
+          ],
+          "arity_mask": "6",
+          "export_kind": "syntax",
+          "kind": "procedure",
+          "name": "bidi-resolve-levels",
+          "phase": "0",
+          "required_keywords": []
+        }
+      ],
+      "path": "bidi.rkt"
+    },
+    {
+      "exports": [
+        {
+          "allowed_keywords": [],
+          "arity_mask": "2",
+          "export_kind": "value",
+          "kind": "procedure",
           "name": "image->bitmap",
           "phase": "0",
           "required_keywords": []

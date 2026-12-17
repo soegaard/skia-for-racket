@@ -19,6 +19,14 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 REFERENCE = Path('scribblings/reference')
 MANIFEST = Path('api/reference-coverage.json')
+NATIVE_INDEX = 'scribblings/reference/native-index.scrbl'
+# These helpers have individual @defproc contracts. Only the remaining C
+# bindings, record layouts and enumeration names belong in the raw index.
+NATIVE_HELPERS = {
+    'skia/unsafe/native': {'skia-native-library', 'skia-native-procedure'},
+    'skia/unsafe/gpu': {'skia-gpu-procedure'},
+    'skia/unsafe/harfbuzz': {'harfbuzz-native-library'},
+}
 DEFINITION_FORMS = {'defproc', 'defproc*', 'defform', 'defparam', 'defstruct*', 'defthing',
                     'defclass', 'definterface'}
 OTHER_DEFINITIONS = {'defform*', 'defstruct', 'deftogether'}
@@ -504,6 +512,34 @@ def load_exports(root, manifest):
     return exports
 
 
+def native_index(exports):
+    """Render the checked raw name index independently of the @defproc mappings."""
+    lines = ['#lang scribble/manual', '',
+             '@title[#:tag "skia-native-index"]{Native Binding Index}', '',
+             'These names are grouped by module and Racket binding kind. See',
+             '@secref["skia-unsafe-native"] for pointer, lifetime and context requirements.',
+             'A name in this index does not guarantee that the platform provides the',
+             'corresponding native function. Use the C declarations for argument types.', '']
+    keys = set()
+    for module, helpers in NATIVE_HELPERS.items():
+        tag = 'native-index-' + module.split('/')[-1]
+        lines += [f'@section[#:tag "{tag}"]{{@tt{{{module}}}}}', '']
+        groups = {'procedure': [], 'value': [], 'syntax': []}
+        for key, entry in exports.items():
+            owner, phase, space, name = key
+            if owner != module or name in helpers:
+                continue
+            need(phase == '0' and space is None and entry['kind'] in groups
+                 and not set(name) & set('@{}\n\r'), 'unsupported native index entry: ' + name)
+            groups[entry['kind']].append(name)
+            keys.add(key)
+        for kind, names in groups.items():
+            if names:
+                label = {'procedure': 'Procedures', 'value': 'Values', 'syntax': 'Syntax'}[kind]
+                lines += [f'@subsection[#:tag "{tag}-{kind}"]{{{label}}}' , '', '@verbatim{', *sorted(names), '}', '']
+    return '\n'.join(lines), keys
+
+
 def check_source(root: Path, *, documents_only=False, require_complete=False):
     manifest = json.loads(safe_file(root, str(MANIFEST)).read_text(encoding='utf-8'))
     need(manifest.get('schema_version') == 1, 'unknown coverage manifest schema')
@@ -546,8 +582,15 @@ def check_source(root: Path, *, documents_only=False, require_complete=False):
                                                 for module in row['exports']) else 'live')
         specs.append(dict(spec, exports=row['exports'], canonical_module=row['canonical_module'],
                           runtime_check=runtime_check))
+    indexed = set()
     deferred = []
     if exports is not None:
+        if NATIVE_INDEX in chapters:
+            text, indexed = native_index(exports)
+            need(safe_file(root, NATIVE_INDEX).read_text(encoding='utf-8') == text,
+                 'native index differs from reflected exports')
+            need(not claimed & indexed, 'duplicate native index coverage')
+            claimed.update(indexed)
         remaining = sorted(set(exports) - claimed, key=repr)
         if remaining:
             policy = manifest.get('deferred_policy')
@@ -623,7 +666,7 @@ def check_source(root: Path, *, documents_only=False, require_complete=False):
     need('"scribblings/reference/reference.scrbl" (multi-page)' in info, 'manual not registered')
     return dict(status='passed', documents_only=documents_only, definitions=specs,
                 tutorial_links=tutorial_links, section_links=section_links, chapters=sorted(chapters),
-                documented_exports=len(claimed), deferred=deferred,
+                documented_exports=len(claimed), indexed_native_exports=len(indexed), deferred=deferred,
                 inventory_checked=exports is not None,
                 inventory_exports=len(exports) if exports is not None else None,
                 binding_identity_checked=False,

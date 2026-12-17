@@ -17,6 +17,44 @@
   "reflection_tests": 22,
   "release_ready": false,
   "rendering_executed": false,
+  "revision_080": {
+    "added_modules": {
+      "bidi.rkt": "f7d75f555186d01d6a9963de522c51014e6cea0f7b03b4d08e0b2b1c2d3c4055",
+      "unsafe/gpu.rkt": "d85fd3224ee7d092bda5420149c3b6f77fade90d1fe0f24c03d269d0c10cc410",
+      "unsafe/harfbuzz.rkt": "4b9927166e73c8b6355fb55ebe177cc9e1d293dd50616e0abf78ecd5bd145a94",
+      "unsafe/native.rkt": "b096d5950bf1a094e22b9ccffc88d054b011a657d6aa6dde90949c9789c728d9"
+    },
+    "exported_procedures_called": false,
+    "native_overrides": {
+      "gui": "nonexistent",
+      "headless": "nonexistent",
+      "native": "loader"
+    },
+    "observed_runtime": {
+      "gui": {
+        "os": "macosx",
+        "racket": "9.4.0.10",
+        "vm": "chez-scheme"
+      },
+      "headless": {
+        "os": "macosx",
+        "racket": "9.4.0.10",
+        "vm": "chez-scheme"
+      },
+      "native": {
+        "os": "macosx",
+        "racket": "9.4.0.10",
+        "vm": "chez-scheme"
+      }
+    },
+    "rendering_executed": false,
+    "snapshots": {
+      "api/public-api-gui.json": "1f17d571965ddb9c11d19a0c11608be0a7d096202f384dadac17843b426a6f5c",
+      "api/public-api-headless.json": "9370c0f52eab68eeb545f8ceba6c0be7c04eef81316ece15531d35e8eaddf5b8",
+      "api/public-api-native.json": "573b3f2eb3edf39ffd35f94dfc6e98cb024eece0e2c93db672636f5a2db14ea1"
+    },
+    "source_commit": "2e71d0723a97a45693d8825bd2ae1de6a01df83c"
+  },
   "schema": 1,
   "source_hashes": {
     "advanced-layers.rkt": "e16e63a6676ef7529e437d2ae5d6ba6947967b310cbfe939833a722415f84517",

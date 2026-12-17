@@ -13,7 +13,7 @@ baselines; policy and evidence details live in [docs/](../docs/README.md).
 | [global-cache-ffi.json](global-cache-ffi.json), [live-stream-ffi.json](live-stream-ffi.json) | Supplemental native adapter/callback inventories with explicitly limited scopes. |
 | [gpu-render-addition.json](gpu-render-addition.json) | Reviewed additive GPU rendering API declaration. |
 | [public-api-policy.json](public-api-policy.json), [public-api-capture.json](public-api-capture.json) | Stability policy and capture metadata for reflected public signatures. |
-| [public-api-headless.json](public-api-headless.json), [public-api-gui.json](public-api-gui.json) | Reflected API snapshots split by whether loading requires the GUI environment. |
+| [public-api-headless.json](public-api-headless.json), [public-api-gui.json](public-api-gui.json), [public-api-native.json](public-api-native.json) | Separate reflected API snapshots for ordinary headless, GUI and direct native imports. |
 | [reference-coverage.json](reference-coverage.json) | Mapping and coverage policy connecting exports to Reference documentation. |
 | [release-scope-policy.json](release-scope-policy.json), [release-scope.json](release-scope.json) | Reviewed release-scope policy and its checked inventory. |
 | [release-candidate-policy.json](release-candidate-policy.json) | Required release-candidate validation policy. |

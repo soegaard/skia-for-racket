@@ -16,4 +16,5 @@ memory use.
 @include-section["resources.scrbl"]
 @include-section["native-libraries.scrbl"]
 @include-section["unsafe-native.scrbl"]
+@include-section["native-index.scrbl"]
 @include-section["graphics.scrbl"]
