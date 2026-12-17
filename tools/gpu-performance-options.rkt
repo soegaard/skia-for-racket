@@ -25,7 +25,8 @@
 ; source-root : path?
 ;   Locates .. relative to this module, independent of the invoking directory.
 (define-runtime-path source-root "..")
-(define-runtime-path library-root "../skia-lib")
+(define-runtime-path adapter-root "../skia-lib")
+(define-runtime-path core-root "../skia-core-lib")
 
 ; clear-performance-results! : string? -> void?
 ;   Removes only prior inspection, review, and sample files associated with the selected output
@@ -57,8 +58,13 @@
   ;; File bytes only, including in headless mode: never import a GUI module.
   ;; SHA1 here is a reproducibility fingerprint, not a security attestation.
   (for/list ([p (in-list source-paths)])
-    (define root (if (regexp-match? #rx"^tools/" p) source-root library-root))
-    (hasheq 'path p 'sha1 (call-with-input-file (build-path root p) sha1))))
+    ;; Match repository_layout.py's lookup order for the split collection.
+    (define adapter (build-path adapter-root p))
+    (define source
+      (cond [(regexp-match? #rx"^tools/" p) (build-path source-root p)]
+            [(file-exists? adapter) adapter]
+            [else (build-path core-root p)]))
+    (hasheq 'path p 'sha1 (call-with-input-file source sha1))))
 
 (module+ test
   (require rackunit)
@@ -70,7 +76,7 @@
       '(("examples/gpu-scenes" . "skia-lib/examples/gpu-scenes")
         ("examples/gpu-presentation-scene" . "skia-lib/examples/gpu-presentation-scene")
         ("private/gpu-performance-util" . "skia-lib/private/gpu-performance-util")
-        ("private/gpu-cache" . "skia-lib/private/gpu-cache")
+        ("private/gpu-cache" . "skia-core-lib/private/gpu-cache")
         ("tools/gpu-performance-options" . "tools/gpu-performance-options")
         ("tools/gpu-performance-work" . "tools/gpu-performance-work")
         ("tools/gpu-performance-doctor" . "tools/gpu-performance-doctor")
