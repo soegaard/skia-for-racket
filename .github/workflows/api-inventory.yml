@@ -27,7 +27,7 @@ jobs:
           python-version: '3.12'
       - name: Install release graph parser
         run: python -m pip install -r tools/release-requirements.txt
-      - uses: Bogdanp/setup-racket@8889db76ff6cdc86df8aa09fdd1729cd090b7144 # v1.16
+      - uses: Bogdanp/setup-racket@bc44014285a059d4943211af178ad2383f2c2a1f # v1.16
         with:
           version: ${{ matrix.racket }}
           architecture: x64
