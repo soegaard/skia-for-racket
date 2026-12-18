@@ -1,5 +1,15 @@
 # 0.78b — Review rationale and maintenance
 
+## December 18 — Linux natipkg on released Racket
+
+The Linux x86-64 package now requires draw generation 3 on natipkg to
+match Racket CS 8.18 and 9.3 and avoid a duplicate `libcairo.so.2` at
+installation. Both release installers and their matching catalogs return
+to the CI matrix, bringing the gate to 77 jobs and 84 artifacts.
+All six native manifests record the new shared lock digest. Only Linux
+x86-64 changes its dependencies. The libraries, notices, redistribution
+approvals and public API are unchanged.
+
 ## December 17 — 0.80 CI review
 
 The 17 feature workflows now link both contributors to the `skia` collection.

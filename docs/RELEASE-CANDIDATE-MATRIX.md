@@ -4,7 +4,7 @@ Generated from the reviewed local reusable-workflow graph. Not a run receipt.
 
 Integration baseline: `e944213d0fac4b02ef81bb35beb1e26729aca8f7`. Package version: **0.80**.
 
-**76 required jobs; 83 required evidence artifacts.**
+**77 required jobs; 84 required evidence artifacts.**
 
 All jobs must finish successfully in one attempt of the Release candidate workflow.
 The in-progress `Release candidate required` verifier is the sole exception to the job list below.
@@ -84,7 +84,8 @@ The in-progress `Release candidate required` verifier is the sole exception to t
 | Catalog packaging / Catalog macos-arm64-minimum / Racket 8.18 | macos-15 | `.github/workflows/catalog-package.yml` | 1 |
 | Catalog packaging / Catalog macos-x64 / Racket 9.3 | macos-15-intel | `.github/workflows/catalog-package.yml` | 1 |
 | Catalog packaging / Catalog macos-x64-minimum / Racket 8.18 | macos-15-intel | `.github/workflows/catalog-package.yml` | 1 |
-| Catalog packaging / Catalog natipkg / Racket 9.4.0.10 | ubuntu-24.04 | `.github/workflows/catalog-package.yml` | 1 |
+| Catalog packaging / Catalog natipkg / Racket 8.18 | ubuntu-24.04 | `.github/workflows/catalog-package.yml` | 1 |
+| Catalog packaging / Catalog natipkg / Racket 9.3 | ubuntu-24.04 | `.github/workflows/catalog-package.yml` | 1 |
 | Catalog packaging / Catalog windows-x64 / Racket 9.3 | windows-2022 | `.github/workflows/catalog-package.yml` | 1 |
 | Catalog packaging / Catalog windows-x64-minimum / Racket 8.18 | windows-2022 | `.github/workflows/catalog-package.yml` | 1 |
 

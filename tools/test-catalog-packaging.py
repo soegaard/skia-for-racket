@@ -206,7 +206,7 @@ class Evidence(unittest.TestCase):
                 smoke['skia'].update(support_library='/home/test/lib/libfontconfig.so.1',support_library_sha256=SHA,
                     fontconfig=dict(origin='managed-cache',template_sha256=template,materialized_sha256=SHA))
         self.assertEqual(self.verify(report,stage), ('x86_64-linux-natipkg', NATIPKG_VERSION))
-        report['identity']['version'] = '9.3'
+        report['identity']['version'] = '9.4.0.10'
         with self.assertRaisesRegex(ValueError, 'unpinned runtime'):
             self.verify(report, stage)
     def test_natipkg_copied_caches_cannot_be_missing_or_keyed_to_an_old_runtime(self):
@@ -602,17 +602,21 @@ class CatalogRuntime(unittest.TestCase):
 
 class DependencyStaging(unittest.TestCase):
     def test_natipkg_catalog_matches_the_pinned_runtime(self):
+        self.assertEqual(set(NATIPKG_RUNTIMES), {'8.18', '9.3'})
         for version, pin in NATIPKG_RUNTIMES.items():
             catalog = qualification_catalog(dict(target='x86_64-linux-natipkg', version=version))
             self.assertEqual(catalog, pin['url'].split('/installers/')[0] + '/catalog/')
-            self.assertNotIn('/current/', catalog)
-            with self.assertRaises(ValueError):
-                qualification_catalog(dict(target='x86_64-linux', version=version))
-        for version in ('8.18', '9.3'):
-            with self.assertRaisesRegex(ValueError, 'generation 4'):
-                qualification_catalog(dict(target='x86_64-linux-natipkg', version=version))
-            self.assertIn('/releases/' + version + '/', qualification_catalog(
-                dict(target='x86_64-linux', version=version)))
+            self.assertEqual(catalog, f'https://download.racket-lang.org/releases/{version}/catalog/')
+            self.assertEqual(catalog, qualification_catalog(dict(target='x86_64-linux', version=version)))
+        for target in ('x86_64-linux', 'x86_64-linux-natipkg'):
+            with self.assertRaisesRegex(ValueError, 'released Racket'):
+                qualification_catalog(dict(target=target, version='9.4.0.10'))
+
+    def test_natipkg_uses_released_draw_libraries(self):
+        lock = n.read_json(n.ROOT / 'packaging/native-assets.json')
+        self.assertEqual(lock['support_dependencies']['linux-x86_64'], [
+            dict(name='draw-x86_64-linux-natipkg-3', platform='"x86_64-linux-natipkg"'),
+            dict(name='draw-ttf-x86_64-linux-natipkg', platform='"x86_64-linux-natipkg"')])
 
     def test_locked_download_retries_dns_but_not_invalid_data(self):
         module = tool('prepare-native-packages')

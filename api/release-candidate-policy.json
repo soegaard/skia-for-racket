@@ -12,7 +12,8 @@
     "catalog-macos-arm64-{attempt}",
     "catalog-macos-x64-minimum-{attempt}",
     "catalog-macos-x64-{attempt}",
-    "catalog-natipkg-9.4.0.10-{attempt}",
+    "catalog-natipkg-8.18-{attempt}",
+    "catalog-natipkg-9.3-{attempt}",
     "catalog-windows-x64-minimum-{attempt}",
     "catalog-windows-x64-{attempt}",
     "ci-canvas-linux-x64-{attempt}",
@@ -4042,13 +4043,57 @@
     },
     {
       "artifacts": [
-        "catalog-natipkg-9.4.0.10-{attempt}"
+        "catalog-natipkg-8.18-{attempt}"
       ],
       "job_id": "natipkg",
       "matrix": {
-        "racket": "9.4.0.10"
+        "racket": "8.18"
       },
-      "name": "Catalog packaging / Catalog natipkg / Racket 9.4.0.10",
+      "name": "Catalog packaging / Catalog natipkg / Racket 8.18",
+      "runner": "ubuntu-24.04",
+      "steps": [
+        {
+          "expected": "success",
+          "name": null,
+          "number": 2
+        },
+        {
+          "expected": "success",
+          "name": null,
+          "number": 3
+        },
+        {
+          "expected": "success",
+          "name": "Acquire exact real pkg-build runtime",
+          "number": 4
+        },
+        {
+          "expected": "success",
+          "name": "Build clean natipkg execution image",
+          "number": 5
+        },
+        {
+          "expected": "success",
+          "name": "Stage exact archives and qualify natipkg without network or OS fontconfig",
+          "number": 6
+        },
+        {
+          "expected": "success",
+          "name": "Keep bounded natipkg evidence",
+          "number": 7
+        }
+      ],
+      "workflow": ".github/workflows/catalog-package.yml"
+    },
+    {
+      "artifacts": [
+        "catalog-natipkg-9.3-{attempt}"
+      ],
+      "job_id": "natipkg",
+      "matrix": {
+        "racket": "9.3"
+      },
+      "name": "Catalog packaging / Catalog natipkg / Racket 9.3",
       "runner": "ubuntu-24.04",
       "steps": [
         {
@@ -4205,7 +4250,7 @@
     ".github/workflows/acceptance.yml": "6f50a3c8d12e12d061b46ffe68f2e6c5ae8d825de0475359230c68cb642a723b",
     ".github/workflows/advanced-canvases.yml": "d8847fa7145e523d959a7eb215d4b3c0db8466fce9318cf346909fcd2a443eff",
     ".github/workflows/api-inventory.yml": "068409474d77ecb12dd03d8594b1438a74143e066f25b2e725c417f88404c359",
-    ".github/workflows/catalog-package.yml": "29c8399075a53c23162052d37b17fc6079ee865215be164f9f7b0298f8ebe871",
+    ".github/workflows/catalog-package.yml": "504207763abe1a40a3ec339e8fb45d6b55e27208424b88b6570d6c8d1a15af6c",
     ".github/workflows/ci.yml": "d96f6c2542cb23dd6adcb3f4c970b8aaafcbc514e8ee1bea47f6db9250dfb0dc",
     ".github/workflows/codec-queries.yml": "d0d75fbfc18c61b12bddb415db94bdaa98f8449cf7abdf59001b2518173ae26c",
     ".github/workflows/dc-output.yml": "e73e2990a60453bdee06df96781900a2cbdfde3837fc31aaf1d6529bd53fd99d",

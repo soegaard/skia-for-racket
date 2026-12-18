@@ -9,8 +9,8 @@ for the current layout. Earlier results apply to the revisions tested.
 ## Catalog packaging — 0.80
 
 Catalog packaging is a fourth automatic read-only workflow and a required
-child of the manually dispatched release candidate. It runs eight catalog jobs
-on CS 8.18 and 9.3, one Linux natipkg job on the pinned CS 9.4.0.10 snapshot
+child of the manually dispatched release candidate. It runs ten catalog jobs
+across CS 8.18 and 9.3, including Linux natipkg on both releases,
 and one reproducibility job. Feature workflows link both `skia-core-lib` and
 `skia-lib` under the collection name `skia` before compiling examples or tests.
 Ordinary dependency installation builds all registered manuals with networking

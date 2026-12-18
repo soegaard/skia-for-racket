@@ -8,9 +8,9 @@ for the current layout. Earlier results apply to the revisions tested.
 
 ## Catalog candidate — 0.80
 
-The matrix tests macOS ARM64/x86-64 and ordinary glibc Linux x86-64 on
-Racket CS 8.18 and 9.3. Linux x86-64 natipkg needs draw generation 4, so
-that job uses the pinned Racket CS 9.4.0.10 snapshot.
+The matrix tests macOS ARM64/x86-64, Windows x86-64 and Linux x86-64
+(both ordinary glibc and natipkg) on Racket CS 8.18 and 9.3.
+Both natipkg releases use draw generation 3.
 This is the qualification matrix, not an assertion that all new lanes have
 passed. See [exact local results and external gaps](CATALOG-VALIDATION.md).
 Managed libraries install in Racket's `lib` directory. Linux natipkg explicitly declares and initializes Racket's

@@ -30,8 +30,8 @@ Introducing a workflow or unsupported expression fails for explicit review.
 The graph checks **all** workflow files, not just a hand-selected feature list.
 
 Catalog packaging adds both released Racket versions on macOS ARM64/x86-64,
-Windows x86-64 and ordinary Linux x86-64. The real Linux natipkg job uses
-the pinned CS 9.4.0.10 snapshot for draw generation 4. A separate reproducibility
+Windows x86-64 and Linux x86-64, including the real natipkg runtime
+with draw generation 3 on both releases. A separate reproducibility
 job retains one native/font/source archive set. Per-lane artifacts contain
 bounded receipts/logs, not duplicate runtime/doc/native trees. The aggregator
 requires complete offline install/docs/DrDr/rebuilt-package evidence, compares

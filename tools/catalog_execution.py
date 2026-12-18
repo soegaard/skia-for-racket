@@ -15,18 +15,15 @@ RUNTIME_ENVIRONMENTS = (
 )
 
 
-# The released Linux natipkg catalogs use draw generation 3, which
-# conflicts with the generation 4 libraries required by the native package.
 NATIPKG_RUNTIMES = read_json(ROOT / 'packaging/racket-runtimes.json')['natipkg']
 RELEASES = ('8.18', '9.3')
 
 
 def qualification_catalog(identity):
     version = identity['version']
-    if identity['target'] == 'x86_64-linux-natipkg':
-        need(version in NATIPKG_RUNTIMES, 'natipkg qualification requires the pinned draw generation 4 runtime')
-        return NATIPKG_RUNTIMES[version]['catalog']
     need(version in RELEASES, 'qualification requires released Racket 8.18 or 9.3')
+    if identity['target'] == 'x86_64-linux-natipkg':
+        need(version in NATIPKG_RUNTIMES, 'natipkg qualification requires a pinned release installer')
     return 'https://download.racket-lang.org/releases/' + version + '/catalog/'
 
 

@@ -78,7 +78,7 @@ publication approval remain required.
 Ordinary Linux's explicit OS baseline includes glibc >= 2.27, fontconfig and a
 default Latin font (`fonts-dejavu-core` in CI).
 For the real `x86_64-linux-natipkg` target, the Linux native package declares
-`draw-x86_64-linux-natipkg-4` and `draw-ttf-x86_64-linux-natipkg` directly, so it
+`draw-x86_64-linux-natipkg-3` and `draw-ttf-x86_64-linux-natipkg` directly, so it
 does not rely on the main Skia package being installed first. The lazy Skia
 loader opens fontconfig by its absolute Racket-managed pathname, retains the
 handle, and materializes the hash-verified configuration template with absolute

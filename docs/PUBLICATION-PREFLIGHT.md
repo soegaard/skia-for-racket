@@ -15,7 +15,7 @@ branch roots in `skia-libs`.
    Confirm the source repository tracks no platform package directories.
 2. Review the workflow and release-scope changes. Run the manual Release
    candidate workflow on the committed source candidate and inspect the
-   same-attempt receipts and all nine catalog lanes.
+   same-attempt receipts and all ten catalog lanes.
 3. After the maintainer advances public `main`, test the Git sources in an
    isolated install. Check the refreshed catalog, all ten checksums and a clean
    catalog installation. Source-only updates require no catalog edits.

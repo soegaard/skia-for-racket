@@ -567,7 +567,7 @@ def validate_distribution_lock(lock, root=ROOT):
 # package; the aarch64 library includes Fontconfig. Both use the natipkg TrueType fonts.
 SUPPORT_DEPENDENCIES = {
     'macos-aarch64': [], 'macos-x86_64': [], 'win32-x86_64': [], 'win32-arm64': [],
-    'linux-x86_64': [{'name': 'draw-x86_64-linux-natipkg-4', 'platform': '"x86_64-linux-natipkg"'},
+    'linux-x86_64': [{'name': 'draw-x86_64-linux-natipkg-3', 'platform': '"x86_64-linux-natipkg"'},
                      {'name': 'draw-ttf-x86_64-linux-natipkg', 'platform': '"x86_64-linux-natipkg"'}],
     'linux-aarch64': [{'name': 'draw-ttf-aarch64-linux-natipkg', 'platform': '"aarch64-linux-natipkg"'}],
 }
