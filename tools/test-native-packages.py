@@ -304,6 +304,33 @@ class Archives(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'differs from lock'):
                 n.check_transformed_library(path, 'macos-aarch64', record)
 
+    def test_linux_arm64_patch_is_isolated(self):
+        lock = n.validate_distribution_lock(n.read_json(n.ROOT / 'packaging/native-assets.json'))
+        for target in n.TARGETS:
+            arm = target == 'linux-aarch64'
+            skia = n.archive_record(lock, 'skia', target)
+            self.assertEqual(skia['version'], '3.119.4' if arm else '3.119.1')
+            self.assertEqual(n.package_version(lock, target), '1.1' if arm else '1.0')
+            self.assertEqual(n.archive_record(lock, 'harfbuzz', target)['version'], '8.3.1.2')
+            if target.startswith('linux-'):
+                rid = n.TARGETS[target]['rid']
+                self.assertIn('libfontconfig.so.1', skia['libraries'][rid]['inspection']['needed'])
+        self.assertEqual(n.expected_library(lock, 'linux-aarch64', 'skia')['sha256'],
+                         '87d2d56c49a9b1d1da618dfa20994ee213f752f9ada04e085703115162997aef')
+        self.assertEqual(lock['support_dependencies']['linux-aarch64'], [
+            dict(name='draw-aarch64-linux-natipkg-3', platform='"aarch64-linux-natipkg"'),
+            dict(name='draw-ttf-aarch64-linux-natipkg', platform='"aarch64-linux-natipkg"')])
+
+    def test_reject_missing_or_misapplied_linux_patch(self):
+        lock = n.read_json(n.ROOT / 'packaging/native-assets.json')
+        lock['upstream_version_overrides']['linux-x86_64'] = {'skia': '3.119.4'}
+        with self.assertRaisesRegex(ValueError, 'target pin drift'):
+            n.validate_observations(lock)
+        del lock['upstream_version_overrides']['linux-x86_64']
+        del lock['archives']['skiasharp.nativeassets.linux.3.119.4.nupkg']
+        with self.assertRaisesRegex(ValueError, 'archive set'):
+            n.validate_observations(lock)
+
     def test_targets_serve_each_subpath_once(self):
         self.assertEqual(n.target_for_subpath('aarch64-linux-natipkg'), 'linux-aarch64')
         self.assertEqual(n.target_for_subpath('win32\\arm64'), 'win32-arm64')

@@ -23,7 +23,10 @@ import native_abi as abi
 
 
 class PolicyTests(unittest.TestCase):
-    def test_default(self): self.assertEqual(abi.default_version(), '3.119.1')
+    def test_default(self):
+        self.assertEqual(abi.default_version(), '3.119.1')
+        self.assertEqual(abi.default_version(rid='linux-arm64'), '3.119.4')
+        self.assertEqual(abi.default_version(rid='linux-x64'), '3.119.1')
     def test_supported(self): self.assertEqual(abi.profile_for(abi.catalog(), 119, 0, 8)['id'], 'skiasharp-m119')
     def test_increment(self): self.assertIsNotNone(abi.profile_for(abi.catalog(), 119, 1, 8))
     def test_candidate_closed(self): self.assertIsNone(abi.profile_for(abi.catalog(), 153, 0, 8))

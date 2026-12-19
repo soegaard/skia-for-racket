@@ -46,7 +46,8 @@ afterward does not switch the selected library.
 
 @(declare-exporting skia)
 
-The native dependency supplies SkiaSharp 3.119.1 libraries based on Skia m119.
+The native dependency supplies SkiaSharp 3.119.4 on Linux ARM64 and
+3.119.1 elsewhere. Both are based on Skia m119.
 Use @racket[skia-native-version] to inspect the loaded library's milestone and
 increment. That value does not report the SkiaSharp package version or establish
 which drawing operations a document writer supports.
@@ -65,8 +66,8 @@ remains an optional developer tool with its own removal command.
 Qualification targets are 64-bit Racket CS 8.18/9.3 on macOS ARM64/x86-64,
 Windows x86-64/ARM64 and glibc Linux x86-64/ARM64, including the real @tt{natipkg}
 targets. Linux needs glibc 2.27 or later and a default Latin font. Ordinary Linux
-x86-64 also needs OS fontconfig, while the Linux ARM64 library includes its own
-fontconfig; natipkg declares Racket's native and FreeFont support. This target list does not claim that the complete execution
+requires system Fontconfig. On @tt{natipkg}, Racket supplies Fontconfig and
+the fonts. Use Racket 9.3 for ARM64 @tt{natipkg}. This target list does not claim that the complete execution
 matrix has passed. Imports perform no native load, font probing or download.
 
 @defproc[(skia-check!)

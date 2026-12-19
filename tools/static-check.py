@@ -197,7 +197,8 @@ with tempfile.TemporaryDirectory(prefix='skia-installer-check-') as temp:
     t=Path(temp); project=t/'project with spaces'; (project/'tools').mkdir(parents=True)
     target=project/'tools/install-native.sh';shutil.copy2(R / 'tools/install-native.sh',target)
     (project/'private').mkdir()
-    shutil.copy2(source_path(R, 'private/native-default-version.txt'), project/'private/native-default-version.txt')
+    for name in ('native-default-version.txt', 'native-linux-arm64-version.txt'):
+        shutil.copy2(source_path(R, 'private/'+name), project/'private'/name)
     if platform.system() == 'Darwin':
         pkg='SkiaSharp.NativeAssets.macOS'; rid='osx'; lib='libSkiaSharp.dylib'
     elif platform.system() == 'Linux' and platform.machine() in ('x86_64','aarch64','arm64'):
@@ -206,7 +207,8 @@ with tempfile.TemporaryDirectory(prefix='skia-installer-check-') as temp:
         lib='libSkiaSharp.so'
     else:
         raise SystemExit('Installer smoke checks need macOS or supported Linux.')
-    def archive(name,version='3.119.1',member=True,package=pkg):
+    version = '3.119.4' if rid == 'linux-arm64' else '3.119.1'
+    def archive(name,version=version,member=True,package=pkg):
         f=t/name
         with zipfile.ZipFile(f,'w') as z:
             z.writestr('native.nuspec',f'<package><metadata><id>{package}</id><version>{version}</version></metadata></package>')

@@ -8,30 +8,30 @@ import re
 import subprocess
 import zipfile
 
-from native_packages import (ROOT, TARGETS, PLATFORMS, inspect_input, json_bytes, sha256,
+from native_packages import (ROOT, TARGETS, inspect_input, json_bytes, sha256, archive_name,
+                             required_archives, upstream_overrides, PACKAGE_VERSION_OVERRIDES,
                              bounded_member, zip_index, MAX_METADATA, need, native_pins)
 
 
 def observe(inputs):
-    versions = native_pins()
+    pins = dict(upstream_versions=native_pins(), upstream_version_overrides=upstream_overrides())
     records, components = {}, {}
-    for target in PLATFORMS:
-        for kind, version in versions.items():
-            package = ('skiasharp' if kind == 'skia' else 'harfbuzzsharp') + '.nativeassets.' + target
-            name = f'{package}.{version}.nupkg'
-            record = inspect_input(inputs / name, kind, target, version)
-            records[name] = record
-            with zipfile.ZipFile(inputs / name) as archive:
-                notices = bounded_member(archive, zip_index(archive), 'THIRD-PARTY-NOTICES.txt', MAX_METADATA)
-            text = notices.decode('utf-8-sig')
-            names = re.findall(r'^# ([^#\r\n]+)\r?$', text, re.M)
-            for name in names:
-                if name.startswith(('END:', 'http')):
-                    continue
-                components.setdefault(name, []).append(dict(archive=package, notices_sha256=sha256(notices)))
+    for kind, target, version in sorted(set(required_archives(pins))):
+        name = archive_name(kind, target, version)
+        record = inspect_input(inputs / name, kind, target, version)
+        records[name] = record
+        with zipfile.ZipFile(inputs / name) as archive:
+            notices = bounded_member(archive, zip_index(archive), 'THIRD-PARTY-NOTICES.txt', MAX_METADATA)
+        text = notices.decode('utf-8-sig')
+        names = re.findall(r'^# ([^#\r\n]+)\r?$', text, re.M)
+        for component in names:
+            if component.startswith(('END:', 'http')):
+                continue
+            components.setdefault(component, []).append(dict(archive=name, notices_sha256=sha256(notices)))
     return dict(schema=1, generation=1,
                 proposed_source_version='0.80', native_package_version='1.0',
-                upstream_versions=versions, targets=TARGETS, archives=records,
+                **pins, native_package_version_overrides=PACKAGE_VERSION_OVERRIDES,
+                targets=TARGETS, archives=records,
                 notice_components=components,
                 review=dict(status='pending',
                             authenticity_basis='HTTPS from NuGet; nuspec repository commit inspected; no independent signature verification',
@@ -56,7 +56,7 @@ def main():
     report['source_commit_observed'] = subprocess.check_output(
         ['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     args.output.write_bytes(json_bytes(report))
-    print('Observed six archives; review remains pending:', args.output)
+    print(f"Observed {len(report['archives'])} archives, review remains pending", args.output)
 
 
 if __name__ == '__main__':

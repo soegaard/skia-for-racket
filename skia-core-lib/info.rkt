@@ -24,7 +24,7 @@
                ("skia-native-win32-x86_64-1" #:version "1.0" #:platform "win32\\x86_64")
                ("skia-native-win32-arm64-1" #:version "1.0" #:platform "win32\\arm64")
                ("skia-native-x86_64-linux-1" #:version "1.0" #:platform #rx"^x86_64-linux(-natipkg)?$")
-               ("skia-native-aarch64-linux-1" #:version "1.0" #:platform #rx"^aarch64-linux(-natipkg)?$")))
+               ("skia-native-aarch64-linux-1" #:version "1.1" #:platform #rx"^aarch64-linux(-natipkg)?$")))
 
 ; license : symbol?
 ;   Declares the package's MIT license using Racket package metadata syntax.
@@ -40,6 +40,7 @@
 ;   Preserves lazy loader inputs in binary package forms.
 (define binary-keep-files
   (list (build-path "private" "native-default-version.txt")
+        (build-path "private" "native-linux-arm64-version.txt")
         (build-path "private" "harfbuzz-default-version.txt")))
 (define binary-lib-keep-files binary-keep-files)
 

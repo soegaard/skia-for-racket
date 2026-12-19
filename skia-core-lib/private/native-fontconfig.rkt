@@ -6,7 +6,16 @@
 ;; and native bytes unmodified.
 (require racket/file racket/path racket/string racket/list
          (only-in file/sha1 bytes->hex-string))
-(provide prepare-managed-fontconfig)
+(provide find-managed-fonts prepare-managed-fontconfig)
+
+(define (complete-font-directory? path)
+  (for/and ([name '("FreeSans.ttf" "FreeSerif.ttf" "FreeMono.ttf")])
+    (file-exists? (build-path path name))))
+
+(define (find-managed-fonts share-directories)
+  (for/first ([directory (in-list share-directories)]
+              #:when (and directory (complete-font-directory? (build-path directory "fonts"))))
+    (build-path directory "fonts")))
 
 (define max-configuration (* 64 1024))
 (define (digest bytes) (bytes->hex-string (sha256-bytes bytes)))
@@ -22,8 +31,7 @@
   (define directories
     (for/list ([directory (in-list font-directories)])
       (define path (simplify-path (path->complete-path directory)))
-      (unless (for/and ([name '("FreeSans.ttf" "FreeSerif.ttf" "FreeMono.ttf")])
-                (file-exists? (build-path path name)))
+      (unless (complete-font-directory? path)
         (error 'skia-fontconfig "declared draw-ttf data is incomplete: ~a" path))
       path))
   (unless (pair? directories) (error 'skia-fontconfig "declared draw-ttf support has no font directory"))

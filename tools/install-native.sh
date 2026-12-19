@@ -7,9 +7,13 @@ LOCK="$ROOT/packaging/native-inputs.sha256"
 # The native loaders, their pins and the developer "native" directory are in "skia-core-lib"
 if [[ -f "$ROOT/skia-core-lib/info.rkt" ]]; then ROOT="$ROOT/skia-core-lib"
 elif [[ -f "$ROOT/skia-lib/info.rkt" ]]; then ROOT="$ROOT/skia-lib"; fi
-VERSION="$(tr -d '\r\n' < "$ROOT/private/native-default-version.txt")"
+PIN="$ROOT/private/native-default-version.txt"
+case "$(uname -s)-$(uname -m)" in
+  Linux-aarch64|Linux-arm64) PIN="$ROOT/private/native-linux-arm64-version.txt" ;;
+esac
+VERSION="$(tr -d '\r\n' < "$PIN")"
 printf '%s\n' "$VERSION" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+$' || {
-  echo 'Invalid skia-core-lib/private/native-default-version.txt' >&2; exit 2;
+  echo "Invalid version pin in $PIN" >&2; exit 2;
 }
 ARCHIVE=""
 usage() {

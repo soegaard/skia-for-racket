@@ -127,7 +127,6 @@ def verify_lane(report, staging, *, source_sha256, artifacts, lock_sha256, commi
                  configuration.get('template_sha256') == lock['configurations']['linux-fontconfig']['sha256'] and
                  re.fullmatch('[a-f0-9]{64}', configuration.get('materialized_sha256', '')),
                  'natipkg managed configuration provenance is missing')
-        if identity['target'] == 'x86_64-linux-natipkg':
             need(re.fullmatch('[a-f0-9]{64}', smoke['skia'].get('support_library_sha256', '')) and
                  PurePosixPath(smoke['skia'].get('support_library', '')).is_absolute(),
                  'natipkg support-library provenance is missing')

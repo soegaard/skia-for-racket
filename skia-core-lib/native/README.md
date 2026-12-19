@@ -32,7 +32,7 @@ under `skia-lib/`; these paths are relative to that collection directory:
 
 
 Alternatively set `RACKET_SKIA_LIBRARY` to an absolute native-library filename.
-The library must match the pinned SkiaSharp 3.119.1 ABI, not just be named Skia.
+The library must match the Skia m119 ABI. Linux ARM64 uses SkiaSharp 3.119.4 and other targets use 3.119.1.
 Read the package README before using a different build.
 
 

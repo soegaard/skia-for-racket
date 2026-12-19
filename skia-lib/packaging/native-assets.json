@@ -351,6 +351,102 @@
       "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.linux/3.119.1/skiasharp.nativeassets.linux.3.119.1.nupkg",
       "version": "3.119.1"
     },
+    "skiasharp.nativeassets.linux.3.119.4.nupkg": {
+      "kind": "skia",
+      "libraries": {
+        "linux-arm64": {
+          "filename": "libSkiaSharp.so",
+          "inspection": {
+            "architectures": [
+              "aarch64"
+            ],
+            "format": "ELF64",
+            "needed": [
+              "libpthread.so.0",
+              "libfontconfig.so.1",
+              "libdl.so.2",
+              "libm.so.6",
+              "libc.so.6"
+            ],
+            "required_symbol_versions": [
+              "GLIBC_2.17",
+              "GLIBC_2.27"
+            ],
+            "rpath_runpath": []
+          },
+          "member": "runtimes/linux-arm64/native/libSkiaSharp.so"
+        },
+        "linux-x64": {
+          "filename": "libSkiaSharp.so",
+          "inspection": {
+            "architectures": [
+              "x86_64"
+            ],
+            "format": "ELF64",
+            "needed": [
+              "libpthread.so.0",
+              "libfontconfig.so.1",
+              "libdl.so.2",
+              "libm.so.6",
+              "libc.so.6",
+              "ld-linux-x86-64.so.2"
+            ],
+            "required_symbol_versions": [
+              "GLIBC_2.14",
+              "GLIBC_2.16",
+              "GLIBC_2.17",
+              "GLIBC_2.2.5",
+              "GLIBC_2.27",
+              "GLIBC_2.3",
+              "GLIBC_2.3.2",
+              "GLIBC_2.7"
+            ],
+            "rpath_runpath": []
+          },
+          "member": "runtimes/linux-x64/native/libSkiaSharp.so"
+        }
+      },
+      "members": {
+        "LICENSE.txt": {
+          "sha256": "89101e35a8c66fd4d6dffc1763259161d35cb564c169714ec227a768c89f2938",
+          "size": 1129
+        },
+        "SkiaSharp.NativeAssets.Linux.nuspec": {
+          "sha256": "b95f79928a4833943ec3930ff1a9329c8ec004875bd922611743b2d4289bb2b5",
+          "size": 1711
+        },
+        "THIRD-PARTY-NOTICES.txt": {
+          "sha256": "21504c46c4c58aa64c1055bd2dcbc5f9a136b4b8c412ed3cc6740e22c5b127f5",
+          "size": 139775
+        },
+        "runtimes/linux-arm64/native/libSkiaSharp.so": {
+          "sha256": "87d2d56c49a9b1d1da618dfa20994ee213f752f9ada04e085703115162997aef",
+          "size": 10848184
+        },
+        "runtimes/linux-x64/native/libSkiaSharp.so": {
+          "sha256": "66c856eaf1a47a00b23204c30c6ee407987bf5086ecc0a1a6b4fd67526b0cd02",
+          "size": 11170296
+        }
+      },
+      "metadata": {
+        "id": "SkiaSharp.NativeAssets.Linux",
+        "license": "MIT",
+        "repository": {
+          "branch": "release/3.119.4",
+          "commit": "f568ac94dd768ef9a2f593537cfde2dd0d348ef5",
+          "type": "git",
+          "url": "https://go.microsoft.com/fwlink/?linkid=868515"
+        },
+        "version": "3.119.4"
+      },
+      "nuspec": "SkiaSharp.NativeAssets.Linux.nuspec",
+      "package": "skiasharp.nativeassets.linux",
+      "sha256": "fae0554059b1107ef7888e46c20bdfb548401ef7a7a6f7391ad4fadc7432d50a",
+      "size": 62908845,
+      "target": "linux",
+      "url": "https://api.nuget.org/v3-flatcontainer/skiasharp.nativeassets.linux/3.119.4/skiasharp.nativeassets.linux.3.119.4.nupkg",
+      "version": "3.119.4"
+    },
     "skiasharp.nativeassets.macos.3.119.1.nupkg": {
       "kind": "skia",
       "libraries": {
@@ -605,7 +701,7 @@
   },
   "baselines": {
     "linux": "glibc >= 2.27; ordinary x86_64 Linux needs OS fontconfig; natipkg uses declared draw native/TTF dependencies",
-    "linux_aarch64": "glibc >= 2.27; Fontconfig, FreeType and expat are linked statically; natipkg uses the declared draw TTF dependency; execution pending",
+    "linux_aarch64": "glibc >= 2.27, system Fontconfig on ordinary Linux and declared draw native/TTF dependencies on natipkg",
     "macos_aarch64": "load-command minimum 11.0",
     "macos_x86_64": "load-command minimum 10.13; external execution pending",
     "windows_arm64": "system DLL imports include d3d12.dll and D3DCOMPILER_47.dll; execution pending",
@@ -1046,6 +1142,9 @@
     "win32-x86_64": "(MIT AND BSD-3-Clause AND Apache-2.0 AND MIT-Modern-Variant AND libpng-2.0 AND Zlib AND IJG AND LicenseRef-Adobe-DNG-SDK AND LicenseRef-Microsoft-Visual-Cpp-Runtime)"
   },
   "native_package_version": "1.0",
+  "native_package_version_overrides": {
+    "linux-aarch64": "1.1"
+  },
   "proposed_source_version": "0.80",
   "qualification": {
     "catalog_candidate_validated": false,
@@ -1062,16 +1161,17 @@
   },
   "redistribution_review_document": {
     "path": "packaging/REDISTRIBUTION-REVIEW.md",
-    "sha256": "385b9883211e93a0450dcfe9fae95e3bd965e4ff9c52952dbac19f9d6d0bfe65",
-    "size": 2175
+    "sha256": "0a0b08db2dad9c5507bc756b9c2a5825b05cb64743eefb02a027985c05a3a2e8",
+    "size": 2341
   },
   "review": {
-    "architecture_split_decision": "On December 17, 2026, the maintainer approved redistribution of the pinned Linux AArch64 and Windows ARM64 packages. The macOS libraries are thinned per architecture and re-signed. The Linux AArch64 Skia library links Fontconfig statically, and SkiaSharp's third-party notices omit the Fontconfig notice.",
+    "architecture_split_decision": "On December 17, 2026, the maintainer approved redistribution of the pinned Linux AArch64 and Windows ARM64 packages. The macOS libraries are thinned per architecture and re-signed.",
     "authenticity_basis": "HTTPS NuGet archives checked against package ID/version and repository commit; exact source revisions inspected via GitHub/Gitiles. No claim of NuGet signature verification.",
     "component_license_mapping_complete": true,
     "date": "2026-12-17",
     "licensing_basis": "Redistribute the pinned SkiaSharp binaries with upstream licenses and third-party notices. The macOS libraries are thinned and re-signed.",
     "licensing_source": "https://github.com/mono/SkiaSharp",
+    "linux_aarch64_update": "SkiaSharp 3.119.4 uses dynamic Fontconfig. The December 19 update retains the existing redistribution basis and byte-identical NuGet license and third-party notices.",
     "pending_redistribution_targets": [],
     "redistribution_approved": true,
     "redistribution_targets": [
@@ -1293,6 +1393,10 @@
   },
   "support_dependencies": {
     "linux-aarch64": [
+      {
+        "name": "draw-aarch64-linux-natipkg-3",
+        "platform": "\"aarch64-linux-natipkg\""
+      },
       {
         "name": "draw-ttf-aarch64-linux-natipkg",
         "platform": "\"aarch64-linux-natipkg\""
@@ -1596,6 +1700,11 @@
         "sha256": "4c48668779bf2ac5a45c466b2550a90db9873090c53ebe1f25329ec24d79ec5e",
         "size": 8099280
       }
+    }
+  },
+  "upstream_version_overrides": {
+    "linux-aarch64": {
+      "skia": "3.119.4"
     }
   },
   "upstream_versions": {

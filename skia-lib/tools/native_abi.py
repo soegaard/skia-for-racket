@@ -45,11 +45,17 @@ def catalog(root: Path = ROOT) -> dict:
     return data
 
 
-def default_version(root: Path = ROOT) -> str:
-    value = (source_path(root, 'private/native-default-version.txt')).read_text(encoding='utf-8').strip()
+def default_version(root: Path = ROOT, *, rid=None) -> str:
+    pin = 'native-linux-arm64-version.txt' if rid == 'linux-arm64' else 'native-default-version.txt'
+    value = source_path(root, 'private/' + pin).read_text(encoding='utf-8').strip()
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', value):
         raise ValueError('invalid default native package version')
     return value
+
+
+def host_version() -> str:
+    arm_linux = platform.system() == 'Linux' and platform.machine().lower() in ('aarch64', 'arm64')
+    return default_version(rid='linux-arm64' if arm_linux else None)
 
 
 def harfbuzz_default_version(root: Path = ROOT) -> str:
@@ -371,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
               'default_dependency_changed': False}
     try:
         data = catalog()
-        report['default_package_version'] = default_version()
+        report['default_package_version'] = host_version()
         groups = source_inventory()
         groups['graphite-candidate'] = data['candidate']['graphite_probe_symbols']
         report['binding_sources_sha256'] = {p: digest(source_path(ROOT, p)) for p, _, _, _ in BINDINGS}

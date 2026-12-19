@@ -24,7 +24,7 @@ import zipfile
 import importlib.util
 
 from ci_matrix import load_matrix
-from native_abi import catalog as native_abi_catalog, default_version
+from native_abi import catalog as native_abi_catalog, host_version
 
 ROOT = Path(__file__).resolve().parents[1]
 DISPLAY_KEYS = ('DISPLAY', 'WAYLAND_DISPLAY', 'MIR_SOCKET')
@@ -205,7 +205,7 @@ def verify_native_smoke(smoke: dict, installed: Path) -> list[dict]:
     # requires both operands to use the same spelling.
     installed = installed.resolve()
     require(smoke.get('status') == 'passed', 'installed collection smoke did not pass')
-    require(smoke.get('native_package_versions') == {'skia': default_version(), 'harfbuzz': '8.3.1.2'},
+    require(smoke.get('native_package_versions') == {'skia': host_version(), 'harfbuzz': '8.3.1.2'},
             'installed native package declarations changed')
     require(smoke.get('native_versions') == {'skia': native_abi_catalog()['profiles'][0]['expected_default_native_version'],
                                              'harfbuzz': '8.3.1'}, 'wrong native ABI versions')

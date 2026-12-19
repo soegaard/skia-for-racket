@@ -35,9 +35,9 @@ x86-64, glibc Linux x86-64 and ARM64 (ordinary and real `natipkg`), and Windows
 x86-64 and ARM64.
 These are qualification targets, not a claim of completed execution on every
 platform. Linux needs glibc 2.27 or later and a default Latin font (CI uses
-`fonts-dejavu-core`). Ordinary Linux x86-64 also needs OS fontconfig; the Linux
-ARM64 library includes its own fontconfig, which reads the OS configuration.
-natipkg declares Racket's draw native and TTF support. musl and 32-bit platforms
+`fonts-dejavu-core`). Ordinary Linux needs system Fontconfig on both architectures.
+On natipkg, Racket supplies Fontconfig and the TrueType fonts. Use Racket
+9.3 for ARM64 natipkg. Its packages are absent from the 8.18 release catalog. musl and 32-bit platforms
 have no automatic package.
 
 ## Source directory guide
@@ -556,7 +556,7 @@ See [D3D12 API, ownership and validation](docs/GPU-D3D12.md).
 
 ## Native ABI policy and isolated 4.x investigation
 
-The supported default remains **SkiaSharp 3.119.1**, native ABI **119.0**.
+The default is **SkiaSharp 3.119.1**, with **3.119.4** on Linux ARM64. Both use native ABI **119.0**.
 A single lazy loader and explicit ABI profile now serve the CPU and optional
 Ganesh registries. The profile checks 64-bit Racket layout sizes before CPU
 preflight completes; every required CPU symbol is still resolved before object
@@ -1167,7 +1167,7 @@ rendering. Package installation resolves the declared dependencies.
 
 With Racket on `PATH`, use the same commands with `racket` and `raco` instead of
 the macOS paths. The installer selects x86-64 or ARM64 from the host architecture
-and uses the fontconfig-enabled `SkiaSharp.NativeAssets.Linux` 3.119.1 package.
+and uses `SkiaSharp.NativeAssets.Linux` 3.119.1 on x86-64 or 3.119.4 on ARM64.
 This is required by the library's public default-font-manager and system-font
 matching APIs. Install a working fontconfig runtime and system fonts before the
 native probe. The installer targets glibc Linux, not Alpine/musl, Windows, or
@@ -1194,7 +1194,7 @@ racket skia-lib/tools/doctor.rkt
 ```
 
 The override is a **filename**, not a directory, and must match the pinned
-3.119.1 ABI. It takes precedence over every other location; an invalid override
+Skia m119 ABI. It takes precedence over every other location; an invalid override
 does not silently load another library. Otherwise both loaders select the
 installed libraries (such as `libSkiaSharp.dylib`) in Racket's
 library search directories. Only when those are absent may the collection's

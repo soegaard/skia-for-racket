@@ -9,7 +9,7 @@
 
 ;; Pure policy and metadata. Reading these installed source files never loads a
 ;; native library, GUI, GPU driver, or network resource.
-(require json racket/file racket/list racket/runtime-path racket/string)
+(require json racket/list racket/runtime-path "native-pins.rkt")
 (provide native-package-version native-abi-catalog native-abi-profiles
          native-abi-profile-for native-abi-require! native-abi-check-layouts!
          (struct-out exn:fail:native-abi))
@@ -18,10 +18,6 @@
 ;;; Pinned Package and ABI Catalog
 ;;;
 
-; version-file : path?
-;   Locates the installed default native package-version metadata.
-(define-runtime-path version-file "native-default-version.txt")
-
 ; catalog-file : path?
 ;   Locates the reviewed ABI version and C-layout policy catalogue.
 (define-runtime-path catalog-file "native-abi.json")
@@ -29,9 +25,7 @@
 ; native-package-version : string?
 ;   Reads the immutable default NuGet package version, which is not inferred from loaded native
 ;   version functions.
-(define native-package-version (string->immutable-string (string-trim (file->string version-file))))
-(unless (regexp-match? #px"^[0-9]+[.][0-9]+[.][0-9]+$" native-package-version)
-  (error 'native-abi "malformed native-default-version.txt"))
+(define native-package-version native-skia-version)
 
 ; freeze : any/c -> any/c
 ;   Recursively snapshots JSON hashes, lists, and strings as detached immutable catalogue data.

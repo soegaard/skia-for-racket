@@ -8,7 +8,7 @@
 ;; Centralizes lazy native loading for the core and optional API modules.
 
 (require ffi/unsafe racket/promise racket/runtime-path racket/path
-         (only-in setup/dirs get-share-search-dirs)
+         (only-in setup/dirs find-user-share-dir get-share-search-dirs)
          "native-platform.rkt" "native-abi.rkt" "native-package-paths.rkt" "native-fontconfig.rkt")
 (provide native-package-version native-platform native-filename native-library
          native-library-report native-library-profile native-symbol-inventory)
@@ -48,11 +48,9 @@
              'fontconfig_path (and existing-path (bytes->string/utf-8 existing-path #\uFFFD))
              'fontconfig_sysroot (and existing-sysroot (bytes->string/utf-8 existing-sysroot #\uFFFD)))]
     [else
+     ;; get-share-search-dirs omits the user scope used by raco pkg install.
      (define fonts
-       (for/first ([directory (in-list (get-share-search-dirs))]
-                   #:when (for/and ([name '("FreeSans.ttf" "FreeSerif.ttf" "FreeMono.ttf")])
-                            (file-exists? (build-path directory "fonts" name))))
-         (build-path directory "fonts")))
+       (find-managed-fonts (cons (find-user-share-dir) (get-share-search-dirs))))
      (define prepared
        (prepare-managed-fontconfig (managed-fontconfig-template request)
                                    (if fonts (list fonts) '())

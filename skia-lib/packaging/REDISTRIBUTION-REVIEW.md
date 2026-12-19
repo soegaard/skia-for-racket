@@ -2,8 +2,8 @@
 
 The native packages redistribute binaries from the
 [SkiaSharp project](https://github.com/mono/SkiaSharp). Original licenses and
-third-party notices are included. The pinned versions are SkiaSharp 3.119.1
-and HarfBuzzSharp 8.3.1.2.
+third-party notices are included. Linux AArch64 uses SkiaSharp 3.119.4. The other five targets use
+SkiaSharp 3.119.1. All targets use HarfBuzzSharp 8.3.1.2.
 
 On November 22, 2026, the project maintainer approved this licensing basis,
 relying on the SkiaSharp project for its upstream binary licensing. The
@@ -24,10 +24,11 @@ NuGet archives. All six architecture-specific packages now have maintainer
 approval for redistribution. The macOS libraries are thinned and re-signed
 as recorded in each package's manifest.
 
-The Linux AArch64 Skia library links Fontconfig statically. SkiaSharp's
-third-party notices omit the Fontconfig notice. This remains a separate
-follow-up. The approval records no new runtime qualification results and
-does not authorize publication.
+The December 19 Linux AArch64 update uses the unmodified SkiaSharp 3.119.4
+library from the Linux NuGet archive. Its LICENSE.txt and THIRD-PARTY-NOTICES.txt
+are byte-identical to those in 3.119.1. The existing upstream licensing basis
+applies. This build dynamically links the separately supplied libfontconfig.so.1.
+This record does not authorize publication.
 
 All ten catalog lanes passed at `cc9bb58545c55297b6c050cc77eb0b268e638247`
 on Racket CS 8.18 and 9.3, including the direct Windows acquisition route and

@@ -1,22 +1,21 @@
 # Native distribution preparation
 
-`native-assets.json` locks the six NuGet inputs, component notices, Noto font
-inputs, package names/selectors and Linux support dependencies. Technical source
-review is recorded in `COMPONENTS.md`; **maintainer redistribution approval and
-the complete external platform matrix remain pending**.
+The six data packages use seven NuGet archives. Linux AArch64 takes
+SkiaSharp 3.119.4 from its own Linux archive. The other targets use 3.119.1.
+All use HarfBuzzSharp 8.3.1.2. The target overrides in `native-assets.json`
+select the correct archive before choosing its runtime ID.
 
-The input observer, verified-cache preparer, offline local-fixture builder and
-adversarial tests live in `tools/`. Generated ZIPs, NuGet inputs, runtime copies,
-receipts and validation logs belong in ignored `output/catalog/` or disposable
-temporary directories, never in the source-only package.
+Use `tools/audit-native-inputs.py` to inspect archives and
+`tools/prepare-native-packages.py` to verify them against the reviewed lock.
+The latter also verifies the thinned, signed macOS libraries.
+`tools/build-native-packages.py` assembles packages offline. Keep temporary
+archives, inputs, and logs outside the source packages.
 
 Use [the audit](../docs/PACKAGE-PUBLICATION-AUDIT.md) and
 [runbook](../docs/PACKAGE-PUBLICATION.md) and
-[current validation](../docs/CATALOG-VALIDATION.md). The builder is offline and
-bounded, rejects input drift, and emits three platform data packages containing
-the pair plus one universal font data package. It preserves all notices through
-Racket source/built/binary-library packaging. Pending review permits only an
-explicitly labelled `--local-candidate`; the release gate refuses approval.
+[current validation](../docs/CATALOG-VALIDATION.md). Every native manifest and the documentation font manifest
+record the shared lock digest. Rebuild all six packages after lock changes
+and verify their Git trees and the installed copy of the lock in `skia-lib`.
 
 [prototypes/linux-audit.Dockerfile](prototypes/linux-audit.Dockerfile) prepares
 the Debian x86-64 audit environment. Its networking is for acquisition only.

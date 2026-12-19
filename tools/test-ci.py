@@ -299,7 +299,7 @@ class EnvironmentAndIdentity(unittest.TestCase):
             libraries = {}
             for n in ('skia', 'harfbuzz'):
                 p = source_path(root, 'native') / n; p.write_bytes(b'receipt test only'); libraries[n] = str(p)
-            smoke = dict(status='passed', collection=str(root), native_package_versions={'skia': '3.119.1', 'harfbuzz': '8.3.1.2'},
+            smoke = dict(status='passed', collection=str(root), native_package_versions={'skia': ci.host_version(), 'harfbuzz': '8.3.1.2'},
                          native_versions={'skia': '119.0', 'harfbuzz': '8.3.1'}, libraries=libraries,
                          pixels_verified=True, encoded_roundtrip_verified=True)
             self.assertEqual(len(ci.verify_native_smoke(smoke, root)), 2)
@@ -437,8 +437,9 @@ class WorkflowAndIntegration(unittest.TestCase):
         self.assertIn('(define version "0.80")', text)
         self.assertIn('(define version "0.80")', core)
         self.assertIn('("skia-core-lib" #:version "0.80")', text)
-        for target in native_packages.TARGETS.values():
-            self.assertIn('("' + target['package'] + '" #:version "1.0"', core)
+        for name, target in native_packages.TARGETS.items():
+            version = '1.1' if name == 'linux-aarch64' else '1.0'
+            self.assertIn('("' + target['package'] + '" #:version "' + version + '"', core)
         for name in ('skia-doc', 'skia-fonts-1', 'scribble-lib', 'racket-index'):
             self.assertNotIn('"' + name + '"', text)
             self.assertNotIn('"' + name + '"', core)
@@ -565,7 +566,7 @@ class Orchestration(unittest.TestCase):
                     if a[-1] == 'skia/tools/ci-package-smoke':
                         installed = seen_installed[0].parent / 'skia-core-lib'
                         return json.dumps(dict(status='passed', collection=str(installed),
-                            native_package_versions={'skia': '3.119.1', 'harfbuzz': '8.3.1.2'},
+                            native_package_versions={'skia': ci.host_version(), 'harfbuzz': '8.3.1.2'},
                             native_versions={'skia': '119.0', 'harfbuzz': '8.3.1'},
                             libraries={k: str(installed / 'native' / k) for k in ('skia', 'harfbuzz')},
                             pixels_verified=True, encoded_roundtrip_verified=True))

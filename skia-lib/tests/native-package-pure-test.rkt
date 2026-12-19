@@ -98,6 +98,21 @@
   (dynamic-wind
     void
     (lambda ()
+      (test-case "natipkg searches complete user fonts before installation fonts"
+        (define user (build-path root "user"))
+        (define installation (build-path root "installation"))
+        (define (add-font dir name)
+          (make-directory* (build-path dir "fonts"))
+          (call-with-output-file (build-path dir "fonts" name) void))
+        (for ([dir (list user installation)])
+          (add-font dir "FreeSans.ttf")
+          (add-font dir "FreeSerif.ttf"))
+        (define (select) (find-managed-fonts (list user installation)))
+        (check-false (select))
+        (add-font installation "FreeMono.ttf")
+        (check-equal? (select) (build-path installation "fonts"))
+        (add-font user "FreeMono.ttf")
+        (check-equal? (select) (build-path user "fonts")))
       (test-case "natipkg configuration is escaped content-addressed derived data"
         (define fonts (build-path root "fonts & æ"))
         (make-directory fonts)

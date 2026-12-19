@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-GENERATOR_VERSION = 5
+GENERATOR_VERSION = 6
 MAX_ARCHIVE = 180 * 1024 * 1024
 MAX_MEMBER = 100 * 1024 * 1024
 MAX_TOTAL = 600 * 1024 * 1024
@@ -114,6 +114,35 @@ def native_pins(root=ROOT):
     hb = (source_path(root, 'private/harfbuzz-default-version.txt')).read_text().strip()
     need(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+', hb), 'invalid HarfBuzz pin')
     return dict(skia=default_version(root), harfbuzz=hb)
+
+
+# A single platform archive may contain several RIDs. Select a version per
+# target before opening the archive, including when both Linux versions exist.
+PACKAGE_VERSION_OVERRIDES = {'linux-aarch64': '1.1'}
+
+
+def upstream_overrides(root=ROOT):
+    from native_abi import default_version
+    return {'linux-aarch64': {'skia': default_version(root, rid='linux-arm64')}}
+
+
+def target_versions(lock, target):
+    return {**lock['upstream_versions'], **lock['upstream_version_overrides'].get(target, {})}
+
+
+def package_version(lock, target):
+    return lock['native_package_version_overrides'].get(target, lock['native_package_version'])
+
+
+def archive_name(kind, platform, version):
+    package = ('skiasharp' if kind == 'skia' else 'harfbuzzsharp') + '.nativeassets.' + platform
+    return f'{package}.{version}.nupkg'
+
+
+def required_archives(lock):
+    for target, info in TARGETS.items():
+        for kind, version in target_versions(lock, target).items():
+            yield kind, info['platform'], version
 
 
 def safe_name(name):
@@ -394,9 +423,8 @@ def inspect_input(path, kind, platform, version):
 def archive_record(lock, kind, target):
     """The lock's NuGet archive record that holds `kind`'s library for `target`."""
     platform = TARGETS[target]['platform']
-    rows = [r for r in lock['archives'].values() if r['kind'] == kind and r['target'] == platform]
-    need(len(rows) == 1, f'no single {kind} archive for {target}')
-    return rows[0]
+    version = target_versions(lock, target)[kind]
+    return lock['archives'][archive_name(kind, platform, version)]
 
 
 def expected_library(lock, target, kind):
@@ -461,6 +489,9 @@ def validate_observations(lock):
     need(lock.get('targets') == TARGETS, 'unreviewed package/platform selectors')
     need(lock.get('upstream_versions') == native_pins(), 'native pin drift')
     need(lock.get('native_package_version') == '1.0', 'unreviewed native package version')
+    need(lock.get('upstream_version_overrides') == upstream_overrides(), 'native target pin drift')
+    need(lock.get('native_package_version_overrides') == PACKAGE_VERSION_OVERRIDES,
+         'unreviewed target package version')
     transformations = lock.get('transformations')
     need(isinstance(transformations, dict) and set(transformations) == set(TARGETS),
          'native transformations must be listed for every target')
@@ -478,19 +509,19 @@ def validate_observations(lock):
                      and isinstance(row.get('inspection'), dict),
                      'invalid transformed library record: ' + target)
     records = lock.get('archives', {})
-    need(len(records) == 6, 'incomplete/extra native archive set')
-    for target in PLATFORMS:
-        for kind, version in native_pins().items():
-            package = ('skiasharp' if kind == 'skia' else 'harfbuzzsharp') + '.nativeassets.' + target
-            filename = f'{package}.{version}.nupkg'
-            record = records.get(filename, {})
-            need(record.get('package') == package and record.get('target') == target
-                 and record.get('kind') == kind and record.get('version') == version,
-                 'wrong locked package pair: ' + filename)
-            expected_url = f'https://api.nuget.org/v3-flatcontainer/{package}/{version}/{filename}'
-            need(record.get('url') == expected_url, 'unapproved input URL')
-            need(isinstance(record.get('sha256'), str)
-                 and re.fullmatch('[0-9a-f]{64}', record['sha256']), 'invalid locked archive digest')
+    expected = set(required_archives(lock))
+    need(len(records) == len(expected), 'incomplete/extra native archive set')
+    for kind, platform, version in expected:
+        filename = archive_name(kind, platform, version)
+        package = filename.removesuffix(f'.{version}.nupkg')
+        record = records.get(filename, {})
+        need(record.get('package') == package and record.get('target') == platform
+             and record.get('kind') == kind and record.get('version') == version,
+             'wrong locked package pair: ' + filename)
+        expected_url = f'https://api.nuget.org/v3-flatcontainer/{package}/{version}/{filename}'
+        need(record.get('url') == expected_url, 'unapproved input URL')
+        need(isinstance(record.get('sha256'), str)
+             and re.fullmatch('[0-9a-f]{64}', record['sha256']), 'invalid locked archive digest')
     return lock
 
 
@@ -563,13 +594,14 @@ def validate_distribution_lock(lock, root=ROOT):
     return lock
 
 
-# On natipkg, the x86_64 Skia library needs the Fontconfig library from Racket's natipkg draw
-# package; the aarch64 library includes Fontconfig. Both use the natipkg TrueType fonts.
+# Both Linux Skia builds dynamically link Fontconfig. On natipkg, obtain it
+# and the TrueType fonts from the matching Racket draw packages.
 SUPPORT_DEPENDENCIES = {
     'macos-aarch64': [], 'macos-x86_64': [], 'win32-x86_64': [], 'win32-arm64': [],
     'linux-x86_64': [{'name': 'draw-x86_64-linux-natipkg-3', 'platform': '"x86_64-linux-natipkg"'},
                      {'name': 'draw-ttf-x86_64-linux-natipkg', 'platform': '"x86_64-linux-natipkg"'}],
-    'linux-aarch64': [{'name': 'draw-ttf-aarch64-linux-natipkg', 'platform': '"aarch64-linux-natipkg"'}],
+    'linux-aarch64': [{'name': 'draw-aarch64-linux-natipkg-3', 'platform': '"aarch64-linux-natipkg"'},
+                     {'name': 'draw-ttf-aarch64-linux-natipkg', 'platform': '"aarch64-linux-natipkg"'}],
 }
 
 

@@ -1,5 +1,13 @@
 # 0.78b — Review rationale and maintenance
 
+## December 19 — Linux AArch64 native update
+
+Only the Linux AArch64 package moves to 1.1 and SkiaSharp 3.119.4.
+The new library matches the official NuGet member and retains the m119
+bootstrap interface. Both Linux natipkg architectures now load managed
+Fontconfig. The five other Skia libraries and all HarfBuzz libraries are
+unchanged. This update changes no public bindings or qualification matrix.
+
 ## December 18 — Linux natipkg on released Racket
 
 The Linux x86-64 package now requires draw generation 3 on natipkg to

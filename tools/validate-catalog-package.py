@@ -332,12 +332,11 @@ class Validator:
                 need(path.name == expected['filename'] and library['installed_sha256'] == expected['sha256'],
                      'installed payload bytes differ from the lock')
             need(len(directories) == 1, 'mixed native pair directories')
-            if report['target'] == 'x86_64-linux-natipkg':
+            if report['target'].endswith('-linux-natipkg'):
                 support = Path(report['skia']['support_library']).resolve()
                 need(support.is_relative_to(environment[2]) and support.is_file() and
                      sha256(support.read_bytes()) == report['skia']['support_library_sha256'],
                      'natipkg support escaped the isolated installation or changed bytes')
-            if report['target'].endswith('-linux-natipkg'):
                 configuration = report['skia']['fontconfig']
                 need(configuration['origin'] == 'managed-cache', 'natipkg used an external fontconfig override')
                 materialized = Path(configuration['materialized_path']).resolve()
@@ -433,9 +432,14 @@ class Validator:
         original = archive_directory / (native + '.zip')
         with zipfile.ZipFile(original) as archive:
             members = {n:archive.read(n) for n in archive.namelist() if not n.endswith('/')}
-        members['info.rkt'] = members['info.rkt'].replace(b'(define version "1.0")', b'(define version "1.1")')
         manifest = json.loads(members['manifest.json'])
-        manifest['package_version'] = '1.1'
+        original_version = manifest['package_version']
+        major, minor = original_version.split('.')
+        next_version = f'{major}.{int(minor) + 1}'
+        old = f'(define version "{original_version}")'.encode()
+        need(members['info.rkt'].count(old) == 1, 'native version disagrees with manifest')
+        members['info.rkt'] = members['info.rkt'].replace(old, f'(define version "{next_version}")'.encode())
+        manifest['package_version'] = next_version
         members['manifest.json'] = json_bytes(manifest)
         revision = archive_directory / 'revision'
         revision.mkdir()
@@ -446,9 +450,9 @@ class Validator:
             return self.run(environment, '-e', f'(begin (require pkg/lib setup/getinfo) '
                             f'(display ((get-info/full (pkg-directory "{native}")) (quote version))))')
         self.raco(environment, 'pkg', 'update', '--batch', '--name', native, update, timeout=1800)
-        need(installed_version() == '1.1', 'compatible update was not selected')
+        need(installed_version() == next_version, 'compatible update was not selected')
         self.raco(environment, 'pkg', 'update', '--batch', '--name', native, original, timeout=1800)
-        need(installed_version() == '1.0', 'explicit rollback was not selected')
+        need(installed_version() == original_version, 'explicit rollback was not selected')
         self.report['checks']['compatible_update_and_explicit_rollback'] = True
         scopes = self.environment('scope lifecycle')
         self.raco(scopes, 'pkg', 'config', '--set', 'catalogs', self.catalog, self.base_catalog)

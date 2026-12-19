@@ -12,17 +12,17 @@ from repository_layout import NATIVE_PACKAGES
 REPOSITORY = 'https://github.com/soegaard/skia-libs.git'
 PINS = {
     'skia-native-aarch64-macosx-1': dict(branch='macos-aarch64-1',
-        commit='d38fead921bcdc91b1d47fe81f849d749a3da6a6', tree='0f5ee4b1dec29ca87b70f16ee9604c1cceb6e20b'),
+        commit='ed60c14b4ebdc487feaded535fbadf8b213ebcd5', tree='b999656ee5e12d3f9238f600b762a62ef62d176a'),
     'skia-native-x86_64-macosx-1': dict(branch='macos-x86_64-1',
-        commit='50304d39f9d62fe3277c47d77dc2fdbce55769a3', tree='f3a84283e397adb9cee1ca14c6d0d63a38e34ca5'),
+        commit='8f7c38399aac17687a1235a2e6063c42c6d66bb1', tree='34b2b09d7012e6524cde5974763ffc21363187f0'),
     'skia-native-x86_64-linux-1': dict(branch='linux-x86_64-1',
-        commit='cafe3b1474d327c3bf2899ebabf4591c8fa850f4', tree='48b276a8f8b528c40d53b40d40e7ce9c5c960df5'),
+        commit='134652376e10c401639a41c2a34f23686c5d4341', tree='d1337d8f272f083b707497d6e13db4351c914276'),
     'skia-native-aarch64-linux-1': dict(branch='linux-aarch64-1',
-        commit='ad04a2ead068f10947b69f9ca323b535070ea172', tree='e6850585087a2b102ba974e310fedceeb972f033'),
+        commit='c2bbe19c8f60f8da9a2b369699309ea8e1313b39', tree='6e2f3c0c43a8289b938495e5dd31e91e0d188cc8'),
     'skia-native-win32-x86_64-1': dict(branch='windows-x86_64-1',
-        commit='8bf224e433871c3f435e0815119bdc8726f4a1f7', tree='b2117f4f40e1f2346eb0625a306307ebf0246534'),
+        commit='b9e9ff2d079003bad9aef22286dbaebef2dd2170', tree='3a1fd250dccfaba0f43364998e27f1133757fbc1'),
     'skia-native-win32-arm64-1': dict(branch='windows-aarch64-1',
-        commit='f9d6ad9e7f0312f55bb07258c437cd21b587271b', tree='832c26f20efef37cd3879cc136a32e58c05e655c'),
+        commit='2025bf60bcbe04cea01bb7031cd5eb9cdb5f3b9e', tree='ac0ef595884a58779ba250621eb5d2218979eb52'),
 }
 need(set(PINS) == set(NATIVE_PACKAGES), 'native Git pins do not cover the distribution')
 

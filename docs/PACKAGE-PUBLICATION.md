@@ -14,7 +14,7 @@ selected native snapshot contains just one platform.
 | `skia-native-aarch64-macosx-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#macos-aarch64-1` |
 | `skia-native-x86_64-macosx-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#macos-x86_64-1` |
 | `skia-native-x86_64-linux-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#linux-x86_64-1` |
-| `skia-native-aarch64-linux-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#linux-aarch64-1` |
+| `skia-native-aarch64-linux-1` | 1.1 | `https://github.com/soegaard/skia-libs.git#linux-aarch64-1` |
 | `skia-native-win32-x86_64-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#windows-x86_64-1` |
 | `skia-native-win32-arm64-1` | 1.0 | `https://github.com/soegaard/skia-libs.git#windows-aarch64-1` |
 
@@ -40,14 +40,19 @@ The command remains `raco skia-examples`; the direct module invocation is now
 The native packages redistribute binaries from the
 [SkiaSharp project](https://github.com/mono/SkiaSharp), with original licenses
 and third-party notices retained. The macOS libraries are thinned and re-signed.
-The approved native pair remains SkiaSharp
-3.119.1 / HarfBuzzSharp 8.3.1.2. Existing generation `skia-native-1`, platform
+Linux AArch64 requires native package 1.1 with SkiaSharp 3.119.4.
+All other native packages remain at 1.0 with SkiaSharp 3.119.1.
+All six use HarfBuzzSharp 8.3.1.2. Existing generation `skia-native-1`, platform
 selectors, Linux HarfBuzz isolation, explicit overrides and ABI checks remain.
 The qualification matrix covers macOS ARM64/x86-64, Windows x86-64 and
 Linux x86-64 (ordinary glibc and natipkg) on released Racket CS 8.18 and 9.3.
 Both release catalogs use `draw-x86_64-linux-natipkg-3`. Keep the Linux
 native package on that generation while supporting these releases. Generation
 4 installs overlapping libraries, including `libcairo.so.2`.
+
+Racket 9.3 supplies the matching ARM64 Fontconfig and TTF dependencies.
+The 8.18 release catalog lacks both ARM64 natipkg packages. Ordinary Linux
+AArch64 uses system Fontconfig. The x86-64 CI jobs do not exercise ARM64.
 
 When changing Racket releases, check the draw dependencies in each release
 catalog, update the installer URLs and SHA-256 values in

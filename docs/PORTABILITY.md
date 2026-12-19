@@ -146,7 +146,8 @@ Linux ARM64, Windows ARM64, musl Linux, BSD, Wayland host interoperation, hardwa
 EGL device selection and 32-bit Racket are not in this required matrix. Nor does
 this stage add Vulkan, Graphite or a different native ABI. Direct3D WARP has
 the separate offscreen gate above, not a swap-chain/presentation gate. The pins
-remain SkiaSharp 3.119.1 (Skia ABI 119.0) and HarfBuzzSharp 8.3.1.2.
+are SkiaSharp 3.119.4 on Linux ARM64, 3.119.1 elsewhere (Skia ABI 119.0),
+and HarfBuzzSharp 8.3.1.2 everywhere.
 
 The recurring macOS `Context leak detected, CoreAnalytics returned false`
 message is not claimed fixed by adding CI. Tracked-resource checks and physical

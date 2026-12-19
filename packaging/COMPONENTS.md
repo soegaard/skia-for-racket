@@ -1,8 +1,8 @@
 # Native generation 1 component review
 
 The immutable input lock is `native-assets.json`. Its archive/member sizes and
-SHA-256 values came from the six separately acquired NuGet inputs inspected in
-Stage A; they were not guessed or accepted by the builder. The NuGet identity,
+SHA-256 values cover the six original NuGet inputs and the Linux AArch64
+update. The NuGet identity,
 source repository commit, native machine types, load commands and required ELF
 symbol versions were inspected. Fonts additionally match the Git blob SHA-1
 reported independently by GitHub before their download. This relies on HTTPS
@@ -18,7 +18,7 @@ design decision. The font files and their notices remain unchanged.
 
 ## Source basis and notices
 
-SkiaSharp/HarfBuzzSharp packages identify source
+The original SkiaSharp/HarfBuzzSharp packages identify source
 `cc78b5933d23e6383db5d246e70db915770d55d6`. That source selects Skia
 `40f75dc0051d141913c07c20d4c19590c7da0cb7`. The exact platform `build.cake`
 files and Skia `DEPS`/`BUILD.gn` were reviewed. All original NuGet license and
@@ -83,9 +83,11 @@ does not rely on the main Skia package being installed first. The lazy Skia
 loader opens fontconfig by its absolute Racket-managed pathname, retains the
 handle, and materializes the hash-verified configuration template with absolute
 declared font/cache paths in Racket's user font cache before Skia's first
-font-manager initialization. The `aarch64-linux-natipkg` target works the same
-way, except that its Skia library includes fontconfig, so the ARM64 package
-declares only `draw-ttf-aarch64-linux-natipkg`. It sets native `FONTCONFIG_FILE` only when no
+font-manager initialization. Linux AArch64 alone uses SkiaSharp 3.119.4 (NuGet source commit
+`f568ac94dd768ef9a2f593537cfde2dd0d348ef5`). Its ELF dependencies include
+`libfontconfig.so.1`. On `aarch64-linux-natipkg` it declares
+`draw-aarch64-linux-natipkg-3` and `draw-ttf-aarch64-linux-natipkg` and uses the
+same loader path as x86-64. The loader sets `FONTCONFIG_FILE` only when no
 native fontconfig override exists. Both aliases and a weak default family rule
 are needed by the older natipkg fontconfig; its relative-path/prefix behavior
 was insufficient in the load-order probes. Native/source payloads are not

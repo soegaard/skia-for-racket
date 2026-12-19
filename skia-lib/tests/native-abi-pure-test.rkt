@@ -12,7 +12,7 @@
 ;;; Imports and Exports
 ;;;
 (require rackunit ffi/unsafe
-         skia/private/native-abi skia/private/native-layouts)
+         skia/private/native-abi skia/private/native-layouts skia/private/native-pins)
 (provide native-abi-pure-tests)
 
 ;;;
@@ -40,7 +40,13 @@
 (define native-abi-pure-tests
   (test-suite
    "native ABI policy (no native library)"
-   (test-case "default pin" (check-equal? native-package-version "3.119.1"))
+   (test-case "SkiaSharp pin follows the target"
+     (for ([target '("aarch64-linux" "aarch64-linux-natipkg")])
+       (check-equal? (native-skia-version-for target) "3.119.4"))
+     (for ([target '("x86_64-linux" "x86_64-linux-natipkg" "aarch64-macosx" "x86_64-macosx"
+                     "win32\\arm64" "win32\\x86_64")])
+       (check-equal? (native-skia-version-for target) "3.119.1"))
+     (check-equal? native-package-version (native-skia-version-for (path->string (system-library-subpath #f)))))
    (test-case "schema" (check-equal? (hash-ref (native-abi-catalog) 'schema) 1))
    (test-case "immutable catalog" (check-true (immutable? (native-abi-catalog))))
    (test-case "immutable profile" (check-true (immutable? profile)))

@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
-from native_packages import ROOT, check_font_input, need, read_json, sha256
+from native_packages import ROOT, check_font_input, need, read_json, sha256, package_version
 from repository_layout import SOURCE_PACKAGES, NATIVE_PACKAGES
 from catalog_fonts import font_roles
 
@@ -36,8 +36,9 @@ def check(root=ROOT):
             need('"' + dependency + '"' not in text, 'documentation dependency in library: ' + dependency)
         need('(define build-deps \'())' in text, 'library acquired build dependencies')
     # The native packages are dependencies of "skia-core-lib", which "skia-lib" depends on
+    versions = {row['package']: package_version(lock, target) for target, row in lock['targets'].items()}
     for package in NATIVE_PACKAGES:
-        need('("' + package + '" #:version "1.0"' in core_info, 'missing native dependency: ' + package)
+        need(f'("{package}" #:version "{versions[package]}"' in core_info, 'missing native dependency: ' + package)
         need('"' + package + '"' not in info, 'native dependency outside the core library: ' + package)
     need('("draw-lib"' not in core_info, 'core library depends on racket/draw')
     need('(define collection \'multi)' in (meta / 'info.rkt').read_text(), 'meta-package is not multi')

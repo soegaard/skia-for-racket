@@ -18,7 +18,8 @@ from native_packages import (ROOT, GENERATOR_VERSION, DISTRIBUTED_TARGETS, check
                              json_bytes, read_json, need, sha256, write_zip,
                              zip_index, bounded_member, MAX_METADATA, validate_observations,
                              validate_distribution_lock, check_font_input, TARGETS,
-                             library_filename, expected_library, check_transformed_library)
+                             library_filename, expected_library, check_transformed_library,
+                             target_versions, archive_name, package_version)
 
 
 def racket_license_expression(expression):
@@ -76,10 +77,11 @@ def native_info(target, version, *, reviewed, lock=None):
 
 def native_readme(name, target, lock):
     skia, harfbuzz = (library_filename(kind, name) for kind in ('skia', 'harfbuzz'))
+    versions = target_versions(lock, name)
     text = (f"# {target['package']} — native generation 1\n\n"
             'This package redistributes binaries from the [SkiaSharp project](https://github.com/mono/SkiaSharp)\n'
-            f"(the `{target['rid']}` libraries of the SkiaSharp {lock['upstream_versions']['skia']} and "
-            f"HarfBuzzSharp {lock['upstream_versions']['harfbuzz']} NuGet packages).\n")
+            f"(the `{target['rid']}` libraries of the SkiaSharp {versions['skia']} and "
+            f"HarfBuzzSharp {versions['harfbuzz']} NuGet packages).\n")
     transformations = lock['transformations'][name]
     if transformations:
         text += ('The libraries are modified only as `manifest.json` records: '
@@ -90,15 +92,10 @@ def native_readme(name, target, lock):
              'Publication awaits the full manual release gate and separate authorization.\n'
              'This product includes DNG technology under license by Adobe Systems Incorporated.\n'
              'Portions of this software are copyright The FreeType Project (www.freetype.org). All rights reserved.\n')
-    if name == 'linux-x86_64':
+    if target['platform'] == 'linux':
         text += ('Ordinary Linux requires the OS\'s fontconfig library and glibc >= 2.27.\n'
-                 'On natipkg, Skia\'s fontconfig library comes from the declared draw natipkg package, and\n')
-    elif name == 'linux-aarch64':
-        text += ('Requires glibc >= 2.27. This build of Skia links fontconfig (with FreeType and expat)\n'
-                 'statically, so it needs no fontconfig library from the OS; its fontconfig reads the OS\n'
-                 'configuration from /etc/fonts. On natipkg,\n')
-    if TARGETS[name]['platform'] == 'linux':
-        text += ('the loader materializes `skia-fonts-1.conf.in` with font and cache paths in the\n'
+                 'On natipkg, Skia\'s fontconfig library comes from the declared draw natipkg package, and\n'
+                 'the loader materializes `skia-fonts-1.conf.in` with font and cache paths in the\n'
                  'addon font cache, selecting it with FONTCONFIG_FILE unless that is already set.\n')
     text += (f'The libraries are installed directly in Racket\'s "lib" directory as `{skia}` and\n'
              f'`{harfbuzz}`, their upstream names. `manifest.json` records their\n'
@@ -142,13 +139,17 @@ def build(lock_path, inputs, output, *, local_candidate=False, transformed=None)
         if name not in DISTRIBUTED_TARGETS:
             continue
         target_reviewed = reviewed and name in review['redistribution_targets']
-        selected = {n: r for n, r in records.items() if r['target'] == target['platform']}
-        need(sorted(r['kind'] for r in selected.values()) == ['harfbuzz', 'skia'], 'incomplete native pair')
+        versions = target_versions(lock, name)
+        version = package_version(lock, name)
+        selected = {}
+        for kind, asset_version in versions.items():
+            filename = archive_name(kind, target['platform'], asset_version)
+            selected[filename] = records[filename]
         members = {}
         files = {}
-        for archive_name, record in selected.items():
+        for asset_name, record in selected.items():
             kind = record['kind']
-            with zipfile.ZipFile(inputs / archive_name) as archive:
+            with zipfile.ZipFile(inputs / asset_name) as archive:
                 index = zip_index(archive)
                 library_record = record['libraries'][target['rid']]
                 if (name, kind) in transformed_data:
@@ -166,8 +167,8 @@ def build(lock_path, inputs, output, *, local_candidate=False, transformed=None)
                 for notice in ('LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', record['nuspec']):
                     members[f"licenses/{kind}/{notice}"] = bounded_member(archive, index, notice, MAX_METADATA)
         manifest = dict(schema=1, generation=1, package=target['package'],
-                        package_version=lock['native_package_version'], target=name,
-                        upstream_versions=lock['upstream_versions'], files=files,
+                        package_version=version, target=name,
+                        upstream_versions=versions, files=files,
                         lock_sha256=lock_digest, transformations=lock['transformations'][name],
                         redistribution_review='approved' if target_reviewed else 'pending',
                         local_experiment=not target_reviewed,
@@ -184,7 +185,7 @@ def build(lock_path, inputs, output, *, local_candidate=False, transformed=None)
         members['licenses/REDISTRIBUTION-REVIEW.md'] = (source_path(ROOT, lock['redistribution_review_document']['path'])).read_bytes()
         members['licenses/skia-for-racket-MIT.txt'] = (ROOT / 'LICENSE').read_bytes()
         members['manifest.json'] = json_bytes(manifest)
-        members['info.rkt'] = native_info(dict(target, id=name), lock['native_package_version'],
+        members['info.rkt'] = native_info(dict(target, id=name), version,
                                           reviewed=target_reviewed, lock=lock)
         members['README.md'] = native_readme(name, target, lock)
         members['.gitignore'] = b'compiled/\n'
