@@ -25,6 +25,7 @@ import importlib.util
 
 from ci_matrix import load_matrix
 from native_abi import catalog as native_abi_catalog, host_version
+from native_packages import TARGETS, archive_name, library_filename, read_json, target_for_subpath, target_versions
 
 ROOT = Path(__file__).resolve().parents[1]
 DISPLAY_KEYS = ('DISPLAY', 'WAYLAND_DISPLAY', 'MIR_SOCKET')
@@ -180,11 +181,17 @@ def verify_install(root: Path, installed: Path, home: Path, archive: Path) -> No
         require(path.is_file() and sha256(path) == sha256(source_path(root, name)), 'installed source differs: ' + name)
 
 
-def install_commands(core: Path, racket: str, os_name: str, archives: Path | None = None) -> list[list[str]]:
-    locked = json.loads((ROOT / 'packaging/native-assets.json').read_text()) if archives else None
-    target = {'windows':'win32', 'macosx':'macos', 'unix':'linux'}[os_name]
-    pair = {r['kind']: archives / n for n,r in locked['archives'].items() if r['target'] == target} if locked else {}
-    if os_name == 'windows':
+def install_commands(core: Path, racket: str, target: str, archives: Path | None = None) -> list[list[str]]:
+    native_platform = TARGETS[target]['platform']
+    pair = {}
+    if archives is not None:
+        # A platform can have more than one SkiaSharp version in the same lock.
+        lock = read_json(ROOT / 'packaging/native-assets.json')
+        for kind, version in target_versions(lock, target).items():
+            name = archive_name(kind, native_platform, version)
+            require(name in lock['archives'], 'missing locked archive for ' + target + ': ' + name)
+            pair[kind] = archives / name
+    if native_platform == 'win32':
         return [[sys.executable, str(core.parent / 'tools/install-native-windows.py'),
                  '--root', str(core), '--racket', racket,
                  *([item for kind in ('skia', 'harfbuzz') for item in ('--' + kind + '-archive', str(pair[kind]))] if archives else [])]]
@@ -396,6 +403,9 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
         raco = [racket, '-l', 'raco', '--']
         staged = temporary / 'candidate catalog'
         catalog = stage_catalog(racket, staged)
+        target = target_for_subpath(catalog['identity']['target'])
+        require(TARGETS[target]['architecture'] == identity['architecture'],
+                'staged native target differs from the selected Racket architecture')
         report['candidate_native_artifacts'] = catalog['artifacts']
         runner.run([*raco, 'pkg', 'config', '--set', 'catalogs', staged / 'catalog',
                     'https://download.racket-lang.org/releases/' + identity['version'] + '/catalog/'], cwd=away)
@@ -424,14 +434,13 @@ def package_checks(runner: Runner, root: Path, row: dict, profile: str, report: 
             runner.run([*raco, 'test', workspace / 'tools/gpu-performance-options.rkt'],
                        cwd=away, env=import_env)
             report['checks']['imports_and_pure_without_natives'] = True
-            for command in install_commands(core, racket, identity['os'], staged / 'inputs'):
+            for command in install_commands(core, racket, target, staged / 'inputs'):
                 runner.run(command, cwd=away)
             # This lane deliberately regresses the developer installer route.
             # Managed-package behavior is required independently by Catalog packaging.
-            rid = {'windows':'win-x64','macosx':'osx','unix':'linux-x64'}[identity['os']]
-            extension = {'windows':'.dll','macosx':'.dylib','unix':'.so'}[identity['os']]
-            env['RACKET_SKIA_LIBRARY'] = str(core / 'native' / rid / ('libSkiaSharp' + extension))
-            env['RACKET_HARFBUZZ_LIBRARY'] = str(core / 'native' / rid / ('libHarfBuzzSharp' + extension))
+            native_dir = core / 'native' / TARGETS[target]['rid']
+            env['RACKET_SKIA_LIBRARY'] = str(native_dir / library_filename('skia', target))
+            env['RACKET_HARFBUZZ_LIBRARY'] = str(native_dir / library_filename('harfbuzz', target))
             report['checks']['fresh_native_install'] = True
             runner.run([*raco, 'setup', '--jobs', '2', '--check-pkg-deps',
                         '--pkgs', *SOURCE_PACKAGES], cwd=away)

@@ -183,14 +183,28 @@ class Packaging(unittest.TestCase):
                 git(self.root, 'rm', '-f', path.name)
     def test_windows_uses_existing_installer_and_exact_racket(self):
         core = Path('installed/skia-core-lib')
-        commands = ci.install_commands(core, '/selected Racket/racket.exe', 'windows')
+        commands = ci.install_commands(core, '/selected Racket/racket.exe', 'win32-x86_64')
         self.assertEqual(len(commands), 1)
         self.assertEqual(Path(commands[0][1]), core.parent / 'tools/install-native-windows.py')
         self.assertEqual(commands[0][2:4], ['--root', str(core)])
         self.assertEqual(commands[0][-1], '/selected Racket/racket.exe')
     def test_unix_uses_both_existing_installers(self):
-        commands = ci.install_commands(Path('installed'), '/selected/racket', 'unix')
+        commands = ci.install_commands(Path('installed'), '/selected/racket', 'linux-x86_64')
         self.assertEqual([Path(c[1]).name for c in commands], ['install-native.sh', 'install-harfbuzz.sh'])
+    def test_staged_archives_use_target_pins(self):
+        inputs = Path('candidate catalog/inputs')
+        for target, platform, version in (
+                ('linux-x86_64', 'linux', '3.119.1'), ('linux-aarch64', 'linux', '3.119.4'),
+                ('macos-aarch64', 'macos', '3.119.1'), ('macos-x86_64', 'macos', '3.119.1'),
+                ('win32-x86_64', 'win32', '3.119.1'), ('win32-arm64', 'win32', '3.119.1')):
+            with self.subTest(target=target):
+                commands = ci.install_commands(Path('installed/skia-core-lib'), 'racket', target, inputs)
+                skia = str(inputs / f'skiasharp.nativeassets.{platform}.{version}.nupkg')
+                hb = str(inputs / f'harfbuzzsharp.nativeassets.{platform}.8.3.1.2.nupkg')
+                if platform == 'win32':
+                    self.assertEqual(commands[0][-4:], ['--skia-archive', skia, '--harfbuzz-archive', hb])
+                else:
+                    self.assertEqual([c[-2:] for c in commands], [['--archive', skia], ['--archive', hb]])
 
 class Evidence(unittest.TestCase):
     def setUp(self):
@@ -583,7 +597,10 @@ class Orchestration(unittest.TestCase):
                         canvas_fixture(Path(a[a.index('--output') + 1]))
                     return ''
             fake = Fake(); fake.output = output
-            with patch.object(ci.shutil, 'which', return_value=str(temp / 'selected Racket/racket')), patch.object(ci.sys, 'platform', 'linux'), patch.object(ci, 'stage_catalog', return_value={'artifacts': {'mocked':True}}):
+            subpath = {'unix': row['racket_arch'] + '-linux', 'windows': 'win32\\x86_64',
+                       'macosx': row['racket_arch'] + '-macosx'}[row['os']]
+            catalog = {'identity': {'target': subpath}, 'artifacts': {'mocked': True}}
+            with patch.object(ci.shutil, 'which', return_value=str(temp / 'selected Racket/racket')), patch.object(ci.sys, 'platform', 'linux'), patch.object(ci, 'stage_catalog', return_value=catalog):
                 error = None
                 try: ci.package_checks(fake, root, row, profile, report)
                 except (RuntimeError, ValueError) as exc: error = str(exc)
@@ -614,6 +631,7 @@ class Orchestration(unittest.TestCase):
         self.assertIn('--no-cache', next(a for a in c if 'install' in a))
         self.assertTrue(any('--check-pkg-deps' in a for a in c)); self.assertTrue(any(a[0] == 'ctest' for a in c))
         native = next(i for i, a in enumerate(c) if 'install-native' in a[1])
+        self.assertEqual(Path(c[native][-1]).name, 'skiasharp.nativeassets.linux.3.119.1.nupkg')
         pure = next(i for i, a in enumerate(c) if '--pure' in a)
         self.assertLess(pure, native)
         fingerprints = next(i for i, a in enumerate(c)
@@ -629,6 +647,18 @@ class Orchestration(unittest.TestCase):
         self.assertIn('--verify', c[bench])
         self.assertEqual(c[bench][-1], c[inspect][-1])
         self.assertTrue(r['checks']['cpu_drawing_verified'])
+    def test_linux_arm64_uses_matching_archive_and_library_directory(self):
+        matrix = ci_matrix.load_matrix()
+        matrix['cpu'].append(dict(id='linux-arm64', os='unix', racket_arch='aarch64', racket='9.3'))
+        with patch.object(ci_matrix, 'load_matrix', return_value=matrix):
+            calls, envs, _, error, _ = self.simulate(lane='linux-arm64')
+        self.assertIsNone(error)
+        skia = next(c for c in calls if c[1].endswith('install-native.sh'))
+        self.assertEqual(Path(skia[-1]).name, 'skiasharp.nativeassets.linux.3.119.4.nupkg')
+        setup = next(i for i, c in enumerate(calls) if '--check-pkg-deps' in c)
+        for key, name in (('SKIA', 'libSkiaSharp.so'), ('HARFBUZZ', 'libHarfBuzzSharp.so')):
+            path = Path(envs[setup][f'RACKET_{key}_LIBRARY'])
+            self.assertEqual(path.parts[-3:], ('native', 'linux-arm64', name))
     def test_bad_cpu_drawing_evidence_blocks_success(self):
         _, _, report, error, _ = self.simulate(fail='inspect-cpu-drawing.py')
         self.assertIsNotNone(error)
