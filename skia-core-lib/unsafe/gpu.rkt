@@ -9,7 +9,8 @@
 ;; trusted clients that manage GPU objects themselves, such as racket/draw's GPU bitmaps. This is
 ;; the GPU counterpart of `skia/unsafe/native`: each `gr_...` or `sk_...` procedure has the C
 ;; function's arguments in order, and record-pointer arguments are plain `_pointer` arguments.
-;; Also exports the `_gr-gl-framebuffer-info` record layout and `GR-` enumeration constants.
+;; Also exports the `_gr-gl-framebuffer-info`, `_gr-d3d-backend-context`, and
+;; `_gr-d3d-texture-info` record layouts and `GR-` enumeration constants.
 ;;
 ;; The checked GPU API (`skia/gpu`) declares many of the same entry points privately, but it
 ;; wraps each call for its own bookkeeping, such as a per-call Metal autorelease pool. Here, the
@@ -35,13 +36,23 @@
                   make-gr-gl-framebuffer-info
                   gr-gl-framebuffer-info-id
                   gr-gl-framebuffer-info-format
-                  gr-gl-framebuffer-info-protected?))
+                  gr-gl-framebuffer-info-protected?)
+         (only-in "../private/gpu-d3d12-types.rkt"
+                  _gr-d3d-backend-context
+                  make-gr-d3d-backend-context)
+         (only-in "../private/gpu-dxgi-types.rkt"
+                  _gr-d3d-texture-info
+                  make-gr-d3d-texture-info))
 
 (provide _gr-gl-framebuffer-info
          make-gr-gl-framebuffer-info
          gr-gl-framebuffer-info-id
          gr-gl-framebuffer-info-format
          gr-gl-framebuffer-info-protected?
+         _gr-d3d-backend-context
+         make-gr-d3d-backend-context
+         _gr-d3d-texture-info
+         make-gr-d3d-texture-info
          skia-gpu-procedure
          GR-SURFACE-ORIGIN-TOP-LEFT
          GR-SURFACE-ORIGIN-BOTTOM-LEFT)
@@ -86,6 +97,9 @@
   ;; device, queue -> context; for an `id<MTLDevice>` and `id<MTLCommandQueue>`, which the
   ;; caller keeps alive
   [gr_direct_context_make_metal (_fun _pointer _pointer -> _pointer)]
+  ;; backend context (a `_gr-d3d-backend-context`, by value) -> context; for an `IDXGIAdapter1`,
+  ;; `ID3D12Device`, and `ID3D12CommandQueue`, which the caller keeps alive
+  [gr_direct_context_make_direct3d (_fun _gr-d3d-backend-context -> _pointer)]
   ;; GL interface -> context; the interface's GL context must be current
   [gr_direct_context_make_gl (_fun _pointer -> _pointer)]
   ;; context, sync-cpu? -> ok?
@@ -107,6 +121,8 @@
   ;; width, height, sample count, stencil bits, framebuffer info (a `_gr-gl-framebuffer-info`
   ;; pointer) -> target
   [gr_backendrendertarget_new_gl (_fun _int _int _int _int _pointer -> _pointer)]
+  ;; width, height, texture info (a `_gr-d3d-texture-info` pointer) -> target
+  [gr_backendrendertarget_new_direct3d (_fun _int _int _pointer -> _pointer)]
   [gr_backendrendertarget_delete (_fun _pointer -> _void)]
 
   ;; Surfaces

@@ -69,12 +69,13 @@ Like @racketmodname[skia/unsafe/native], the library exports SkiaSharp C
 functions under their C names as foreign procedures, with pointers to records
 passed as plain pointers. The functions are those for creating and flushing GPU
 contexts, for creating surfaces on the GPU, and for wrapping a native render
-target, such as a Metal texture or an OpenGL framebuffer, so that Skia can draw
+target, such as a Metal texture, a Direct3D resource, or an OpenGL framebuffer, so that Skia can draw
 to it:
 
 @itemlist[
 
  @item{contexts: @racketidfont{gr_direct_context_make_metal},
+       @racketidfont{gr_direct_context_make_direct3d},
        @racketidfont{gr_direct_context_make_gl},
        @racketidfont{gr_direct_context_flush}, and
        @racketidfont{gr_direct_context_submit};}
@@ -86,6 +87,7 @@ to it:
        @racketidfont{gr_glinterface_unref};}
 
  @item{backend render targets: @racketidfont{gr_backendrendertarget_new_metal},
+       @racketidfont{gr_backendrendertarget_new_direct3d},
        @racketidfont{gr_backendrendertarget_new_gl}, and
        @racketidfont{gr_backendrendertarget_delete}; and}
 
@@ -99,8 +101,12 @@ responsible for any setup that a native API needs around a call, such as making
 an OpenGL context current. The library also exports the
 @racketidfont{_gr-gl-framebuffer-info} record layout, whose fields are a
 framebuffer object's name, its internal format, and whether it is protected,
-with its constructor and accessors, and the surface-origin constants
-@racketidfont{GR-SURFACE-ORIGIN-TOP-LEFT} and
+with its constructor and accessors; the
+@racketidfont{_gr-d3d-backend-context} and @racketidfont{_gr-d3d-texture-info}
+record layouts with their constructors, where a
+@racketidfont{_gr-d3d-backend-context} is passed to
+@racketidfont{gr_direct_context_make_direct3d} by value; and the surface-origin
+constants @racketidfont{GR-SURFACE-ORIGIN-TOP-LEFT} and
 @racketidfont{GR-SURFACE-ORIGIN-BOTTOM-LEFT}.
 
 A GPU API's functions exist only in a Skia library that supports the API, such
