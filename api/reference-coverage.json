@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stage": "R4h",
-  "reviewed_repository_commit": "2e71d0723a97a45693d8825bd2ae1de6a01df83c",
+  "reviewed_repository_commit": "19b4d363af9ee46293b1bd790fe74da5b0e8bfb2",
   "snapshots": [
     {
       "file": "api/public-api-headless.json",
@@ -13,7 +13,7 @@
     },
     {
       "file": "api/public-api-native.json",
-      "git_blob": "60c8cc31681858d0ff422e07ef2760c0c0606cda"
+      "git_blob": "692505c2e32a73960c517db7eafcc4da3e2096c2"
     }
   ],
   "definitions": [

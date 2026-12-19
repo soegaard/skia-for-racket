@@ -1,5 +1,17 @@
 # 0.78b — Review rationale and maintenance
 
+## December 19 — Review release decisions separately from routine edits
+
+The current ledger keeps each capability decision, its fingerprint and the
+release policy. It no longer records every file in the source packages. The
+earlier entries below describe the review process at the time of each change.
+
+The Direct3D merge at `19b4d363` added two layouts, two constructors and two
+lazy foreign procedures to `skia/unsafe/gpu`. Racket CS 9.4.0.10 on macOS
+reported these six additions and no other native signature changes. The
+native snapshot and binding index now include them. Reflection did not call
+the Direct3D procedures.
+
 ## December 19 — Linux AArch64 native update
 
 Only the Linux AArch64 package moves to 1.1 and SkiaSharp 3.119.4.
@@ -420,12 +432,24 @@ backend, or source-to-runtime evidence promotion is hidden in this review.
 
 ## Machine-checked maintenance
 
-`api/release-scope.json` freezes one sorted decision and capability fingerprint
-per family together with exact source/checker/policy hashes. The verifier still
-checks complete production-source discovery, all binding registries, public
-anchors, catalogue classification, and deterministic generated reports. Changed
-source, test, policy, or checker inputs require deliberate review. Updating
-the input ledger never supplies missing execution evidence.
+`api/release-scope.json` records one decision and capability fingerprint per
+family. The scope policy has its own fingerprint. The `source_hashes` field
+uses the explicit `REVIEW_FILES` list in [release_scope.py](../tools/release_scope.py).
+It covers the upstream and binding baselines, public API policy and snapshots,
+release candidate policy, native versions, archive checksums, runtime pins
+and redistribution review. Each path is relative to the repository root.
+
+Ordinary code, test, tool and manual edits require no ledger update. The
+verifier still discovers production modules, checks binding registries,
+public declarations and test references, and compares generated reports.
+It compares inventory fingerprints before and after the pure suite within
+each run. These fingerprints stay out of the committed ledger.
+
+When a protected input changes, review the diff and update only its matching
+digest. For example, use `shasum -a 256 api/public-api-native.json` after
+checking the reflected API changes. For changes to capability scope, review
+the affected decisions and policy as well. Run the checks below. Public API
+reflection, native tests and release qualification remain separate checks.
 
 The 0.78b installer accepts only the exact, clean starting commit above. It
 validates the old inventory and review, applies narrowly scoped changes in a

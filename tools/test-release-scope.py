@@ -75,7 +75,7 @@ def synthetic_catalog():
 
 def fixture():
     catalog=synthetic_catalog()
-    hashes={'private/core.rkt':'b'*64,'tests/fixture.rkt':'c'*64}
+    hashes={'packaging/native-assets.json':'b'*64,'api/public-api-policy.json':'c'*64}
     policy=copy.deepcopy(POLICY)
     review=r.make_initial_review(catalog,hashes,policy)
     return catalog,hashes,review,policy
@@ -108,14 +108,14 @@ class Review(unittest.TestCase):
         cap=next(x for x in self.c['features']['capabilities'] if x['id']=='gpu.interface-variants')
         cap['limitations']='All GLES and WebGL hosts are guaranteed.'
         with self.assertRaisesRegex(ValueError,'capability review drift'):self.check()
-    def test_source_hashes_are_frozen(self):
-        self.h['private/core.rkt']='a'*64
+    def test_native_lock_is_frozen(self):
+        self.h['packaging/native-assets.json']='a'*64
         with self.assertRaisesRegex(ValueError,'input drift'):self.check()
-    def test_added_source_detected(self):
-        self.h['new.rkt']='a'*64
+    def test_added_review_input_detected(self):
+        self.h['api/new-policy.json']='a'*64
         with self.assertRaises(ValueError):self.check()
-    def test_removed_source_detected(self):
-        self.h.pop('tests/fixture.rkt')
+    def test_removed_review_input_detected(self):
+        self.h.pop('api/public-api-policy.json')
         with self.assertRaises(ValueError):self.check()
     def test_declared_limits_cannot_change(self):
         self.c['features']['capabilities'][0]['limitations']='broader unsupported promise'
@@ -280,7 +280,8 @@ class Orchestration(unittest.TestCase):
             root=Path(t);out=root / 'evidence'
             def audit(root,**kw):
                 audits.append(kw)
-                if failed=='audit' or drift and len(audits)>1:raise ValueError('synthetic source drift')
+                if failed=='audit':raise ValueError('synthetic audit failure')
+                if drift and len(audits)>1:return dict(summary,inventory_sha256='e'*64)
                 return summary
             def execute(command,**kw):
                 commands=list(map(str,command));calls.append(commands)
@@ -330,13 +331,43 @@ class Orchestration(unittest.TestCase):
 class RepositoryIntegration(unittest.TestCase):
     """Mandatory in source CI; never mocked or auto-skipped in a checkout."""
     def test_current_review_and_full_source_graph(self):r.audit(ROOT)
-    def test_split_package_and_native_review_inputs(self):
-        hashes = r.read_json(ROOT / r.REVIEW)['source_hashes']
-        for path in ('skia-core-lib/info.rkt', 'skia-core-lib/private/native-entries.rkt',
-                     'skia-lib/info.rkt', 'tools/thin-macos-natives.py',
-                     'api/public-api-native.json', 'api/reference-coverage.json'):
-            with self.subTest(path=path):
-                self.assertEqual(hashes[path], r.file_hash(ROOT / path))
+    def test_only_reviewed_baselines_are_pinned(self):
+        hashes = r.review_inputs(ROOT)
+        self.assertEqual(hashes, r.read_json(ROOT / r.REVIEW)['source_hashes'])
+        self.assertEqual(len(hashes), len({r.path_at(ROOT, name) for name in hashes}))
+        self.assertFalse(any(name.endswith(('.rkt', '.py', '.scrbl')) for name in hashes))
+        for name in ('api/release-candidate-policy.json', 'packaging/native-assets.json',
+                     'packaging/REDISTRIBUTION-REVIEW.md', 'packaging/native-inputs.sha256',
+                     'skia-core-lib/private/native-default-version.txt',
+                     'skia-core-lib/private/native-linux-arm64-version.txt',
+                     'skia-core-lib/private/harfbuzz-default-version.txt'):
+            self.assertIn(name, hashes)
+
+    def test_ordinary_edits_do_not_require_review_but_pin_changes_do(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            for name in r.REVIEW_FILES:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / name).read_bytes())
+            expected = r.review_inputs(root)
+            for name in ('skia-core-lib/unsafe/gpu.rkt', 'skia-core-lib/unsafe/README.md',
+                         'skia-doc/scribblings/reference/unsafe-native.scrbl',
+                         'skia-lib/tests/release-scope-pure-test.rkt', 'tools/ci.py'):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('ordinary edit')
+            self.assertEqual(r.review_inputs(root), expected)
+            for name in ('packaging/REDISTRIBUTION-REVIEW.md', 'api/public-api-native.json',
+                         'skia-core-lib/private/native-linux-arm64-version.txt'):
+                path = root / name
+                path.write_text('changed')
+                self.assertNotEqual(r.review_inputs(root)[name], expected[name])
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, 'missing source file'):
+                    r.review_inputs(root)
+                path.write_bytes((ROOT / name).read_bytes())
+
     def test_pure_source_count_and_registration(self):
         source=(source_path(ROOT, 'tests/release-scope-pure-test.rkt')).read_text(encoding='utf-8')
         self.assertEqual(source.count('(test-case '),r.PURE_CASES)

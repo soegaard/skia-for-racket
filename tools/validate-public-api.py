@@ -93,9 +93,9 @@ def main(argv=None, *, root=ROOT) -> int:
             result['api_signatures_verified'] = result['groups_verified'] == list(api.GROUPS)
             result['status'] = 'passed' if result['api_signatures_verified'] else 'headless-only'
         api.need(frozen == {p: api.file_hash(source_path(root, p)) for p in frozen_paths}, 'API baseline changed while validating')
-        # Reflection must not bless changes to the source graph it just ran.
+        # Compare this run's inventory without pinning implementation files in Git.
         api.source_contracts(root)
-        release_scope.audit(root)
+        api.need(release_scope.audit(root) == scope, 'release scope or inventory changed during reflection')
     except Exception as error:
         result['status'] = 'failed'
         result['api_signatures_verified'] = False

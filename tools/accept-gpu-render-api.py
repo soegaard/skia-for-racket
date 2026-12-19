@@ -123,7 +123,7 @@ def main(argv=None) -> int:
         api.need(racket is not None, 'Racket executable not found: ' + args.racket)
         declaration_path = root / 'api/gpu-render-addition.json'
         declaration = api.read_json(declaration_path)
-        old_sources, reviewed_sources = verify_source_edits(root, declaration)
+        _, reviewed_sources = verify_source_edits(root, declaration)
         policy = api.read_json(source_path(root, api.POLICY))
         snapshots = {g: api.checked_snapshot(api.read_json(source_path(root, path)), policy, g)
                      for g, path in api.SNAPSHOTS.items()}
@@ -136,7 +136,7 @@ def main(argv=None) -> int:
         inventory.validate_catalog(catalog)
         source_graph = inventory.validate_sources(root, catalog)
         inventory.check_report(root, catalog)
-        hashes = scope.review_inputs(root, catalog, source_graph['source_hashes'])
+        hashes = scope.review_inputs(root)
         review = scope.read_json(source_path(root, scope.REVIEW))
         release_policy = scope.read_json(source_path(root, scope.POLICY))
         token = uuid.uuid4().hex
@@ -156,29 +156,23 @@ def main(argv=None) -> int:
         api.need(reviewed_sources == verify_source_edits(root, declaration)[1],
                  'reviewed source changed during reflection')
         new_graph = inventory.validate_sources(root, catalog)
-        api.need(hashes == scope.review_inputs(root, catalog, new_graph['source_hashes']),
+        api.need(source_graph['source_hashes'] == new_graph['source_hashes'] and hashes == scope.review_inputs(root),
                  'release input changed during reflection')
         snapshots['headless'] = actual
         outputs = {api.SNAPSHOTS['headless']: api.json_text(actual),
                    api.REPORT: api.generated_report(policy, snapshots)}
+        # Only the reflected snapshot is a ledger input. The generated index
+        # and the patch itself are checked independently above.
+        snapshot = api.SNAPSHOTS['headless']
         candidate_hashes = dict(hashes)
-        for name, text in outputs.items():
-            candidate_hashes[name] = digest(text.encode('utf-8'))
-        # The source review is also frozen. Approve only these authored source
-        # changes and the two files produced by actual reflection above.
+        candidate_hashes[snapshot] = digest(outputs[snapshot].encode('utf-8'))
         changed = sorted(name for name in set(candidate_hashes) | set(review['source_hashes'])
                          if candidate_hashes.get(name) != review['source_hashes'].get(name))
-        for name in changed:
-            previous = review['source_hashes'].get(name)
-            if name in reviewed_sources:
-                api.need(previous in (old_sources[name], reviewed_sources[name]),
-                         'unreviewed previous source hash: ' + name)
-            elif name in outputs:
-                base = baseline_bytes(root, declaration['base_commit'], name)
-                api.need(base is not None and previous in (digest(base), candidate_hashes[name]),
-                         'unreviewed previous API snapshot/index: ' + name)
-            else:
-                raise ValueError('unrelated release input drift: ' + name)
+        if changed:
+            api.need(changed == [snapshot], 'unrelated release input drift: ' + ', '.join(changed))
+            base = baseline_bytes(root, declaration['base_commit'], snapshot)
+            api.need(base is not None and review['source_hashes'].get(snapshot) == digest(base),
+                     'unreviewed previous API snapshot: ' + snapshot)
         updated_review = copy.deepcopy(review)
         updated_review['source_hashes'] = dict(sorted(candidate_hashes.items()))
         summary = scope.validate_review(catalog, candidate_hashes, updated_review, release_policy)

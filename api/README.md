@@ -225,13 +225,18 @@ Current 0.68a inventory: 536 distinct bindings (485 CPU), 38 public modules,
 The four remaining SkFont-related groups are planned for 0.68b. The four
 typeface groups implemented here are documented in [TYPEFACES](../docs/TYPEFACES.md).
 
-## Release-scope review (0.78a)
+## Release-scope review
 
 `release-scope-policy.json` records explicit residual/deferral/exclusion decisions.
-`release-scope.json` freezes all capability records and the source graph reviewed
-at the stated GitHub commit. Run `python tools/validate-release-scope.py` for the
-complete source audit, and add `--racket /path/to/racket` to execute the focused
-pure-equivalence suite. The existing upstream/native inventory gate is unchanged.
+`release-scope.json` records a decision and fingerprint for each capability.
+Its `source_hashes` cover only the baselines and approvals listed in
+`REVIEW_FILES` in [release_scope.py](../tools/release_scope.py). Routine code,
+test and documentation edits no longer require a ledger update.
+
+Run `python tools/validate-release-scope.py` to check the current bindings,
+public declarations, implementation and test references, decisions and
+reports. Add `--racket /path/to/racket` to execute the focused pure suite.
+The separate public API check compares actual exports with the approved snapshots.
 
 `--write` updates only `docs/RELEASE-SCOPE.md`, and refuses stale review inputs.
 It never rewrites the reviewed decisions or makes an unimplemented family pass.

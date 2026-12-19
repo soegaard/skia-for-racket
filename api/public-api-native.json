@@ -19,6 +19,18 @@
         {
           "export_kind": "value",
           "kind": "value",
+          "name": "_gr-d3d-backend-context",
+          "phase": "0"
+        },
+        {
+          "export_kind": "value",
+          "kind": "value",
+          "name": "_gr-d3d-texture-info",
+          "phase": "0"
+        },
+        {
+          "export_kind": "value",
+          "kind": "value",
           "name": "_gr-gl-framebuffer-info",
           "phase": "0"
         },
@@ -63,6 +75,15 @@
           "arity_mask": "-1",
           "export_kind": "value",
           "kind": "procedure",
+          "name": "gr_backendrendertarget_new_direct3d",
+          "phase": "0",
+          "required_keywords": []
+        },
+        {
+          "allowed_keywords": [],
+          "arity_mask": "-1",
+          "export_kind": "value",
+          "kind": "procedure",
           "name": "gr_backendrendertarget_new_gl",
           "phase": "0",
           "required_keywords": []
@@ -82,6 +103,15 @@
           "export_kind": "value",
           "kind": "procedure",
           "name": "gr_direct_context_flush",
+          "phase": "0",
+          "required_keywords": []
+        },
+        {
+          "allowed_keywords": [],
+          "arity_mask": "-1",
+          "export_kind": "value",
+          "kind": "procedure",
+          "name": "gr_direct_context_make_direct3d",
           "phase": "0",
           "required_keywords": []
         },
@@ -136,6 +166,24 @@
           "export_kind": "value",
           "kind": "procedure",
           "name": "gr_glinterface_unref",
+          "phase": "0",
+          "required_keywords": []
+        },
+        {
+          "allowed_keywords": [],
+          "arity_mask": "32",
+          "export_kind": "value",
+          "kind": "procedure",
+          "name": "make-gr-d3d-backend-context",
+          "phase": "0",
+          "required_keywords": []
+        },
+        {
+          "allowed_keywords": [],
+          "arity_mask": "256",
+          "export_kind": "value",
+          "kind": "procedure",
+          "name": "make-gr-d3d-texture-info",
           "phase": "0",
           "required_keywords": []
         },

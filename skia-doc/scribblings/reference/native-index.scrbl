@@ -1550,15 +1550,19 @@ gr-gl-framebuffer-info-format
 gr-gl-framebuffer-info-id
 gr-gl-framebuffer-info-protected?
 gr_backendrendertarget_delete
+gr_backendrendertarget_new_direct3d
 gr_backendrendertarget_new_gl
 gr_backendrendertarget_new_metal
 gr_direct_context_flush
+gr_direct_context_make_direct3d
 gr_direct_context_make_gl
 gr_direct_context_make_metal
 gr_direct_context_submit
 gr_glinterface_assemble_gl_interface
 gr_glinterface_create_native_interface
 gr_glinterface_unref
+make-gr-d3d-backend-context
+make-gr-d3d-texture-info
 make-gr-gl-framebuffer-info
 sk_surface_new_backend_render_target
 sk_surface_new_render_target
@@ -1569,6 +1573,8 @@ sk_surface_new_render_target
 @verbatim{
 GR-SURFACE-ORIGIN-BOTTOM-LEFT
 GR-SURFACE-ORIGIN-TOP-LEFT
+_gr-d3d-backend-context
+_gr-d3d-texture-info
 _gr-gl-framebuffer-info
 }
 

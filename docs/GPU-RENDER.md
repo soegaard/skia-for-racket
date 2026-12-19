@@ -135,7 +135,8 @@ separate `tools/accept-gpu-render-api.py` command uses real Racket reflection an
 refuses every difference other than this function's declared call boundary.
 Without `--accept` it only reports the proposed update. The source review also
 checks the exact patch bytes/edits declared in `api/gpu-render-addition.json`,
-updates the frozen release-source ledger, and rejects unrelated changes. It
+updates the headless snapshot fingerprint in the release ledger, and rejects
+unrelated changes to protected inputs. It
 never fabricates a runtime observation or weakens the general validators.
 
 ```bash

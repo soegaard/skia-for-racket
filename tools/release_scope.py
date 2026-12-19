@@ -5,7 +5,7 @@ only the Markdown report; it never silently approves changed review inputs.
 The existing API inventory remains the authority for declarations/anchors.
 """
 from __future__ import annotations
-from repository_layout import SOURCE_PACKAGES, source_path, library_root, documentation_root
+from repository_layout import source_path
 
 import argparse
 from collections import Counter
@@ -185,110 +185,32 @@ def decision_for(cap: dict, policy: dict) -> dict:
                            'This review does not certify every managed overload, backend, format, or runtime result.')
 
 
-def review_inputs(root: Path, catalog: dict, inventory_hashes: dict[str, str]) -> dict[str, str]:
-    # Freeze the exact implementation and test sources examined by the existing
-    # inventory, plus the review/checker semantics. Deliberate changes require
-    # a new review, not just regenerating Markdown.
-    hashes = dict(inventory_hashes)
-    names = {'tools/api_inventory.py', 'tools/release_scope.py', 'tools/validate-release-scope.py',
-             'tools/test-release-scope.py', 'tools/ci.py', 'tools/test-ci.py', 'run-tests.rkt',
-             '.github/workflows/api-inventory.yml', POLICY,
-             'docs/RELEASE-SCOPE-REVIEW.md', 'tests/release-scope-pure-test.rkt',
-             'docs/SMALL-GAPS.md', 'tools/small_gap_validation.py',
-             'tools/test-small-gaps.py', 'tools/validate-small-gaps.py',
-             'examples/small-gaps.rkt',
-             'api/public-api-policy.json',
-             'api/public-api-headless.json',
-             'api/public-api-gui.json',
-             'api/public-api-native.json',
-             'api/reference-coverage.json',
-             'tools/reference_support.py',
-             'tools/reference-runtime.rkt',
-             'tools/test-reference.py',
-             'api/public-api-capture.json',
-             'docs/API-CONTRACTS.md',
-             'docs/PUBLIC-API.md',
-             'tools/public_api.py',
-             'tools/public-api-reflect.rkt',
-             'tools/public-api-probe.rkt',
-             'tools/validate-public-api.py',
-             'tools/test-public-api.py',
-             'tests/public-api-pure-test.rkt',
-             'tests/public-api-fixture.rkt',
-             'examples/public/value-basics.rkt',
-             'examples/public/raster-lifetime.rkt',
-             'examples/public/racket-draw.rkt',
-             }
-    names.update({
-        'api/release-candidate-policy.json',
-        'docs/RELEASE-CANDIDATE.md',
-        'docs/RELEASE-CANDIDATE-MATRIX.md',
-        '.github/workflows/release-candidate.yml',
-        'tools/release_graph.py',
-        'tools/release_candidate.py',
-        'tools/validate-release-candidate.py',
-        'tools/test-release-candidate.py',
-        'tools/release-requirements.txt',
-        'tools/dc-output-requirements.txt',
-        'tools/test-validation-regressions.py',
-    })
-    names.update({'tools/cpu-drawing-bench.rkt', 'tools/cpu-drawing-work.rkt',
-                  'tools/inspect-cpu-drawing.py', 'tools/test-cpu-drawing-inspector.py',
-                  'docs/CPU-DRAWING-PERFORMANCE.md', 'plans/skia-cpu-drawing-performance.md'})
-    # 0.79 packaging review: separate distribution inputs/evidence from the
-    # historical capability and public-call-boundary baselines above.
-    names.update({
-        'private/harfbuzz-default-version.txt',
-        'tests/catalog-package-test.rkt', 'tests/native-package-pure-test.rkt',
-        'tools/native_packages.py', 'tools/build-native-packages.py', 'tools/prepare-native-packages.py',
-        'tools/audit-native-inputs.py', 'tools/test-native-packages.py', 'tools/test-catalog-packaging.py',
-        'tools/stage-native-catalog.py', 'tools/catalog-raco.rkt',
-        'tools/catalog_fonts.py', 'tools/catalog-cjk-smoke.rkt',
-        'tools/write-staging-catalog.rkt', 'tools/standard-only-catalog.rkt',
-        'tools/overlay-candidate-catalog.rkt',
-        'tools/check-rebuilt-native-info.rkt',
-        'tools/catalog-from-archives.py', 'tools/validate-catalog-package.py', 'tools/catalog-smoke.rkt',
-        'tools/catalog_release.py', 'tools/catalog_snapshot.py', 'tools/catalog_execution.py',
-        'tools/native_git.py', 'tools/catalog_asset_evidence.py', 'tools/collect-catalog-asset-evidence.py',
-        'tools/run-catalog-ci.py', 'tools/prepare-natipkg-runtime.py',
-        'tools/windows_native.py', 'tools/test-windows-native.py',
-        'tools/install-windows-natives.rkt', 'tools/install-native-windows.py',
-        'tools/install-native-windows.ps1', 'tools/test-install-native-windows.py',
-        'tools/compare-native-artifacts.py', 'tools/catalog-fixtures/CMakeLists.txt', 'tools/catalog-fixtures/wrong-abi.c',
-        '.github/workflows/catalog-package.yml', 'docs/PACKAGE-PUBLICATION.md',
-        'docs/PORTABILITY.md', 'native/README.md',
-        'docs/PACKAGE-PUBLICATION-AUDIT.md', 'docs/CATALOG-VALIDATION.md',
-        'docs/PUBLICATION-PREFLIGHT.md',
-        'docs/PUSH-READINESS.md', 'docs/UPSTREAM-LICENSING-SEARCH.md',
-        'docs/UPSTREAM-LICENSING-EVIDENCE.json', '.github/workflows/README.md', 'docs/CI.md',
-        'NOTICE.md', 'plans/README.md', 'plans/skia-package-catalog-publication.md',
-    })
-    names.update(p.relative_to(root).as_posix() for p in (root / 'packaging').rglob('*') if p.is_file())
-    # Revised Git boundaries: review concrete source/data ownership as well as
-    # the historical collection-relative API inventory. Fonts are approved data
-    # inputs, not another package or an inferred API change.
-    names.update({'tools/check-gpu-source.py', 'tools/repository_layout.py', 'tools/check-package-layout.py',
-                  'tools/test-package-layout.py', 'tools/prepare-git-catalog.py',
-                  'tools/dc_validation.py', 'tools/validate-dc.py', 'tools/test-dc.py',
-                  'tools/validate-skia-canvas.py', 'tools/test-validate-skia-canvas.py',
-                  'docs/GIT-PACKAGE-VALIDATION.md', 'docs/WINDOWS-NATIVE-PACKAGE.md',
-                  'plans/skia-package-catalog-git-publication.md', 'plans/skia-native-history-cleanup.md',
-                  'README.md', '.gitignore', '.gitattributes'})
-    names.update({'tools/thin-macos-natives.py', 'tools/install-native.sh',
-                  'tools/install-harfbuzz.sh', 'tools/test-api-inventory.py'})
-    for package in SOURCE_PACKAGES:
-        for path in (root / package).rglob('*'):
-            if path.is_file() and not set(path.relative_to(root / package).parts) & {
-                    'compiled','doc','html','output','downloads','__pycache__','.DS_Store','native'}:
-                names.add(path.relative_to(root).as_posix())
+# Use repository paths only. The scope policy and individual capabilities
+# already have dedicated fingerprints. Implementation and test files are
+# checked against the live inventory on each run, without pinning their bytes.
+REVIEW_FILES = (
+    'api/upstream-m119.json',
+    'api/bindings-baseline.json',
+    'api/global-cache-ffi.json',
+    'api/live-stream-ffi.json',
+    'api/public-api-policy.json',
+    'api/public-api-headless.json',
+    'api/public-api-gui.json',
+    'api/public-api-native.json',
+    'api/release-candidate-policy.json',
+    'skia-core-lib/private/native-default-version.txt',
+    'skia-core-lib/private/native-linux-arm64-version.txt',
+    'skia-core-lib/private/harfbuzz-default-version.txt',
+    'packaging/native-assets.json',
+    'packaging/native-inputs.sha256',
+    'packaging/racket-runtimes.json',
+    'packaging/REDISTRIBUTION-REVIEW.md',
+)
 
-    for cap in catalog['features']['capabilities']:
-        names.update(cap['test_sources'])
-    for name in sorted(names):
-        hashes[name] = file_hash(path_at(root, name))
-    need(REVIEW not in hashes and REPORT not in hashes,
-         'self-referential review input')
-    return dict(sorted(hashes.items()))
+
+def review_inputs(root: Path) -> dict[str, str]:
+    """Hash only the baselines and approvals that require an explicit review."""
+    return {name: file_hash(path_at(root, name)) for name in REVIEW_FILES}
 
 
 def make_initial_review(catalog: dict, hashes: dict, policy: dict) -> dict:
@@ -354,7 +276,7 @@ def validate_review(catalog: dict, hashes: dict, review: dict, policy: dict) -> 
                 core_unbound_declarations=len(declared - set(b['symbols'])),
                 dispositions=dict(sorted(Counter(c['status'] for c in caps.values()).items())),
                 release_dispositions=dict(sorted(Counter(r['resolution'] for r in rows).items())),
-                reviewed_source_files=len(hashes), open_in_scope=pending,
+                reviewed_input_files=len(hashes), open_in_scope=pending,
                 in_scope_gaps_closed=not pending, release_ready=False,
                 remaining_release_gates=['0.78c current API check (tools/validate-public-api.py)', '0.80 end-to-end release and catalog gates'],
                 native_symbols_probed=False, rendering_executed=False,
@@ -434,8 +356,11 @@ def audit(root: Path, *, write: bool = False) -> dict:
     inv.check_report(root, catalog)
     policy = read_json(path_at(root, POLICY))
     review = read_json(path_at(root, REVIEW))
-    hashes = review_inputs(root, catalog, sources['source_hashes'])
+    hashes = review_inputs(root)
     summary = validate_review(catalog, hashes, review, policy)
+    # Keep a per-run fingerprint for detecting edits during the pure suite.
+    # This evidence is never written to the checked-in ledger.
+    summary['inventory_sha256'] = value_hash(sources['source_hashes'])
     check_report(root, generated_report(catalog, review, summary), write=write)
     return summary
 
@@ -502,7 +427,7 @@ def main(argv=None, *, root=ROOT) -> int:
                     check_pure_output((out / entry['log']).read_text(encoding='utf-8', errors='replace'))
                     report['pure_passed'] = True
             # Don't silently accept a Racket command that altered audited input.
-            audit(root)
+            need(audit(root) == summary, 'review or inventory changed during Racket validation')
         need(not args.require_no_open_gaps or summary['in_scope_gaps_closed'],
              'open in-scope gaps remain: ' + ', '.join(x['id'] for x in summary['open_in_scope']))
         report['status'] = 'passed'

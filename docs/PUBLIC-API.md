@@ -2475,20 +2475,26 @@ Direct GPU FFI. Callers own the context and must check backend availability befo
 |---|---|---|---|---|---|---|
 | GR-SURFACE-ORIGIN-BOTTOM-LEFT | experimental | 0 | value | — | — | — |
 | GR-SURFACE-ORIGIN-TOP-LEFT | experimental | 0 | value | — | — | — |
+| _gr-d3d-backend-context | experimental | 0 | value | — | — | — |
+| _gr-d3d-texture-info | experimental | 0 | value | — | — | — |
 | _gr-gl-framebuffer-info | experimental | 0 | value | — | — | — |
 | gr-gl-framebuffer-info-format | experimental | 0 | procedure | 1 | none | none |
 | gr-gl-framebuffer-info-id | experimental | 0 | procedure | 1 | none | none |
 | gr-gl-framebuffer-info-protected? | experimental | 0 | procedure | 1 | none | none |
 | gr_backendrendertarget_delete | experimental | 0 | procedure | 0+ | none | none |
+| gr_backendrendertarget_new_direct3d | experimental | 0 | procedure | 0+ | none | none |
 | gr_backendrendertarget_new_gl | experimental | 0 | procedure | 0+ | none | none |
 | gr_backendrendertarget_new_metal | experimental | 0 | procedure | 0+ | none | none |
 | gr_direct_context_flush | experimental | 0 | procedure | 0+ | none | none |
+| gr_direct_context_make_direct3d | experimental | 0 | procedure | 0+ | none | none |
 | gr_direct_context_make_gl | experimental | 0 | procedure | 0+ | none | none |
 | gr_direct_context_make_metal | experimental | 0 | procedure | 0+ | none | none |
 | gr_direct_context_submit | experimental | 0 | procedure | 0+ | none | none |
 | gr_glinterface_assemble_gl_interface | experimental | 0 | procedure | 0+ | none | none |
 | gr_glinterface_create_native_interface | experimental | 0 | procedure | 0+ | none | none |
 | gr_glinterface_unref | experimental | 0 | procedure | 0+ | none | none |
+| make-gr-d3d-backend-context | experimental | 0 | procedure | 5 | none | none |
+| make-gr-d3d-texture-info | experimental | 0 | procedure | 8 | none | none |
 | make-gr-gl-framebuffer-info | experimental | 0 | procedure | 3 | none | none |
 | sk_surface_new_backend_render_target | experimental | 0 | procedure | 0+ | none | none |
 | sk_surface_new_render_target | experimental | 0 | procedure | 0+ | none | none |

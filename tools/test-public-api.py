@@ -270,7 +270,8 @@ class Orchestration(unittest.TestCase):
             for group,path in api.SNAPSHOTS.items():(source_path(root, path)).write_text(api.json_text(snapshot(group)))
             before={p:(source_path(root, p)).read_bytes() for p in [api.POLICY,*api.SNAPSHOTS.values()]}
             scope=types.ModuleType('release_scope')
-            scope.audit=lambda _:dict(in_scope_gaps_closed=True,release_ready=False)
+            scope.audit=lambda _:dict(in_scope_gaps_closed=True, release_ready=False,
+                                      inventory_sha256='b' * 64 if fail=='inventory' and calls else 'a' * 64)
             def command(args,**kwargs):
                 label=kwargs['log'].stem;calls.append(label)
                 if label==fail:raise RuntimeError('synthetic command failure')
@@ -312,6 +313,11 @@ class Orchestration(unittest.TestCase):
         self.assertFalse(r['api_signatures_verified']);self.assertNotIn('gui',c)
     def test_source_failure_stops_calls(self):
         code,r,c=self.invoke(fail='source');self.assertEqual(code,1);self.assertEqual(c,[])
+    def test_inventory_changed_during_reflection(self):
+        code,r,_=self.invoke(fail='inventory')
+        self.assertEqual(code,1)
+        self.assertIn('inventory changed during reflection',r['error'])
+        self.assertFalse(r['api_signatures_verified'])
     def test_compilation_failure(self):
         code,r,c=self.invoke(fail='compile-runner-and-probe');self.assertEqual(code,1);self.assertEqual(len(c),1)
     def test_fixture_failure(self):self.assertEqual(self.invoke(fail='reflection-fixtures')[0],1)
@@ -394,12 +400,12 @@ class RepositoryIntegration(unittest.TestCase):
         self.assertFalse(result['api_signatures_verified'])
     def test_existing_release_ledger_includes_api_inputs(self):
         import release_scope
-        catalog=__import__('api_inventory').load_catalog(ROOT)
-        sources=__import__('api_inventory').validate_sources(ROOT,catalog)
-        hashes=release_scope.review_inputs(ROOT,catalog,sources['source_hashes'])
-        for name in (api.POLICY,api.CONTRACT,api.REPORT,*api.SNAPSHOTS.values(),
-                     'tools/public_api.py','tools/public-api-reflect.rkt','tests/public-api-fixture.rkt'):
-            self.assertIn(name,hashes)
+        hashes = release_scope.review_inputs(ROOT)
+        for name in (api.POLICY, *api.SNAPSHOTS.values()):
+            self.assertIn(name, hashes)
+        for name in (api.CONTRACT, api.REPORT, 'tools/public_api.py',
+                     'tools/public-api-reflect.rkt', 'tests/public-api-fixture.rkt'):
+            self.assertNotIn(name, hashes)
         release_scope.audit(ROOT)
     def test_required_native_public_example(self):
         workflow=(ROOT / '.github/workflows/api-inventory.yml').read_text(encoding='utf-8')

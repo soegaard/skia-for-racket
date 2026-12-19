@@ -3,10 +3,10 @@
 ## Direct native access and bidirectional text
 
 The 0.80 review covers 1,282 individual definitions with 2,007 export paths.
-The Native Binding Index lists the other 1,649 direct bindings by module and
+The Native Binding Index lists the other 1,655 direct bindings by module and
 Racket kind. It covers names, not individual contracts or xref targets. The
 source checker compares the index with the pinned snapshot and rejects missing,
-duplicate or stale entries. All 3,656 paths are accounted for.
+duplicate or stale entries. All 3,662 paths are accounted for.
 
 After an intentional change to the direct bindings, review the reflected
 snapshot and update its Git blob pin in `api/reference-coverage.json`. Use
