@@ -1283,7 +1283,7 @@
     "api/release-candidate-policy.json": "a6439dd4a94acfa7ba018f809f8d24dd024bdae3b6bc5294046b89f209347609",
     "api/upstream-m119.json": "2f9c0b11fe053edf90caaa20d83cc2215bfff5fa2383586afae12e9f6f4dde62",
     "packaging/REDISTRIBUTION-REVIEW.md": "0a0b08db2dad9c5507bc756b9c2a5825b05cb64743eefb02a027985c05a3a2e8",
-    "packaging/native-assets.json": "78b3ecbb85a5a44c017f0baa7e88e5f694753f16942745340f578ce4db7c9a34",
+    "packaging/native-assets.json": "1e2107e30443602429a04a07bac21750d9c39e8b4f3508ee20a330bf9eca790c",
     "packaging/native-inputs.sha256": "8314696c784205631f1a45c42727ccb4ff8789f502d16310a0afa453523e6dd7",
     "packaging/racket-runtimes.json": "20d8ed3dcb288e2f738b6499478adf5e2bae2dfc51bf81110679476035d02735",
     "skia-core-lib/private/harfbuzz-default-version.txt": "200665e1e36255da1acc70a4bfa8382c692f30be7a059a5525ff2fbdacae3c45",

@@ -612,11 +612,19 @@ class DependencyStaging(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'released Racket'):
                 qualification_catalog(dict(target=target, version='9.4.0.10'))
 
-    def test_natipkg_uses_released_draw_libraries(self):
+    def test_natipkg_native_packages_only_declare_draw_fonts(self):
         lock = n.read_json(n.ROOT / 'packaging/native-assets.json')
-        self.assertEqual(lock['support_dependencies']['linux-x86_64'], [
-            dict(name='draw-x86_64-linux-natipkg-3', platform='"x86_64-linux-natipkg"'),
-            dict(name='draw-ttf-x86_64-linux-natipkg', platform='"x86_64-linux-natipkg"')])
+        build = tool('build-native-packages')
+        for arch in ('x86_64', 'aarch64'):
+            target = f'linux-{arch}'
+            platform = f'"{arch}-linux-natipkg"'
+            with self.subTest(target=target):
+                self.assertEqual(lock['support_dependencies'][target], [
+                    dict(name=f'draw-ttf-{arch}-linux-natipkg', platform=platform)])
+                info = build.native_info(dict(n.TARGETS[target], id=target),
+                                         n.package_version(lock, target), reviewed=True, lock=lock)
+                self.assertIn(f'(define deps \'(("base" #:version "8.18") '
+                              f'("draw-ttf-{arch}-linux-natipkg" #:platform {platform})))'.encode(), info)
 
     def test_locked_download_retries_dns_but_not_invalid_data(self):
         module = tool('prepare-native-packages')

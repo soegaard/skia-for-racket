@@ -94,8 +94,9 @@ def native_readme(name, target, lock):
              'Portions of this software are copyright The FreeType Project (www.freetype.org). All rights reserved.\n')
     if target['platform'] == 'linux':
         text += ('Ordinary Linux requires the OS\'s fontconfig library and glibc >= 2.27.\n'
-                 'On natipkg, Skia\'s fontconfig library comes from the declared draw natipkg package, and\n'
-                 'the loader materializes `skia-fonts-1.conf.in` with font and cache paths in the\n'
+                 'On natipkg, Skia uses the Fontconfig library supplied by the Racket distribution.\n'
+                 'A minimal natipkg installation needs the native draw libraries for its Racket release.\n'
+                 'The loader materializes `skia-fonts-1.conf.in` with font and cache paths in the\n'
                  'addon font cache, selecting it with FONTCONFIG_FILE unless that is already set.\n')
     text += (f'The libraries are installed directly in Racket\'s "lib" directory as `{skia}` and\n'
              f'`{harfbuzz}`, their upstream names. `manifest.json` records their\n'

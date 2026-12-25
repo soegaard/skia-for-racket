@@ -317,9 +317,6 @@ class Archives(unittest.TestCase):
                 self.assertIn('libfontconfig.so.1', skia['libraries'][rid]['inspection']['needed'])
         self.assertEqual(n.expected_library(lock, 'linux-aarch64', 'skia')['sha256'],
                          '87d2d56c49a9b1d1da618dfa20994ee213f752f9ada04e085703115162997aef')
-        self.assertEqual(lock['support_dependencies']['linux-aarch64'], [
-            dict(name='draw-aarch64-linux-natipkg-3', platform='"aarch64-linux-natipkg"'),
-            dict(name='draw-ttf-aarch64-linux-natipkg', platform='"aarch64-linux-natipkg"')])
 
     def test_reject_missing_or_misapplied_linux_patch(self):
         lock = n.read_json(n.ROOT / 'packaging/native-assets.json')

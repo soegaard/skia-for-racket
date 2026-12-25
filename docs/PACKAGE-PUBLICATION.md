@@ -46,9 +46,10 @@ All six use HarfBuzzSharp 8.3.1.2. Existing generation `skia-native-1`, platform
 selectors, Linux HarfBuzz isolation, explicit overrides and ABI checks remain.
 The qualification matrix covers macOS ARM64/x86-64, Windows x86-64 and
 Linux x86-64 (ordinary glibc and natipkg) on released Racket CS 8.18 and 9.3.
-Both release catalogs use `draw-x86_64-linux-natipkg-3`. Keep the Linux
-native package on that generation while supporting these releases. Generation
-4 installs overlapping libraries, including `libcairo.so.2`.
+On Linux natipkg, Skia uses the Fontconfig library shipped by the Racket
+distribution and declares the corresponding `draw-ttf` package for fonts.
+The Racket 8.18 and 9.3 runtimes supply draw generation 3. Newer runtimes
+supply generation 4, which installs overlapping libraries such as `libcairo.so.2`.
 
 Racket 9.3 supplies the matching ARM64 Fontconfig and TTF dependencies.
 The 8.18 release catalog lacks both ARM64 natipkg packages. Ordinary Linux

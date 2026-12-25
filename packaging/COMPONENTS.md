@@ -77,17 +77,17 @@ publication approval remain required.
 
 Ordinary Linux's explicit OS baseline includes glibc >= 2.27, fontconfig and a
 default Latin font (`fonts-dejavu-core` in CI).
-For the real `x86_64-linux-natipkg` target, the Linux native package declares
-`draw-x86_64-linux-natipkg-3` and `draw-ttf-x86_64-linux-natipkg` directly, so it
-does not rely on the main Skia package being installed first. The lazy Skia
-loader opens fontconfig by its absolute Racket-managed pathname, retains the
+On natipkg, the Linux native packages depend on `draw-ttf-x86_64-linux-natipkg`
+or `draw-ttf-aarch64-linux-natipkg` for fonts. They use the Fontconfig library
+provided by the Racket distribution. A minimal natipkg installation needs
+the native draw libraries for its Racket release. The lazy Skia loader opens
+Fontconfig by its absolute Racket-managed pathname, retains the
 handle, and materializes the hash-verified configuration template with absolute
 declared font/cache paths in Racket's user font cache before Skia's first
 font-manager initialization. Linux AArch64 alone uses SkiaSharp 3.119.4 (NuGet source commit
 `f568ac94dd768ef9a2f593537cfde2dd0d348ef5`). Its ELF dependencies include
-`libfontconfig.so.1`. On `aarch64-linux-natipkg` it declares
-`draw-aarch64-linux-natipkg-3` and `draw-ttf-aarch64-linux-natipkg` and uses the
-same loader path as x86-64. The loader sets `FONTCONFIG_FILE` only when no
+`libfontconfig.so.1`, which it loads the same way as on x86-64. The loader
+sets `FONTCONFIG_FILE` only when no
 native fontconfig override exists. Both aliases and a weak default family rule
 are needed by the older natipkg fontconfig; its relative-path/prefix behavior
 was insufficient in the load-order probes. Native/source payloads are not
