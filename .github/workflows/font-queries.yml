@@ -46,7 +46,7 @@ jobs:
             libcairo2 libpango-1.0-0 libpangocairo-1.0-0 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri \
             poppler-utils librsvg2-bin
           python -m pip install -r tools/dc-output-requirements.txt
-      - uses: Bogdanp/setup-racket@8889db76ff6cdc86df8aa09fdd1729cd090b7144
+      - uses: Bogdanp/setup-racket@bc44014285a059d4943211af178ad2383f2c2a1f
         with:
           version: ${{ matrix.racket }}
           architecture: x64
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.12'
-      - uses: Bogdanp/setup-racket@8889db76ff6cdc86df8aa09fdd1729cd090b7144
+      - uses: Bogdanp/setup-racket@bc44014285a059d4943211af178ad2383f2c2a1f
         with:
           version: '9.3'
           architecture: x64
